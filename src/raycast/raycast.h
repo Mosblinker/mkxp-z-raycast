@@ -3,6 +3,9 @@
 	world.
 	
 	By Mosblinker
+	
+	Based off work by Lode
+	https://lodev.org/cgtutor/raycasting.html
 */
 
 #ifndef RAYCAST_H
