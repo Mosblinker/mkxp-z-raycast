@@ -417,10 +417,6 @@ RaycastHit* raycast(const RaycastLevelData &level, double x, double y, const Vec
 	return raycast(level,x,y,dir.x,dir.y,limit,ctrlFlags);
 }
 
-RaycastHit* raycast(const RaycastLevelData &level, double x, double y, double dir, double limit, int ctrlFlags){
-	return raycast(level, x, y, cos(dir), sin(dir), limit,ctrlFlags);
-}
-
 RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,double moveSpeed,double turnSpeed,double reach) : RaycastObject(x,y,dir,radius){
 	this -> moveSpeed = moveSpeed;
 	this -> turnSpeed = turnSpeed;

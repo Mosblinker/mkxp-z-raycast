@@ -157,7 +157,6 @@ class RaycastLevelData{
 
 RaycastHit* raycast(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
 RaycastHit* raycast(const RaycastLevelData &level, double x, double y, const Vec2D &dir, double limit = -1, int ctrlFlags = 0);
-RaycastHit* raycast(const RaycastLevelData &level, double x, double y, double dir, double limit = -1, int ctrlFlags = 0);
 
 class RaycastEntity : public RaycastObject{
 	public:
