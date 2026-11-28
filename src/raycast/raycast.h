@@ -118,6 +118,7 @@ struct RaycastHit{
 	double distance;
 	RaycastHit(double dirX, double dirY, double distance) : dirX(dirX),dirY(dirY),distance(distance) {}
 	RaycastHit() : RaycastHit(1.0,0.0,0.0) {}
+	virtual ~RaycastHit() {}
 	std::variant<RaycastObjectHit,RaycastWallHit> target;
 	double dirRad();
 	double dirAngle();
