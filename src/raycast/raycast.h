@@ -148,9 +148,9 @@ class RaycastLevelData{
 	private:
 		int w;
 		int h;
-		std::vector<std::vector<int>> map;
 		int fColor;
 		int cColor;
+		std::vector<std::vector<int>> map;
 };
 
 
