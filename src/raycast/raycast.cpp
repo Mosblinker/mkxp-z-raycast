@@ -4,6 +4,7 @@
 #include "bitmap.h"
 #include "etc.h"
 #include <vector>
+#include <ruby.h>
 
 #ifndef M_PI
 # define M_PI 3.14159265358979323846
@@ -140,6 +141,7 @@ RaycastObject::RaycastObject(double x,double y,double dir,double radius){
 		this->dir.rotate(dir);
 	active = true;
 	this -> radius = radius;
+	rubySelf = Qnil;
 }
 
 RaycastObject::RaycastObject() : RaycastObject(0.0,0.0) {}

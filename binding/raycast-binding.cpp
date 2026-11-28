@@ -143,6 +143,7 @@ RB_METHOD_GUARD(raycastObjectInitialize){
 	}
 	
 	RTYPEDDATA_DATA(self) = obj;
+	obj->rubySelf = self;
 	return self;
 }
 RB_METHOD_GUARD_END
@@ -246,6 +247,7 @@ RB_METHOD_GUARD(raycastEntityInitialize){
 	}
 	
 	RTYPEDDATA_DATA(self) = e;
+	e->rubySelf = self;
 	return self;
 }
 RB_METHOD_GUARD_END
@@ -349,6 +351,7 @@ RB_METHOD_GUARD(raycastPlayerInitialize){
 	}
 	
 	RTYPEDDATA_DATA(self) = e;
+	e->rubySelf = self;
 	return self;
 }
 RB_METHOD_GUARD_END

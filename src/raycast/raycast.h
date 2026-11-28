@@ -14,6 +14,7 @@
 #include "bitmap.h"
 #include "etc.h"
 #include <vector>
+#include <ruby.h>
 
 double floatMod(double a, double b);
 
@@ -71,6 +72,8 @@ enum RaycastObjectType{
 */
 class RaycastObject{
 	public:
+		// Keep track of this object in Ruby.
+		VALUE rubySelf;
 		RaycastObject();
 		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0);
 		RaycastObject(const RaycastObject &obj);
