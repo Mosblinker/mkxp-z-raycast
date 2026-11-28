@@ -84,8 +84,8 @@ class RaycastObject{
 		DECL_ATTR(Radius, double);
 		
 		void setPosition(double x, double y);
-		int mapX() const;
-		int mapY() const;
+		int getMapX() const;
+		int getMapY() const;
 		
 		virtual void rotate(double r);
 		

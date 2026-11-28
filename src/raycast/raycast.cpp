@@ -176,11 +176,11 @@ void RaycastObject::setPosition(double x, double y){
 	this -> y = y;
 }
 
-int RaycastObject::mapX(){
+int RaycastObject::getMapX(){
 	return (int)x;
 }
 
-int RaycastObject::mapY(){
+int RaycastObject::getMapY(){
 	return (int)y;
 }
 
