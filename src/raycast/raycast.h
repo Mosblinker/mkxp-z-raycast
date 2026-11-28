@@ -106,6 +106,7 @@ class RaycastObject{
 };
 /**
 	Struct for representing a wall or object that was hit by a raycast.
+	This should be treated as read only after being initialized.
 */
 struct RaycastHit{
 	double startX;
