@@ -97,6 +97,23 @@ const rb_data_type_t RaycastEntityType = {
 	RUBY_TYPED_FREE_IMMEDIATELY
 };
 
+// Add RaycastPlayer
+static void raycastPlayerFree(void *ptr){
+	delete static_cast<RaycastPlayer*>(ptr);
+}
+
+const rb_data_type_t RaycastPlayerType = {
+	"RaycastPlayer",
+	{
+		nullptr,
+		raycastPlayerFree,
+		nullptr
+	},
+	&RaycastEntityType,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
+
 // Add RaycastObject methods
 static VALUE raycastObjectAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &RaycastObjectType, nullptr);
@@ -281,6 +298,75 @@ RB_METHOD_GUARD(raycastEntityTurn){
 }
 RB_METHOD_GUARD_END
 
+// Add RaycastPlayer methods
+static VALUE raycastPlayerAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastPlayerType, nullptr);
+}
+
+RB_METHOD_GUARD(raycastPlayerInitialize){
+	RaycastPlayer *e = 0;
+	
+	if (argc == 0){
+		e = new RaycastPlayer();
+	} else if (argc == 1){
+		VALUE rayObj;
+		RaycastPlayer *obj;
+		
+		rb_get_args(argc, argv, "o", &rayObj RB_ARG_END);
+		
+		obj = getPrivateDataCheck<RaycastPlayer>(rayObj, RaycastPlayerType);
+		e = new RaycastPlayer(obj->getX(),obj->getY());
+		if (obj->isSprintSpeedSet())
+			e->setSprintSpeed(obj->getSprintSpeed());
+		e->setDirX(obj->getDirX());
+		e->setDirY(obj->getDirY());
+		e->setPlaneX(obj->getPlaneX());
+		e->setPlaneY(obj->getPlaneY());
+		e->setRadius(obj->getRadius());
+		e->setMoveSpeed(obj->getMoveSpeed());
+		e->setTurnSpeed(obj->getTurnSpeed());
+		e->setReach(obj->getReach());
+		e->setActive(obj->getActive());
+	} else if (argc == 1){
+		double fov;
+		rb_get_args(argc, argv, "f", &fov RB_ARG_END);
+		e = new RaycastPlayer(fov);
+	} else if (argc == 2){
+		double x;
+		VALUE y;
+		rb_get_args(argc, argv, "fo", &x, &y RB_ARG_END);
+		
+		if (y == Qtrue || y == Qfalse)
+			e = new RaycastPlayer(x,y == Qtrue);
+		else
+			e = new RaycastPlayer(x,NUM2DBL(y));
+	} else {
+		double x, y, fov;
+		bool angle = false;
+		rb_get_args(argc, argv, "fff|b", &x, &y, &fov, &angle RB_ARG_END);
+		
+		e = new RaycastPlayer(x,y,fov,angle);
+	}
+	
+	RTYPEDDATA_DATA(self) = e;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+DEF_PROP(RaycastPlayer, double, PlaneX, float, rb_float_new);
+DEF_PROP(RaycastPlayer, double, PlaneY, float, rb_float_new);
+
+RB_METHOD(raycastPlayerGetPlane){
+	RB_UNUSED_PARAM;
+	RaycastPlayer *o = getPrivateData<RaycastPlayer>(self);
+	VALUE out = rb_ary_new_capa(2);
+	
+	rb_ary_push(out,rb_float_new(o->getPlaneX()));
+	rb_ary_push(out,rb_float_new(o->getPlaneY()));
+	
+	return out;
+}
+
 
 
 void raycastBindingInit(){
@@ -340,6 +426,19 @@ void raycastBindingInit(){
 	_rb_define_method(rayEntKlass,"has_sprint_speed?",RaycastEntityIsSprintSpeedSet);
 	_rb_define_method(rayEntKlass,"turn",raycastEntityTurn);
 	
-	
+		// Register the RaycastPlayer class and methods
+	VALUE rayPlrKlass = rb_define_class("RaycastPlayer", rayEntKlass);
+#if RAPI_FULL > 187
+    rb_define_alloc_func(rayPlrKlass, classAllocate<&RaycastPlayerType>);
+#else
+    rb_define_alloc_func(rayPlrKlass, raycastPlayerAllocate);
+#endif
+
+	_rb_define_method(rayPlrKlass,"initialize",raycastPlayerInitialize);
+	_rb_define_method(rayPlrKlass,"plane_x",RaycastPlayerGetPlaneX);
+	_rb_define_method(rayPlrKlass,"plane_x=",RaycastPlayerSetPlaneX);
+	_rb_define_method(rayPlrKlass,"plane_y",RaycastPlayerGetPlaneY);
+	_rb_define_method(rayPlrKlass,"plane_y=",RaycastPlayerSetPlaneY);
+	_rb_define_method(rayPlrKlass,"plane",raycastPlayerGetPlane);
 	
 }
