@@ -4,7 +4,6 @@
 #include "bitmap.h"
 #include "etc.h"
 #include <vector>
-#include <variant>
 
 #ifndef M_PI
 # define M_PI 3.14159265358979323846
@@ -176,11 +175,11 @@ void RaycastObject::setPosition(double x, double y){
 	this -> y = y;
 }
 
-int RaycastObject::getMapX(){
+int RaycastObject::getMapX() const{
 	return (int)x;
 }
 
-int RaycastObject::getMapY(){
+int RaycastObject::getMapY() const{
 	return (int)y;
 }
 
@@ -216,7 +215,7 @@ double RaycastObject::getDirAngle() const{
 	return radiansToAngle(getDirRad());
 }
 
-virtual void RaycastObject::rotate(double r){
+void RaycastObject::rotate(double r){
 	dir.rotate(r);
 }
 
@@ -236,16 +235,38 @@ double RaycastObject::getRadius() const{
 	return radius;
 }
 
-virtual RaycastObject::RaycastObjectType type(){
+RaycastObjectType RaycastObject::type(){
 	return RAYCAST_OBJECT;
 }
 
-double RaycastHit::dirRad() const{
+double RaycastHit::getDirRad() const{
 	return atan2(dirY,dirX);
 }
 
-double RaycastHit::dirAngle() const{
-	return radiansToAngle(dirRad());
+double RaycastHit::getDirAngle() const{
+	return radiansToAngle(getDirRad());
+}
+
+void RaycastHit::setWallHit(int x, int y, int side){
+	obj = nullptr;
+	mapX = x;
+	mapY = y;
+	this->side = side;
+}
+
+void RaycastHit::setObjectHit(RaycastObject* obj){
+	this-> obj = obj;
+	mapX = obj->getMapX();
+	mapY = obj->getMapY();
+	side = -1;
+}
+
+bool RaycastHit::isWallHit() const{
+	return !obj;
+}
+
+bool RaycastHit::isObjectHit() const{
+	return !isWallHit();
 }
 
 RaycastLevelData::RaycastLevelData(int width, int height, int floorColor, int ceilingColor){
@@ -339,6 +360,15 @@ RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,double m
 
 RaycastEntity::RaycastEntity() : RaycastEntity(0.0,0.0) {}
 
+RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity.getX(),entity.getY(),0.0,entity.getRadius(),entity.getMoveSpeed(),entity.getTurnSpeed(),entity.getReach()){
+	setDirX(entity.getDirX());
+	setDirY(entity.getDirY());
+	setActive(entity.getActive());
+	if (entity.isSprintSpeedSet())
+		setSprintSpeed(entity.getSprintSpeed());
+	setReach(entity.getReach());
+}
+
 RaycastEntity::~RaycastEntity(){
 	
 }
@@ -359,6 +389,14 @@ double RaycastEntity::getTurnSpeed() const{
 	return turnSpeed;
 }
 
+void RaycastEntity::setReach(double value){
+	reach = value;
+}
+
+double RaycastEntity::getReach() const{
+	return reach;
+}
+
 void RaycastEntity::setSprintSpeed(double speed){
 	sprintSpeed = speed;
 	sprintSpeedSet = true;
@@ -370,7 +408,7 @@ double RaycastEntity::getSprintSpeed() const{
 	return sprintSpeed;
 }
 
-bool RaycastEntity::isSprintSpeedSet(){
+bool RaycastEntity::isSprintSpeedSet() const{
 	return sprintSpeedSet;
 }
 
@@ -383,15 +421,8 @@ void RaycastEntity::turn(double r, double delta, double analog){
 	rotate(r * delta * analog * -1);
 }
 
-void RaycastEntity::setReach(double value){
-	reach = value;
-}
 
-double RaycastEntity::getReach() const{
-	return reach;
-}
-
-RaycastObjectType RaycastEntity::type() override{
+RaycastObjectType RaycastEntity::type(){
 	return RAYCAST_ENTITY;
 }
 
@@ -414,13 +445,13 @@ RaycastPlayer::RaycastPlayer(const RaycastPlayer &player) : RaycastPlayer(player
 	setDirY(player.getDirY());
 	plane.x = player.getPlaneX();
 	plane.y = player.getPlaneY();
-	setActive(entity.getActive());
-	setRadius(entity.getRadius());
-	setMoveSpeed(entity.getMoveSpeed());
-	setTurnSpeed(entity.getTurnSpeed());
-	if (entity.isSprintSpeedSet())
-		setSprintSpeed(entity.getSprintSpeed());
-	setReach(entity.getReach());
+	setActive(player.getActive());
+	setRadius(player.getRadius());
+	setMoveSpeed(player.getMoveSpeed());
+	setTurnSpeed(player.getTurnSpeed());
+	if (player.isSprintSpeedSet())
+		setSprintSpeed(player.getSprintSpeed());
+	setReach(player.getReach());
 }
 
 RaycastPlayer::~RaycastPlayer(){
@@ -443,12 +474,12 @@ double RaycastPlayer::getPlaneY() const{
 	return plane.y;
 }
 
-void RaycastPlayer::rotate(double r) override{
+void RaycastPlayer::rotate(double r){
 	RaycastObject::rotate(r);
 	plane.rotate(r);
 }
 
-RaycastObjectType RaycastPlayer::type() override{
+RaycastObjectType RaycastPlayer::type(){
 	return RAYCAST_PLAYER;
 }
 

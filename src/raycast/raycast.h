@@ -11,7 +11,6 @@
 #include "bitmap.h"
 #include "etc.h"
 #include <vector>
-#include <variant>
 
 double floatMod(double a, double b);
 
@@ -97,33 +96,30 @@ class RaycastObject{
 		Vec2D dir;
 		bool active;
 		double radius;
-};
-
-struct RaycastObjectHit{
-	RaycastObject* obj;
-	virtual ~RaycastObjectHit() {}
-}
-
-struct RaycastWallHit{
-	int mapX;
-	int mapY;
-	int side;
-	RaycastWallHit(int x, int y,int side, int type) : mapX(x),mapY(y),side(side) {}
-	RaycastWallHit() : RaycastWallHit(0,0,0) {}
+		
 };
 /**
 	Struct for representing a wall or object that was hit by a raycast.
 */
 struct RaycastHit{
+	double startX;
+	double startY;
 	double dirX;
 	double dirY;
 	double distance;
-	RaycastHit(double dirX, double dirY, double distance) : dirX(dirX),dirY(dirY),distance(distance) {}
-	RaycastHit() : RaycastHit(1.0,0.0,0.0) {}
+	int mapX;
+	int mapY;
+	int side;
+	RaycastObject* obj;
+	RaycastHit(double x, double y, double dirX, double dirY, double distance) : startX(x),startY(y),dirX(dirX),dirY(dirY),distance(distance) {}
+	RaycastHit() : RaycastHit(0.0,0.0,1.0,0.0,0.0) {}
 	virtual ~RaycastHit() {}
-	std::variant<RaycastObjectHit,RaycastWallHit> target;
-	double dirRad();
-	double dirAngle();
+	double getDirRad() const;
+	double getDirAngle() const;
+	void setWallHit(int x, int y, int side);
+	void setObjectHit(RaycastObject* obj);
+	bool isWallHit() const;
+	bool isObjectHit() const;
 };
 
 /**
