@@ -253,11 +253,7 @@ RaycastLevelData::RaycastLevelData(int width, int height, int floorColor, int ce
 	h = height;
 	fColor = floorColor;
 	cColor = ceilingColor;
-	for (int y = 0; y < h; y++){
-		std::vector<int> mapRow;
-		mapRow.insert(mapRow.end(), w, 0);
-		map.push_back(mapRow);
-	}
+	map.resize(w*h, 0);
 }
 
 int RaycastLevelData::width() const{
@@ -266,6 +262,10 @@ int RaycastLevelData::width() const{
 
 int RaycastLevelData::height() const{
 	return h;
+}
+
+int RaycastLevelData::size() const{
+	return w * h;
 }
 
 int RaycastLevelData::getFloorColor() const{
@@ -296,15 +296,19 @@ bool RaycastLevelData::contains(int x, int y) const{
 	return x >= 0 && x < w && y >= 0 && y < h;
 }
 
+int RaycastLevelData::getIndex(int x, int y) const{
+	return y*h+x;
+}
+
 int RaycastLevelData::get(int x, int y) const{
 	if (!contains(x,y))
 		return 1;
-	return map.at(y).at(x);
+	return map.at(getIndex(x,y));
 }
 
 void RaycastLevelData::set(int x, int y, int value){
 	if (contains(x,y))
-		map.at(y).at(x) = value;
+		map.at(getIndex(x,y)) = value;
 }
 
 

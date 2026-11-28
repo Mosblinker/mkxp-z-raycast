@@ -135,6 +135,7 @@ class RaycastLevelData{
 		
 		int width() const;
 		int height() const;
+		int size() const;
 		
 		// Floor and ceiling colors
 		DECL_ATTR(FloorColor, int);
@@ -152,7 +153,7 @@ class RaycastLevelData{
 		int h;
 		int fColor;
 		int cColor;
-		std::vector<std::vector<int>> map;
+		std::vector<int> map;
 };
 
 
