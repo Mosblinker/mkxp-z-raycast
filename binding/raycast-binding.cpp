@@ -139,6 +139,17 @@ DEF_PROP(RaycastObject, double, DirAngle, float, rb_float_new);
 DEF_PROP(RaycastObject, double, Radius, float, rb_float_new);
 DEF_PROP(RaycastObject, bool, Active, bool, rb_bool_new);
 
+RB_METHOD(raycastObjectGetDir){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	VALUE out = rb_ary_new_capa(2);
+	
+	rb_ary_push(out,rb_float_new(o->getDirX()));
+	rb_ary_push(out,rb_float_new(o->getDirY()));
+	
+	return out;
+}
+
 RB_METHOD(raycastObjectGetMapX){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
@@ -295,6 +306,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"dir_x=",RaycastObjectSetDirX);
 	_rb_define_method(rayObjKlass,"dir_y",RaycastObjectGetDirY);
 	_rb_define_method(rayObjKlass,"dir_y=",RaycastObjectSetDirY);
+	_rb_define_method(rayObjKlass,"dir",raycastObjectGetDir);
 	_rb_define_method(rayObjKlass,"dir_rad",RaycastObjectGetDirRad);
 	_rb_define_method(rayObjKlass,"dir_rad=",RaycastObjectSetDirRad);
 	_rb_define_method(rayObjKlass,"dir_angle",RaycastObjectGetDirAngle);
