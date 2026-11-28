@@ -370,6 +370,30 @@ RB_METHOD(raycastPlayerGetPlane){
 	return out;
 }
 
+VALUE wrapRaycastObject(RaycastObject* obj){
+	if (!obj)
+		return Qnil;
+	if (!NIL_P(obj->rubySelf))
+		return obj->rubySelf;
+	else{
+		rb_data_type_t type = RaycastObjectType;
+		switch(obj->type()){
+			case(0):
+				type = RaycastObjectType;
+				break;
+			case(1):
+				type = RaycastEntityType;
+				break;
+			case(2):
+				type = RaycastPlayerType;
+				break;
+		}
+		VALUE objRuby = wrapObject(obj, type);
+		obj->rubySelf = objRuby;
+		return objRuby;
+	}
+}
+
 // Add RaycastHit class
 static void raycastHitMark(void *ptr){
 	RaycastHit *hit = static_cast<RaycastHit*>(ptr);
@@ -491,27 +515,8 @@ RB_METHOD(raycastHitIsObjectHit){
 RB_METHOD(raycastHitGetObject){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
-	if (o->isObjectHit()){
-		if (!NIL_P(o->obj->rubySelf))
-			return o->obj->rubySelf;
-		else{
-			rb_data_type_t type = RaycastObjectType;
-			switch(o->obj->type()){
-				case(0):
-					type = RaycastObjectType;
-					break;
-				case(1):
-					type = RaycastEntityType;
-					break;
-				case(2):
-					type = RaycastPlayerType;
-					break;
-			}
-			VALUE objRuby = wrapObject(o->obj, type);
-			o->obj->rubySelf = objRuby;
-			return objRuby;
-		}
-	}
+	if (o->isObjectHit())
+		return wrapRaycastObject(o->obj);
 	return Qnil;
 }
 
