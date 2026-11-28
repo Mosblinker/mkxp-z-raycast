@@ -78,6 +78,25 @@ RB_METHOD_GUARD(vectorRotate){
 }
 RB_METHOD_GUARD_END
 
+// Define the structure for RaycastObject child classes
+
+// Add RaycastEntity
+static void raycastEntityFree(void *ptr){
+	delete static_cast<RaycastEntity*>(ptr);
+}
+
+const rb_data_type_t RaycastEntityType = {
+	"RaycastEntity",
+	{
+		nullptr,
+		raycastEntityFree,
+		nullptr
+	},
+	&RaycastObjectType,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
+
 // Add RaycastObject methods
 static VALUE raycastObjectAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &RaycastObjectType, nullptr);
@@ -160,6 +179,96 @@ RB_METHOD_GUARD(raycastObjectRotate){
 }
 RB_METHOD_GUARD_END
 
+// Add RaycastEntity methods
+static VALUE raycastEntityAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastEntityType, nullptr);
+}
+
+RB_METHOD_GUARD(raycastEntityInitialize){
+	RaycastEntity *e = 0;
+	
+	if (argc == 0){
+		e = new RaycastEntity();
+	} else if (argc == 1){
+		VALUE rayObj;
+		RaycastEntity *obj;
+		
+		rb_get_args(argc, argv, "o", &rayObj RB_ARG_END);
+		
+		obj = getPrivateDataCheck<RaycastEntity>(rayObj, RaycastEntityType);
+		e = new RaycastEntity(obj->getX(),obj->getY(),obj->getDirRad(),obj->getRadius(),obj->getMoveSpeed(),obj->getTurnSpeed(),obj->getReach());
+		if (obj->isSprintSpeedSet())
+			e->setSprintSpeed(obj->getSprintSpeed());
+		e->setActive(obj->getActive());
+	} else if (argc == 8){
+		double x, y, dir, r, move, turn, reach, sprint;
+		rb_get_args(argc, argv, "ffffff", &x, &y, &dir, &r, &move, &turn, &reach, &sprint RB_ARG_END);
+		
+		e = new RaycastEntity(x,y,dir,r,move,turn,reach,sprint);
+	} else {
+		double x, y;
+		double dir = 0.0;
+		double r = 0.0;
+		double move = 0.0;
+		double turn = 0.0;
+		double reach = 0.0;
+		rb_get_args(argc, argv, "ff|fff", &x, &y, &dir, &r, &move, &turn, &reach RB_ARG_END);
+		
+		e = new RaycastObject(x,y,dir,r,move,turn,reach);
+	}
+	
+	RTYPEDDATA_DATA(self) = e;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+DEF_PROP(RaycastEntity, double, MoveSpeed, float, rb_float_new);
+DEF_PROP(RaycastEntity, double, TurnSpeed, float, rb_float_new);
+DEF_PROP(RaycastEntity, double, Reach, float, rb_float_new);
+
+RB_METHOD(raycastEntityIsSprintSpeedSet){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	return rb_bool_new(o->isSprintSpeedSet());
+}
+
+RB_METHOD(RaycastEntityGetSprintSpeed){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	return rb_bool_new(o->getSprintSpeed());
+}
+
+RB_METHOD_GUARD(RaycastEntitySetSprintSpeed){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE speed;
+	
+	rb_get_args(argc, argv, "o", &speed RB_ARG_END);
+	
+	if (NIL_P(speed))
+		o->clearSprintSpeed();
+	else
+		o->setSprintSpeed(NUM2DBL(speed));
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityTurn){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	double r, delta;
+	double analog = 1.0;
+	
+	rb_get_args(argc, argv, "ff|f", &r, &delta, &analog RB_ARG_END);
+	
+	o->turn(r,delta,analog);
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
 
 
 
@@ -169,35 +278,56 @@ void raycastBindingInit(){
 	rb_define_global_function("get_missing_texture", RUBY_METHOD_FUNC(raycastGetMissingTexture), -1);
 	rb_define_global_function("rotate_vector", RUBY_METHOD_FUNC(vectorRotate), -1);
 	
-	VALUE raycastObjKlass = rb_define_class("RaycastObject", rb_cObject);
+	// Register the RaycastObject class and methods
+	VALUE rayObjKlass = rb_define_class("RaycastObject", rb_cObject);
 #if RAPI_FULL > 187
-    rb_define_alloc_func(raycastObjKlass, classAllocate<&RaycastObjectType>);
+    rb_define_alloc_func(rayObjKlass, classAllocate<&RaycastObjectType>);
 #else
-    rb_define_alloc_func(raycastObjKlass, raycastObjectAllocate);
+    rb_define_alloc_func(rayObjKlass, raycastObjectAllocate);
 #endif
+
+	_rb_define_method(rayObjKlass,"initialize",raycastObjectInitialize);
+	_rb_define_method(rayObjKlass,"x",RaycastObjectGetX);
+	_rb_define_method(rayObjKlass,"x=",RaycastObjectSetX);
+	_rb_define_method(rayObjKlass,"y",RaycastObjectGetY);
+	_rb_define_method(rayObjKlass,"y=",RaycastObjectSetY);
+	_rb_define_method(rayObjKlass,"dir_x",RaycastObjectGetDirX);
+	_rb_define_method(rayObjKlass,"dir_x=",RaycastObjectSetDirX);
+	_rb_define_method(rayObjKlass,"dir_y",RaycastObjectGetDirY);
+	_rb_define_method(rayObjKlass,"dir_y=",RaycastObjectSetDirY);
+	_rb_define_method(rayObjKlass,"dir_rad",RaycastObjectGetDirRad);
+	_rb_define_method(rayObjKlass,"dir_rad=",RaycastObjectSetDirRad);
+	_rb_define_method(rayObjKlass,"dir_angle",RaycastObjectGetDirAngle);
+	_rb_define_method(rayObjKlass,"dir_angle=",RaycastObjectSetDirAngle);
+	_rb_define_method(rayObjKlass,"radius",RaycastObjectGetRadius);
+	_rb_define_method(rayObjKlass,"radius=",RaycastObjectSetRadius);
+	_rb_define_method(rayObjKlass,"active?",RaycastObjectGetActive);
+	_rb_define_method(rayObjKlass,"active?=",RaycastObjectSetActive);
+	_rb_define_method(rayObjKlass,"map_x",raycastObjectGetMapX);
+	_rb_define_method(rayObjKlass,"map_y",raycastObjectGetMapY);
+	_rb_define_method(rayObjKlass,"set_position",raycastObjectSetPosition);
+	_rb_define_method(rayObjKlass,"rotate",raycastObjectRotate);
 	
-	// Register the RaycastObject methods
-	_rb_define_method(raycastObjKlass,"initialize",raycastObjectInitialize);
-	_rb_define_method(raycastObjKlass,"x",RaycastObjectGetX);
-	_rb_define_method(raycastObjKlass,"x=",RaycastObjectSetX);
-	_rb_define_method(raycastObjKlass,"y",RaycastObjectGetY);
-	_rb_define_method(raycastObjKlass,"y=",RaycastObjectSetY);
-	_rb_define_method(raycastObjKlass,"dir_x",RaycastObjectGetDirX);
-	_rb_define_method(raycastObjKlass,"dir_x=",RaycastObjectSetDirX);
-	_rb_define_method(raycastObjKlass,"dir_y",RaycastObjectGetDirY);
-	_rb_define_method(raycastObjKlass,"dir_y=",RaycastObjectSetDirY);
-	_rb_define_method(raycastObjKlass,"dir_rad",RaycastObjectGetDirRad);
-	_rb_define_method(raycastObjKlass,"dir_rad=",RaycastObjectSetDirRad);
-	_rb_define_method(raycastObjKlass,"dir_angle",RaycastObjectGetDirAngle);
-	_rb_define_method(raycastObjKlass,"dir_angle=",RaycastObjectSetDirAngle);
-	_rb_define_method(raycastObjKlass,"radius",RaycastObjectGetRadius);
-	_rb_define_method(raycastObjKlass,"radius=",RaycastObjectSetRadius);
-	_rb_define_method(raycastObjKlass,"active?",RaycastObjectGetActive);
-	_rb_define_method(raycastObjKlass,"active?=",RaycastObjectSetActive);
-	_rb_define_method(raycastObjKlass,"map_x",raycastObjectGetMapX);
-	_rb_define_method(raycastObjKlass,"map_y",raycastObjectGetMapY);
-	_rb_define_method(raycastObjKlass,"set_position",raycastObjectSetPosition);
-	_rb_define_method(raycastObjKlass,"rotate",raycastObjectRotate);
+	// Register the RaycastEntity class and methods
+	VALUE rayEntKlass = rb_define_class("RaycastEntity", rayObjKlass);
+#if RAPI_FULL > 187
+    rb_define_alloc_func(rayEntKlass, classAllocate<&RaycastEntityType>);
+#else
+    rb_define_alloc_func(rayEntKlass, raycastEntityAllocate);
+#endif
+
+	_rb_define_method(rayEntKlass,"initialize",raycastEntityInitialize);
+	_rb_define_method(rayEntKlass,"move_speed",RaycastEntityGetMoveSpeed);
+	_rb_define_method(rayEntKlass,"move_speed=",RaycastEntitySetMoveSpeed);
+	_rb_define_method(rayEntKlass,"turn_speed",RaycastEntityGetTurnSpeed);
+	_rb_define_method(rayEntKlass,"turn_speed=",RaycastEntitySetTurnSpeed);
+	_rb_define_method(rayEntKlass,"reach",RaycastEntityGetReach);
+	_rb_define_method(rayEntKlass,"reach=",RaycastEntitySetReach);
+	_rb_define_method(rayEntKlass,"sprint_speed",RaycastEntityGetSprintSpeed);
+	_rb_define_method(rayEntKlass,"sprint_speed=",RaycastEntitySetSprintSpeed);
+	_rb_define_method(rayEntKlass,"has_sprint_speed?",RaycastEntityIsSprintSpeedSet);
+	_rb_define_method(rayEntKlass,"turn",raycastEntityTurn);
+	
 	
 	
 }
