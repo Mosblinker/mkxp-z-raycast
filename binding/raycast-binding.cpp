@@ -39,7 +39,7 @@ RB_METHOD_GUARD(raycastGetMissingTexture){
 	rb_get_args(argc, argv, "ii", &width, &height RB_ARG_END);
 	
 	Bitmap *bmp = 0;
-	GFX_GUARD_EXC(bmp = getMissingTexture(width,height));
+	GFX_GUARD_EXC(bmp = getMissingTexture(width,height););
 	
 	return wrapObject(bmp, BitmapType);
 }
@@ -242,7 +242,7 @@ RB_METHOD_GUARD(raycastEntityInitialize){
 		double reach = 0.0;
 		rb_get_args(argc, argv, "ff|fff", &x, &y, &dir, &r, &move, &turn, &reach RB_ARG_END);
 		
-		e = new RaycastObject(x,y,dir,r,move,turn,reach);
+		e = new RaycastEntity(x,y,dir,r,move,turn,reach);
 	}
 	
 	RTYPEDDATA_DATA(self) = e;
@@ -377,11 +377,7 @@ void raycastBindingInit(){
 	
 	// Register the RaycastObject class and methods
 	VALUE rayObjKlass = rb_define_class("RaycastObject", rb_cObject);
-#if RAPI_FULL > 187
-    rb_define_alloc_func(rayObjKlass, classAllocate<&RaycastObjectType>);
-#else
-    rb_define_alloc_func(rayObjKlass, raycastObjectAllocate);
-#endif
+	rb_define_alloc_func(rayObjKlass, raycastObjectAllocate);
 
 	_rb_define_method(rayObjKlass,"initialize",raycastObjectInitialize);
 	_rb_define_method(rayObjKlass,"x",RaycastObjectGetX);
@@ -408,11 +404,7 @@ void raycastBindingInit(){
 	
 	// Register the RaycastEntity class and methods
 	VALUE rayEntKlass = rb_define_class("RaycastEntity", rayObjKlass);
-#if RAPI_FULL > 187
-    rb_define_alloc_func(rayEntKlass, classAllocate<&RaycastEntityType>);
-#else
-    rb_define_alloc_func(rayEntKlass, raycastEntityAllocate);
-#endif
+	rb_define_alloc_func(rayEntKlass, raycastEntityAllocate);
 
 	_rb_define_method(rayEntKlass,"initialize",raycastEntityInitialize);
 	_rb_define_method(rayEntKlass,"move_speed",RaycastEntityGetMoveSpeed);
@@ -423,16 +415,12 @@ void raycastBindingInit(){
 	_rb_define_method(rayEntKlass,"reach=",RaycastEntitySetReach);
 	_rb_define_method(rayEntKlass,"sprint_speed",RaycastEntityGetSprintSpeed);
 	_rb_define_method(rayEntKlass,"sprint_speed=",RaycastEntitySetSprintSpeed);
-	_rb_define_method(rayEntKlass,"has_sprint_speed?",RaycastEntityIsSprintSpeedSet);
+	_rb_define_method(rayEntKlass,"has_sprint_speed?",raycastEntityIsSprintSpeedSet);
 	_rb_define_method(rayEntKlass,"turn",raycastEntityTurn);
 	
 		// Register the RaycastPlayer class and methods
 	VALUE rayPlrKlass = rb_define_class("RaycastPlayer", rayEntKlass);
-#if RAPI_FULL > 187
-    rb_define_alloc_func(rayPlrKlass, classAllocate<&RaycastPlayerType>);
-#else
-    rb_define_alloc_func(rayPlrKlass, raycastPlayerAllocate);
-#endif
+	rb_define_alloc_func(rayPlrKlass, raycastPlayerAllocate);
 
 	_rb_define_method(rayPlrKlass,"initialize",raycastPlayerInitialize);
 	_rb_define_method(rayPlrKlass,"plane_x",RaycastPlayerGetPlaneX);
