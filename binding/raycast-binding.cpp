@@ -25,17 +25,19 @@ RB_METHOD(radsToAngle){
 	return rb_float_new(radiansToAngle(value));
 }
 
-RB_METHOD(raycastGetMissingTexture){
+RB_METHOD_GUARD(raycastGetMissingTexture){
 	RB_UNUSED_PARAM;
 	
 	int width, height;
 	
 	rb_get_args(argc, argv, "ii", &width, &height RB_ARG_END);
 	
-	Bitmap *bmp = getMissingTexture(width,height);
+	Bitmap *bmp = 0;
+	GFX_GUARD_EXC(bmp = getMissingTexture(width,height));
 	
 	return wrapObject(bmp, BitmapType);
 }
+RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(vectorRotate){
 	RB_UNUSED_PARAM;
