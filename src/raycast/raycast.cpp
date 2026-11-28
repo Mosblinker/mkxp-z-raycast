@@ -307,3 +307,96 @@ void RaycastLevelData::set(int x, int y, int value){
 		map.at(y).at(x) = value;
 }
 
+
+RaycastEntity::RaycastEntity(double x,double y){
+	this -> x = x;
+	this -> y = y;
+	dir = Vector2D(1.0,0.0);
+	moveSpeed = 0.0;
+	turnSpeed = 0.0;
+	sprintSpeedSet = false;
+	sprintSpeed = 0.0;
+	active = true;
+	reach = 0.0;
+}
+
+RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,double moveSpeed,double turnSpeed,double reach) : RaycastObject(x,y,dir,radius){
+	this -> moveSpeed = moveSpeed;
+	this -> turnSpeed = turnSpeed;
+	sprintSpeedSet = false;
+	sprintSpeed = 0.0;
+	this -> reach = reach;
+}
+
+RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,double moveSpeed, double turnSpeed,double reach,double sprintSpeed) : RaycastEntity(x,y,dir,radius,moveSpeed,turnSpeed,reach){
+	sprintSpeedSet = true;
+	this -> sprintSpeed = sprintSpeed;
+}
+
+RaycastEntity::RaycastEntity() : RaycastEntity(0.0,0.0) {}
+
+RaycastEntity::~RaycastEntity(){
+	
+}
+
+void RaycastEntity::setMoveSpeed(double speed){
+	moveSpeed = speed;
+}
+
+double RaycastEntity::getMoveSpeed() const{
+	return moveSpeed;
+}
+
+void RaycastEntity::setTurnSpeed(double speed){
+	turnSpeed = speed;
+}
+
+double RaycastEntity::getTurnSpeed() const{
+	return turnSpeed;
+}
+
+void RaycastEntity::setSprintSpeed(double speed){
+	sprintSpeed = speed;
+	sprintSpeedSet = true;
+}
+
+double RaycastEntity::getSprintSpeed() const{
+	if (!sprintSpeedSet)
+		return moveSpeed * 1.5;
+	return sprintSpeed;
+}
+
+bool RaycastEntity::isSprintSpeedSet(){
+	return sprintSpeedSet;
+}
+
+void RaycastEntity::clearSprintSpeed(){
+	sprintSpeed = 0.0;
+	sprintSpeedSet = false;
+}
+
+void RaycastEntity::turn(double r, double delta, double analog){
+	rotate(r * delta * analog * -1);
+}
+
+void RaycastEntity::setReach(double value){
+	reach = value;
+}
+
+double RaycastEntity::getReach() const{
+	return reach;
+}
+
+RaycastObjectType RaycastEntity::type() override{
+	return RAYCAST_ENTITY;
+}
+
+RaycastPlayer::RaycastPlayer(double x, double y) : RaycastEntity(x,y,0.0,0.0,5.0,3.0,1.0){
+	plane = Vector2D(0, 0.66);
+}
+
+RaycastPlayer::RaycastPlayer(double x, double y, double fov, bool angle) : RaycastPlayer(x,y){
+	if (angle)
+		fov = angleToRadians(fov);
+	plane.y = tan(fov / 2.0);
+}

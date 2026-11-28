@@ -60,7 +60,8 @@ struct Vector2D{
 Vec2 rotateVector(const Vec2 &vector, double r);
 
 enum RaycastObjectType{
-	RAYCAST_OBJECT
+	RAYCAST_OBJECT,
+	RAYCAST_ENTITY,
 };
 /**
 	Base class for all objects and entities in a raycasted world.
@@ -153,6 +154,33 @@ class RaycastLevelData{
 		std::vector<std::vector<int>> map;
 };
 
+
+class RaycastEntity : public RaycastObject{
+	public:
+		RaycastEntity();
+		RaycastEntity(double x,double y,double dir = 0.0,double radius = 0.0,double moveSpeed = 0.0, double turnSpeed = 0.0, double reach = 0.0);
+		RaycastEntity(double x,double y,double dir,double radius,double moveSpeed, double turnSpeed, double reach, double sprintSpeed);
+		RaycastEntity(const RaycastEntity &entity);
+		~RaycastEntity()
+		
+		DECL_ATTR(MoveSpeed, double);
+		DECL_ATTR(TurnSpeed, double);
+		DECL_ATTR(SprintSpeed, double);
+		DECL_ATTR(Reach, double);
+		
+		bool isSprintSpeedSet() const;
+		void clearSprintSpeed();
+		
+		void turn(double r, double delta, double analog = 1.0);
+		
+		RaycastObjectType type() override;
+	private:
+		double moveSpeed;
+		double turnSpeed;
+		bool sprintSpeedSet;
+		double sprintSpeed;
+		double reach;
+};
 
 
 #endif
