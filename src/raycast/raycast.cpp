@@ -66,61 +66,61 @@ Color changeBrightness(const Color &color, double brightness, bool hasAlpha){
 	return Color(color.red*brightness,color.green*brightness,color.blue*brightness,a);
 }
 
-Vector2D::Vector2D() : x(0.0), y(0.0) {}
+Vec2D::Vec2D() : x(0.0), y(0.0) {}
 
-Vector2D::Vector2D(double x, double y) : x(x), y(y) {}
+Vec2D::Vec2D(double x, double y) : x(x), y(y) {}
 
-Vector2D::Vector2D(const Vector2D &value) : x(value.x), y(value.y) {}
+Vec2D::Vec2D(const Vec2D &value) : x(value.x), y(value.y) {}
 
-bool Vector2D::operator==(const Vector2D &value) const{
+bool Vec2D::operator==(const Vec2D &value) const{
 	return x == value.x && y == value.y;
 }
 
-bool Vector2D::operator!=(const Vector2D &value) const{
+bool Vec2D::operator!=(const Vec2D &value) const{
 	return !(*this == value);
 }
 
-Vector2D &Vector2D::operator+=(const Vector2D &value){
+Vec2D &Vec2D::operator+=(const Vec2D &value){
 	x += value.x;
 	y += value.y;
 	return *this;
 }
 
-Vector2D &Vector2D::operator-=(const Vector2D &value){
+Vec2D &Vec2D::operator-=(const Vec2D &value){
 	x -= value.x;
 	y -= value.y;
 	return *this;
 }
 
-Vector2D &Vector2D::operator*=(const Vector2D &value){
+Vec2D &Vec2D::operator*=(const Vec2D &value){
 	x *= value.x;
 	y *= value.y;
 	return *this;
 }
 
-Vector2D &Vector2D::operator/=(const Vector2D &value){
+Vec2D &Vec2D::operator/=(const Vec2D &value){
 	x /= value.x;
 	y /= value.y;
 	return *this;
 }
 
-Vector2D Vector2D::operator+(const Vector2D &value) const{
-	return Vector2D(x+value.x, y+value.y);
+Vec2D Vec2D::operator+(const Vec2D &value) const{
+	return Vec2D(x+value.x, y+value.y);
 }
 	
-Vector2D Vector2D::operator-(const Vector2D &value) const{
-	return Vector2D(x-value.x, y-value.y);
+Vec2D Vec2D::operator-(const Vec2D &value) const{
+	return Vec2D(x-value.x, y-value.y);
 }
 
-Vector2D Vector2D::operator*(const Vector2D &value) const{
-	return Vector2D(x*value.x, y*value.y);
+Vec2D Vec2D::operator*(const Vec2D &value) const{
+	return Vec2D(x*value.x, y*value.y);
 }
 
-Vector2D Vector2D::operator/(const Vector2D &value) const{
-	return Vector2D(x/value.x, y/value.y);
+Vec2D Vec2D::operator/(const Vec2D &value) const{
+	return Vec2D(x/value.x, y/value.y);
 }
 
-void Vector2D::rotate(double r){
+void Vec2D::rotate(double r){
 	double s = sin(r);
 	double c = cos(r);
 	x = x*c+y*s;
@@ -136,7 +136,7 @@ Vec2 rotateVector(const Vec2 &vector, double r){
 RaycastObject::RaycastObject(double x,double y,double dir,double radius){
 	this -> x = x;
 	this -> y = y;
-	this -> dir = Vector2D(1.0,0.0);
+	this -> dir = Vec2D(1.0,0.0);
 	if (dir != 0.0 && floatMod(dir, M_2_PI) != 0.0)
 		this->dir.rotate(dir);
 	active = true;
@@ -311,7 +311,7 @@ void RaycastLevelData::set(int x, int y, int value){
 RaycastEntity::RaycastEntity(double x,double y){
 	this -> x = x;
 	this -> y = y;
-	dir = Vector2D(1.0,0.0);
+	dir = Vec2D(1.0,0.0);
 	moveSpeed = 0.0;
 	turnSpeed = 0.0;
 	sprintSpeedSet = false;
@@ -392,7 +392,7 @@ RaycastObjectType RaycastEntity::type() override{
 }
 
 RaycastPlayer::RaycastPlayer(double x, double y) : RaycastEntity(x,y,0.0,0.0,5.0,3.0,1.0){
-	plane = Vector2D(0, 0.66);
+	plane = Vec2D(0, 0.66);
 }
 
 RaycastPlayer::RaycastPlayer(double x, double y, double fov, bool angle) : RaycastPlayer(x,y){

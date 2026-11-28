@@ -23,36 +23,36 @@ Bitmap* getMissingTexture(int width, int height);
 
 Color changeBrightness(const Color &color, double brightness, bool hasAlpha = false);
 
-struct Vector2D{
+struct Vec2D{
 	
 	double x;
 	double y;
 	
-	Vector2D();
+	Vec2D();
 	
-	Vector2D(double x, double y);
+	Vec2D(double x, double y);
 	
-	Vector2D(const Vector2D &value);
+	Vec2D(const Vec2D &value);
 	
-	bool operator==(const Vector2D &value) const;
+	bool operator==(const Vec2D &value) const;
 	
-	bool operator!=(const Vector2D &value) const;
+	bool operator!=(const Vec2D &value) const;
 	
-	Vector2D &operator+=(const Vector2D &value);
+	Vec2D &operator+=(const Vec2D &value);
 	
-	Vector2D &operator-=(const Vector2D &value);
+	Vec2D &operator-=(const Vec2D &value);
 	
-	Vector2D &operator*=(const Vector2D &value);
+	Vec2D &operator*=(const Vec2D &value);
 	
-	Vector2D &operator/=(const Vector2D &value);
+	Vec2D &operator/=(const Vec2D &value);
 	
-	Vector2D operator+(const Vector2D &value) const;
+	Vec2D operator+(const Vec2D &value) const;
 	
-	Vector2D operator-(const Vector2D &value) const;
+	Vec2D operator-(const Vec2D &value) const;
 	
-	Vector2D operator*(const Vector2D &value) const;
+	Vec2D operator*(const Vec2D &value) const;
 	
-	Vector2D operator/(const Vector2D &value) const;
+	Vec2D operator/(const Vec2D &value) const;
 	
 	void rotate(double r);
 };
@@ -94,7 +94,7 @@ class RaycastObject{
 	private:
 		double x;
 		double y;
-		Vector2D dir;
+		Vec2D dir;
 		bool active;
 		double radius;
 };
@@ -199,7 +199,7 @@ class RaycastPlayer : public RaycastEntity{
 		
 		RaycastObjectType type() override;
 	private:
-		Vector2D plane;
+		Vec2D plane;
 };
 
 
