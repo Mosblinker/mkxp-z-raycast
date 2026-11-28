@@ -152,6 +152,9 @@ class RaycastLevelData{
 		std::vector<int> map;
 };
 
+RaycastHit* raycast(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
+RaycastHit* raycast(const RaycastLevelData &level, double x, double y, const Vec2D &dir, double limit = -1, int ctrlFlags = 0);
+RaycastHit* raycast(const RaycastLevelData &level, double x, double y, double dir, double limit = -1, int ctrlFlags = 0);
 
 class RaycastEntity : public RaycastObject{
 	public:
@@ -159,7 +162,7 @@ class RaycastEntity : public RaycastObject{
 		RaycastEntity(double x,double y,double dir = 0.0,double radius = 0.0,double moveSpeed = 0.0, double turnSpeed = 0.0, double reach = 0.0);
 		RaycastEntity(double x,double y,double dir,double radius,double moveSpeed, double turnSpeed, double reach, double sprintSpeed);
 		RaycastEntity(const RaycastEntity &entity);
-		~RaycastEntity()
+		~RaycastEntity();
 		
 		DECL_ATTR(MoveSpeed, double);
 		DECL_ATTR(TurnSpeed, double);

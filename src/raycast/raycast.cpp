@@ -333,16 +333,92 @@ void RaycastLevelData::set(int x, int y, int value){
 }
 
 
-RaycastEntity::RaycastEntity(double x,double y){
-	this -> x = x;
-	this -> y = y;
-	dir = Vec2D(1.0,0.0);
-	moveSpeed = 0.0;
-	turnSpeed = 0.0;
-	sprintSpeedSet = false;
-	sprintSpeed = 0.0;
-	active = true;
-	reach = 0.0;
+RaycastHit* raycast(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
+	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
+	// TODO: Also maybe code to handle walkthrough walls
+	// TODO: Also add code for varying wall thicknesses.
+	
+	// Get which box the raycast starts in
+	int mapX = (int)x;
+	int mapY = (int)y;
+	
+	// The length of the ray from the current position to the next x or y-side of the box
+	double sideDistX, sideDistY;
+	
+	// The length of the ray from one x or y-side to the next x or y-side of the box
+	double deltaDistX = 1.0 / dirX;
+	if (!std::isinf(deltaDistX))
+		deltaDistX = std::abs(deltaDistX);
+	double deltaDistY = 1.0 / dirY;
+	if (!std::isinf(deltaDistY))
+		deltaDistY = std::abs(deltaDistY);
+	double distance;
+	
+	// What direction to step in the x or y-direction (either +1 or -1)
+	int stepX, stepY;
+	
+	// Was there a wall hit?
+	int hit = 0;
+	// Was it a North/South wall or an East/West wal that was hit?
+	int side;
+	
+	// Calculate the step and intitial sideDist
+	if (dirX < 0){
+		stepX = -1;
+		sideDistX = (x - mapX) * deltaDistX;
+	} else {
+		stepX = 1;
+		sideDistX = (mapX + 1.0 - x) * deltaDistX;
+	}
+	if (dirY < 0){
+		stepY = -1;
+		sideDistY = (y - mapY) * deltaDistY;
+	} else {
+		stepY = 1;
+		sideDistY = (mapY + 1.0 - y) * deltaDistY;
+	}
+	
+	// Preform the Digital Difference Analysis algorithm
+	while (hit == 0){
+		// Jump to the next map square, either in the x or y direction
+		if (sideDistX < sideDistY){
+			sideDistX += deltaDistX;
+			mapX += stepX;
+			side = 1;
+		} else {
+			sideDistY += deltaDistY;
+			mapY += stepY;
+            side = 0;
+		}
+		// Check if the ray has hit a wall
+		if (level.get(mapX,mapY) > 0)
+			hit = 1;
+		// If the ray has hit the limit in distance before we 
+		if (limit > 0 && !std::isinf(limit) && ((side == 1 && sideDistX - deltaDistX > limit) || (side == 0 && sideDistY - deltaDistY > limit)))
+			break;
+	}
+	
+	// Calculate the distance
+    if (side == 1)
+        distance = sideDistX - deltaDistX;
+    else
+        distance = sideDistY - deltaDistY;
+
+    if (hit == 1 && (limit <= 0 || std::isinf(limit) || distance <= limit)){
+    	RaycastHit* target = new RaycastHit(x,y,dirX,dirY,distance);
+    	target->setWallHit(mapX,mapY,side);
+    	return target;
+	} else
+        return nullptr;
+        
+}
+
+RaycastHit* raycast(const RaycastLevelData &level, double x, double y, const Vec2D &dir, double limit, int ctrlFlags){
+	return raycast(level,x,y,dir.x,dir.y,limit,ctrlFlags);
+}
+
+RaycastHit* raycast(const RaycastLevelData &level, double x, double y, double dir, double limit, int ctrlFlags){
+	return raycast(level, x, y, cos(dir), sin(dir), limit,ctrlFlags);
 }
 
 RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,double moveSpeed,double turnSpeed,double reach) : RaycastObject(x,y,dir,radius){
