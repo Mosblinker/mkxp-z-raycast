@@ -37,7 +37,7 @@ RB_METHOD(raycastGetMissingTexture){
 	return wrapObject(bmp, BitmapType);
 }
 
-RB_METHOD(vectorRotate){
+RB_METHOD_GUARD(vectorRotate){
 	RB_UNUSED_PARAM;
 	
 	VALUE arr;
@@ -50,7 +50,7 @@ RB_METHOD(vectorRotate){
 	long len = RARRAY_LEN(arr);
 	
 	if (len != 2){
-		rb_raise(rb_eArgError, "Array must have only two elements");
+		throw Exception(Exception::ArgumentError, "Vector array must have only two elements");
 	}
 	
 	double x = rb_ary_entry(arr, 0);
@@ -68,6 +68,7 @@ RB_METHOD(vectorRotate){
 	
 	return out;
 }
+RB_METHOD_GUARD_END
 
 
 
