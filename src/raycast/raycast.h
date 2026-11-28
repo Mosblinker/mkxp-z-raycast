@@ -134,16 +134,16 @@ class RaycastLevelData{
 		int width() const;
 		int height() const;
 		
-		// Map data
-		bool contains(int x, int y) const;
-		int get(int x, int y) const;
-		void set(int x, int y, int value);
+		// Floor and ceiling colors
 		DECL_ATTR(FloorColor, int);
 		void setFloorColor(unsigned char r, unsigned char g, unsigned char b);
 		DECL_ATTR(CeilingColor, int);
 		void setCeilingColor(unsigned char r, unsigned char g, unsigned char b);
 		
-		void reset();
+		// Map data
+		bool contains(int x, int y) const;
+		int get(int x, int y) const;
+		void set(int x, int y, int value);
 	
 	private:
 		int w;

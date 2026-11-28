@@ -306,6 +306,4 @@ void RaycastLevelData::setCeilingColor(unsigned char r, unsigned char g, unsigne
 	setCeilingColor((int(r) << 16) | (int(g) << 8) | int(b));
 }
 
-void RaycastLevelData::reset(){
-}
 
