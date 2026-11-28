@@ -62,6 +62,7 @@ Vec2 rotateVector(const Vec2 &vector, double r);
 enum RaycastObjectType{
 	RAYCAST_OBJECT,
 	RAYCAST_ENTITY,
+	RAYCAST_PLAYER
 };
 /**
 	Base class for all objects and entities in a raycasted world.
@@ -180,6 +181,25 @@ class RaycastEntity : public RaycastObject{
 		bool sprintSpeedSet;
 		double sprintSpeed;
 		double reach;
+};
+
+class RaycastPlayer : public RaycastEntity{
+	public:
+		RaycastPlayer();
+		RaycastPlayer(double fov,bool angle = false);
+		RaycastPlayer(double x,double y);
+		RaycastPlayer(double x,double y,double fov,bool angle = false);
+		RaycastPlayer(const RaycastPlayer &player);
+		~RaycastPlayer();
+		
+		DECL_ATTR(PlaneX, double);
+		DECL_ATTR(PlaneY, double);
+		
+		void rotate(double r) override;
+		
+		RaycastObjectType type() override;
+	private:
+		Vector2D plane;
 };
 
 

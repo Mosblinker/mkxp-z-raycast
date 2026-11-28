@@ -400,3 +400,51 @@ RaycastPlayer::RaycastPlayer(double x, double y, double fov, bool angle) : Rayca
 		fov = angleToRadians(fov);
 	plane.y = tan(fov / 2.0);
 }
+
+RaycastPlayer::RaycastPlayer() : RaycastPlayer(0.0,0.0){}
+
+RaycastPlayer::RaycastPlayer(double fov,bool angle) : RaycastPlayer(0.0,0.0,fov,angle){}
+
+RaycastPlayer::RaycastPlayer(const RaycastPlayer &player) : RaycastPlayer(player.getX(),player.getY()){
+	setDirX(player.getDirX());
+	setDirY(player.getDirY());
+	plane.x = player.getPlaneX();
+	plane.y = player.getPlaneY();
+	setActive(entity.getActive());
+	setRadius(entity.getRadius());
+	setMoveSpeed(entity.getMoveSpeed());
+	setTurnSpeed(entity.getTurnSpeed());
+	if (entity.isSprintSpeedSet())
+		setSprintSpeed(entity.getSprintSpeed());
+	setReach(entity.getReach());
+}
+
+RaycastPlayer::~RaycastPlayer(){
+	
+}
+
+void RaycastPlayer::setPlaneX(double x){
+	plane.x = x;
+}
+
+double RaycastPlayer::getPlaneX() const{
+	return plane.x;
+}
+
+void RaycastPlayer::setPlaneY(double y){
+	plane.y = y;
+}
+
+double RaycastPlayer::getPlaneY() const{
+	return plane.y;
+}
+
+void RaycastPlayer::rotate(double r) override{
+	RaycastObject::rotate(r);
+	plane.rotate(r);
+}
+
+RaycastObjectType RaycastPlayer::type() override{
+	return RAYCAST_PLAYER;
+}
+
