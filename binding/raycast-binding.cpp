@@ -266,7 +266,7 @@ RB_METHOD(raycastEntityIsSprintSpeedSet){
 RB_METHOD(RaycastEntityGetSprintSpeed){
 	RB_UNUSED_PARAM;
 	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
-	return rb_bool_new(o->getSprintSpeed());
+	return rb_float_new(o->getSprintSpeed());
 }
 
 RB_METHOD_GUARD(RaycastEntitySetSprintSpeed){
