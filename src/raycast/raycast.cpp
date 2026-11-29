@@ -5,6 +5,7 @@
 #include "etc.h"
 #include <vector>
 #include <ruby.h>
+#include "exception.h"
 
 #ifndef M_PI
 # define M_PI 3.14159265358979323846
@@ -376,6 +377,8 @@ int RaycastLevelData::get(int x, int y) const{
 void RaycastLevelData::set(int x, int y, int value){
 	if (contains(x,y))
 		map.at(getIndex(x,y)) = value;
+	else
+		throw Exception(Exception::ArgumentError, "(%ld, %ld) out of range for map", x, y);
 }
 
 
