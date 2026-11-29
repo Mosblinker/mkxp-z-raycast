@@ -645,6 +645,7 @@ RaycastHit* RaycastEntity::move(const RaycastLevelData &level, double dir, doubl
 	} else
 		return hit;
 }
+
 RaycastHit* RaycastEntity::move(const RaycastLevelData &level, double dir, double delta, double analog){
 	return move(level,dir,delta,analog,getMoveSpeed());
 }
