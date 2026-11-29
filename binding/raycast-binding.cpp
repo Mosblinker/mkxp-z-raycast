@@ -482,6 +482,12 @@ RB_METHOD(raycastHitDirAngle){
 	return rb_float_new(o->getDirAngle());
 }
 
+RB_METHOD(raycastHitDistance){
+	RB_UNUSED_PARAM;
+	RaycastHit *o = getPrivateData<RaycastHit>(self);
+	return rb_float_new(o->distance);
+}
+
 RB_METHOD(raycastHitMapX){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
@@ -1223,6 +1229,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayHitKlass,"wall?",raycastHitIsWallHit);
 	_rb_define_method(rayHitKlass,"object?",raycastHitIsObjectHit);
 	_rb_define_method(rayHitKlass,"object",raycastHitGetObject);
+	_rb_define_method(rayHitKlass,"distance",raycastHitDistance);
 	
 	// Register the RaycastLevelData class and methods
 	VALUE rayLevelKlass = rb_define_class("RaycastLevelData", rb_cObject);
