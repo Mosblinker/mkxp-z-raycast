@@ -124,8 +124,9 @@ Vec2D Vec2D::operator/(const Vec2D &value) const{
 void Vec2D::rotate(double r){
 	double s = sin(r);
 	double c = cos(r);
+	double temp = x;
 	x = x*c+y*s;
-	y = x*-s+y*c;
+	y = temp*-s+y*c;
 }
 
 Vec2 rotateVector(const Vec2 &vector, double r){

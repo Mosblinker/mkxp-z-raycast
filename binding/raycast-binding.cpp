@@ -67,8 +67,9 @@ RB_METHOD_GUARD(vectorRotate){
 	double s = sin(rad);
 	double c = cos(rad);
 	
+	double temp = x;
 	x = x*c+y*s;
-	y = x*-s+y*c;
+	y = temp*-s+y*c;
 	
 	VALUE out = rb_ary_new_capa(2);
 	rb_ary_push(out,rb_float_new(x));
