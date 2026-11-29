@@ -271,12 +271,48 @@ bool RaycastHit::isObjectHit() const{
 	return !isWallHit();
 }
 
-RaycastLevelData::RaycastLevelData(int width, int height, int floorColor, int ceilingColor){
+
+RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb){
 	w = width;
 	h = height;
-	fColor = floorColor;
-	cColor = ceilingColor;
+	this -> floor = Color(fr,fg,fb,255.0);
+	this -> ceiling = Color(cr,cg,cb,255.0);
 	map.resize(w*h, 0);
+//	for (int y = 0; y < h; y++){
+//		std::vector<int> collisionRow;
+//		collisionRow.insert(collisionRow.end(), w, 0);
+//		mapCollision.push_back(collisionRow);
+//		std::vector<int> triggerRow;
+//		triggerRow.insert(triggerRow.end(), w, 0);
+//		mapTriggers.push_back(triggerRow);
+//		std::vector<int> tagRow;
+//		tagRow.insert(tagRow.end(), w, -1);
+//		mapTags.push_back(tagRow);
+//		std::vector<int> interactableRow;
+//		interactableRow.insert(interactableRow.end(), w, 0);
+//		interactable.push_back(interactableRow);
+//		std::vector<int> overRow;
+//		overRow.insert(overRow.end(), w, -1);
+//		textureOverrides.push_back(overRow);
+//		std::vector<double> durRow;
+//		durRow.insert(durRow.end(), w, 0.0);
+//		cooldownDur.push_back(durRow);
+//		std::vector<double> timerRow;
+//		timerRow.insert(timerRow.end(), w, 0.0);
+//		cooldown.push_back(timerRow);
+//	}
+//	startCount = 0;
+//	tCount = 0;
+}
+
+RaycastLevelData::RaycastLevelData(int width, int height, const Color &floor, const Color &ceiling) : 
+		RaycastLevelData(width,height,floor.red,floor.green,floor.blue,ceiling.red,ceiling.green,ceiling.blue){
+	
+}
+
+RaycastLevelData::RaycastLevelData(int width, int height, int floor, int ceiling)  : 
+		RaycastLevelData(width,height,(floor >> 16) & 0xFF,(floor >> 8) & 0xFF,floor & 0xFF,(ceiling >> 16) & 0xFF,(ceiling >> 8) & 0xFF,ceiling & 0xFF){
+	
 }
 
 int RaycastLevelData::width() const{
@@ -291,28 +327,36 @@ int RaycastLevelData::size() const{
 	return w * h;
 }
 
-int RaycastLevelData::getFloorColor() const{
-	return fColor;
+Color RaycastLevelData::getFloorColor() const{
+	return floor;
+}
+
+void RaycastLevelData::setFloorColor(const Color &color){
+	floor = Color(color.red,color.green,color.blue, 255.0);
 }
 
 void RaycastLevelData::setFloorColor(int color){
-	fColor = color;
+	floor = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, 255.0);
 }
 
 void RaycastLevelData::setFloorColor(unsigned char r, unsigned char g, unsigned char b){
-	setFloorColor((int(r) << 16) | (int(g) << 8) | int(b));
+	floor = Color(r, g, b, 255.0);
 }
 
-int RaycastLevelData::getCeilingColor() const{
-	return cColor;
+Color RaycastLevelData::getCeilingColor() const{
+	return ceiling;
+}
+
+void RaycastLevelData::setCeilingColor(const Color &color){
+	ceiling = Color(color.red,color.green,color.blue, 255.0);
 }
 
 void RaycastLevelData::setCeilingColor(int color){
-	cColor = color;
+	ceiling = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, 255.0);
 }
 
 void RaycastLevelData::setCeilingColor(unsigned char r, unsigned char g, unsigned char b){
-	setCeilingColor((int(r) << 16) | (int(g) << 8) | int(b));
+	ceiling = Color(r, g, b, 255.0);
 }
 
 bool RaycastLevelData::contains(int x, int y) const{

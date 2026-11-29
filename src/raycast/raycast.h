@@ -134,16 +134,21 @@ struct RaycastHit{
 */
 class RaycastLevelData{
 	public:
-		RaycastLevelData(int width, int height, int floorColor = 0, int ceilingColor = 0);
+		RaycastLevelData(int width, int height, int floor = 0, int ceiling = 0);
+		RaycastLevelData(int width, int height, const Color &floor, const Color &ceiling);
 		
 		int width() const;
 		int height() const;
 		int size() const;
 		
 		// Floor and ceiling colors
-		DECL_ATTR(FloorColor, int);
+		Color getFloorColor() const;
+		void setFloorColor(const Color &color);
+		void setFloorColor(int color);
 		void setFloorColor(unsigned char r, unsigned char g, unsigned char b);
-		DECL_ATTR(CeilingColor, int);
+		Color getCeilingColor() const;
+		void setCeilingColor(const Color &color);
+		void setCeilingColor(int color);
 		void setCeilingColor(unsigned char r, unsigned char g, unsigned char b);
 		
 		// Map data
@@ -154,8 +159,8 @@ class RaycastLevelData{
 	private:
 		int w;
 		int h;
-		int fColor;
-		int cColor;
+		Color floor;
+		Color ceiling;
 		std::vector<int> map;
 };
 
