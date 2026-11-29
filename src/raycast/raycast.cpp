@@ -550,6 +550,10 @@ RaycastHit* RaycastEntity::raycast(const RaycastLevelData &level, Vec2D dir, dou
 	return raycastFromPoint(level,dir.x,dir.y,limit,ctrlFlags);
 }
 
+RaycastHit* RaycastEntity::raycastForward(const RaycastLevelData &level, double limit, int ctrlFlags){
+	return raycast(level,getDirX(),getDirY(),limit,ctrlFlags);
+}
+
 RaycastObjectType RaycastEntity::type(){
 	return RAYCAST_ENTITY;
 }
