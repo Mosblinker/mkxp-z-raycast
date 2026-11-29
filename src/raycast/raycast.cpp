@@ -382,7 +382,7 @@ void RaycastLevelData::set(int x, int y, int value){
 }
 
 
-RaycastHit* raycast(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
+RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls
 	// TODO: Also add code for varying wall thicknesses.
@@ -462,8 +462,8 @@ RaycastHit* raycast(const RaycastLevelData &level, double x, double y, double di
         
 }
 
-RaycastHit* raycast(const RaycastLevelData &level, double x, double y, const Vec2D &dir, double limit, int ctrlFlags){
-	return raycast(level,x,y,dir.x,dir.y,limit,ctrlFlags);
+RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, const Vec2D &dir, double limit, int ctrlFlags){
+	return raycastFromPoint(level,x,y,dir.x,dir.y,limit,ctrlFlags);
 }
 
 RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,double moveSpeed,double turnSpeed,double reach) : RaycastObject(x,y,dir,radius){
@@ -542,6 +542,13 @@ void RaycastEntity::turn(double r, double delta, double analog){
 	rotate(r * delta * analog * -1);
 }
 
+RaycastHit* RaycastEntity::raycast(const RaycastLevelData &level, double dirX, double dirY, double limit, int ctrlFlags){
+	return raycastFromPoint(level,getX(),getY(),dirX,dirY,limit,ctrlFlags);
+}
+
+RaycastHit* RaycastEntity::raycast(const RaycastLevelData &level, Vec2D dir, double limit, int ctrlFlags){
+	return raycastFromPoint(level,dir.x,dir.y,limit,ctrlFlags);
+}
 
 RaycastObjectType RaycastEntity::type(){
 	return RAYCAST_ENTITY;

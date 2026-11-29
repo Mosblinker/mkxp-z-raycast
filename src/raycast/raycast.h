@@ -170,8 +170,8 @@ class RaycastLevelData{
 		int getIndex(int x, int y) const;
 };
 
-RaycastHit* raycast(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
-RaycastHit* raycast(const RaycastLevelData &level, double x, double y, const Vec2D &dir, double limit = -1, int ctrlFlags = 0);
+RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
+RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, const Vec2D &dir, double limit = -1, int ctrlFlags = 0);
 
 class RaycastEntity : public RaycastObject{
 	public:
@@ -188,6 +188,9 @@ class RaycastEntity : public RaycastObject{
 		
 		bool isSprintSpeedSet() const;
 		void clearSprintSpeed();
+		
+		RaycastHit* raycast(const RaycastLevelData &level, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
+		RaycastHit* raycast(const RaycastLevelData &level, Vec2D dir, double limit = -1, int ctrlFlags = 0);
 		
 		void turn(double r, double delta, double analog = 1.0);
 		
