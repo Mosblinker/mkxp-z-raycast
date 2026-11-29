@@ -722,6 +722,22 @@ RB_METHOD_GUARD(raycastGlobalRaycast){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(raycastGlobalRaycastRadians){
+	RB_UNUSED_PARAM;
+	
+	VALUE levelObj;
+	double x, y, dir;
+	double limit = -1;
+	rb_get_args(argc, argv, "offf|f", &levelObj, &x, &y, &dir, &limit RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = raycastFromPoint(*level,x,y,cos(dir),sin(dir),limit);
+	if (hit)
+		return wrapObject(hit,RaycastHitType);
+	else
+		return Qnil;
+}
+RB_METHOD_GUARD_END
+
 RB_METHOD_GUARD(raycastEntityRaycast){
 	RB_UNUSED_PARAM;
 	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
@@ -732,6 +748,23 @@ RB_METHOD_GUARD(raycastEntityRaycast){
 	rb_get_args(argc, argv, "off|f", &levelObj, &dirX, &dirY, &limit RB_ARG_END);
 	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
 	RaycastHit* hit = o->raycast(*level,dirX,dirY,limit);
+	if (hit)
+		return wrapObject(hit,RaycastHitType);
+	else
+		return Qnil;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityRaycastRadians){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	double dir;
+	double limit = -1;
+	rb_get_args(argc, argv, "of|f", &levelObj, &dir, &limit RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->raycast(*level,cos(dir),sin(dir),limit);
 	if (hit)
 		return wrapObject(hit,RaycastHitType);
 	else
@@ -980,8 +1013,10 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"set",raycastLevelDataSetMap);
 	
 	rb_define_global_function("raycast", RUBY_METHOD_FUNC(raycastGlobalRaycast), -1);
+	rb_define_global_function("raycast_rad", RUBY_METHOD_FUNC(raycastGlobalRaycastRadians), -1);
 	
 	_rb_define_method(rayEntKlass,"raycast",raycastEntityRaycast);
+	_rb_define_method(rayEntKlass,"raycast_rad",raycastEntityRaycastRadians);
 	_rb_define_method(rayEntKlass,"raycast_forward",raycastEntityRaycastForward);
 	_rb_define_method(rayEntKlass,"move",raycastEntityMove);
 	_rb_define_method(rayEntKlass,"move_forward",raycastEntityMoveForward);
