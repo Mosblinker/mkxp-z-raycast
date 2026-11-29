@@ -198,8 +198,11 @@ class RaycastEntity : public RaycastObject{
 		RaycastHit* move(const RaycastLevelData &level, double dir, double delta, double analog = 1.0);
 		RaycastHit* moveForward(const RaycastLevelData &level, double delta, double analog, double speed);
 		RaycastHit* moveForward(const RaycastLevelData &level, double delta, double analog = 1.0);
+		RaycastHit* moveCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog, double speed);
+		RaycastHit* moveCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog = 1.0);
 		RaycastHit* sprint(const RaycastLevelData &level, double dir, double delta, double analog = 1.0);
 		RaycastHit* sprintForward(const RaycastLevelData &level, double delta, double analog = 1.0);
+		RaycastHit* sprintCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog = 1.0);
 		
 		
 		RaycastObjectType type() override;

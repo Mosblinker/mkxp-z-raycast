@@ -585,8 +585,44 @@ RaycastHit* RaycastEntity::moveForward(const RaycastLevelData &level, double del
 	return move(level,0.0,delta,analog,speed);
 }
 
-RaycastHit* RaycastEntity::moveForward(const RaycastLevelData &level, double delta, double analog);{
+RaycastHit* RaycastEntity::moveForward(const RaycastLevelData &level, double delta, double analog){
 	return moveForward(level,delta,analog,getMoveSpeed());
+}
+
+RaycastHit* RaycastEntity::moveCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog, double speed){
+	double dir = 0.0;
+	// Bound x and y directions to within -1 and 1
+	dirX = std::max(std::min(dirX,1),-1);
+	dirY = std::max(std::min(dirY,1),-1);
+	// If moving left or right
+	if (dirX != 0 && dirY == 0){
+		speed *= -dirX;
+		dir = M_PI_2;
+	} 	// If moving forward or backwards
+	else if (dirX == 0 && dirY != 0){
+		speed *= dirY;
+	}	// If moving Forward and Right
+	else if (dirX == 1 && dirY == 1){
+		dir = M_PI_4 * 3.0;
+		speed = -speed;
+	}	// If moving Backwards and Left
+	else if (dirX == -1 && dirY == -1){
+		dir = M_PI_4 * 3.0;
+	}	// If moving Backward and Right
+	else if (dirX == -1 && dirY == 1){
+		dir = M_PI_4;
+		speed = -speed;
+	}	// If moving Forward and Left
+	else if (dirX == 1 && dirY == -1){
+		dir = M_PI_4;
+	} else {
+		return nullptr;
+	}
+	return move(level,dir,delta,analog,speed);
+}
+
+RaycastHit* RaycastEntity::moveCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog){
+	return moveCardinal(level,dirX,dirY,delta,analog,getMoveSpeed());
 }
 
 RaycastHit* RaycastEntity::sprint(const RaycastLevelData &level, double dir, double delta, double analog){
@@ -595,6 +631,10 @@ RaycastHit* RaycastEntity::sprint(const RaycastLevelData &level, double dir, dou
 
 RaycastHit* RaycastEntity::sprintForward(const RaycastLevelData &level, double delta, double analog){
 	return sprint(level,0.0,delta,analog);
+}
+
+RaycastHit* RaycastEntity::sprintCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog){
+	return moveCardinal(level,dirX,dirY,delta,analog,getSprintSpeed());
 }
 
 RaycastObjectType RaycastEntity::type(){
