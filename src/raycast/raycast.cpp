@@ -333,15 +333,15 @@ Color RaycastLevelData::getFloorColor() const{
 }
 
 void RaycastLevelData::setFloorColor(const Color &color){
-	floor = Color(color.red,color.green,color.blue, 255.0);
+	floor = Color(color.red,color.green,color.blue);
 }
 
 void RaycastLevelData::setFloorColor(int color){
-	floor = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, 255.0);
+	floor = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
 }
 
 void RaycastLevelData::setFloorColor(unsigned char r, unsigned char g, unsigned char b){
-	floor = Color(r, g, b, 255.0);
+	floor = Color(r, g, b);
 }
 
 Color RaycastLevelData::getCeilingColor() const{
@@ -349,15 +349,15 @@ Color RaycastLevelData::getCeilingColor() const{
 }
 
 void RaycastLevelData::setCeilingColor(const Color &color){
-	ceiling = Color(color.red,color.green,color.blue, 255.0);
+	ceiling = Color(color.red,color.green,color.blue);
 }
 
 void RaycastLevelData::setCeilingColor(int color){
-	ceiling = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, 255.0);
+	ceiling = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
 }
 
 void RaycastLevelData::setCeilingColor(unsigned char r, unsigned char g, unsigned char b){
-	ceiling = Color(r, g, b, 255.0);
+	ceiling = Color(r, g, b);
 }
 
 bool RaycastLevelData::contains(int x, int y) const{
