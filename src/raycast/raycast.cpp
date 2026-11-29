@@ -303,6 +303,7 @@ RaycastLevelData(int width, int height, double fr, double fg, double fb, double 
 //	}
 //	startCount = 0;
 //	tCount = 0;
+	rubySelf = Qnil;
 }
 
 RaycastLevelData::RaycastLevelData(int width, int height, const Color &floor, const Color &ceiling) : 

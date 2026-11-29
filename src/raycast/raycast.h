@@ -134,6 +134,8 @@ struct RaycastHit{
 */
 class RaycastLevelData{
 	public:
+		// Keep track of this object in Ruby.
+		VALUE rubySelf;
 		RaycastLevelData(int width, int height, int floor = 0, int ceiling = 0);
 		RaycastLevelData(int width, int height, const Color &floor, const Color &ceiling);
 		
