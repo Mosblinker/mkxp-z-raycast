@@ -275,8 +275,8 @@ bool RaycastHit::isObjectHit() const{
 RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb){
 	w = width;
 	h = height;
-	this -> floor = Color(fr,fg,fb,255.0);
-	this -> ceiling = Color(cr,cg,cb,255.0);
+	this -> floor = Color(fr,fg,fb);
+	this -> ceiling = Color(cr,cg,cb);
 	map.resize(w*h, 0);
 //	for (int y = 0; y < h; y++){
 //		std::vector<int> collisionRow;
