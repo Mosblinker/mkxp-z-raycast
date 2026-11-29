@@ -566,7 +566,7 @@ RB_METHOD_GUARD(raycastLevelDataInitialize){
 	Color *ceil = 0;
 	
 	if (NIL_P(color1))
-		floor = new Color(0,0,0,255.0);
+		floor = new Color(0,0,0);
 	else if (FIXNUM_P(color1) || RB_TYPE_P(color1, T_BIGNUM)){
 		int i = NUM2INT(color1);
 		floor = new Color((i >> 16) & 0xFF,(i >> 8) & 0xFF, i & 0xFF);
