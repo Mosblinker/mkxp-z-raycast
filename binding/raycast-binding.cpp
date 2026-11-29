@@ -520,6 +520,192 @@ RB_METHOD(raycastHitGetObject){
 	return Qnil;
 }
 
+// Add RaycastHit class
+static void raycastLevelDataMark(void *ptr){
+//	RaycastLevelData *data = static_cast<RaycastLevelData*>(ptr);
+//	if (hit && hit->isObjectHit() && !NIL_P(hit->obj->rubySelf))
+//		rb_gc_mark(hit->obj->rubySelf);
+}
+
+static void raycastLevelDataFree(void *ptr){
+	delete static_cast<RaycastLevelData*>(ptr);
+}
+
+const rb_data_type_t RaycastLevelDataType = {
+	"RaycastLevelData",
+	{
+		raycastLevelDataMark,
+		raycastLevelDataFree,
+		nullptr
+	},
+	nullptr,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
+
+// Add RaycastLevelData methods
+static VALUE raycastLevelDataAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastLevelDataType, nullptr);
+}
+
+RB_METHOD_GUARD(raycastLevelDataInitialize){
+	RaycastLevelData *data = 0;
+	
+	int width, height;
+	VALUE arr;
+	VALUE color1 = Qnil;
+	VALUE color2 = Qnil;
+	
+	rb_get_args(argc, argv, "iio|oo", &width, &height, &arr, &color1, &color2 RB_ARG_END);
+	
+	Check_Type(arr, T_ARRAY);
+	
+	long rows = RARRAY_LEN(arr);
+	
+	Color *floor = 0;
+	Color *ceil = 0;
+	
+	if (NIL_P(color1))
+		floor = new Color(0,0,0,255.0);
+	else if (FIXNUM_P(color1) || RB_TYPE_P(color1, T_BIGNUM)){
+		int i = NUM2INT(color1);
+		floor = new Color((i >> 16) & 0xFF,(i >> 8) & 0xFF, i & 0xFF);
+	} else {
+		floor = getPrivateDataCheck<Color>(color1, ColorType);
+	}
+	
+	if (NIL_P(color2))
+		ceil = new Color(0,0,0,255.0);
+	else if (FIXNUM_P(color2) || RB_TYPE_P(color2, T_BIGNUM)){
+		int i = NUM2INT(color2);
+		ceil = new Color((i >> 16) & 0xFF,(i >> 8) & 0xFF, i & 0xFF);
+	} else {
+		ceil = getPrivateDataCheck<Color>(color2, ColorType);
+	}
+	
+	data = new RaycastLevelData(width,height,*floor,*ceil);
+	
+	for (long y = 0; y < rows && y < height; y++){
+		VALUE row = rb_ary_entry(arr, y);
+		Check_Type(row, T_ARRAY);
+		
+		long columns = RARRAY_LEN(row);
+		
+		for (long x = 0; x < columns && x < width; x++){
+			VALUE cell = rb_ary_entry(row, x);
+			int value = 0;
+			if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
+				value = NUM2INT(cell);
+			else
+				throw Exception(Exception::TypeError, "Map value at [%ld][%ld] must be an Integer", x, y);
+			data->set(x,y,value);
+		}
+	}
+	
+	RTYPEDDATA_DATA(self) = data;
+	data->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD(raycastLevelDataWidth){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	return rb_fix_new(o->width());
+}
+
+RB_METHOD(raycastLevelDataHeight){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	return rb_fix_new(o->height());
+}
+
+RB_METHOD(raycastLevelDataSize){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	return rb_fix_new(o->size());
+}
+
+RB_METHOD(raycastLevelDataGetFloorColor){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	Color *color = new Color(o->getFloorColor());
+	return wrapObject(color,ColorType);
+}
+
+RB_METHOD_GUARD(raycastLevelDataSetFloorColor){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	VALUE color;
+	
+	rb_get_args(argc, argv, "o", &color RB_ARG_END);
+	
+	Color *c = getPrivateDataCheck<Color>(color, ColorType);\
+	o->setFloorColor(*c);
+	
+	RTYPEDDATA_DATA(self) = o;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD(raycastLevelDataGetCeilingColor){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	Color *color = new Color(o->getCeilingColor());
+	return wrapObject(color,ColorType);
+}
+
+RB_METHOD_GUARD(raycastLevelDataSetCeilingColor){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	VALUE color;
+	
+	rb_get_args(argc, argv, "o", &color RB_ARG_END);
+	
+	Color *c = getPrivateDataCheck<Color>(color, ColorType);\
+	o->setCeilingColor(*c);
+	
+	RTYPEDDATA_DATA(self) = o;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataContains){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	int x,y;
+	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
+	return rb_bool_new(o->contains(x,y));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataGetMap){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	int x,y;
+	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
+	return rb_fix_new(o->get(x,y));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetMap){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	int x,y,value;
+	rb_get_args(argc, argv, "iii", &x, &y, &value RB_ARG_END);
+	o->set(x,y,value);
+	RTYPEDDATA_DATA(self) = o;
+	return self;
+}
+RB_METHOD_GUARD_END
+
 
 
 void raycastBindingInit(){
@@ -599,5 +785,22 @@ void raycastBindingInit(){
 	_rb_define_method(rayHitKlass,"wall?",raycastHitIsWallHit);
 	_rb_define_method(rayHitKlass,"object?",raycastHitIsObjectHit);
 	_rb_define_method(rayHitKlass,"object",raycastHitGetObject);
+	
+	// Register the RaycastLevelData class and methods
+	VALUE rayLevelKlass = rb_define_class("RaycastLevelData", rb_cObject);
+	rb_define_alloc_func(rayLevelKlass, raycastLevelDataAllocate);
+	
+	_rb_define_method(rayLevelKlass,"initialize",raycastLevelDataInitialize);
+	_rb_define_method(rayLevelKlass,"width",raycastLevelDataWidth);
+	_rb_define_method(rayLevelKlass,"height",raycastLevelDataHeight);
+	_rb_define_method(rayLevelKlass,"size",raycastLevelDataSize);
+	_rb_define_method(rayLevelKlass,"floor_color",raycastLevelDataGetFloorColor);
+	_rb_define_method(rayLevelKlass,"floor_color=",raycastLevelDataSetFloorColor);
+	_rb_define_method(rayLevelKlass,"ceiling_color",raycastLevelDataGetCeilingColor);
+	_rb_define_method(rayLevelKlass,"ceiling_color=",raycastLevelDataSetCeilingColor);
+	_rb_define_method(rayLevelKlass,"contains?",raycastLevelDataContains);
+	_rb_define_method(rayLevelKlass,"get",raycastLevelDataGetMap);
+	_rb_define_method(rayLevelKlass,"set",raycastLevelDataSetMap);
+	
 	
 }
