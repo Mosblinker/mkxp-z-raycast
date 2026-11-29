@@ -675,7 +675,7 @@ RB_METHOD_GUARD(raycastLevelDataSetFloorColorInt){
 			o->setFloorColor(rgb);
 		} else {
 			Color *c = getPrivateDataCheck<Color>(color, ColorType);
-			o->setFloorColor(*c)
+			o->setFloorColor(*c);
 		}
 	}
 	
@@ -733,7 +733,7 @@ RB_METHOD_GUARD(raycastLevelDataSetCeilingColorInt){
 			o->setCeilingColor(rgb);
 		} else {
 			Color *c = getPrivateDataCheck<Color>(color, ColorType);
-			o->setCeilingColor(*c)
+			o->setCeilingColor(*c);
 		}
 	}
 	
@@ -1033,6 +1033,119 @@ RB_METHOD_GUARD_END
 
 
 
+// Save and load methods
+RB_METHOD(raycastObjectMarshalDump){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	return o->toRubyArray();
+}
+
+RB_METHOD_GUARD(raycastObjectMarshalLoad){
+	RB_UNUSED_PARAM;
+	
+	VALUE arr;
+	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
+	
+	RaycastObject *o = new RaycastObject(arr);
+	RTYPEDDATA_DATA(self) = o;
+	o->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityMarshalLoad){
+	RB_UNUSED_PARAM;
+	
+	VALUE arr;
+	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
+	
+	RaycastEntity *o = new RaycastEntity(arr);
+	RTYPEDDATA_DATA(self) = o;
+	o->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastPlayerMarshalLoad){
+	RB_UNUSED_PARAM;
+	
+	VALUE arr;
+	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
+	
+	RaycastPlayer *o = new RaycastPlayer(arr);
+	RTYPEDDATA_DATA(self) = o;
+	o->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD(raycastLevelDataMarshalDump){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	VALUE arr = rb_ary_new();
+	rb_ary_push(arr, rb_fix_new(o->width()));
+	rb_ary_push(arr, rb_fix_new(o->height()));
+	rb_ary_push(arr, wrapObject(new Color(o->getFloorColor()), ColorType));
+	rb_ary_push(arr, wrapObject(new Color(o->getCeilingColor()), ColorType));
+	VALUE map = rb_ary_new();
+	for (int y = 0; y < o->height(); y++){
+		VALUE row = rb_ary_new();
+		for (int x = 0; x < o->width(); x++){
+			rb_ary_push(row, o->get(x,y));
+		}
+		rb_ary_push(map, row);
+	}
+	rb_ary_push(arr, map);
+	
+	return arr;
+}
+
+RB_METHOD_GUARD(raycastLevelDataMarshalLoad){
+	RB_UNUSED_PARAM;
+	
+	VALUE arr;
+	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
+	
+	Check_Type(arr, T_ARRAY);
+	
+	if (RARRAY_LEN(arr) < 5)
+		rb_raise(rb_eArgError, "corrupted RaycastLevelData marshal data");
+	
+	int width = NUM2INT(rb_ary_entry(arr, 0));
+	int height = NUM2INT(rb_ary_entry(arr, 1));
+	Color *floor = getPrivateDataCheck<Color>(rb_ary_entry(arr, 2), ColorType);
+	Color *ceiling = getPrivateDataCheck<Color>(rb_ary_entry(arr, 3), ColorType);
+	VALUE map = rb_ary_entry(arr, 4);
+	Check_Type(map, T_ARRAY);
+	RaycastLevelData *o = new RaycastLevelData(width,height,*floor,*ceiling);
+	
+	long rows = RARRAY_LEN(map);
+	for (long y = 0; y < rows && y < height; y++){
+		VALUE row = rb_ary_entry(map, y);
+		Check_Type(row, T_ARRAY);
+		
+		long columns = RARRAY_LEN(row);
+		
+		for (long x = 0; x < columns && x < width; x++){
+			VALUE cell = rb_ary_entry(row, x);
+			int value = 0;
+			if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
+				value = NUM2INT(cell);
+			else
+				rb_raise(rb_eArgError, "corrupted RaycastLevelData marshal data");
+			o->set(x,y,value);
+		}
+	}
+	
+	RTYPEDDATA_DATA(self) = o;
+	o->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+
 void raycastBindingInit(){
 	rb_define_global_function("angle_to_radians", RUBY_METHOD_FUNC(angleToRads), -1);
 	rb_define_global_function("radians_to_angle", RUBY_METHOD_FUNC(radsToAngle), -1);
@@ -1129,6 +1242,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"get",raycastLevelDataGetMap);
 	_rb_define_method(rayLevelKlass,"set",raycastLevelDataSetMap);
 	
+	// Raycast Methods
 	rb_define_global_function("raycast", RUBY_METHOD_FUNC(raycastGlobalRaycast), -1);
 	rb_define_global_function("raycast_rad", RUBY_METHOD_FUNC(raycastGlobalRaycastRadians), -1);
 	
@@ -1144,4 +1258,12 @@ void raycastBindingInit(){
 	_rb_define_method(rayEntKlass,"sprint_forward",raycastEntitySprintForward);
 	
 	
+	
+	// Save and load methods
+	_rb_define_method(rayObjKlass,"marshal_dump",raycastObjectMarshalDump);
+	_rb_define_method(rayObjKlass,"marshal_load",raycastObjectMarshalLoad);
+	_rb_define_method(rayEntKlass,"marshal_load",raycastEntityMarshalLoad);
+	_rb_define_method(rayPlrKlass,"marshal_load",raycastPlayerMarshalLoad);
+	_rb_define_method(rayLevelKlass,"marshal_dump",raycastLevelDataMarshalDump);
+	_rb_define_method(rayLevelKlass,"marshal_load",raycastLevelDataMarshalLoad);
 }

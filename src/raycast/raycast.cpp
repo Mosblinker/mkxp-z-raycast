@@ -153,6 +153,20 @@ RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX()
 	this -> active = obj.getActive();
 }
 
+RaycastObject::RaycastObject(const VALUE &arr){
+	Check_Type(arr, T_ARRAY);
+	
+	if (RARRAY_LEN(arr) < 6)
+		rb_raise(rb_eArgError, "corrupted RaycastObject marshal data");
+	
+	this -> x = NUM2DBL(rb_ary_entry(arr, 0));
+	this -> y = NUM2DBL(rb_ary_entry(arr, 1));
+	dir.x = NUM2DBL(rb_ary_entry(arr, 2));
+	dir.y = NUM2DBL(rb_ary_entry(arr, 3));
+	this -> active = RTEST(rb_ary_entry(arr, 4));
+	radius = NUM2DBL(rb_ary_entry(arr, 5));
+}
+
 RaycastObject::~RaycastObject(){
 	
 }
@@ -242,6 +256,21 @@ RaycastObjectType RaycastObject::type(){
 	return RAYCAST_OBJECT;
 }
 
+VALUE RaycastObject::toRubyArray(){
+	return toRubyArray(rb_ary_new());
+}
+
+VALUE RaycastObject::toRubyArray(VALUE arr){
+	rb_ary_push(arr, rb_float_new(x));
+	rb_ary_push(arr, rb_float_new(y));
+	rb_ary_push(arr, rb_float_new(dir.x));
+	rb_ary_push(arr, rb_float_new(dir.y));
+	rb_ary_push(arr, active ? Qtrue : Qfalse);
+	rb_ary_push(arr, rb_float_new(radius));
+	
+	return arr;
+}
+
 double RaycastHit::getDirRad() const{
 	return atan2(dirY,dirX);
 }
@@ -313,6 +342,10 @@ RaycastLevelData::RaycastLevelData(int width, int height, const Color &floor, co
 
 RaycastLevelData::RaycastLevelData(int width, int height, int floor, int ceiling)  : 
 		RaycastLevelData(width,height,(floor >> 16) & 0xFF,(floor >> 8) & 0xFF,floor & 0xFF,(ceiling >> 16) & 0xFF,(ceiling >> 8) & 0xFF,ceiling & 0xFF){
+	
+}
+
+RaycastLevelData::~RaycastLevelData(){
 	
 }
 
@@ -490,6 +523,28 @@ RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity
 	setReach(entity.getReach());
 }
 
+RaycastEntity::RaycastEntity(const VALUE &arr){
+	Check_Type(arr, T_ARRAY);
+	
+	if (RARRAY_LEN(arr) < 10)
+		rb_raise(rb_eArgError, "corrupted RaycastEntity marshal data");
+	
+	setX(NUM2DBL(rb_ary_entry(arr, 0)));
+	setY(NUM2DBL(rb_ary_entry(arr, 1)));
+	setDirX(NUM2DBL(rb_ary_entry(arr, 2)));
+	setDirY(NUM2DBL(rb_ary_entry(arr, 3)));
+	setActive(RTEST(rb_ary_entry(arr, 4)));
+	setRadius(NUM2DBL(rb_ary_entry(arr, 5)));
+	this -> moveSpeed = NUM2DBL(rb_ary_entry(arr, 6));
+	this -> turnSpeed = NUM2DBL(rb_ary_entry(arr, 7));
+	VALUE sprint = rb_ary_entry(arr, 8);
+	if (!NIL_P(sprint)){
+		this -> sprintSpeedSet = true;
+		this -> sprintSpeed = NUM2DBL(sprint);
+	}
+	this -> reach = NUM2DBL(rb_ary_entry(arr, 9));
+}
+
 RaycastEntity::~RaycastEntity(){
 	
 }
@@ -653,6 +708,24 @@ RaycastObjectType RaycastEntity::type(){
 	return RAYCAST_ENTITY;
 }
 
+VALUE RaycastEntity::toRubyArray(VALUE arr){
+	rb_ary_push(arr, rb_float_new(getX()));
+	rb_ary_push(arr, rb_float_new(getY()));
+	rb_ary_push(arr, rb_float_new(getDirX()));
+	rb_ary_push(arr, rb_float_new(getDirY()));
+	rb_ary_push(arr, getActive() ? Qtrue : Qfalse);
+	rb_ary_push(arr, rb_float_new(getRadius()));
+	rb_ary_push(arr, rb_float_new(moveSpeed));
+	rb_ary_push(arr, rb_float_new(turnSpeed));
+	if (sprintSpeedSet)
+		rb_ary_push(arr, rb_float_new(sprintSpeed));
+	else
+		rb_ary_push(arr, Qnil);
+	rb_ary_push(arr, rb_float_new(reach));
+	
+	return arr;
+}
+
 RaycastPlayer::RaycastPlayer(double x, double y) : RaycastEntity(x,y,0.0,0.0,5.0,3.0,1.0){
 	plane = Vec2D(0, 0.66);
 }
@@ -679,6 +752,28 @@ RaycastPlayer::RaycastPlayer(const RaycastPlayer &player) : RaycastPlayer(player
 	if (player.isSprintSpeedSet())
 		setSprintSpeed(player.getSprintSpeed());
 	setReach(player.getReach());
+}
+
+RaycastPlayer::RaycastPlayer(const VALUE &arr){
+	Check_Type(arr, T_ARRAY);
+	
+	if (RARRAY_LEN(arr) < 12)
+		rb_raise(rb_eArgError, "corrupted RaycastPlayer marshal data");
+	
+	setX(NUM2DBL(rb_ary_entry(arr, 0)));
+	setY(NUM2DBL(rb_ary_entry(arr, 1)));
+	setDirX(NUM2DBL(rb_ary_entry(arr, 2)));
+	setDirY(NUM2DBL(rb_ary_entry(arr, 3)));
+	setActive(RTEST(rb_ary_entry(arr, 4)));
+	setRadius(NUM2DBL(rb_ary_entry(arr, 5)));
+	setMoveSpeed(NUM2DBL(rb_ary_entry(arr, 6)));
+	setTurnSpeed(NUM2DBL(rb_ary_entry(arr, 7)));
+	VALUE sprint = rb_ary_entry(arr, 8);
+	if (!NIL_P(sprint))
+		setSprintSpeed(NUM2DBL(sprint));
+	setReach(NUM2DBL(rb_ary_entry(arr, 9)));
+	plane.x = NUM2DBL(rb_ary_entry(arr, 10));
+	plane.y = NUM2DBL(rb_ary_entry(arr, 11));
 }
 
 RaycastPlayer::~RaycastPlayer(){
@@ -710,3 +805,24 @@ RaycastObjectType RaycastPlayer::type(){
 	return RAYCAST_PLAYER;
 }
 
+VALUE RaycastPlayer::toRubyArray(VALUE arr){
+	rb_ary_push(arr, rb_float_new(getX()));
+	rb_ary_push(arr, rb_float_new(getY()));
+	rb_ary_push(arr, rb_float_new(getDirX()));
+	rb_ary_push(arr, rb_float_new(getDirY()));
+	rb_ary_push(arr, getActive() ? Qtrue : Qfalse);
+	rb_ary_push(arr, rb_float_new(getRadius()));
+	rb_ary_push(arr, rb_float_new(getMoveSpeed()));
+	rb_ary_push(arr, rb_float_new(getTurnSpeed()));
+	if (isSprintSpeedSet())
+		rb_ary_push(arr, rb_float_new(getSprintSpeed()));
+	else
+		rb_ary_push(arr, Qnil);
+	rb_ary_push(arr, rb_float_new(getReach()));
+	rb_ary_push(arr, rb_float_new(plane.x));
+	rb_ary_push(arr, rb_float_new(plane.y));
+	
+	return arr;
+}
+
+//RaycastAnimatedTexture::RaycastAnimatedTexture()

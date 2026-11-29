@@ -77,6 +77,7 @@ class RaycastObject{
 		RaycastObject();
 		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0);
 		RaycastObject(const RaycastObject &obj);
+		RaycastObject(const VALUE &arr);
 		~RaycastObject();
 		
 		DECL_ATTR(X, double);
@@ -96,6 +97,8 @@ class RaycastObject{
 		
 		virtual RaycastObjectType type();
 		
+		VALUE toRubyArray();
+		virtual VALUE toRubyArray(VALUE arr);
 	private:
 		double x;
 		double y;
@@ -138,6 +141,7 @@ class RaycastLevelData{
 		VALUE rubySelf;
 		RaycastLevelData(int width, int height, int floor = 0, int ceiling = 0);
 		RaycastLevelData(int width, int height, const Color &floor, const Color &ceiling);
+		~RaycastLevelData();
 		
 		int width() const;
 		int height() const;
@@ -179,6 +183,7 @@ class RaycastEntity : public RaycastObject{
 		RaycastEntity(double x,double y,double dir = 0.0,double radius = 0.0,double moveSpeed = 0.0, double turnSpeed = 0.0, double reach = 0.0);
 		RaycastEntity(double x,double y,double dir,double radius,double moveSpeed, double turnSpeed, double reach, double sprintSpeed);
 		RaycastEntity(const RaycastEntity &entity);
+		RaycastEntity(const VALUE &arr);
 		~RaycastEntity();
 		
 		DECL_ATTR(MoveSpeed, double);
@@ -209,6 +214,8 @@ class RaycastEntity : public RaycastObject{
 		
 		
 		RaycastObjectType type() override;
+		
+		VALUE toRubyArray(VALUE arr) override;
 	private:
 		double moveSpeed;
 		double turnSpeed;
@@ -224,6 +231,7 @@ class RaycastPlayer : public RaycastEntity{
 		RaycastPlayer(double x,double y);
 		RaycastPlayer(double x,double y,double fov,bool angle = false);
 		RaycastPlayer(const RaycastPlayer &player);
+		RaycastPlayer(const VALUE &arr);
 		~RaycastPlayer();
 		
 		DECL_ATTR(PlaneX, double);
@@ -232,6 +240,8 @@ class RaycastPlayer : public RaycastEntity{
 		void rotate(double r) override;
 		
 		RaycastObjectType type() override;
+		
+		VALUE toRubyArray(VALUE arr) override;
 	private:
 		Vec2D plane;
 };
