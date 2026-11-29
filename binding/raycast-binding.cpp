@@ -642,7 +642,7 @@ RB_METHOD_GUARD(raycastLevelDataSetFloorColor){
 	
 	rb_get_args(argc, argv, "o", &color RB_ARG_END);
 	
-	Color *c = getPrivateDataCheck<Color>(color, ColorType);\
+	Color *c = getPrivateDataCheck<Color>(color, ColorType);
 	o->setFloorColor(*c);
 	
 	RTYPEDDATA_DATA(self) = o;
@@ -703,6 +703,55 @@ RB_METHOD_GUARD(raycastLevelDataSetMap){
 	o->set(x,y,value);
 	RTYPEDDATA_DATA(self) = o;
 	return self;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastGlobalRaycast){
+	RB_UNUSED_PARAM;
+	
+	VALUE levelObj;
+	double x, y, dirX, dirY;
+	double limit = -1;
+	rb_get_args(argc, argv, "offff|f", &levelObj, &x, &y, &dirX, &dirY, &limit RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = raycastFromPoint(*level,x,y,dirX,dirY,limit);
+	if (hit)
+		return wrapObject(hit,RaycastHitType);
+	else
+		return Qnil;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityRaycast){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	double dirX, dirY;
+	double limit = -1;
+	rb_get_args(argc, argv, "off|f", &levelObj, &dirX, &dirY, &limit RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->raycast(*level,dirX,dirY,limit);
+	if (hit)
+		return wrapObject(hit,RaycastHitType);
+	else
+		return Qnil;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityRaycastForward){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	double limit = -1;
+	rb_get_args(argc, argv, "o|f", &levelObj, &limit RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->raycastForward(*level,limit);
+	if (hit)
+		return wrapObject(hit,RaycastHitType);
+	else
+		return Qnil;
 }
 RB_METHOD_GUARD_END
 
@@ -802,5 +851,8 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"get",raycastLevelDataGetMap);
 	_rb_define_method(rayLevelKlass,"set",raycastLevelDataSetMap);
 	
+	rb_define_global_function("raycast", RUBY_METHOD_FUNC(raycastGlobalRaycast), -1);
 	
+	_rb_define_method(rayEntKlass,"raycast",raycastEntityRaycast);
+	_rb_define_method(rayEntKlass,"raycast_forward",raycastEntityRaycastForward);
 }
