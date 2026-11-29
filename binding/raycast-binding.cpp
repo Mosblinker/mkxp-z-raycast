@@ -827,7 +827,7 @@ RB_METHOD_GUARD(raycastEntityMoveForward){
 		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
 		hit = o->moveForward(*level,delta,analog,speed);
 	} else {
-		rb_get_args(argc, argv, "of|f", &levelObj, &dir, &delta, &analog RB_ARG_END);
+		rb_get_args(argc, argv, "of|f", &levelObj, &delta, &analog RB_ARG_END);
 		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
 		hit = o->moveForward(*level,delta,analog);
 	}
