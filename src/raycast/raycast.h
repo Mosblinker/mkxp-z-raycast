@@ -192,6 +192,9 @@ class RaycastEntity : public RaycastObject{
 		RaycastHit* raycast(const RaycastLevelData &level, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
 		RaycastHit* raycast(const RaycastLevelData &level, Vec2D dir, double limit = -1, int ctrlFlags = 0);
 		RaycastHit* raycastForward(const RaycastLevelData &level, double limit = -1, int ctrlFlags = 0);
+		RaycastHit* raycastReach(const RaycastLevelData &level, double dirX, double dirY, int ctrlFlags = 0);
+		RaycastHit* raycastReach(const RaycastLevelData &level, Vec2D dir, int ctrlFlags = 0);
+		RaycastHit* raycastReachForward(const RaycastLevelData &level, int ctrlFlags = 0);
 		
 		void turn(double r, double delta, double analog = 1.0);
 		RaycastHit* move(const RaycastLevelData &level, double dir, double delta, double analog, double speed);
