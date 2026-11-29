@@ -461,7 +461,7 @@ RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, 
 		sideDistY = (mapY + 1.0 - y) * deltaDistY;
 	}
 	
-	// Preform the Digital Difference Analysis algorithm
+	// Perform the Digital Difference Analysis algorithm
 	while (hit == 0){
 		// Jump to the next map square, either in the x or y direction
 		if (sideDistX < sideDistY){
@@ -603,7 +603,7 @@ RaycastHit* RaycastEntity::raycast(const RaycastLevelData &level, double dirX, d
 }
 
 RaycastHit* RaycastEntity::raycast(const RaycastLevelData &level, Vec2D dir, double limit, int ctrlFlags){
-	return raycastFromPoint(level,dir.x,dir.y,limit,ctrlFlags);
+	return raycast(level,dir.x,dir.y,limit,ctrlFlags);
 }
 
 RaycastHit* RaycastEntity::raycastForward(const RaycastLevelData &level, double limit, int ctrlFlags){
@@ -638,7 +638,7 @@ RaycastHit* RaycastEntity::move(const RaycastLevelData &level, double dir, doubl
 	
     RaycastHit* hit = raycast(level,rayDir);
     
-    if (hit->distance > std::abs(movement)){
+    if (!hit || hit->distance > std::abs(movement)){
     	setX(getX() + direction.x*movement);
     	setY(getY() + direction.y*movement);
     	return nullptr;
