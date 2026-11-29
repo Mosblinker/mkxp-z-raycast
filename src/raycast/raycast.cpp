@@ -271,8 +271,7 @@ bool RaycastHit::isObjectHit() const{
 	return !isWallHit();
 }
 
-
-RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb){
+RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb){
 	w = width;
 	h = height;
 	this -> floor = Color(fr,fg,fb,255.0);
