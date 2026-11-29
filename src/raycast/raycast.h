@@ -164,6 +164,8 @@ class RaycastLevelData{
 		Color floor;
 		Color ceiling;
 		std::vector<int> map;
+
+		int getIndex(int x, int y) const;
 };
 
 RaycastHit* raycast(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
