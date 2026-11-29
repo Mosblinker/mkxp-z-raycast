@@ -1262,9 +1262,10 @@ void raycastBindingInit(){
 	_rb_define_method(rayEntKlass,"raycast_reach_forward",raycastEntityRaycastReachForward);
 	_rb_define_method(rayEntKlass,"move",raycastEntityMove);
 	_rb_define_method(rayEntKlass,"move_forward",raycastEntityMoveForward);
+	_rb_define_method(rayEntKlass,"move_cardinal",raycastEntityMoveCardinal);
 	_rb_define_method(rayEntKlass,"sprint",raycastEntitySprint);
 	_rb_define_method(rayEntKlass,"sprint_forward",raycastEntitySprintForward);
-	
+	_rb_define_method(rayEntKlass,"sprint_cardinal",raycastEntitySprintCardinal);
 	
 	
 	// Save and load methods
