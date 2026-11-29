@@ -159,6 +159,8 @@ class RaycastLevelData{
 		void set(int x, int y, int value);
 	
 	private:
+		RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb);
+		
 		int w;
 		int h;
 		Color floor;
