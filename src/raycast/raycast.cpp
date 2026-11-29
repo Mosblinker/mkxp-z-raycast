@@ -554,6 +554,49 @@ RaycastHit* RaycastEntity::raycastForward(const RaycastLevelData &level, double 
 	return raycast(level,getDirX(),getDirY(),limit,ctrlFlags);
 }
 
+RaycastHit* RaycastEntity::move(const RaycastLevelData &level, double dir, double delta, double analog, double speed){
+	Vec2D direction = Vec2D(getDirX(),getDirY());
+	if (dir != 0.0)
+		direction.rotate(dir);
+		
+	double movement = speed * delta * analog;
+	if (movement == 0.0)
+		return nullptr;
+	
+	// Do collision detection
+	Vec2D rayDir = Vec2D(direction);
+	if (movement < 0.0)
+		rayDir.rotate(M_PI);
+	
+    RaycastHit* hit = raycast(level,rayDir);
+    
+    if (hit->distance > std::abs(movement)){
+    	setX(getX() + direction.x*movement);
+    	setY(getY() + direction.y*movement);
+    	return nullptr;
+	} else
+		return hit;
+}
+RaycastHit* RaycastEntity::move(const RaycastLevelData &level, double dir, double delta, double analog){
+	return move(level,dir,delta,analog,getMoveSpeed());
+}
+
+RaycastHit* RaycastEntity::moveForward(const RaycastLevelData &level, double delta, double analog, double speed){
+	return move(level,0.0,delta,analog,speed);
+}
+
+RaycastHit* RaycastEntity::moveForward(const RaycastLevelData &level, double delta, double analog);{
+	return moveForward(level,delta,analog,getMoveSpeed());
+}
+
+RaycastHit* RaycastEntity::sprint(const RaycastLevelData &level, double dir, double delta, double analog){
+	return move(level,dir,delta,analog,getSprintSpeed());
+}
+
+RaycastHit* RaycastEntity::sprintForward(const RaycastLevelData &level, double delta, double analog){
+	return sprint(level,0.0,delta,analog);
+}
+
 RaycastObjectType RaycastEntity::type(){
 	return RAYCAST_ENTITY;
 }
