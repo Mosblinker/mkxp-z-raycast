@@ -918,21 +918,15 @@ RB_METHOD_GUARD(raycastEntityMove){
 	VALUE levelObj;
 	double dir, delta;
 	double analog = 1.0;
-	if (argc == 5){
-		VALUE speed;
-		rb_get_args(argc, argv, "offfo", &levelObj, &dir, &delta, &analog, &speed RB_ARG_END);
-		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
-		if (NIL_P(speed))
-			hit = o->move(*level,dir,delta,analog);
-		else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
-			hit = o->move(*level,dir,delta,analog,NUM2DBL(speed));
-		else
-			throw Exception(Exception::ArgumentError, "Argument 4 must be either float or nil");
-	} else {
-		rb_get_args(argc, argv, "off|f", &levelObj, &dir, &delta, &analog RB_ARG_END);
-		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	VALUE speed = Qnil;
+	rb_get_args(argc, argv, "off|fo", &levelObj, &dir, &delta, &analog, &speed RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	if (NIL_P(speed))
 		hit = o->move(*level,dir,delta,analog);
-	}
+	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+		hit = o->move(*level,dir,delta,analog,NUM2DBL(speed));
+	else
+		throw Exception(Exception::ArgumentError, "Argument 5 must be either float or nil");
 	if (hit)
 		return wrapObject(hit,RaycastHitType);
 	else
@@ -948,21 +942,15 @@ RB_METHOD_GUARD(raycastEntityMoveForward){
 	VALUE levelObj;
 	double delta;
 	double analog = 1.0;
-	if (argc == 5){
-		VALUE speed;
-		rb_get_args(argc, argv, "offo", &levelObj, &delta, &analog, &speed RB_ARG_END);
-		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
-		if (NIL_P(speed))
-			hit = o->moveForward(*level,delta,analog);
-		else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
-			hit = o->moveForward(*level,delta,analog,NUM2DBL(speed));
-		else
-			throw Exception(Exception::ArgumentError, "Argument 3 must be either float or nil");
-	} else {
-		rb_get_args(argc, argv, "of|f", &levelObj, &delta, &analog RB_ARG_END);
-		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	VALUE speed = Qnil;
+	rb_get_args(argc, argv, "of|fo", &levelObj, &delta, &analog, &speed RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	if (NIL_P(speed))
 		hit = o->moveForward(*level,delta,analog);
-	}
+	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+		hit = o->moveForward(*level,delta,analog,NUM2DBL(speed));
+	else
+		throw Exception(Exception::ArgumentError, "Argument 4 must be either float or nil");
 	if (hit)
 		return wrapObject(hit,RaycastHitType);
 	else
@@ -979,21 +967,15 @@ RB_METHOD_GUARD(raycastEntityMoveCardinal){
 	int dirX, dirY;
 	double delta;
 	double analog = 1.0;
-	if (argc == 6){
-		VALUE speed;
-		rb_get_args(argc, argv, "oiiffo", &levelObj, &dirX, &dirY, &delta, &analog, &speed RB_ARG_END);
-		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
-		if (NIL_P(speed))
-			hit = o->moveCardinal(*level,dirX,dirY,delta,analog);
-		else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
-			hit = o->moveCardinal(*level,dirX,dirY,delta,analog,NUM2DBL(speed));
-		else
-			throw Exception(Exception::ArgumentError, "Argument 5 must be either float or nil");
-	} else {
-		rb_get_args(argc, argv, "oiif|f", &levelObj, &dirX, &dirY, &delta, &analog RB_ARG_END);
-		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	VALUE speed = Qnil;
+	rb_get_args(argc, argv, "oiif|fo", &levelObj, &dirX, &dirY, &delta, &analog, &speed RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	if (NIL_P(speed))
 		hit = o->moveCardinal(*level,dirX,dirY,delta,analog);
-	}
+	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+		hit = o->moveCardinal(*level,dirX,dirY,delta,analog,NUM2DBL(speed));
+	else
+		throw Exception(Exception::ArgumentError, "Argument 6 must be either Float or nil");
 	if (hit)
 		return wrapObject(hit,RaycastHitType);
 	else
