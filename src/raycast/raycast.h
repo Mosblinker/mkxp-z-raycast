@@ -292,6 +292,8 @@ class RaycastTextureCache{
 		VALUE rubyDefault;
 };
 
+void drawVerticalStrip(Bitmap &buffer, int x, int y1, int y2, const Bitmap &texture,const RaycastHit &hit, int lineHeight, double brightness = 1.0);
+
 void renderRaycastTemp(Bitmap &buffer, const RaycastLevelData &level, RaycastPlayer &player, const RaycastTextureCache &textures);
 
 #endif

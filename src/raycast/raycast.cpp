@@ -922,12 +922,45 @@ VALUE RaycastTextureCache::getDefaultTextureRuby() const{
 void RaycastTextureCache::setDefaultTextureRuby(VALUE ruby){
 	rubyDefault = ruby;
 }
+
+void drawVerticalStrip(Bitmap &buffer, int x, int y1, int y2, const Bitmap &texture, const RaycastHit &hit, int lineHeight, double brightness){
+	// Calculate where exactly the wall was hit
+	double wallX;
+	if (hit.side == 0)
+		wallX = hit.startX + hit.distance * hit.dirX;
+	else
+		wallX = hit.startY + hit.distance * hit.dirY;
+	wallX -= floor(wallX);
+	
+	// Calculate the x-coordinate on the texture
+	int texX = int(wallX * double(texture.width()));
+	if ((hit.side == 1 && hit.dirX > 0) || (hit.side == 0 && hit.dirY < 0))
+		texX = texture.width() - texX - 1;
+	texX = texture.width() - texX - 1;
+	
+	// How much to increase the texture coordinate per screen pixel
+    double step = (1.0 * texture.height()) / lineHeight;
+    
+    // Starting texture y-coordinate
+    double texPos = (y1 - buffer.height() / 2.0 + lineHeight / 2.0) * step;
+    double texPos3 = (y2 + buffer.height() / 2.0 + lineHeight / 2.0 + 1) * step;
+    double texPos2 = texPos + step*(y2-y1);
+    int texY1 = std::max(int(texPos), 0);
+    int texY2 = std::min(int(texPos2),texture.height()-1);
+    int texY3 = std::min(int(texPos3),texture.height()-1);
+    IntRect rect = IntRect(x,std::max(y1,0),1,std::min(y2-y1,buffer.height()));
+    // Draw a black line behind the texture to make it darker
+	if (brightness < 1.0)
+		buffer.fillRect(rect,Color(0,0,0).norm);
+    buffer.stretchBlt(rect,texture,IntRect(texX,texY1,1,std::min((texY3-texY1+1),texture.height())),int(255*brightness));
+}
+
 void renderRaycastTemp(Bitmap &buffer, const RaycastLevelData &level, RaycastPlayer &player, const RaycastTextureCache &textures){
 	buffer.clear();
 	int w = buffer.width();
 	int h = buffer.height();
-	buffer.fillRect(0,0,w,h/2,level.getCeilingColor());
-	buffer.fillRect(h/2,0,w,h-h/2,level.getFloorColor());
+//	buffer.fillRect(0,0,w,h/2,level.getCeilingColor().norm);
+//	buffer.fillRect(0,h/2,w,h-h/2,level.getFloorColor().norm);
 	Color magenta = Color(255,0,255);
 	// terate through each column in the bitmap
 	for (int x = 0; x < w; x++){
@@ -954,8 +987,8 @@ void renderRaycastTemp(Bitmap &buffer, const RaycastLevelData &level, RaycastPla
 			drawStart = 0;
 			
 		int drawEnd = (lineHeight / 2 + h/2) + 1;
-		if (drawEnd > h)
-			drawEnd = h;
+		if (drawEnd >= h)
+			drawEnd = h-1;
 		
 		// Give the x and y sides different brightness
 		double brightness = 1.0;
@@ -971,11 +1004,15 @@ void renderRaycastTemp(Bitmap &buffer, const RaycastLevelData &level, RaycastPla
 				buffer.drawLine(x,drawStart,x,drawEnd,changeBrightness(texture.color,brightness));
 			}
 			else if (texture.isBitmap()){
-				buffer.drawLine(x,drawStart,x,drawEnd,changeBrightness(texture.bitmap->getPixel(0,0),brightness));
+				drawVerticalStrip(buffer,x,drawStart,drawEnd,*texture.bitmap,*hit,lineHeight,brightness);
 			}
-			else
+			else if (!textures.getDefaultTexture())
 				buffer.drawLine(x,drawStart,x,drawEnd,changeBrightness(magenta,brightness));
-		else
+			else
+				drawVerticalStrip(buffer,x,drawStart,drawEnd,*textures.getDefaultTexture(),*hit,lineHeight,brightness);
+		} else if (!textures.getDefaultTexture())
 			buffer.drawLine(x,drawStart,x,drawEnd,changeBrightness(magenta,brightness));
+		else
+			drawVerticalStrip(buffer,x,drawStart,drawEnd,*textures.getDefaultTexture(),*hit,lineHeight,brightness);
 	}
 }
