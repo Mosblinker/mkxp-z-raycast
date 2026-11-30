@@ -2407,9 +2407,9 @@ void Bitmap::drawLine(double x1, double y1, double x2, double y2, const Color &c
 	    double dy = y2 - y1;
 	    if (dx != 0 || dy != 0){
 	    	if (dx == 0)
-	    		fillRect(int(x1+0.5),int(std::min(y1,y2)+0.5),1,int(std::abs(dy)+0.5),color.norm);
+	    		fillRect(int(x1+0.5),int(std::min(y1,y2)+0.5),1,int(std::abs(dy)+0.5)+1,color.norm);
 	    	else if (dy == 0)
-	    		fillRect(int(x1+0.5),int(y1+0.5),int(dx+0.5),1,color.norm);
+	    		fillRect(int(x1+0.5),int(y1+0.5),int(dx+0.5)+1,1,color.norm);
 			else {
 				double x = x1;
 				double y = y1;
