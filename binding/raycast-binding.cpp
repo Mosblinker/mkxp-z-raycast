@@ -527,7 +527,7 @@ RB_METHOD(raycastHitGetObject){
 	return Qnil;
 }
 
-// Add RaycastHit class
+// Add RaycastLevelData class
 static void raycastLevelDataMark(void *ptr){
 //	RaycastLevelData *data = static_cast<RaycastLevelData*>(ptr);
 //	if (hit && hit->isObjectHit() && !NIL_P(hit->obj->rubySelf))
@@ -652,8 +652,7 @@ RB_METHOD_GUARD(raycastLevelDataSetFloorColor){
 	Color *c = getPrivateDataCheck<Color>(color, ColorType);
 	o->setFloorColor(*c);
 	
-	RTYPEDDATA_DATA(self) = o;
-	return self;
+	return *argv;
 }
 RB_METHOD_GUARD_END
 
@@ -686,8 +685,7 @@ RB_METHOD_GUARD(raycastLevelDataSetFloorColorInt){
 		}
 	}
 	
-	RTYPEDDATA_DATA(self) = o;
-	return self;
+	return *argv;
 }
 RB_METHOD_GUARD_END
 
@@ -710,8 +708,7 @@ RB_METHOD_GUARD(raycastLevelDataSetCeilingColor){
 	Color *c = getPrivateDataCheck<Color>(color, ColorType);\
 	o->setCeilingColor(*c);
 	
-	RTYPEDDATA_DATA(self) = o;
-	return self;
+	return *argv;
 }
 RB_METHOD_GUARD_END
 
@@ -744,8 +741,7 @@ RB_METHOD_GUARD(raycastLevelDataSetCeilingColorInt){
 		}
 	}
 	
-	RTYPEDDATA_DATA(self) = o;
-	return self;
+	return *argv;
 }
 RB_METHOD_GUARD_END
 
@@ -776,8 +772,7 @@ RB_METHOD_GUARD(raycastLevelDataSetMap){
 	int x,y,value;
 	rb_get_args(argc, argv, "iii", &x, &y, &value RB_ARG_END);
 	o->set(x,y,value);
-	RTYPEDDATA_DATA(self) = o;
-	return self;
+	return *argv;
 }
 RB_METHOD_GUARD_END
 
@@ -926,7 +921,7 @@ RB_METHOD_GUARD(raycastEntityMove){
 	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
 		hit = o->move(*level,dir,delta,analog,NUM2DBL(speed));
 	else
-		throw Exception(Exception::ArgumentError, "Argument 5 must be either float or nil");
+		throw Exception(Exception::ArgumentError, "Argument 5 is %s, expected either Float or nil", rb_obj_classname(speed));
 	if (hit)
 		return wrapObject(hit,RaycastHitType);
 	else
@@ -950,7 +945,7 @@ RB_METHOD_GUARD(raycastEntityMoveForward){
 	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
 		hit = o->moveForward(*level,delta,analog,NUM2DBL(speed));
 	else
-		throw Exception(Exception::ArgumentError, "Argument 4 must be either float or nil");
+		throw Exception(Exception::ArgumentError, "Argument 4 is %s, expected either Float or nil", rb_obj_classname(speed));
 	if (hit)
 		return wrapObject(hit,RaycastHitType);
 	else
@@ -975,7 +970,7 @@ RB_METHOD_GUARD(raycastEntityMoveCardinal){
 	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
 		hit = o->moveCardinal(*level,dirX,dirY,delta,analog,NUM2DBL(speed));
 	else
-		throw Exception(Exception::ArgumentError, "Argument 6 must be either Float or nil");
+		throw Exception(Exception::ArgumentError, "Argument 6 is %s, expected either Float or nil", rb_obj_classname(speed));
 	if (hit)
 		return wrapObject(hit,RaycastHitType);
 	else
@@ -1032,6 +1027,227 @@ RB_METHOD_GUARD(raycastEntitySprintCardinal){
 		return wrapObject(hit,RaycastHitType);
 	else
 		return Qnil;
+}
+RB_METHOD_GUARD_END
+
+// Add RaycastTextureCache class
+static void raycastTextureCacheMark(void *ptr){
+	RaycastTextureCache *cache = static_cast<RaycastTextureCache*>(ptr);
+	if (cache){
+		for (int i = 0; i < cache->wallTextureSize(); i++){
+			RaycastWallTexture texture = cache->getWallTexture(i);
+			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
+				rb_gc_mark(texture.bitmapRuby);
+		}
+		if (cache->getDefaultTexture() && !NIL_P(cache->getDefaultTextureRuby()))
+			rb_gc_mark(cache->getDefaultTextureRuby());
+	}
+}
+
+static void raycastTextureCacheFree(void *ptr){
+	delete static_cast<RaycastTextureCache*>(ptr);
+}
+
+const rb_data_type_t RaycastTextureCacheType = {
+	"RaycastTextureCache",
+	{
+		raycastTextureCacheMark,
+		raycastTextureCacheFree,
+		nullptr
+	},
+	nullptr,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
+
+// Add RaycastTextureCache methods
+static VALUE raycastTextureCacheAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastTextureCacheType, nullptr);
+}
+
+RB_METHOD_GUARD(raycastTextureCacheInitialize){
+	RaycastTextureCache *o = 0;
+	
+	VALUE bmp = Qnil;
+	rb_get_args(argc, argv, "|o", &bmp RB_ARG_END);
+	
+	
+	if (NIL_P(bmp)){
+		GFX_GUARD_EXC(o = new RaycastTextureCache(););
+		o->setDefaultTextureRuby(wrapObject(o->getDefaultTexture(), BitmapType));
+	} else {
+		Bitmap *bitmap = getPrivateDataCheck<Bitmap>(bmp, BitmapType);
+		if (!bitmap || bitmap->isDisposed())
+			rb_raise(rb_eRuntimeError, "Default texture has been disposed");
+		GFX_GUARD_EXC(o = new RaycastTextureCache(bitmap,bmp););
+	}
+	
+	RTYPEDDATA_DATA(self) = o;
+	o->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheGetWallTexture){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	
+	RaycastWallTexture texture;
+	GFX_GUARD_EXC(texture = o->getWallTexture(index););
+	if (texture.isBitmap()){
+		if (NIL_P(texture.bitmapRuby))
+			texture.bitmapRuby = wrapObject(texture.bitmap,BitmapType);
+		return texture.bitmapRuby;
+	} else if (texture.isColor()) {
+		Color *color = new Color(texture.color);
+		return wrapObject(color, ColorType);
+	} else
+		return Qnil;
+}
+RB_METHOD_GUARD_END
+
+RaycastWallTexture getWallTextureFromRuby(VALUE texture, int argIndex){
+	if (rb_typeddata_is_kind_of(texture, &BitmapType)){
+		Bitmap *bmp = getPrivateData<Bitmap>(texture);
+		if (!bmp || bmp->isDisposed())
+			rb_raise(rb_eRuntimeError, "Argument %d invalid, bitmap has been disposed", argIndex);
+		return RaycastWallTexture(bmp, texture);
+	} else if (rb_typeddata_is_kind_of(texture, &ColorType)){
+		Color *color = getPrivateData<Color>(texture);
+		return RaycastWallTexture(*color);
+	} else {
+		rb_raise(rb_eTypeError, "Argument %d is %s, expected either Bitmap or Color", argIndex, rb_obj_classname(texture));
+	}
+}
+
+RB_METHOD_GUARD(raycastTextureCacheSetWallTexture){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	VALUE texture;
+	rb_get_args(argc, argv, "io", &index, &texture RB_ARG_END);
+	RaycastWallTexture t = getWallTextureFromRuby(texture, 2);
+	
+	GFX_GUARD_EXC(o->setWallTexture(index, t););
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheInsertWallTexture){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	VALUE texture;
+	rb_get_args(argc, argv, "io", &index, &texture RB_ARG_END);
+	RaycastWallTexture t = getWallTextureFromRuby(texture, 2);
+	
+	GFX_GUARD_EXC(o->addWallTexture(index, t););
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheAppendWallTexture){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	VALUE texture;
+	rb_get_args(argc, argv, "o", &texture RB_ARG_END);
+	RaycastWallTexture t = getWallTextureFromRuby(texture, 1);
+	
+	GFX_GUARD_EXC(o->addWallTexture(t););
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheAddWallTexture){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	VALUE index;
+	VALUE texture = Qnil;
+	rb_get_args(argc, argv, "o|o", &index, &texture RB_ARG_END);
+	
+	if (NIL_P(texture)){
+		RaycastWallTexture t = getWallTextureFromRuby(index, 1);
+		GFX_GUARD_EXC(o->addWallTexture(t););
+	} else {
+		int i = NUM2INT(index);
+		RaycastWallTexture t = getWallTextureFromRuby(texture, 2);
+		GFX_GUARD_EXC(o->addWallTexture(i,t););
+	}
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheRemoveWallTexture){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	GFX_GUARD_EXC(o->removeWallTexture(index););
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheClearWallTexture){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	GFX_GUARD_EXC(o->clearWallTextures(););
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheWallTextureSize){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	return rb_fix_new(o->wallTextureSize());
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheGetDefaultTexture){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	Bitmap* bmp = o->getDefaultTexture();
+	
+	if (!bmp)
+		return Qnil;
+	if (bmp && NIL_P(o->getDefaultTextureRuby()))
+		o->setDefaultTextureRuby(wrapObject(bmp,BitmapType));
+	
+	return o->getDefaultTextureRuby();
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheSetDefaultTexture){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	VALUE bmp;
+	rb_get_args(argc, argv, "o", &bmp RB_ARG_END);
+	
+	if (NIL_P(bmp)){
+		GFX_GUARD_EXC(o->setDefaultTexture(nullptr););
+	}
+	else{
+		Bitmap *bitmap = getPrivateDataCheck<Bitmap>(bmp, BitmapType);
+		if (!bitmap || bitmap->isDisposed())
+			rb_raise(rb_eRuntimeError, "Default texture has been disposed");
+		GFX_GUARD_EXC(o->setDefaultTexture(bitmap, bmp););
+	}
+		
+	return *argv;
 }
 RB_METHOD_GUARD_END
 
@@ -1257,12 +1473,31 @@ void raycastBindingInit(){
 	_rb_define_method(rayEntKlass,"raycast_reach",raycastEntityRaycastReach);
 	_rb_define_method(rayEntKlass,"raycast_reach_rad",raycastEntityRaycastReachRadians);
 	_rb_define_method(rayEntKlass,"raycast_reach_forward",raycastEntityRaycastReachForward);
+	
+	// Entity movement methods
 	_rb_define_method(rayEntKlass,"move",raycastEntityMove);
 	_rb_define_method(rayEntKlass,"move_forward",raycastEntityMoveForward);
 	_rb_define_method(rayEntKlass,"move_cardinal",raycastEntityMoveCardinal);
 	_rb_define_method(rayEntKlass,"sprint",raycastEntitySprint);
 	_rb_define_method(rayEntKlass,"sprint_forward",raycastEntitySprintForward);
 	_rb_define_method(rayEntKlass,"sprint_cardinal",raycastEntitySprintCardinal);
+	
+	// Register the RaycastTextureCache class and methods
+	VALUE rayTextCacheKlass = rb_define_class("RaycastTextureCache", rb_cObject);
+	rb_define_alloc_func(rayTextCacheKlass, raycastTextureCacheAllocate);
+
+	_rb_define_method(rayTextCacheKlass,"initialize",raycastTextureCacheInitialize);
+	_rb_define_method(rayTextCacheKlass,"get_wall_texture",raycastTextureCacheGetWallTexture);
+	_rb_define_method(rayTextCacheKlass,"set_wall_texture",raycastTextureCacheSetWallTexture);
+	_rb_define_method(rayTextCacheKlass,"insert_wall_texture",raycastTextureCacheInsertWallTexture);
+	_rb_define_method(rayTextCacheKlass,"append_wall_texture",raycastTextureCacheAppendWallTexture);
+	_rb_define_method(rayTextCacheKlass,"add_wall_texture",raycastTextureCacheAddWallTexture);
+	_rb_define_method(rayTextCacheKlass,"remove_wall_texture",raycastTextureCacheRemoveWallTexture);
+	_rb_define_method(rayTextCacheKlass,"clear_wall_textures",raycastTextureCacheClearWallTexture);
+	_rb_define_method(rayTextCacheKlass,"wall_texture_count",raycastTextureCacheWallTextureSize);
+	_rb_define_method(rayTextCacheKlass,"default_texture",raycastTextureCacheGetDefaultTexture);
+	_rb_define_method(rayTextCacheKlass,"default_texture=",raycastTextureCacheSetDefaultTexture);
+	
 	
 	
 	// Save and load methods

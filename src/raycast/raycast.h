@@ -247,4 +247,50 @@ class RaycastPlayer : public RaycastEntity{
 };
 
 
+struct RaycastWallTexture{
+	Bitmap* bitmap = nullptr;
+	VALUE bitmapRuby = Qnil;
+	Color color;
+	
+	// Do not use unless needing to temporarilly create a texture
+	RaycastWallTexture(){}
+	RaycastWallTexture(Bitmap* bmp, VALUE ruby = Qnil) : bitmap(bmp),bitmapRuby(ruby) {}
+	RaycastWallTexture(const Color &c) : color(Color(c.red,c.green,c.blue)) {}
+	
+	bool isBitmap();
+	bool isColor();
+};
+
+class RaycastTextureCache{
+	public:
+		// Keep track of this object in Ruby.
+		VALUE rubySelf;
+		RaycastTextureCache(Bitmap* defaultTexture = nullptr, VALUE rubyDefault = Qnil);
+		
+		RaycastWallTexture getWallTexture(int index) const;
+		void setWallTexture(int index, const RaycastWallTexture &texture);
+		void setWallTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
+		void setWallTexture(int index, const Color &color);
+		void addWallTexture(int index, const RaycastWallTexture &texture);
+		void addWallTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
+		void addWallTexture(int index, const Color &color);
+		void addWallTexture(const RaycastWallTexture &texture);
+		void addWallTexture(Bitmap* bmp, VALUE ruby = Qnil);
+		void addWallTexture(const Color &color);
+		void removeWallTexture(int index);
+		void clearWallTextures();
+		int wallTextureSize() const;
+		
+		Bitmap* getDefaultTexture() const;
+		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);
+		VALUE getDefaultTextureRuby() const;
+		void setDefaultTextureRuby(VALUE ruby);
+	
+	private:
+		std::vector<RaycastWallTexture> wallTextures;
+		Bitmap* defaultTexture;
+		VALUE rubyDefault;
+};
+
+
 #endif

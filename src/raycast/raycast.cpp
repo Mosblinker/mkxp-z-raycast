@@ -827,4 +827,98 @@ VALUE RaycastPlayer::toRubyArray(VALUE arr){
 	return arr;
 }
 
-//RaycastAnimatedTexture::RaycastAnimatedTexture()
+//RaycastAnimatedTexture::RaycastAnimatedTexture()	
+bool RaycastWallTexture::isBitmap(){
+	return !isColor();
+}
+
+bool RaycastWallTexture::isColor(){
+	return !bitmap;
+}
+
+RaycastTextureCache::RaycastTextureCache(Bitmap* defaultTexture, VALUE rubyDefault){
+	if (!defaultTexture)
+		this -> defaultTexture = getMissingTexture(64,64);
+	else
+		this -> defaultTexture = defaultTexture;
+	this -> rubyDefault = rubyDefault;
+	rubySelf = Qnil;
+}
+
+RaycastWallTexture RaycastTextureCache::getWallTexture(int index) const{
+	if (index < 0 || index >= wallTextures.size())
+		throw Exception(Exception::ArgumentError, "Index %ld out of bounds for size %ld",index,wallTextures.size());
+	return wallTextures.at(index);
+}
+
+void RaycastTextureCache::setWallTexture(int index, const RaycastWallTexture &texture){
+	if (index < 0 || index >= wallTextures.size())
+		throw Exception(Exception::ArgumentError, "Index %ld out of bounds for size %ld",index,wallTextures.size());
+	wallTextures.at(index) = texture;
+}
+
+void RaycastTextureCache::setWallTexture(int index, Bitmap* bmp, VALUE ruby){
+	setWallTexture(index,RaycastWallTexture(bmp,ruby));
+}
+
+void RaycastTextureCache::setWallTexture(int index, const Color &color){
+	setWallTexture(index,RaycastWallTexture(color));
+}
+
+void RaycastTextureCache::addWallTexture(int index, const RaycastWallTexture &texture){
+	if (index < 0 || index > wallTextures.size())
+		throw Exception(Exception::ArgumentError, "Index %ld out of bounds for size %ld",index,wallTextures.size());
+	if (index == wallTextures.size())
+		wallTextures.push_back(texture);
+	else
+		wallTextures.insert(wallTextures.begin()+index, texture);
+}
+
+void RaycastTextureCache::addWallTexture(int index, Bitmap* bmp, VALUE ruby){
+	addWallTexture(index,RaycastWallTexture(bmp,ruby));
+}
+
+void RaycastTextureCache::addWallTexture(int index, const Color &color){
+	addWallTexture(index,RaycastWallTexture(color));
+}
+
+void RaycastTextureCache::addWallTexture(const RaycastWallTexture &texture){
+	addWallTexture(wallTextures.size(),texture);
+}
+
+void RaycastTextureCache::addWallTexture(Bitmap* bmp, VALUE ruby){
+	addWallTexture(wallTextures.size(),bmp,ruby);
+}
+
+void RaycastTextureCache::addWallTexture(const Color &color){
+	addWallTexture(wallTextures.size(),color);
+}
+
+void RaycastTextureCache::removeWallTexture(int index){
+	wallTextures.erase(wallTextures.begin()+index);
+}
+
+void RaycastTextureCache::clearWallTextures(){
+	wallTextures.clear();
+}
+
+int RaycastTextureCache::wallTextureSize() const{
+	return wallTextures.size();
+}
+
+Bitmap* RaycastTextureCache::getDefaultTexture() const{
+	return defaultTexture;
+}
+
+void RaycastTextureCache::setDefaultTexture(Bitmap* bmp, VALUE ruby){
+	defaultTexture = bmp;
+	rubyDefault = ruby;
+}
+
+VALUE RaycastTextureCache::getDefaultTextureRuby() const{
+	return rubyDefault;
+}
+
+void RaycastTextureCache::setDefaultTextureRuby(VALUE ruby){
+	rubyDefault = ruby;
+}
