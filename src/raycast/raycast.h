@@ -292,5 +292,6 @@ class RaycastTextureCache{
 		VALUE rubyDefault;
 };
 
+void renderRaycastTemp(Bitmap &buffer, const RaycastLevelData &level, RaycastPlayer &player, const RaycastTextureCache &textures);
 
 #endif

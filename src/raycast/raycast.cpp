@@ -922,3 +922,58 @@ VALUE RaycastTextureCache::getDefaultTextureRuby() const{
 void RaycastTextureCache::setDefaultTextureRuby(VALUE ruby){
 	rubyDefault = ruby;
 }
+void renderRaycastTemp(Bitmap &buffer, const RaycastLevelData &level, RaycastPlayer &player, const RaycastTextureCache &textures){
+	buffer.clear();
+	int w = buffer.width();
+	int h = buffer.height();
+	Color magenta = Color(255,0,255);
+	// terate through each column in the bitmap
+	for (int x = 0; x < w; x++){
+		// Calculate the ray position and direction
+		double cameraX = 2.0 * x / double(w) - 1;
+		
+		double rayDirX = player.getDirX() + player.getPlaneX() * cameraX;
+		double rayDirY = player.getDirY() + player.getPlaneY() * cameraX;
+		
+		RaycastHit *hit = player.raycast(level, rayDirX, rayDirY);
+		
+		// Calculate the height of the line to draw on the screen
+		double lh = h / hit->distance;
+		
+		int lineHeight;
+		if (std::isinf(lh))
+			lineHeight = h;
+		else
+			lineHeight = int(lh);
+		
+		// Calculate the lowest and highest pixel to fill in the current stripe
+		int drawStart = -lineHeight / 2 + h/2;
+		if (drawStart < 0)
+			drawStart = 0;
+			
+		int drawEnd = (lineHeight / 2 + h/2) + 1;
+		if (drawEnd > h)
+			drawEnd = h;
+		
+		// Give the x and y sides different brightness
+		double brightness = 1.0;
+		if (hit->side == 1)
+			brightness = 0.5;
+		
+		// Choose the wall color or texture
+		int textureIndex = level.get(hit->mapX,hit->mapY) - 1;
+		if (textureIndex < textures.wallTextureSize()){
+			RaycastWallTexture texture = textures.getWallTexture(textureIndex);
+			
+			if (texture.isColor()){
+				buffer.drawLine(x,drawStart,x,drawEnd,changeBrightness(texture.color,brightness));
+			}
+			else if (texture.isBitmap()){
+				buffer.drawLine(x,drawStart,x,drawEnd,changeBrightness(texture.bitmap->getPixel(0,0),brightness));
+			}
+			else
+				buffer.drawLine(x,drawStart,x,drawEnd,changeBrightness(magenta,brightness));
+		else
+			buffer.drawLine(x,drawStart,x,drawEnd,changeBrightness(magenta,brightness));
+	}
+}
