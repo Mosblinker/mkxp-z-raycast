@@ -926,6 +926,8 @@ void renderRaycastTemp(Bitmap &buffer, const RaycastLevelData &level, RaycastPla
 	buffer.clear();
 	int w = buffer.width();
 	int h = buffer.height();
+	buffer.fillRect(0,0,w,h/2,level.getCeilingColor());
+	buffer.fillRect(h/2,0,w,h-h/2,level.getFloorColor());
 	Color magenta = Color(255,0,255);
 	// terate through each column in the bitmap
 	for (int x = 0; x < w; x++){
