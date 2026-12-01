@@ -1204,7 +1204,7 @@ void RaycastRenderer::renderTest(){
 			brightness = 0.5;
 		
 		// Choose the wall color or texture
-		int textureIndex = level->get(hit->mapX,hit->mapY) - 1;
+		int textureIndex = (level->get(hit->mapX,hit->mapY)) - 1;
 		RaycastCachedTexture texture;
 		if (textureIndex < textures->wallTextureCount()){
 			texture = textures->getWallTexture(textureIndex);
@@ -1238,7 +1238,7 @@ void RaycastRenderer::renderTest(){
 		    
 		    // Starting texture y-coordinate
 		    double texPos = (drawStart - h / 2.0 + lineHeight / 2.0) * step;
-		    for (int y = drawStart; y < drawEnd; y++){
+		    for (int y = drawStart; y <= drawEnd; y++){
 		    	// Cast the texture coordinate to an integer and make sure it stays within texture height - 1 in case of overflow
 		    	int texY = std::min(int(texPos+0.5),texture.height-1);
 		    	texPos += step;

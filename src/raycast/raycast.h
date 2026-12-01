@@ -125,7 +125,7 @@ struct RaycastHit{
 	int mapX;
 	int mapY;
 	int side;
-	RaycastObject* obj;
+	RaycastObject* obj = 0;
 	RaycastHit(double x, double y, double dirX, double dirY, double distance) : startX(x),startY(y),dirX(dirX),dirY(dirY),distance(distance) {}
 	RaycastHit() : RaycastHit(0.0,0.0,1.0,0.0,0.0) {}
 	virtual ~RaycastHit() {}
@@ -352,9 +352,9 @@ class RaycastRenderer : public Disposable{
 		Uint32 changeBrightness(Uint32 color, double brightness = 1.0);
 		Uint32 getShade(double brightness = 1.0);
 		
-		RaycastTextureCache* textures;
-		RaycastPlayer* player;
-		RaycastLevelData* level;
+		RaycastTextureCache* textures = 0;
+		RaycastPlayer* player = 0;
+		RaycastLevelData* level = 0;
 };
 
 #endif

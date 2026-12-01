@@ -1418,10 +1418,10 @@ RB_METHOD_GUARD(raycastRendererInitialize){
 	RaycastRenderer *o = 0;
 	
 	VALUE plr, lvl;
-	if (argc == 3){
+	if (argc == 5){
 		int w, h;
 		VALUE cache = Qnil;
-		rb_get_args(argc, argv, "iioo|o", &w, &h, &plr, &lvl, &cache RB_ARG_END);
+		rb_get_args(argc, argv, "iiooo", &w, &h, &plr, &lvl, &cache RB_ARG_END);
 		
 		RaycastTextureCache *textures = nullptr;
 		if (!NIL_P(cache))
