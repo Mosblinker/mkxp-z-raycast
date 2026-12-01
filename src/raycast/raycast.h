@@ -301,41 +301,6 @@ class RaycastTextureCache{
 		RaycastWallTexture defaultTexture;
 };
 
-int boundToByte(int value);
-
-void drawVerticalStrip(Bitmap &buffer, int x, int y1, int y2, const Bitmap &texture,const RaycastHit &hit, int lineHeight, double brightness = 1.0);
-
-void renderRaycastTemp(Bitmap &buffer, const RaycastLevelData &level, RaycastPlayer &player, const RaycastTextureCache &textures);
-
-void renderRaycastTemp2(Bitmap &buffer, Bitmap &bufferDark, const RaycastLevelData &level, RaycastPlayer &player, const RaycastTextureCache &textures);
-
-Uint32 getSDLColor(const SDL_PixelFormat * format, int r, int g, int b);
-
-Uint32 getSDLColor(const SDL_PixelFormat * format, const Color &color);
-
-Uint32 getSDLColor(const SDL_PixelFormat * format, int rgb);
-
-int fillRect(SDL_Surface *surface, int x, int y, int w, int h, int r, int g, int b);
-
-int fillRect(SDL_Surface *surface, int x, int y, int w, int h, const Color &color);
-
-int fillRect(SDL_Surface *surface, int x, int y, int w, int h, int rgb);
-
-int fillRectU(SDL_Surface *surface, int x, int y, int w, int h, Uint32 rgb);
-
-int drawVertLine(SDL_Surface *surface, int x, int y1, int y2, int r, int g, int b);
-
-int drawVertLine(SDL_Surface *surface, int x, int y1, int y2, const Color &color);
-
-int drawVertLine(SDL_Surface *surface, int x, int y1, int y2, int rgb);
-
-int drawVertLineU(SDL_Surface *surface, int x, int y1, int y2, Uint32 rgb);
-
-void drawVerticalStripSurf(SDL_Surface *surface, int x, int y1, int y2, const RaycastWallTexture &texture,const RaycastHit &hit, int lineHeight, double brightness = 1.0);
-
-void renderRaycastTemp3(Bitmap &buffer, const RaycastLevelData &level, RaycastPlayer &player, RaycastTextureCache &textures);
-
-// TODO: Move raycast rendering code into its own class, and make it reuse the SDL_Surface that it renders to.
 class RaycastRenderer : public Disposable{
 	public:
 		VALUE rubySelf;
