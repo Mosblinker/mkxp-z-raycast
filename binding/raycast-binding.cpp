@@ -1386,6 +1386,10 @@ static void raycastRendererMark(void *ptr){
 			rb_gc_mark(r->getBufferRuby());
 		if (r->getTextureCache() && !NIL_P(r->getTextureCache()->rubySelf))
 			rb_gc_mark(r->getTextureCache()->rubySelf);
+		if (r->getPlayer() && !NIL_P(r->getPlayer()->rubySelf))
+			rb_gc_mark(r->getPlayer()->rubySelf);
+		if (r->getLevel() && !NIL_P(r->getLevel()->rubySelf))
+			rb_gc_mark(r->getLevel()->rubySelf);
 	}
 }
 
@@ -1413,28 +1417,34 @@ static VALUE raycastRendererAllocate(VALUE klass){
 RB_METHOD_GUARD(raycastRendererInitialize){
 	RaycastRenderer *o = 0;
 	
+	VALUE plr, lvl;
 	if (argc == 3){
 		int w, h;
 		VALUE cache = Qnil;
-		rb_get_args(argc, argv, "ii|o", &w, &h, &cache RB_ARG_END);
+		rb_get_args(argc, argv, "iioo|o", &w, &h, &plr, &lvl, &cache RB_ARG_END);
 		
 		RaycastTextureCache *textures = nullptr;
 		if (!NIL_P(cache))
 			textures = getPrivateDataCheck<RaycastTextureCache>(cache, RaycastTextureCacheType);
 		
-		GFX_GUARD_EXC(o = new RaycastRenderer(w,h,textures););
+		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+		RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
+		
+		GFX_GUARD_EXC(o = new RaycastRenderer(w,h,player,level,textures););
 		o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
 		if (!textures)
 			o->getTextureCache()->rubySelf = wrapObject(o->getTextureCache(), RaycastTextureCacheType);
 	} else {
 		VALUE bmp;
 		VALUE cache = Qnil;
-		rb_get_args(argc, argv, "o|o", &bmp, &cache RB_ARG_END);
+		rb_get_args(argc, argv, "ooo|o", &bmp, &plr, &lvl, &cache RB_ARG_END);
 		
 		if (FIXNUM_P(bmp) || RB_TYPE_P(bmp, T_BIGNUM)){
-			if (!(FIXNUM_P(cache) || RB_TYPE_P(cache, T_BIGNUM)))
-				rb_raise(rb_eTypeError, "Argument 2 is %s, expected Integer", rb_obj_classname(cache));
-			GFX_GUARD_EXC(o = new RaycastRenderer(NUM2INT(bmp),NUM2INT(cache)););
+			if (!(FIXNUM_P(plr) || RB_TYPE_P(plr, T_BIGNUM)))
+				rb_raise(rb_eTypeError, "Argument 2 is %s, expected Integer", rb_obj_classname(plr));
+			RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(cache, RaycastLevelDataType);
+			RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(lvl, RaycastPlayerType);
+			GFX_GUARD_EXC(o = new RaycastRenderer(NUM2INT(bmp),NUM2INT(plr),player,level););
 			o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
 			o->getTextureCache()->rubySelf = wrapObject(o->getTextureCache(), RaycastTextureCacheType);
 		} else if (rb_typeddata_is_kind_of(bmp, &BitmapType)){
@@ -1444,7 +1454,9 @@ RB_METHOD_GUARD(raycastRendererInitialize){
 			RaycastTextureCache *textures = nullptr;
 			if (!NIL_P(cache))
 				textures = getPrivateDataCheck<RaycastTextureCache>(cache, RaycastTextureCacheType);
-			GFX_GUARD_EXC(o = new RaycastRenderer(bitmap,textures,bmp););
+			RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+			RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
+			GFX_GUARD_EXC(o = new RaycastRenderer(bitmap,player,level,textures,bmp););
 			if (!textures)
 				o->getTextureCache()->rubySelf = wrapObject(o->getTextureCache(), RaycastTextureCacheType);
 		} else
@@ -1490,19 +1502,82 @@ RB_METHOD_GUARD(raycastRendererGetBuffer){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(raycastRendererGetTextureCache){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	RaycastTextureCache *cache = 0;
+	GFX_GUARD_EXC(cache = o->getTextureCache(););
+	
+	if (!cache)
+		return Qnil;
+	else if (NIL_P(cache->rubySelf))
+		cache->rubySelf = wrapObject(cache, RaycastTextureCacheType);
+	return cache->rubySelf;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererGetPlayer){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	RaycastPlayer *player = 0;
+	GFX_GUARD_EXC(player = o->getPlayer(););
+	
+	return wrapRaycastObject(player);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererSetPlayer){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	VALUE plr;
+	rb_get_args(argc, argv, "o", &plr RB_ARG_END);
+	RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
+	
+	GFX_GUARD_EXC(o->setPlayer(player););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererGetLevel){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	RaycastLevelData *level = 0;
+	GFX_GUARD_EXC(level = o->getLevel(););
+	
+	if (!level)
+		return Qnil;
+	else if (NIL_P(level->rubySelf))
+		level->rubySelf = wrapObject(level, RaycastLevelDataType);
+	return level->rubySelf;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererSetLevel){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	VALUE lvl;
+	rb_get_args(argc, argv, "o", &lvl RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+	
+	GFX_GUARD_EXC(o->setLevel(level););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 RB_METHOD_GUARD(raycastRendererRenderTest){
 	RB_UNUSED_PARAM;
 	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
 	
-	VALUE lvl, plr;
-	rb_get_args(argc, argv, "oo", &lvl, &plr RB_ARG_END);
-	
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
-	RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
-	
-	GFX_GUARD_EXC(o->renderTest(*level,*player););
+	GFX_GUARD_EXC(o->renderTest(););
 		
-	return Qnil;
+	return *argv;
 }
 RB_METHOD_GUARD_END
 
@@ -1775,6 +1850,11 @@ void raycastBindingInit(){
 	_rb_define_method(rayRenderKlass,"width",raycastRendererWidth);
 	_rb_define_method(rayRenderKlass,"height",raycastRendererHeight);
 	_rb_define_method(rayRenderKlass,"buffer",raycastRendererGetBuffer);
+	_rb_define_method(rayRenderKlass,"texture_cache",raycastRendererGetTextureCache);
+	_rb_define_method(rayRenderKlass,"player",raycastRendererGetPlayer);
+	_rb_define_method(rayRenderKlass,"player=",raycastRendererSetPlayer);
+	_rb_define_method(rayRenderKlass,"level",raycastRendererGetLevel);
+	_rb_define_method(rayRenderKlass,"level=",raycastRendererSetLevel);
 	_rb_define_method(rayRenderKlass,"render_test",raycastRendererRenderTest);
 	
 	// Save and load methods

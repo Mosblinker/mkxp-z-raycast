@@ -1025,7 +1025,7 @@ RaycastCachedTexture RaycastTextureCache::getDefaultCachedTexture() const{
 	return defaultTexture;
 }
 
-RaycastRenderer::RaycastRenderer(Bitmap *bmp, RaycastTextureCache* textures, VALUE ruby){
+RaycastRenderer::RaycastRenderer(Bitmap *bmp, RaycastPlayer* player, RaycastLevelData* level, RaycastTextureCache* textures, VALUE ruby){
 	image = bmp;
 	imageRuby = ruby;
 	buffer = SDL_CreateRGBSurfaceWithFormat(0,image->width(),image->height(),32,SDL_PIXELFORMAT_ABGR8888);
@@ -1034,9 +1034,15 @@ RaycastRenderer::RaycastRenderer(Bitmap *bmp, RaycastTextureCache* textures, VAL
 		this -> textures = new RaycastTextureCache();
 	else
 		this -> textures = textures;
+	if (!player)
+		throw Exception(Exception::ArgumentError, "Player cannot be null");
+	if (!level)
+		throw Exception(Exception::ArgumentError, "Level data cannot be null");
+	this -> player = player;
+	this -> level = level;
 }
 
-RaycastRenderer::RaycastRenderer(int width, int height, RaycastTextureCache* textures) : RaycastRenderer(new Bitmap(width, height,textures)) {
+RaycastRenderer::RaycastRenderer(int width, int height, RaycastPlayer* player, RaycastLevelData* level, RaycastTextureCache* textures) : RaycastRenderer(new Bitmap(width, height), player, level,textures) {
 	
 }
 
@@ -1071,6 +1077,26 @@ void RaycastRenderer::setBufferRuby(VALUE ruby){
 
 RaycastTextureCache* RaycastRenderer::getTextureCache() const{
 	return textures;
+}
+
+RaycastPlayer* RaycastRenderer::getPlayer() const{
+	return player;
+}
+
+void RaycastRenderer::setPlayer(RaycastPlayer* player){
+	if (!player)
+		throw Exception(Exception::ArgumentError, "Player cannot be null");
+	this->player = player;
+}
+
+RaycastLevelData* RaycastRenderer::getLevel() const{
+	return level;
+}
+
+void RaycastRenderer::setLevel(RaycastLevelData* level){
+	if (!level)
+		throw Exception(Exception::ArgumentError, "Level data cannot be null");
+	this->level = level;
 }
 
 Uint32 RaycastRenderer::getSDLColor(int r, int g, int b, int a){
@@ -1131,13 +1157,13 @@ Uint32 RaycastRenderer::getShade(double brightness){
 	return static_cast<Uint32>(brightness * 256.0);
 }
 
-void RaycastRenderer::renderTest(const RaycastLevelData &level, RaycastPlayer &player){
+void RaycastRenderer::renderTest(){
 	guardDisposed();
 	SDL_ClearError();
 	int w = width();
 	int h = height();
-	fillRect(0,0,w,h/2,getSDLColor(level.getCeilingColor()));
-	fillRect(0,h/2,w,h-h/2,getSDLColor(level.getFloorColor()));
+	fillRect(0,0,w,h/2,getSDLColor(level->getCeilingColor()));
+	fillRect(0,h/2,w,h-h/2,getSDLColor(level->getFloorColor()));
 	
 	Uint32 magenta = getSDLColor(255,0,255);
 	
@@ -1149,10 +1175,10 @@ void RaycastRenderer::renderTest(const RaycastLevelData &level, RaycastPlayer &p
 		// Calculate the ray position and direction
 		double cameraX = 2.0 * x / double(w) - 1;
 		
-		double rayDirX = player.getDirX() + player.getPlaneX() * cameraX;
-		double rayDirY = player.getDirY() + player.getPlaneY() * cameraX;
+		double rayDirX = player->getDirX() + player->getPlaneX() * cameraX;
+		double rayDirY = player->getDirY() + player->getPlaneY() * cameraX;
 		
-		RaycastHit *hit = player.raycast(level, rayDirX, rayDirY);
+		RaycastHit *hit = player->raycast(*level, rayDirX, rayDirY);
 		
 		// Calculate the height of the line to draw on the screen
 		double lh = h / hit->distance;
@@ -1178,7 +1204,7 @@ void RaycastRenderer::renderTest(const RaycastLevelData &level, RaycastPlayer &p
 			brightness = 0.5;
 		
 		// Choose the wall color or texture
-		int textureIndex = level.get(hit->mapX,hit->mapY) - 1;
+		int textureIndex = level->get(hit->mapX,hit->mapY) - 1;
 		RaycastCachedTexture texture;
 		if (textureIndex < textures->wallTextureCount()){
 			texture = textures->getWallTexture(textureIndex);
