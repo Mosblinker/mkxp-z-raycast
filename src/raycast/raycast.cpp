@@ -1268,7 +1268,7 @@ void RaycastRenderer::renderTest(){
 		if (drawStart < 0)
 			drawStart = 0;
 			
-		int drawEnd = (lineHeight / 2 + h/2) + 1;
+		int drawEnd = lineHeight / 2 + h/2;
 		if (drawEnd >= h)
 			drawEnd = h-1;
 		
@@ -1306,15 +1306,19 @@ void RaycastRenderer::renderTest(){
 			texX = texture.width - texX - 1;
 			
 			// How much to increase the texture coordinate per screen pixel
-		    double step = (1.0 * texture.height) / lineHeight;
+		    double step = 1.0 * texture.height / lineHeight;
 		    
-		    Uint32 shade = static_cast<Uint32>(brightness * 256.0);
+		    Uint32 shade = getShade(brightness);
 		    
 		    // Starting texture y-coordinate
 		    double texPos = (drawStart - h / 2.0 + lineHeight / 2.0) * step;
 		    for (int y = drawStart; y <= drawEnd; y++){
+		    	double temp = texPos;
+		    	// Add 0.5 around the center of the screen to avoid some noise caused by rounding
+		    	if (y >= h/2-2 && y <= h/2+2)
+		    		temp += 0.5;
 		    	// Cast the texture coordinate to an integer and make sure it stays within texture height - 1 in case of overflow
-		    	int texY = std::min(int(texPos+0.5),texture.height-1);
+		    	int texY = std::max(std::min(int(temp),texture.height-1),0);
 		    	texPos += step;
 		    	
 		    	pixels[pitch * y + x] = changeBrightness(texture.getPixel(texX,texY),shade);
