@@ -113,7 +113,17 @@ class RaycastSpriteControls{
 		DECL_ATTR(Negated, bool);
 		bool isNegatedSet() const;
 		void clearNegated();
-		VALUE toRubyArray(VALUE arr = Qnil);
+		
+		int getValuesSet() const;
+		void setValuesSet(int value);
+		bool isValueSet(int flag) const;
+		void setValue(int flag, bool value);
+		bool isFlagSet(int flag) const;
+		void setFlag(int flag, bool value);
+		
+		VALUE spriteToArray(VALUE arr = Qnil);
+	protected:
+		void initFromArray(const VALUE &arr, const char* type = "RaycastSpriteControls");
 	private:
 		double opacity = 255;
 		double scaleX = 1.0;
@@ -121,11 +131,7 @@ class RaycastSpriteControls{
 		double z = 0.0;
 		double brightness = 255.0;
 		int valuesSet = 0;
-		bool isValueSet(int flag) const;
-		void setValue(int flag, bool value);
 		int flags = 0;
-		bool isFlagSet(int flag) const;
-		void setFlag(int flag, bool value);
 };
 
 enum RaycastObjectType{
@@ -136,7 +142,7 @@ enum RaycastObjectType{
 /**
 	Base class for all objects and entities in a raycasted world.
 */
-class RaycastObject{
+class RaycastObject : public RaycastSpriteControls{
 	public:
 		// Keep track of this object in Ruby.
 		VALUE rubySelf;
@@ -155,9 +161,6 @@ class RaycastObject{
 		DECL_ATTR(Active, bool);
 		DECL_ATTR(Radius, double);
 		DECL_ATTR(Texture, int);
-		RaycastSpriteControls getTextureControls();
-		RaycastSpriteControls getTextureControlsConst() const;
-		void setTextureControls(const RaycastSpriteControls &o);
 		
 		void setPosition(double x, double y);
 		int getMapX() const;
@@ -169,15 +172,14 @@ class RaycastObject{
 		
 		VALUE toRubyArray();
 		virtual VALUE toRubyArray(VALUE arr);
-	private:
+	private:	
 		double x;
 		double y;
 		Vec2D dir;
 		bool active;
 		double radius;
 		int texture;
-		RaycastSpriteControls ctrls;
-};
+};            
 /**
 	Struct for representing a wall or object that was hit by a raycast.
 	This should be treated as read only after being initialized.

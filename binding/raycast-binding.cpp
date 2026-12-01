@@ -221,8 +221,8 @@ RB_METHOD_GUARD(RaycastObjectGetOpacity){
 	
 	bool set = false;
 	double opacity = 0;
-	GFX_GUARD_EXC(set = o->getTextureControls().isOpacitySet();
-				  opacity = o->getTextureControls().getOpacity(););
+	GFX_GUARD_EXC(set = o->isOpacitySet();
+				  opacity = o->getOpacity(););
 	
 	if (set)
 		return Qnil;
@@ -239,10 +239,10 @@ RB_METHOD_GUARD(RaycastObjectSetOpacity){
 	rb_get_args(argc, argv, "o", &opacity RB_ARG_END);
 	
 	if (NIL_P(opacity)){
-		GFX_GUARD_EXC(o->getTextureControls().clearOpacity(););
+		GFX_GUARD_EXC(o->clearOpacity(););
 	}
 	else if (RB_FLOAT_TYPE_P(opacity) || FIXNUM_P(opacity) || RB_TYPE_P(opacity, T_BIGNUM)){
-		GFX_GUARD_EXC(o->getTextureControls().setOpacity(NUM2DBL(opacity)););
+		GFX_GUARD_EXC(o->setOpacity(NUM2DBL(opacity)););
 	}
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(opacity));
@@ -257,8 +257,8 @@ RB_METHOD_GUARD(RaycastObjectGetScaleX){
 	
 	bool set = false;
 	double value = 0;
-	GFX_GUARD_EXC(set = o->getTextureControls().isScaleXSet();
-				  value = o->getTextureControls().getScaleX(););
+	GFX_GUARD_EXC(set = o->isScaleXSet();
+				  value = o->getScaleX(););
 	
 	if (set)
 		return Qnil;
@@ -275,10 +275,10 @@ RB_METHOD_GUARD(RaycastObjectSetScaleX){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->getTextureControls().clearScaleX(););
+		GFX_GUARD_EXC(o->clearScaleX(););
 	}
 	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-		GFX_GUARD_EXC(o->getTextureControls().setScaleX(NUM2DBL(value)););
+		GFX_GUARD_EXC(o->setScaleX(NUM2DBL(value)););
 	}
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
@@ -293,8 +293,8 @@ RB_METHOD_GUARD(RaycastObjectGetScaleY){
 	
 	bool set = false;
 	double value = 0;
-	GFX_GUARD_EXC(set = o->getTextureControls().isScaleYSet();
-				  value = o->getTextureControls().getScaleY(););
+	GFX_GUARD_EXC(set = o->isScaleYSet();
+				  value = o->getScaleY(););
 	
 	if (set)
 		return Qnil;
@@ -311,10 +311,10 @@ RB_METHOD_GUARD(RaycastObjectSetScaleY){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->getTextureControls().clearScaleY(););
+		GFX_GUARD_EXC(o->clearScaleY(););
 	}
 	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-		GFX_GUARD_EXC(o->getTextureControls().setScaleY(NUM2DBL(value)););
+		GFX_GUARD_EXC(o->setScaleY(NUM2DBL(value)););
 	}
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
@@ -330,7 +330,7 @@ RB_METHOD_GUARD(RaycastObjectSetScale){
 	double x;
 	rb_get_args(argc, argv, "f", &x RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getTextureControls().setScale(x););
+	GFX_GUARD_EXC(o->setScale(x););
 		
 	return *argv;
 }
@@ -342,8 +342,8 @@ RB_METHOD_GUARD(RaycastObjectGetZ){
 	
 	bool set = false;
 	double value = 0;
-	GFX_GUARD_EXC(set = o->getTextureControls().isZSet();
-				  value = o->getTextureControls().getZ(););
+	GFX_GUARD_EXC(set = o->isZSet();
+				  value = o->getZ(););
 	
 	if (set)
 		return Qnil;
@@ -360,10 +360,10 @@ RB_METHOD_GUARD(RaycastObjectSetZ){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->getTextureControls().clearZ(););
+		GFX_GUARD_EXC(o->clearZ(););
 	}
 	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-		GFX_GUARD_EXC(o->getTextureControls().setZ(NUM2DBL(value)););
+		GFX_GUARD_EXC(o->setZ(NUM2DBL(value)););
 	}
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
@@ -378,8 +378,8 @@ RB_METHOD_GUARD(RaycastObjectGetBrightness){
 	
 	bool set = false;
 	double value = 0;
-	GFX_GUARD_EXC(set = o->getTextureControls().isBrightnessSet();
-				  value = o->getTextureControls().getBrightness(););
+	GFX_GUARD_EXC(set = o->isBrightnessSet();
+				  value = o->getBrightness(););
 	
 	if (set)
 		return Qnil;
@@ -396,10 +396,10 @@ RB_METHOD_GUARD(RaycastObjectSetBrightness){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->getTextureControls().clearBrightness(););
+		GFX_GUARD_EXC(o->clearBrightness(););
 	}
 	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-		GFX_GUARD_EXC(o->getTextureControls().setBrightness(NUM2DBL(value)););
+		GFX_GUARD_EXC(o->setBrightness(NUM2DBL(value)););
 	}
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
@@ -414,8 +414,8 @@ RB_METHOD_GUARD(RaycastObjectGetHorizFlipped){
 	
 	bool set = false;
 	bool value = false;
-	GFX_GUARD_EXC(set = o->getTextureControls().isHorizFlippedSet();
-				  value = o->getTextureControls().getHorizFlipped(););
+	GFX_GUARD_EXC(set = o->isHorizFlippedSet();
+				  value = o->getHorizFlipped(););
 	
 	if (set)
 		return Qnil;
@@ -432,10 +432,10 @@ RB_METHOD_GUARD(RaycastObjectSetHorizFlipped){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->getTextureControls().clearHorizFlipped(););
+		GFX_GUARD_EXC(o->clearHorizFlipped(););
 	}
 	else if (value == Qtrue || value == Qfalse){
-		GFX_GUARD_EXC(o->getTextureControls().setHorizFlipped(value == Qtrue););
+		GFX_GUARD_EXC(o->setHorizFlipped(value == Qtrue););
 	}
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
@@ -450,8 +450,8 @@ RB_METHOD_GUARD(RaycastObjectGetVertFlipped){
 	
 	bool set = false;
 	bool value = false;
-	GFX_GUARD_EXC(set = o->getTextureControls().isVertFlippedSet();
-				  value = o->getTextureControls().getVertFlipped(););
+	GFX_GUARD_EXC(set = o->isVertFlippedSet();
+				  value = o->getVertFlipped(););
 	
 	if (set)
 		return Qnil;
@@ -468,10 +468,10 @@ RB_METHOD_GUARD(RaycastObjectSetVertFlipped){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->getTextureControls().clearVertFlipped(););
+		GFX_GUARD_EXC(o->clearVertFlipped(););
 	}
 	else if (value == Qtrue || value == Qfalse){
-		GFX_GUARD_EXC(o->getTextureControls().setVertFlipped(value == Qtrue););
+		GFX_GUARD_EXC(o->setVertFlipped(value == Qtrue););
 	}
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
@@ -486,8 +486,8 @@ RB_METHOD_GUARD(RaycastObjectGetInverted){
 	
 	bool set = false;
 	bool value = false;
-	GFX_GUARD_EXC(set = o->getTextureControls().isInvertedSet();
-				  value = o->getTextureControls().getInverted(););
+	GFX_GUARD_EXC(set = o->isInvertedSet();
+				  value = o->getInverted(););
 	
 	if (set)
 		return Qnil;
@@ -504,10 +504,10 @@ RB_METHOD_GUARD(RaycastObjectSetInverted){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->getTextureControls().clearInverted(););
+		GFX_GUARD_EXC(o->clearInverted(););
 	}
 	else if (value == Qtrue || value == Qfalse){
-		GFX_GUARD_EXC(o->getTextureControls().setInverted(value == Qtrue););
+		GFX_GUARD_EXC(o->setInverted(value == Qtrue););
 	}
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
@@ -522,8 +522,8 @@ RB_METHOD_GUARD(RaycastObjectGetXor){
 	
 	bool set = false;
 	bool value = false;
-	GFX_GUARD_EXC(set = o->getTextureControls().isXorSet();
-				  value = o->getTextureControls().getXor(););
+	GFX_GUARD_EXC(set = o->isXorSet();
+				  value = o->getXor(););
 	
 	if (set)
 		return Qnil;
@@ -540,10 +540,10 @@ RB_METHOD_GUARD(RaycastObjectSetXor){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->getTextureControls().clearXor(););
+		GFX_GUARD_EXC(o->clearXor(););
 	}
 	else if (value == Qtrue || value == Qfalse){
-		GFX_GUARD_EXC(o->getTextureControls().setXor(value == Qtrue););
+		GFX_GUARD_EXC(o->setXor(value == Qtrue););
 	}
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
@@ -558,8 +558,8 @@ RB_METHOD_GUARD(RaycastObjectGetNegated){
 	
 	bool set = false;
 	bool value = false;
-	GFX_GUARD_EXC(set = o->getTextureControls().isNegatedSet();
-				  value = o->getTextureControls().getNegated(););
+	GFX_GUARD_EXC(set = o->isNegatedSet();
+				  value = o->getNegated(););
 	
 	if (set)
 		return Qnil;
@@ -576,10 +576,10 @@ RB_METHOD_GUARD(RaycastObjectSetNegated){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->getTextureControls().clearNegated(););
+		GFX_GUARD_EXC(o->clearNegated(););
 	}
 	else if (value == Qtrue || value == Qfalse){
-		GFX_GUARD_EXC(o->getTextureControls().setNegated(value == Qtrue););
+		GFX_GUARD_EXC(o->setNegated(value == Qtrue););
 	}
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
