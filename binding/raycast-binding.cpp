@@ -707,7 +707,7 @@ RB_METHOD_GUARD(raycastLevelDataSetCeilingColor){
 	
 	rb_get_args(argc, argv, "o", &color RB_ARG_END);
 	
-	Color *c = getPrivateDataCheck<Color>(color, ColorType);\
+	Color *c = getPrivateDataCheck<Color>(color, ColorType);
 	o->setCeilingColor(*c);
 	
 	return *argv;
@@ -1229,7 +1229,7 @@ RB_METHOD_GUARD(raycastTextureCacheWallTextureCount){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
-	return rb_fix_new(o->wallTextureCount());
+	return rb_fix_new(o->getWallTextureCount());
 }
 RB_METHOD_GUARD_END
 
@@ -1339,7 +1339,7 @@ RB_METHOD_GUARD(raycastTextureCacheSpriteTextureCount){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
-	return rb_fix_new(o->spriteTextureCount());
+	return rb_fix_new(o->getSpriteTextureCount());
 }
 RB_METHOD_GUARD_END
 

@@ -836,6 +836,7 @@ VALUE RaycastPlayer::toRubyArray(VALUE arr){
 	rb_ary_push(arr, rb_float_new(getDirY()));
 	rb_ary_push(arr, getActive() ? Qtrue : Qfalse);
 	rb_ary_push(arr, rb_float_new(getRadius()));
+	rb_ary_push(arr, rb_fix_new(getTexture()));
 	rb_ary_push(arr, rb_float_new(getMoveSpeed()));
 	rb_ary_push(arr, rb_float_new(getTurnSpeed()));
 	if (isSprintSpeedSet())
@@ -964,7 +965,7 @@ void RaycastTextureCache::removeAllWallTextures(){
 	wallTextures.clear();
 }
 
-int RaycastTextureCache::wallTextureCount() const{
+int RaycastTextureCache::getWallTextureCount() const{
 	return wallTextures.size();
 }
 
@@ -1015,7 +1016,7 @@ void RaycastTextureCache::removeAllSpriteTextures(){
 	spriteTextures.clear();
 }
 
-int RaycastTextureCache::spriteTextureCount() const{
+int RaycastTextureCache::getSpriteTextureCount() const{
 	return spriteTextures.size();
 }
 
@@ -1220,7 +1221,7 @@ void RaycastRenderer::renderTest(){
 		// Choose the wall color or texture
 		int textureIndex = (level->get(hit->mapX,hit->mapY)) - 1;
 		RaycastCachedTexture texture;
-		if (textureIndex < textures->wallTextureCount()){
+		if (textureIndex < textures->getWallTextureCount()){
 			texture = textures->getWallTexture(textureIndex);
 			if (!texture.isColor()&&!texture.isBitmap())
 				texture = textures->getDefaultCachedTexture();
