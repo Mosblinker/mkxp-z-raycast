@@ -158,9 +158,64 @@ DEF_PROP(RaycastObject, double, DirY, float, rb_float_new);
 DEF_PROP(RaycastObject, double, DirRad, float, rb_float_new);
 DEF_PROP(RaycastObject, double, DirAngle, float, rb_float_new);
 DEF_PROP(RaycastObject, double, Radius, float, rb_float_new);
-DEF_PROP(RaycastObject, bool, Active, bool, rb_bool_new);
-DEF_PROP_I(RaycastObject, Texture);
 DEF_PROP(RaycastObject, double, Opacity, float, rb_float_new);
+
+RB_METHOD_GUARD(RaycastObjectGetActive){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool active = false;
+	GFX_GUARD_EXC(active = o->getActive(););
+	
+	return rb_bool_new(active);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetActive){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool active;
+	rb_get_args(argc, argv, "b", &active RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setActive(active););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetTexture){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	int texture = 0;
+	GFX_GUARD_EXC(texture = o->getTexture(););
+	
+	if (textures < 0)
+		return Qnil;
+	return rb_fix_new(texture);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetTexture){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE texture;
+	rb_get_args(argc, argv, "o", &texture RB_ARG_END);
+	
+	int t;
+	if (NIL_P(texture))
+		t = -1;
+	else if (FIXNUM_P(texture) || RB_TYPE_P(texture, T_BIGNUM))
+		t = NUM2INT(texture);
+	else
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Integer or nil", rb_obj_classname(texture));
+	GFX_GUARD_EXC(o->setTexture(t););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
 
 RB_METHOD(raycastObjectGetDir){
 	RB_UNUSED_PARAM;
