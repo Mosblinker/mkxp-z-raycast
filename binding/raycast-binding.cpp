@@ -133,15 +133,16 @@ RB_METHOD_GUARD(raycastObjectInitialize){
 		rb_get_args(argc, argv, "o", &rayObj RB_ARG_END);
 		
 		ogObj = getPrivateDataCheck<RaycastObject>(rayObj, RaycastObjectType);
-		obj = new RaycastObject(ogObj->getX(),ogObj->getY(),ogObj->getDirRad(),ogObj->getRadius());
-		obj->setActive(ogObj->getActive());
+		obj = new RaycastObject(*ogObj);
 	} else {
 		double x, y;
 		double dir = 0.0;
 		double r = 0.0;
-		rb_get_args(argc, argv, "ff|ff", &x, &y, &dir, &r RB_ARG_END);
+		int texture = -1;
+		double opacity = 255;
+		rb_get_args(argc, argv, "ff|ffif", &x, &y, &dir, &r, &texture, &opacity RB_ARG_END);
 		
-		obj = new RaycastObject(x,y,dir,r);
+		obj = new RaycastObject(x,y,dir,r,texture,opacity);
 	}
 	
 	RTYPEDDATA_DATA(self) = obj;
@@ -159,6 +160,7 @@ DEF_PROP(RaycastObject, double, DirAngle, float, rb_float_new);
 DEF_PROP(RaycastObject, double, Radius, float, rb_float_new);
 DEF_PROP(RaycastObject, bool, Active, bool, rb_bool_new);
 DEF_PROP_I(RaycastObject, Texture);
+DEF_PROP(RaycastObject, double, Opacity, float, rb_float_new);
 
 RB_METHOD(raycastObjectGetDir){
 	RB_UNUSED_PARAM;
@@ -228,15 +230,13 @@ RB_METHOD_GUARD(raycastEntityInitialize){
 		rb_get_args(argc, argv, "o", &rayObj RB_ARG_END);
 		
 		obj = getPrivateDataCheck<RaycastEntity>(rayObj, RaycastEntityType);
-		e = new RaycastEntity(obj->getX(),obj->getY(),obj->getDirRad(),obj->getRadius(),obj->getMoveSpeed(),obj->getTurnSpeed(),obj->getReach());
-		if (obj->isSprintSpeedSet())
-			e->setSprintSpeed(obj->getSprintSpeed());
-		e->setActive(obj->getActive());
-	} else if (argc == 8){
-		double x, y, dir, r, move, turn, reach, sprint;
-		rb_get_args(argc, argv, "ffffff", &x, &y, &dir, &r, &move, &turn, &reach, &sprint RB_ARG_END);
+		e = new RaycastEntity(*obj);
+	} else if (argc == 10){
+		double x, y, dir, r, move, turn, reach, sprint, opacity;
+		int texture;
+		rb_get_args(argc, argv, "ffffifffff", &x, &y, &dir, &r, &texture, &opacity, &move, &turn, &reach, &sprint RB_ARG_END);
 		
-		e = new RaycastEntity(x,y,dir,r,move,turn,reach,sprint);
+		e = new RaycastEntity(x,y,dir,r,texture,opacity,move,turn,reach,sprint);
 	} else {
 		double x, y;
 		double dir = 0.0;
@@ -244,9 +244,11 @@ RB_METHOD_GUARD(raycastEntityInitialize){
 		double move = 0.0;
 		double turn = 0.0;
 		double reach = 0.0;
-		rb_get_args(argc, argv, "ff|fff", &x, &y, &dir, &r, &move, &turn, &reach RB_ARG_END);
+		int texture = -1;
+		double opacity = 255;
+		rb_get_args(argc, argv, "ff|ffiffff", &x, &y, &dir, &r, &texture, &opacity, &move, &turn, &reach RB_ARG_END);
 		
-		e = new RaycastEntity(x,y,dir,r,move,turn,reach);
+		e = new RaycastEntity(x,y,dir,r,texture,opacity,move,turn,reach);
 	}
 	
 	RTYPEDDATA_DATA(self) = e;
@@ -320,18 +322,7 @@ RB_METHOD_GUARD(raycastPlayerInitialize){
 		rb_get_args(argc, argv, "o", &rayObj RB_ARG_END);
 		
 		obj = getPrivateDataCheck<RaycastPlayer>(rayObj, RaycastPlayerType);
-		e = new RaycastPlayer(obj->getX(),obj->getY());
-		if (obj->isSprintSpeedSet())
-			e->setSprintSpeed(obj->getSprintSpeed());
-		e->setDirX(obj->getDirX());
-		e->setDirY(obj->getDirY());
-		e->setPlaneX(obj->getPlaneX());
-		e->setPlaneY(obj->getPlaneY());
-		e->setRadius(obj->getRadius());
-		e->setMoveSpeed(obj->getMoveSpeed());
-		e->setTurnSpeed(obj->getTurnSpeed());
-		e->setReach(obj->getReach());
-		e->setActive(obj->getActive());
+		e = new RaycastPlayer(*obj);
 	} else if (argc == 1){
 		double fov;
 		rb_get_args(argc, argv, "f", &fov RB_ARG_END);
@@ -1852,6 +1843,8 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"active?=",RaycastObjectSetActive);
 	_rb_define_method(rayObjKlass,"texture",RaycastObjectGetTexture);
 	_rb_define_method(rayObjKlass,"texture=",RaycastObjectSetTexture);
+	_rb_define_method(rayObjKlass,"opacity",RaycastObjectGetOpacity);
+	_rb_define_method(rayObjKlass,"opacity=",RaycastObjectSetOacity);
 	_rb_define_method(rayObjKlass,"map_x",raycastObjectGetMapX);
 	_rb_define_method(rayObjKlass,"map_y",raycastObjectGetMapY);
 	_rb_define_method(rayObjKlass,"set_position",raycastObjectSetPosition);

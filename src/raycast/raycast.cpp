@@ -141,7 +141,7 @@ Vec2 rotateVector(const Vec2 &vector, double r){
 	return Vec2(float(vector.x*c+vector.y*s),float(vector.x*-s+vector.y*c));
 }
 
-RaycastObject::RaycastObject(double x,double y,double dir,double radius,int texture){
+RaycastObject::RaycastObject(double x,double y,double dir,double radius,int texture, double opacity){
 	this -> x = x;
 	this -> y = y;
 	this -> dir = Vec2D(1.0,0.0);
@@ -151,11 +151,12 @@ RaycastObject::RaycastObject(double x,double y,double dir,double radius,int text
 	this -> radius = radius;
 	rubySelf = Qnil;
 	this->texture = texture;
+	this->opacity = opacity;
 }
 
 RaycastObject::RaycastObject() : RaycastObject(0.0,0.0) {}
 
-RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX(),obj.getY(),0.0,obj.getRadius(),obj.getTexture()){
+RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX(),obj.getY(),0.0,obj.getRadius(),obj.getTexture(),obj.getOpacity()){
 	dir.x = obj.getDirX();
 	dir.y = obj.getDirY();
 	this -> active = obj.getActive();
@@ -164,7 +165,7 @@ RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX()
 RaycastObject::RaycastObject(const VALUE &arr){
 	Check_Type(arr, T_ARRAY);
 	
-	if (RARRAY_LEN(arr) < 7)
+	if (RARRAY_LEN(arr) < 8)
 		rb_raise(rb_eArgError, "corrupted RaycastObject marshal data");
 	
 	this -> x = NUM2DBL(rb_ary_entry(arr, 0));
@@ -174,6 +175,7 @@ RaycastObject::RaycastObject(const VALUE &arr){
 	this -> active = RTEST(rb_ary_entry(arr, 4));
 	radius = NUM2DBL(rb_ary_entry(arr, 5));
 	texture = NUM2INT(rb_ary_entry(arr, 6));
+	opacity = NUM2DBL(rb_ary_entry(arr, 7));
 }
 
 RaycastObject::~RaycastObject(){
@@ -269,6 +271,14 @@ void RaycastObject::setTexture(int texture){
 	this -> texture = texture;
 }
 
+void RaycastObject::setOpacity(double value){
+	opacity = value;
+}
+
+double RaycastObject::getOpacity() const{
+	return opacity;
+}
+
 RaycastObjectType RaycastObject::type(){
 	return RAYCAST_OBJECT;
 }
@@ -285,6 +295,7 @@ VALUE RaycastObject::toRubyArray(VALUE arr){
 	rb_ary_push(arr, active ? Qtrue : Qfalse);
 	rb_ary_push(arr, rb_float_new(radius));
 	rb_ary_push(arr, rb_int_new(texture));
+	rb_ary_push(arr, rb_float_new(opacity));
 	return arr;
 }
 
@@ -555,7 +566,7 @@ RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, 
 	return raycastFromPoint(level,x,y,dir.x,dir.y,limit,ctrlFlags);
 }
 
-RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int texture,double moveSpeed,double turnSpeed,double reach) : RaycastObject(x,y,dir,radius,texture){
+RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int texture,double opacity,double moveSpeed,double turnSpeed,double reach) : RaycastObject(x,y,dir,radius,texture,opacity){
 	this -> moveSpeed = moveSpeed;
 	this -> turnSpeed = turnSpeed;
 	sprintSpeedSet = false;
@@ -563,14 +574,14 @@ RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int text
 	this -> reach = reach;
 }
 
-RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int texture,double moveSpeed, double turnSpeed,double reach,double sprintSpeed) : RaycastEntity(x,y,dir,radius,texture,moveSpeed,turnSpeed,reach){
+RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int texture,double opacity,double moveSpeed, double turnSpeed,double reach,double sprintSpeed) : RaycastEntity(x,y,dir,radius,texture,opacity,moveSpeed,turnSpeed,reach){
 	sprintSpeedSet = true;
 	this -> sprintSpeed = sprintSpeed;
 }
 
 RaycastEntity::RaycastEntity() : RaycastEntity(0.0,0.0) {}
 
-RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity.getX(),entity.getY(),0.0,entity.getRadius(),entity.getTexture(),entity.getMoveSpeed(),entity.getTurnSpeed(),entity.getReach()){
+RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity.getX(),entity.getY(),0.0,entity.getRadius(),entity.getTexture(),entity.getOpacity(),entity.getMoveSpeed(),entity.getTurnSpeed(),entity.getReach()){
 	setDirX(entity.getDirX());
 	setDirY(entity.getDirY());
 	setActive(entity.getActive());
@@ -582,7 +593,7 @@ RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity
 RaycastEntity::RaycastEntity(const VALUE &arr){
 	Check_Type(arr, T_ARRAY);
 	
-	if (RARRAY_LEN(arr) < 11)
+	if (RARRAY_LEN(arr) < 12)
 		rb_raise(rb_eArgError, "corrupted RaycastEntity marshal data");
 	
 	setX(NUM2DBL(rb_ary_entry(arr, 0)));
@@ -592,14 +603,15 @@ RaycastEntity::RaycastEntity(const VALUE &arr){
 	setActive(RTEST(rb_ary_entry(arr, 4)));
 	setRadius(NUM2DBL(rb_ary_entry(arr, 5)));
 	setTexture(NUM2INT(rb_ary_entry(arr,6)));
-	this -> moveSpeed = NUM2DBL(rb_ary_entry(arr, 7));
-	this -> turnSpeed = NUM2DBL(rb_ary_entry(arr, 8));
+	setOpacity(NUM2DBL(rb_ary_entry(arr, 7)));
+	this -> moveSpeed = NUM2DBL(rb_ary_entry(arr, 8));
+	this -> turnSpeed = NUM2DBL(rb_ary_entry(arr, 9));
 	VALUE sprint = rb_ary_entry(arr, 9);
 	if (!NIL_P(sprint)){
 		this -> sprintSpeedSet = true;
 		this -> sprintSpeed = NUM2DBL(sprint);
 	}
-	this -> reach = NUM2DBL(rb_ary_entry(arr, 10));
+	this -> reach = NUM2DBL(rb_ary_entry(arr, 11));
 }
 
 RaycastEntity::~RaycastEntity(){
@@ -776,6 +788,7 @@ VALUE RaycastEntity::toRubyArray(VALUE arr){
 	rb_ary_push(arr, getActive() ? Qtrue : Qfalse);
 	rb_ary_push(arr, rb_float_new(getRadius()));
 	rb_ary_push(arr, rb_fix_new(getTexture()));
+	rb_ary_push(arr, rb_float_new(getOpacity()));
 	rb_ary_push(arr, rb_float_new(moveSpeed));
 	rb_ary_push(arr, rb_float_new(turnSpeed));
 	if (sprintSpeedSet)
@@ -787,7 +800,7 @@ VALUE RaycastEntity::toRubyArray(VALUE arr){
 	return arr;
 }
 
-RaycastPlayer::RaycastPlayer(double x, double y) : RaycastEntity(x,y,0.0,0.0,-1,5.0,3.0,1.0){
+RaycastPlayer::RaycastPlayer(double x, double y) : RaycastEntity(x,y,0.0,0.0,-1,255,5.0,3.0,1.0){
 	plane = Vec2D(0, 0.66);
 }
 
@@ -811,6 +824,7 @@ RaycastPlayer::RaycastPlayer(const RaycastPlayer &player) : RaycastPlayer(player
 	setMoveSpeed(player.getMoveSpeed());
 	setTurnSpeed(player.getTurnSpeed());
 	setTexture(player.getTexture());
+	setOpacity(player.getOpacity());
 	if (player.isSprintSpeedSet())
 		setSprintSpeed(player.getSprintSpeed());
 	setReach(player.getReach());
@@ -819,7 +833,7 @@ RaycastPlayer::RaycastPlayer(const RaycastPlayer &player) : RaycastPlayer(player
 RaycastPlayer::RaycastPlayer(const VALUE &arr){
 	Check_Type(arr, T_ARRAY);
 	
-	if (RARRAY_LEN(arr) < 13)
+	if (RARRAY_LEN(arr) < 14)
 		rb_raise(rb_eArgError, "corrupted RaycastPlayer marshal data");
 	
 	setX(NUM2DBL(rb_ary_entry(arr, 0)));
@@ -829,14 +843,15 @@ RaycastPlayer::RaycastPlayer(const VALUE &arr){
 	setActive(RTEST(rb_ary_entry(arr, 4)));
 	setRadius(NUM2DBL(rb_ary_entry(arr, 5)));
 	setTexture(NUM2INT(rb_ary_entry(arr, 6)));
-	setMoveSpeed(NUM2DBL(rb_ary_entry(arr, 7)));
-	setTurnSpeed(NUM2DBL(rb_ary_entry(arr, 8)));
-	VALUE sprint = rb_ary_entry(arr, 9);
+	setOpacity(NUM2DBL(rb_ary_entry(arr, 7)));
+	setMoveSpeed(NUM2DBL(rb_ary_entry(arr, 8)));
+	setTurnSpeed(NUM2DBL(rb_ary_entry(arr, 9)));
+	VALUE sprint = rb_ary_entry(arr, 10);
 	if (!NIL_P(sprint))
 		setSprintSpeed(NUM2DBL(sprint));
-	setReach(NUM2DBL(rb_ary_entry(arr, 10)));
-	plane.x = NUM2DBL(rb_ary_entry(arr, 11));
-	plane.y = NUM2DBL(rb_ary_entry(arr, 12));
+	setReach(NUM2DBL(rb_ary_entry(arr, 11)));
+	plane.x = NUM2DBL(rb_ary_entry(arr, 12));
+	plane.y = NUM2DBL(rb_ary_entry(arr, 13));
 }
 
 RaycastPlayer::~RaycastPlayer(){
@@ -876,6 +891,7 @@ VALUE RaycastPlayer::toRubyArray(VALUE arr){
 	rb_ary_push(arr, getActive() ? Qtrue : Qfalse);
 	rb_ary_push(arr, rb_float_new(getRadius()));
 	rb_ary_push(arr, rb_fix_new(getTexture()));
+	rb_ary_push(arr, rb_float_new(getOpacity()));
 	rb_ary_push(arr, rb_float_new(getMoveSpeed()));
 	rb_ary_push(arr, rb_float_new(getTurnSpeed()));
 	if (isSprintSpeedSet())
