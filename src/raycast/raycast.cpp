@@ -405,7 +405,7 @@ bool RaycastLevelData::contains(int x, int y) const{
 }
 
 int RaycastLevelData::getIndex(int x, int y) const{
-	return y*h+x;
+	return y*w+x;
 }
 
 int RaycastLevelData::get(int x, int y) const{
