@@ -893,14 +893,12 @@ RaycastTextureCache::RaycastTextureCache(Bitmap* defaultTexture, VALUE rubyDefau
 
 RaycastCachedTexture RaycastTextureCache::getWallTexture(int index) const{
 	if (index < 0 || index >= wallTextures.size())
-		throw Exception(Exception::ArgumentError, "Index %ld out of bounds for size %ld",index,wallTextures.size());
+		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,wallTextures.size());
 	return wallTextures.at(index);
 }
 
 RaycastCachedTexture RaycastTextureCache::setWallTexture(int index, const RaycastCachedTexture &texture){
-	if (index < 0 || index >= wallTextures.size())
-		throw Exception(Exception::ArgumentError, "Index %ld out of bounds for size %ld",index,wallTextures.size());
-	RaycastCachedTexture old = wallTextures.at(index);
+	RaycastCachedTexture old = getWallTexture(index);
 	wallTextures.at(index) = texture;
 	return old;
 }
@@ -915,7 +913,7 @@ RaycastCachedTexture RaycastTextureCache::setWallTexture(int index, const Color 
 
 void RaycastTextureCache::addWallTexture(int index, const RaycastCachedTexture &texture){
 	if (index < 0 || index > wallTextures.size())
-		throw Exception(Exception::ArgumentError, "Index %ld out of bounds for size %ld",index,wallTextures.size());
+		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,wallTextures.size());
 	if (index == wallTextures.size())
 		wallTextures.push_back(texture);
 	else
@@ -943,7 +941,7 @@ void RaycastTextureCache::addWallTexture(const Color &color){
 }
 
 RaycastCachedTexture RaycastTextureCache::removeWallTexture(int index){
-	RaycastCachedTexture old = wallTextures.at(index);
+	RaycastCachedTexture old = getWallTexture(index);
 	wallTextures.erase(wallTextures.begin()+index);
 	return old;
 }
@@ -954,6 +952,57 @@ void RaycastTextureCache::clearWallTextures(){
 
 int RaycastTextureCache::wallTextureCount() const{
 	return wallTextures.size();
+}
+
+RaycastCachedTexture RaycastTextureCache::getSpriteTexture(int index) const{
+	if (index < 0 || index >= spriteTextures.size())
+		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,spriteTextures.size());
+	return spriteTextures.at(index);
+}
+
+RaycastCachedTexture RaycastTextureCache::setSpriteTexture(int index, const RaycastCachedTexture &texture){
+	RaycastCachedTexture old = getSpriteTexture(index);
+	spriteTextures.at(index) = texture;
+	return old;
+}
+
+RaycastCachedTexture RaycastTextureCache::setSpriteTexture(int index, Bitmap* bmp, VALUE ruby){
+	return setSpriteTexture(index,RaycastCachedTexture(bmp,ruby));
+}
+
+void RaycastTextureCache::addSpriteTexture(int index, const RaycastCachedTexture &texture){
+	if (index < 0 || index > spriteTextures.size())
+		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,spriteTextures.size());
+	if (index == spriteTextures.size())
+		spriteTextures.push_back(texture);
+	else
+		spriteTextures.insert(spriteTextures.begin()+index, texture);
+}
+
+void RaycastTextureCache::addSpriteTexture(int index, Bitmap* bmp, VALUE ruby){
+	addSpriteTexture(index,RaycastCachedTexture(bmp,ruby));
+}
+
+void RaycastTextureCache::addSpriteTexture(const RaycastCachedTexture &texture){
+	addSpriteTexture(spriteTextures.size(),texture);
+}
+
+void RaycastTextureCache::addSpriteTexture(Bitmap* bmp, VALUE ruby){
+	addSpriteTexture(spriteTextures.size(),bmp,ruby);
+}
+
+RaycastCachedTexture RaycastTextureCache::removeSpriteTexture(int index){
+	RaycastCachedTexture old = getSpriteTexture(index);
+	spriteTextures.erase(spriteTextures.begin()+index);
+	return old;
+}
+
+void RaycastTextureCache::clearSpriteTextures(){
+	spriteTextures.clear();
+}
+
+int RaycastTextureCache::spriteTextureCount() const{
+	return spriteTextures.size();
 }
 
 Bitmap* RaycastTextureCache::getDefaultTexture() const{
@@ -972,15 +1021,19 @@ void RaycastTextureCache::setDefaultTextureRuby(VALUE ruby){
 	defaultTexture.bitmapRuby = ruby;
 }
 
-RaycastCachedTexture RaycastTextureCache::getDefaultWallTexture() const{
+RaycastCachedTexture RaycastTextureCache::getDefaultCachedTexture() const{
 	return defaultTexture;
 }
 
-RaycastRenderer::RaycastRenderer(Bitmap *bmp, VALUE ruby){
+RaycastRenderer::RaycastRenderer(Bitmap *bmp, RaycastTextureCache* textures, VALUE ruby){
 	image = bmp;
 	imageRuby = ruby;
 	buffer = SDL_CreateRGBSurfaceWithFormat(0,image->width(),image->height(),32,SDL_PIXELFORMAT_ABGR8888);
 	rubySelf = Qnil;
+	if (!textures)
+		this -> textures = new RaycastTextureCache();
+	else
+		this -> textures = textures;
 }
 
 RaycastRenderer::RaycastRenderer(int width, int height) : RaycastRenderer(new Bitmap(width, height)) {

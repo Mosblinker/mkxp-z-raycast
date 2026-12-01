@@ -290,14 +290,26 @@ class RaycastTextureCache{
 		void clearWallTextures();
 		int wallTextureCount() const;
 		
+		RaycastCachedTexture getSpriteTexture(int index) const;
+		RaycastCachedTexture setSpriteTexture(int index, const RaycastCachedTexture &texture);
+		RaycastCachedTexture setSpriteTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
+		void addSpriteTexture(int index, const RaycastCachedTexture &texture);
+		void addSpriteTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
+		void addSpriteTexture(const RaycastCachedTexture &texture);
+		void addSpriteTexture(Bitmap* bmp, VALUE ruby = Qnil);
+		RaycastCachedTexture removeSpriteTexture(int index);
+		void clearSpriteTextures();
+		int spriteTextureCount() const;
+		
 		Bitmap* getDefaultTexture() const;
 		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);
 		VALUE getDefaultTextureRuby() const;
 		void setDefaultTextureRuby(VALUE ruby);
-		RaycastCachedTexture getDefaultWallTexture() const;
+		RaycastCachedTexture getDefaultCachedTexture() const;
 	
 	private:
 		std::vector<RaycastCachedTexture> wallTextures;
+		std::vector<RaycastCachedTexture> spriteTextures;
 		RaycastCachedTexture defaultTexture;
 };
 
