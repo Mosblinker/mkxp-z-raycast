@@ -277,18 +277,18 @@ class RaycastTextureCache{
 		RaycastTextureCache(Bitmap* defaultTexture = nullptr, VALUE rubyDefault = Qnil);
 		
 		RaycastCachedTexture getWallTexture(int index) const;
-		void setWallTexture(int index, const RaycastCachedTexture &texture);
-		void setWallTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
-		void setWallTexture(int index, const Color &color);
+		RaycastCachedTexture setWallTexture(int index, const RaycastCachedTexture &texture);
+		RaycastCachedTexture setWallTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
+		RaycastCachedTexture setWallTexture(int index, const Color &color);
 		void addWallTexture(int index, const RaycastCachedTexture &texture);
 		void addWallTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
 		void addWallTexture(int index, const Color &color);
 		void addWallTexture(const RaycastCachedTexture &texture);
 		void addWallTexture(Bitmap* bmp, VALUE ruby = Qnil);
 		void addWallTexture(const Color &color);
-		void removeWallTexture(int index);
+		RaycastCachedTexture removeWallTexture(int index);
 		void clearWallTextures();
-		int wallTextureSize() const;
+		int wallTextureCount() const;
 		
 		Bitmap* getDefaultTexture() const;
 		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);

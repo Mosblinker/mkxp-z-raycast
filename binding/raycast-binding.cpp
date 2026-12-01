@@ -1208,11 +1208,11 @@ RB_METHOD_GUARD(raycastTextureCacheClearWallTexture){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheWallTextureSize){
+RB_METHOD_GUARD(raycastTextureCachewallTextureCount){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
-	return rb_fix_new(o->wallTextureSize());
+	return rb_fix_new(o->wallTextureCount());
 }
 RB_METHOD_GUARD_END
 
@@ -1602,7 +1602,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayTextCacheKlass,"add_wall_texture",raycastTextureCacheAddWallTexture);
 	_rb_define_method(rayTextCacheKlass,"remove_wall_texture",raycastTextureCacheRemoveWallTexture);
 	_rb_define_method(rayTextCacheKlass,"clear_wall_textures",raycastTextureCacheClearWallTexture);
-	_rb_define_method(rayTextCacheKlass,"wall_texture_count",raycastTextureCacheWallTextureSize);
+	_rb_define_method(rayTextCacheKlass,"wall_texture_count",raycastTextureCachewallTextureCount);
 	_rb_define_method(rayTextCacheKlass,"default_texture",raycastTextureCacheGetDefaultTexture);
 	_rb_define_method(rayTextCacheKlass,"default_texture=",raycastTextureCacheSetDefaultTexture);
 	

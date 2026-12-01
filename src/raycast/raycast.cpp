@@ -897,18 +897,20 @@ RaycastCachedTexture RaycastTextureCache::getWallTexture(int index) const{
 	return wallTextures.at(index);
 }
 
-void RaycastTextureCache::setWallTexture(int index, const RaycastCachedTexture &texture){
+RaycastCachedTexture RaycastTextureCache::setWallTexture(int index, const RaycastCachedTexture &texture){
 	if (index < 0 || index >= wallTextures.size())
 		throw Exception(Exception::ArgumentError, "Index %ld out of bounds for size %ld",index,wallTextures.size());
+	RaycastCachedTexture old = wallTextures.at(index);
 	wallTextures.at(index) = texture;
+	return old;
 }
 
-void RaycastTextureCache::setWallTexture(int index, Bitmap* bmp, VALUE ruby){
-	setWallTexture(index,RaycastCachedTexture(bmp,ruby));
+RaycastCachedTexture RaycastTextureCache::setWallTexture(int index, Bitmap* bmp, VALUE ruby){
+	return setWallTexture(index,RaycastCachedTexture(bmp,ruby));
 }
 
-void RaycastTextureCache::setWallTexture(int index, const Color &color){
-	setWallTexture(index,RaycastCachedTexture(color));
+RaycastCachedTexture RaycastTextureCache::setWallTexture(int index, const Color &color){
+	return setWallTexture(index,RaycastCachedTexture(color));
 }
 
 void RaycastTextureCache::addWallTexture(int index, const RaycastCachedTexture &texture){
@@ -940,15 +942,17 @@ void RaycastTextureCache::addWallTexture(const Color &color){
 	addWallTexture(wallTextures.size(),color);
 }
 
-void RaycastTextureCache::removeWallTexture(int index){
+RaycastCachedTexture RaycastTextureCache::removeWallTexture(int index){
+	RaycastCachedTexture old = wallTextures.at(index);
 	wallTextures.erase(wallTextures.begin()+index);
+	return old;
 }
 
 void RaycastTextureCache::clearWallTextures(){
 	wallTextures.clear();
 }
 
-int RaycastTextureCache::wallTextureSize() const{
+int RaycastTextureCache::wallTextureCount() const{
 	return wallTextures.size();
 }
 
@@ -1119,7 +1123,7 @@ void RaycastRenderer::renderTest(const RaycastLevelData &level, RaycastPlayer &p
 		// Choose the wall color or texture
 		int textureIndex = level.get(hit->mapX,hit->mapY) - 1;
 		RaycastCachedTexture texture;
-		if (textureIndex < textures.wallTextureSize()){
+		if (textureIndex < textures.wallTextureCount()){
 			texture = textures.getWallTexture(textureIndex);
 			if (!texture.isColor()&&!texture.isBitmap())
 				texture = textures.getDefaultWallTexture();
