@@ -1413,20 +1413,42 @@ static VALUE raycastRendererAllocate(VALUE klass){
 RB_METHOD_GUARD(raycastRendererInitialize){
 	RaycastRenderer *o = 0;
 	
-	if (argc == 2){
+	if (argc == 3){
 		int w, h;
-		rb_get_args(argc, argv, "ii", &w, &h RB_ARG_END);
+		VALUE cache = Qnil;
+		rb_get_args(argc, argv, "ii|o", &w, &h, &cache RB_ARG_END);
 		
-		GFX_GUARD_EXC(o = new RaycastRenderer(w,h););
+		RaycastTextureCache *textures = nullptr;
+		if (!NIL_P(cache))
+			textures = getPrivateDataCheck<RaycastTextureCache>(cache, RaycastTextureCacheType);
+		
+		GFX_GUARD_EXC(o = new RaycastRenderer(w,h,textures););
 		o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
-	} else{
+		if (!textures)
+			o->getTextureCache()->rubySelf = wrapObject(o->getTextureCache(), RaycastTextureCacheType);
+	} else {
 		VALUE bmp;
-		rb_get_args(argc, argv, "o", &bmp RB_ARG_END);
+		VALUE cache = Qnil;
+		rb_get_args(argc, argv, "o|o", &bmp, &cache RB_ARG_END);
 		
-		Bitmap *bitmap = getPrivateDataCheck<Bitmap>(bmp, BitmapType);
-		if (!bitmap || bitmap->isDisposed())
-			rb_raise(rb_eRuntimeError, "Buffer bitmap has been disposed");
-		GFX_GUARD_EXC(o = new RaycastRenderer(bitmap,bmp););
+		if (FIXNUM_P(bmp) || RB_TYPE_P(bmp, T_BIGNUM)){
+			if (!(FIXNUM_P(cache) || RB_TYPE_P(cache, T_BIGNUM)))
+				rb_raise(rb_eTypeError, "Argument 2 is %s, expected Integer", rb_obj_classname(cache));
+			GFX_GUARD_EXC(o = new RaycastRenderer(NUM2INT(bmp),NUM2INT(cache)););
+			o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
+			o->getTextureCache()->rubySelf = wrapObject(o->getTextureCache(), RaycastTextureCacheType);
+		} else if (rb_typeddata_is_kind_of(bmp, &BitmapType)){
+			Bitmap *bitmap = getPrivateData<Bitmap>(bmp);
+			if (!bitmap || bitmap->isDisposed())
+				rb_raise(rb_eRuntimeError, "Argument 1 invalid, bitmap has been disposed");
+			RaycastTextureCache *textures = nullptr;
+			if (!NIL_P(cache))
+				textures = getPrivateDataCheck<RaycastTextureCache>(cache, RaycastTextureCacheType);
+			GFX_GUARD_EXC(o = new RaycastRenderer(bitmap,textures,bmp););
+			if (!textures)
+				o->getTextureCache()->rubySelf = wrapObject(o->getTextureCache(), RaycastTextureCacheType);
+		} else
+			rb_raise(rb_eTypeError, "Argument 1 is %s, expected Bitmap or Integer", rb_obj_classname(bmp));
 	}
 	
 	RTYPEDDATA_DATA(self) = o;
@@ -1472,14 +1494,13 @@ RB_METHOD_GUARD(raycastRendererRenderTest){
 	RB_UNUSED_PARAM;
 	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
 	
-	VALUE lvl, plr, tex;
-	rb_get_args(argc, argv, "ooo", &lvl, &plr, &tex RB_ARG_END);
+	VALUE lvl, plr;
+	rb_get_args(argc, argv, "oo", &lvl, &plr RB_ARG_END);
 	
 	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
 	RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
-	RaycastTextureCache *textures = getPrivateDataCheck<RaycastTextureCache>(tex, RaycastTextureCacheType);
 	
-	GFX_GUARD_EXC(o->renderTest(*level,*player,*textures););
+	GFX_GUARD_EXC(o->renderTest(*level,*player););
 		
 	return Qnil;
 }

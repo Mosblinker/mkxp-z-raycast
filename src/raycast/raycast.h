@@ -316,8 +316,8 @@ class RaycastTextureCache{
 class RaycastRenderer : public Disposable{
 	public:
 		VALUE rubySelf;
-		RaycastRenderer(Bitmap *bmp, VALUE ruby = Qnil);
-		RaycastRenderer(int width, int height);
+		RaycastRenderer(Bitmap *bmp, RaycastTextureCache* textures = nullptr, VALUE ruby = Qnil);
+		RaycastRenderer(int width, int height, RaycastTextureCache* textures = nullptr);
 		~RaycastRenderer();
 		
 		int width() const;
@@ -326,8 +326,9 @@ class RaycastRenderer : public Disposable{
 		Bitmap* getBuffer() const;
 		VALUE getBufferRuby() const;
 		void setBufferRuby(VALUE ruby);
+		RaycastTextureCache* getTextureCache() const;
 		
-		void renderTest(const RaycastLevelData &level, RaycastPlayer &player, RaycastTextureCache &textures);
+		void renderTest(const RaycastLevelData &level, RaycastPlayer &player);
 		
 		
 	private:
@@ -347,6 +348,7 @@ class RaycastRenderer : public Disposable{
 		Uint32 changeBrightness(Uint32 color, double brightness = 1.0);
 		Uint32 getShade(double brightness = 1.0);
 		
+		RaycastTextureCache* textures;
 };
 
 #endif

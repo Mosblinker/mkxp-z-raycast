@@ -1036,7 +1036,7 @@ RaycastRenderer::RaycastRenderer(Bitmap *bmp, RaycastTextureCache* textures, VAL
 		this -> textures = textures;
 }
 
-RaycastRenderer::RaycastRenderer(int width, int height) : RaycastRenderer(new Bitmap(width, height)) {
+RaycastRenderer::RaycastRenderer(int width, int height, RaycastTextureCache* textures) : RaycastRenderer(new Bitmap(width, height,textures)) {
 	
 }
 
@@ -1067,6 +1067,10 @@ VALUE RaycastRenderer::getBufferRuby() const{
 
 void RaycastRenderer::setBufferRuby(VALUE ruby){
 	imageRuby = ruby;
+}
+
+RaycastTextureCache* RaycastRenderer::getTextureCache() const{
+	return textures;
 }
 
 Uint32 RaycastRenderer::getSDLColor(int r, int g, int b, int a){
@@ -1127,7 +1131,7 @@ Uint32 RaycastRenderer::getShade(double brightness){
 	return static_cast<Uint32>(brightness * 256.0);
 }
 
-void RaycastRenderer::renderTest(const RaycastLevelData &level, RaycastPlayer &player, RaycastTextureCache &textures){
+void RaycastRenderer::renderTest(const RaycastLevelData &level, RaycastPlayer &player){
 	guardDisposed();
 	SDL_ClearError();
 	int w = width();
@@ -1176,12 +1180,12 @@ void RaycastRenderer::renderTest(const RaycastLevelData &level, RaycastPlayer &p
 		// Choose the wall color or texture
 		int textureIndex = level.get(hit->mapX,hit->mapY) - 1;
 		RaycastCachedTexture texture;
-		if (textureIndex < textures.wallTextureCount()){
-			texture = textures.getWallTexture(textureIndex);
+		if (textureIndex < textures->wallTextureCount()){
+			texture = textures->getWallTexture(textureIndex);
 			if (!texture.isColor()&&!texture.isBitmap())
-				texture = textures.getDefaultWallTexture();
+				texture = textures->getDefaultCachedTexture();
 		} else {
-			texture = textures.getDefaultWallTexture();
+			texture = textures->getDefaultCachedTexture();
 		}
 		
 		if (texture.isColor()){
