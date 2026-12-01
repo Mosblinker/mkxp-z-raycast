@@ -169,7 +169,7 @@ class RaycastLevelData{
 		bool contains(int x, int y) const;
 		int get(int x, int y) const;
 		void set(int x, int y, int value);
-		RaycastObject* getObject(int index);
+		RaycastObject* getObject(int index) const;
 		RaycastObject* setObject(int index, RaycastObject* object);
 		void addObject(int index, RaycastObject* object);
 		void addObject(RaycastObject* object);

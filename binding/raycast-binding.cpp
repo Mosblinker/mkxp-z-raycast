@@ -524,8 +524,8 @@ RB_METHOD(raycastHitGetObject){
 static void raycastLevelDataMark(void *ptr){
 	RaycastLevelData *data = static_cast<RaycastLevelData*>(ptr);
 	for (int i = 0; i < data->getObjectCount(); i++){
-		if (data.getObject(i) && !NIL_P(data.getObject(i)))
-			rb_qc_mark(data.getObject(i));
+		if (data->getObject(i) && !NIL_P(data->getObject(i)->rubySelf))
+			rb_gc_mark(data->getObject(i)->rubySelf);
 	}
 }
 
@@ -832,11 +832,6 @@ RB_METHOD_GUARD(raycastLevelDataAddObject){
 	VALUE obj = Qnil;
 	rb_get_args(argc, argv, "o|o", &index, &obj RB_ARG_END);
 	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
-	
-	o->addObject(index, rayObj);
-	VALUE index;
-	VALUE texture = Qnil;
-	rb_get_args(argc, argv, "o|o", &index, &texture RB_ARG_END);
 	
 	if (NIL_P(obj)){
 		RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(index, RaycastObjectType);
@@ -1844,7 +1839,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"texture",RaycastObjectGetTexture);
 	_rb_define_method(rayObjKlass,"texture=",RaycastObjectSetTexture);
 	_rb_define_method(rayObjKlass,"opacity",RaycastObjectGetOpacity);
-	_rb_define_method(rayObjKlass,"opacity=",RaycastObjectSetOacity);
+	_rb_define_method(rayObjKlass,"opacity=",RaycastObjectSetOpacity);
 	_rb_define_method(rayObjKlass,"map_x",raycastObjectGetMapX);
 	_rb_define_method(rayObjKlass,"map_y",raycastObjectGetMapY);
 	_rb_define_method(rayObjKlass,"set_position",raycastObjectSetPosition);
