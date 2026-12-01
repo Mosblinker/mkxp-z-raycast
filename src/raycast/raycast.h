@@ -360,6 +360,7 @@ class RaycastRenderer : public Disposable{
 		Uint32 getSDLColor(const Color &color, bool hasAlpha = false);
 		void fillRect(int x, int y, int w, int h, Uint32 color);
 		void vertLine(int x, int y1, int y2, Uint32 color);
+		void horizLine(int y, int x1, int x2, Uint32 color);
 		Uint32 changeBrightness(Uint32 color, Uint32 shade);
 		Uint32 changeBrightness(Uint32 color, double brightness = 1.0);
 		Uint32 getShade(double brightness = 1.0);

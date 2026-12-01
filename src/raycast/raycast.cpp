@@ -1212,10 +1212,21 @@ void RaycastRenderer::vertLine(int x, int y1, int y2, Uint32 color){
 		y1 = y2;
 		y2 = temp;
 	}
-	fillRect(x,y1,1,y2-y1+1,color);
+	fillRect(x,y1,1,std::min(y2-y1+1,height()),color);
+}
+
+void RaycastRenderer::horizLine(int y, int x1, int x2, Uint32 color){
+	if (x1 > x2){
+		int temp = x1;
+		x1 = x2;
+		x2 = temp;
+	}
+	fillRect(x1,y,std::min(x2-x1+1,width()),1,color);
 }
 
 Uint32 RaycastRenderer::changeBrightness(Uint32 color, Uint32 shade){
+	if (shade >= 256)
+		return color;
 	Uint32 rgb = color & 0xFF000000;
 	rgb |= (((color & 0x000000FF) * shade) >> 8) & 0x000000FF;
 	rgb |= (((color & 0x0000FF00) * shade) >> 8) & 0x0000FF00;
