@@ -252,7 +252,7 @@ class RaycastPlayer : public RaycastEntity{
 };
 
 
-struct RaycastWallTexture{
+struct RaycastCachedTexture{
 	Bitmap* bitmap = nullptr;
 	VALUE bitmapRuby = Qnil;
 	Color color;
@@ -261,9 +261,9 @@ struct RaycastWallTexture{
 	int height = 0;
 	
 	// Do not use unless needing to temporarilly create a texture
-	RaycastWallTexture(){}
-	RaycastWallTexture(Bitmap* bmp, VALUE ruby = Qnil);
-	RaycastWallTexture(const Color &c) : color(Color(c.red,c.green,c.blue)) {}
+	RaycastCachedTexture(){}
+	RaycastCachedTexture(Bitmap* bmp, VALUE ruby = Qnil);
+	RaycastCachedTexture(const Color &c) : color(Color(c.red,c.green,c.blue)) {}
 	
 	bool isBitmap() const;
 	bool isColor() const;
@@ -276,14 +276,14 @@ class RaycastTextureCache{
 		VALUE rubySelf;
 		RaycastTextureCache(Bitmap* defaultTexture = nullptr, VALUE rubyDefault = Qnil);
 		
-		RaycastWallTexture getWallTexture(int index) const;
-		void setWallTexture(int index, const RaycastWallTexture &texture);
+		RaycastCachedTexture getWallTexture(int index) const;
+		void setWallTexture(int index, const RaycastCachedTexture &texture);
 		void setWallTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
 		void setWallTexture(int index, const Color &color);
-		void addWallTexture(int index, const RaycastWallTexture &texture);
+		void addWallTexture(int index, const RaycastCachedTexture &texture);
 		void addWallTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
 		void addWallTexture(int index, const Color &color);
-		void addWallTexture(const RaycastWallTexture &texture);
+		void addWallTexture(const RaycastCachedTexture &texture);
 		void addWallTexture(Bitmap* bmp, VALUE ruby = Qnil);
 		void addWallTexture(const Color &color);
 		void removeWallTexture(int index);
@@ -294,11 +294,11 @@ class RaycastTextureCache{
 		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);
 		VALUE getDefaultTextureRuby() const;
 		void setDefaultTextureRuby(VALUE ruby);
-		RaycastWallTexture getDefaultWallTexture() const;
+		RaycastCachedTexture getDefaultWallTexture() const;
 	
 	private:
-		std::vector<RaycastWallTexture> wallTextures;
-		RaycastWallTexture defaultTexture;
+		std::vector<RaycastCachedTexture> wallTextures;
+		RaycastCachedTexture defaultTexture;
 };
 
 class RaycastRenderer : public Disposable{

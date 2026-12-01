@@ -835,7 +835,7 @@ VALUE RaycastPlayer::toRubyArray(VALUE arr){
 	return arr;
 }
 
-RaycastWallTexture::RaycastWallTexture(Bitmap* bmp, VALUE ruby) : bitmap(bmp),bitmapRuby(ruby) {
+RaycastCachedTexture::RaycastCachedTexture(Bitmap* bmp, VALUE ruby) : bitmap(bmp),bitmapRuby(ruby) {
 	if (bmp){
 		width = bmp->width();
 		height = bmp->height();
@@ -867,15 +867,15 @@ RaycastWallTexture::RaycastWallTexture(Bitmap* bmp, VALUE ruby) : bitmap(bmp),bi
 		
 }
 	
-bool RaycastWallTexture::isBitmap() const{
+bool RaycastCachedTexture::isBitmap() const{
 	return !isColor();
 }
 
-bool RaycastWallTexture::isColor() const{
+bool RaycastCachedTexture::isColor() const{
 	return !bitmap;
 }
 
-Uint32 RaycastWallTexture::getPixel(int x, int y) const{
+Uint32 RaycastCachedTexture::getPixel(int x, int y) const{
 	if (isColor())
 		return ((int(color.alpha + 0.5) & 0xFF) << 24) | ((int(color.red + 0.5) & 0xFF) << 16) | ((int(color.green + 0.5) & 0xFF) << 8) | (int(color.blue + 0.5) & 0xFF);
 	else{
@@ -885,33 +885,33 @@ Uint32 RaycastWallTexture::getPixel(int x, int y) const{
 
 RaycastTextureCache::RaycastTextureCache(Bitmap* defaultTexture, VALUE rubyDefault){
 	if (!defaultTexture)
-		this -> defaultTexture = RaycastWallTexture(getMissingTexture(64,64), rubyDefault);
+		this -> defaultTexture = RaycastCachedTexture(getMissingTexture(64,64), rubyDefault);
 	else
-		this -> defaultTexture = RaycastWallTexture(defaultTexture, rubyDefault);
+		this -> defaultTexture = RaycastCachedTexture(defaultTexture, rubyDefault);
 	rubySelf = Qnil;
 }
 
-RaycastWallTexture RaycastTextureCache::getWallTexture(int index) const{
+RaycastCachedTexture RaycastTextureCache::getWallTexture(int index) const{
 	if (index < 0 || index >= wallTextures.size())
 		throw Exception(Exception::ArgumentError, "Index %ld out of bounds for size %ld",index,wallTextures.size());
 	return wallTextures.at(index);
 }
 
-void RaycastTextureCache::setWallTexture(int index, const RaycastWallTexture &texture){
+void RaycastTextureCache::setWallTexture(int index, const RaycastCachedTexture &texture){
 	if (index < 0 || index >= wallTextures.size())
 		throw Exception(Exception::ArgumentError, "Index %ld out of bounds for size %ld",index,wallTextures.size());
 	wallTextures.at(index) = texture;
 }
 
 void RaycastTextureCache::setWallTexture(int index, Bitmap* bmp, VALUE ruby){
-	setWallTexture(index,RaycastWallTexture(bmp,ruby));
+	setWallTexture(index,RaycastCachedTexture(bmp,ruby));
 }
 
 void RaycastTextureCache::setWallTexture(int index, const Color &color){
-	setWallTexture(index,RaycastWallTexture(color));
+	setWallTexture(index,RaycastCachedTexture(color));
 }
 
-void RaycastTextureCache::addWallTexture(int index, const RaycastWallTexture &texture){
+void RaycastTextureCache::addWallTexture(int index, const RaycastCachedTexture &texture){
 	if (index < 0 || index > wallTextures.size())
 		throw Exception(Exception::ArgumentError, "Index %ld out of bounds for size %ld",index,wallTextures.size());
 	if (index == wallTextures.size())
@@ -921,14 +921,14 @@ void RaycastTextureCache::addWallTexture(int index, const RaycastWallTexture &te
 }
 
 void RaycastTextureCache::addWallTexture(int index, Bitmap* bmp, VALUE ruby){
-	addWallTexture(index,RaycastWallTexture(bmp,ruby));
+	addWallTexture(index,RaycastCachedTexture(bmp,ruby));
 }
 
 void RaycastTextureCache::addWallTexture(int index, const Color &color){
-	addWallTexture(index,RaycastWallTexture(color));
+	addWallTexture(index,RaycastCachedTexture(color));
 }
 
-void RaycastTextureCache::addWallTexture(const RaycastWallTexture &texture){
+void RaycastTextureCache::addWallTexture(const RaycastCachedTexture &texture){
 	addWallTexture(wallTextures.size(),texture);
 }
 
@@ -957,7 +957,7 @@ Bitmap* RaycastTextureCache::getDefaultTexture() const{
 }
 
 void RaycastTextureCache::setDefaultTexture(Bitmap* bmp, VALUE ruby){
-	defaultTexture = RaycastWallTexture(bmp, ruby);
+	defaultTexture = RaycastCachedTexture(bmp, ruby);
 }
 
 VALUE RaycastTextureCache::getDefaultTextureRuby() const{
@@ -968,7 +968,7 @@ void RaycastTextureCache::setDefaultTextureRuby(VALUE ruby){
 	defaultTexture.bitmapRuby = ruby;
 }
 
-RaycastWallTexture RaycastTextureCache::getDefaultWallTexture() const{
+RaycastCachedTexture RaycastTextureCache::getDefaultWallTexture() const{
 	return defaultTexture;
 }
 
@@ -1118,7 +1118,7 @@ void RaycastRenderer::renderTest(const RaycastLevelData &level, RaycastPlayer &p
 		
 		// Choose the wall color or texture
 		int textureIndex = level.get(hit->mapX,hit->mapY) - 1;
-		RaycastWallTexture texture;
+		RaycastCachedTexture texture;
 		if (textureIndex < textures.wallTextureSize()){
 			texture = textures.getWallTexture(textureIndex);
 			if (!texture.isColor()&&!texture.isBitmap())

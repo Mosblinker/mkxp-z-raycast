@@ -1036,7 +1036,7 @@ static void raycastTextureCacheMark(void *ptr){
 	RaycastTextureCache *cache = static_cast<RaycastTextureCache*>(ptr);
 	if (cache){
 		for (int i = 0; i < cache->wallTextureSize(); i++){
-			RaycastWallTexture texture = cache->getWallTexture(i);
+			RaycastCachedTexture texture = cache->getWallTexture(i);
 			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
 				rb_gc_mark(texture.bitmapRuby);
 		}
@@ -1096,7 +1096,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetWallTexture){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	
-	RaycastWallTexture texture;
+	RaycastCachedTexture texture;
 	GFX_GUARD_EXC(texture = o->getWallTexture(index););
 	if (texture.isBitmap()){
 		if (NIL_P(texture.bitmapRuby))
@@ -1110,15 +1110,15 @@ RB_METHOD_GUARD(raycastTextureCacheGetWallTexture){
 }
 RB_METHOD_GUARD_END
 
-RaycastWallTexture getWallTextureFromRuby(VALUE texture, int argIndex){
+RaycastCachedTexture getWallTextureFromRuby(VALUE texture, int argIndex){
 	if (rb_typeddata_is_kind_of(texture, &BitmapType)){
 		Bitmap *bmp = getPrivateData<Bitmap>(texture);
 		if (!bmp || bmp->isDisposed())
 			rb_raise(rb_eRuntimeError, "Argument %d invalid, bitmap has been disposed", argIndex);
-		return RaycastWallTexture(bmp, texture);
+		return RaycastCachedTexture(bmp, texture);
 	} else if (rb_typeddata_is_kind_of(texture, &ColorType)){
 		Color *color = getPrivateData<Color>(texture);
-		return RaycastWallTexture(*color);
+		return RaycastCachedTexture(*color);
 	} else {
 		rb_raise(rb_eTypeError, "Argument %d is %s, expected either Bitmap or Color", argIndex, rb_obj_classname(texture));
 	}
@@ -1131,7 +1131,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetWallTexture){
 	int index;
 	VALUE texture;
 	rb_get_args(argc, argv, "io", &index, &texture RB_ARG_END);
-	RaycastWallTexture t = getWallTextureFromRuby(texture, 2);
+	RaycastCachedTexture t = getWallTextureFromRuby(texture, 2);
 	
 	GFX_GUARD_EXC(o->setWallTexture(index, t););
 	return *argv;
@@ -1145,7 +1145,7 @@ RB_METHOD_GUARD(raycastTextureCacheInsertWallTexture){
 	int index;
 	VALUE texture;
 	rb_get_args(argc, argv, "io", &index, &texture RB_ARG_END);
-	RaycastWallTexture t = getWallTextureFromRuby(texture, 2);
+	RaycastCachedTexture t = getWallTextureFromRuby(texture, 2);
 	
 	GFX_GUARD_EXC(o->addWallTexture(index, t););
 	return *argv;
@@ -1158,7 +1158,7 @@ RB_METHOD_GUARD(raycastTextureCacheAppendWallTexture){
 	
 	VALUE texture;
 	rb_get_args(argc, argv, "o", &texture RB_ARG_END);
-	RaycastWallTexture t = getWallTextureFromRuby(texture, 1);
+	RaycastCachedTexture t = getWallTextureFromRuby(texture, 1);
 	
 	GFX_GUARD_EXC(o->addWallTexture(t););
 	return *argv;
@@ -1174,11 +1174,11 @@ RB_METHOD_GUARD(raycastTextureCacheAddWallTexture){
 	rb_get_args(argc, argv, "o|o", &index, &texture RB_ARG_END);
 	
 	if (NIL_P(texture)){
-		RaycastWallTexture t = getWallTextureFromRuby(index, 1);
+		RaycastCachedTexture t = getWallTextureFromRuby(index, 1);
 		GFX_GUARD_EXC(o->addWallTexture(t););
 	} else {
 		int i = NUM2INT(index);
-		RaycastWallTexture t = getWallTextureFromRuby(texture, 2);
+		RaycastCachedTexture t = getWallTextureFromRuby(texture, 2);
 		GFX_GUARD_EXC(o->addWallTexture(i,t););
 	}
 	
