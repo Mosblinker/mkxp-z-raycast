@@ -119,7 +119,7 @@ class RaycastSpriteControls{
 		double scaleX = 1.0;
 		double scaleY = 1.0;
 		double z = 0.0;
-		double brightness = 1.0;
+		double brightness = 255.0;
 		int valuesSet = 0;
 		bool isValueSet(int flag) const;
 		void setValue(int flag, bool value);
@@ -260,8 +260,8 @@ RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, 
 class RaycastEntity : public RaycastObject{
 	public:
 		RaycastEntity();
-		RaycastEntity(double x,double y,double dir = 0.0,double radius = 0.0,int texture=-1,double opacity=255,double moveSpeed = 0.0, double turnSpeed = 0.0, double reach = 0.0);
-		RaycastEntity(double x,double y,double dir,double radius,int texture,double opacity,double moveSpeed, double turnSpeed, double reach, double sprintSpeed);
+		RaycastEntity(double x,double y,double dir = 0.0,double radius = 0.0,int texture=-1,double moveSpeed = 0.0, double turnSpeed = 0.0, double reach = 0.0);
+		RaycastEntity(double x,double y,double dir,double radius,int texture,double moveSpeed, double turnSpeed, double reach, double sprintSpeed);
 		RaycastEntity(const RaycastEntity &entity);
 		RaycastEntity(const VALUE &arr);
 		~RaycastEntity();
