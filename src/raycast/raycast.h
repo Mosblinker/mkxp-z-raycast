@@ -294,7 +294,7 @@ class RaycastTextureCache{
 		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);
 		VALUE getDefaultTextureRuby() const;
 		void setDefaultTextureRuby(VALUE ruby);
-		RaycastWallTexture getDefaultWallTexture();
+		RaycastWallTexture getDefaultWallTexture() const;
 	
 	private:
 		std::vector<RaycastWallTexture> wallTextures;
@@ -336,5 +336,40 @@ void drawVerticalStripSurf(SDL_Surface *surface, int x, int y1, int y2, const Ra
 void renderRaycastTemp3(Bitmap &buffer, const RaycastLevelData &level, RaycastPlayer &player, RaycastTextureCache &textures);
 
 // TODO: Move raycast rendering code into its own class, and make it reuse the SDL_Surface that it renders to.
+class RaycastRenderer : public Disposable{
+	public:
+		VALUE rubySelf;
+		RaycastRenderer(Bitmap *bmp, VALUE ruby = Qnil);
+		RaycastRenderer(int width, int height);
+		~RaycastRenderer();
+		
+		int width() const;
+		int height() const;
+		SDL_Surface* surface() const;
+		Bitmap* getBuffer() const;
+		VALUE getBufferRuby() const;
+		void setBufferRuby(VALUE ruby);
+		
+		void renderTest(const RaycastLevelData &level, RaycastPlayer &player, RaycastTextureCache &textures);
+		
+		
+	private:
+		void releaseResources() override;
+		const char *klassName() const override;
+		
+		SDL_Surface *buffer = 0;
+		Bitmap *image = 0;
+		VALUE imageRuby;
+		
+		Uint32 getSDLColor(int r, int g, int b, int a = 0xFF);
+		Uint32 getSDLColor(unsigned int rgb, bool hasAlpha = false);
+		Uint32 getSDLColor(const Color &color, bool hasAlpha = false);
+		void fillRect(int x, int y, int w, int h, Uint32 color);
+		void vertLine(int x, int y1, int y2, Uint32 color);
+		Uint32 changeBrightness(Uint32 color, Uint32 shade);
+		Uint32 changeBrightness(Uint32 color, double brightness = 1.0);
+		Uint32 getShade(double brightness = 1.0);
+		
+};
 
 #endif

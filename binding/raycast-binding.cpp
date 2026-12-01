@@ -1,6 +1,7 @@
 #include "binding-types.h"
 #include "binding-util.h"
 #include "raycast/raycast.h"
+#include "disposable-binding.h"
 #include "exception.h"
 #include "sharedstate.h"
 #include <cmath>
@@ -1303,6 +1304,113 @@ RB_METHOD_GUARD(raycastRenderTest3){
 }
 RB_METHOD_GUARD_END
 
+// Add RaycastRenderer class
+static void raycastRendererMark(void *ptr){
+	RaycastRenderer *r = static_cast<RaycastRenderer*>(ptr);
+	if (r){
+		if (r->getBuffer() && !NIL_P(r->getBufferRuby()))
+			rb_gc_mark(r->getBufferRuby());
+	}
+}
+
+static void raycastRendererFree(void *ptr){
+	delete static_cast<RaycastRenderer*>(ptr);
+}
+
+const rb_data_type_t RaycastRendererType = {
+	"RaycastRenderer",
+	{
+		raycastRendererMark,
+		raycastRendererFree,
+		nullptr
+	},
+	nullptr,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
+
+// Add RaycastRenderer methods
+static VALUE raycastRendererAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastRendererType, nullptr);
+}
+
+RB_METHOD_GUARD(raycastRendererInitialize){
+	RaycastRenderer *o = 0;
+	
+	if (argc == 2){
+		int w, h;
+		rb_get_args(argc, argv, "ii", &w, &h RB_ARG_END);
+		
+		GFX_GUARD_EXC(o = new RaycastRenderer(w,h););
+		o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
+	} else{
+		VALUE bmp;
+		rb_get_args(argc, argv, "o", &bmp RB_ARG_END);
+		
+		Bitmap *bitmap = getPrivateDataCheck<Bitmap>(bmp, BitmapType);
+		if (!bitmap || bitmap->isDisposed())
+			rb_raise(rb_eRuntimeError, "Buffer bitmap has been disposed");
+		GFX_GUARD_EXC(o = new RaycastRenderer(bitmap,bmp););
+	}
+	
+	RTYPEDDATA_DATA(self) = o;
+	o->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererWidth){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	return rb_fix_new(o->width());
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererHeight){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	return rb_fix_new(o->height());
+}
+RB_METHOD_GUARD_END
+
+VALUE getBufferFromRenderer(RaycastRenderer *o){
+	if (NIL_P(o->getBufferRuby()))
+		o->setBufferRuby(wrapObject(o->getBuffer(),BitmapType));
+	return o->getBufferRuby();
+}
+
+RB_METHOD_GUARD(raycastRendererGetBuffer){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	VALUE buffer;
+	GFX_GUARD_EXC(buffer = getBufferFromRenderer(o););
+	
+	return buffer;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererRenderTest){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	VALUE lvl, plr, tex;
+	rb_get_args(argc, argv, "ooo", &lvl, &plr, &tex RB_ARG_END);
+	
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+	RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
+	RaycastTextureCache *textures = getPrivateDataCheck<RaycastTextureCache>(tex, RaycastTextureCacheType);
+	
+	GFX_GUARD_EXC(o->renderTest(*level,*player,*textures););
+		
+	return Qnil;
+}
+RB_METHOD_GUARD_END
+
+
+
 
 
 // Save and load methods
@@ -1550,7 +1658,17 @@ void raycastBindingInit(){
 	_rb_define_method(rayTextCacheKlass,"default_texture",raycastTextureCacheGetDefaultTexture);
 	_rb_define_method(rayTextCacheKlass,"default_texture=",raycastTextureCacheSetDefaultTexture);
 	
+	// Register the RaycastRenderer class and methods
+	VALUE rayRenderKlass = rb_define_class("RaycastRenderer", rb_cObject);
+	rb_define_alloc_func(rayRenderKlass, raycastRendererAllocate);
 	
+	disposableBindingInit<RaycastRenderer>(rayRenderKlass);
+
+	_rb_define_method(rayRenderKlass,"initialize",raycastRendererInitialize);
+	_rb_define_method(rayRenderKlass,"width",raycastRendererWidth);
+	_rb_define_method(rayRenderKlass,"height",raycastRendererHeight);
+	_rb_define_method(rayRenderKlass,"buffer",raycastRendererGetBuffer);
+	_rb_define_method(rayRenderKlass,"render_test",raycastRendererRenderTest);
 	
 	// Save and load methods
 	_rb_define_method(rayObjKlass,"marshal_dump",raycastObjectMarshalDump);

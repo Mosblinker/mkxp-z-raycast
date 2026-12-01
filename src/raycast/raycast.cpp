@@ -647,6 +647,8 @@ RaycastHit* RaycastEntity::move(const RaycastLevelData &level, double dir, doubl
     if (!hit || hit->distance > std::abs(movement)){
     	setX(getX() + direction.x*movement);
     	setY(getY() + direction.y*movement);
+    	if (hit)
+    		delete hit;
     	return nullptr;
 	} else
 		return hit;
@@ -966,7 +968,7 @@ void RaycastTextureCache::setDefaultTextureRuby(VALUE ruby){
 	defaultTexture.bitmapRuby = ruby;
 }
 
-RaycastWallTexture RaycastTextureCache::getDefaultWallTexture(){
+RaycastWallTexture RaycastTextureCache::getDefaultWallTexture() const{
 	return defaultTexture;
 }
 
@@ -1321,4 +1323,207 @@ void renderRaycastTemp3(Bitmap &buffer, const RaycastLevelData &level, RaycastPl
 	buffer.replaceRaw(bufferSurf->pixels,w*h*4);
 	
 	SDL_FreeSurface(bufferSurf);
+}
+
+RaycastRenderer::RaycastRenderer(Bitmap *bmp, VALUE ruby){
+	image = bmp;
+	imageRuby = ruby;
+	buffer = SDL_CreateRGBSurfaceWithFormat(0,image->width(),image->height(),32,SDL_PIXELFORMAT_ABGR8888);
+	rubySelf = Qnil;
+}
+
+RaycastRenderer::RaycastRenderer(int width, int height) : RaycastRenderer(new Bitmap(width, height)) {
+	
+}
+
+RaycastRenderer::~RaycastRenderer(){
+	dispose();
+}
+
+int RaycastRenderer::width() const{
+	return image->width();
+}
+
+int RaycastRenderer::height() const{
+	return image->height();
+}
+
+SDL_Surface* RaycastRenderer::surface() const{
+	guardDisposed();
+	return buffer;
+}
+
+Bitmap* RaycastRenderer::getBuffer() const{
+	return image;
+}
+
+VALUE RaycastRenderer::getBufferRuby() const{
+	return imageRuby;
+}
+
+void RaycastRenderer::setBufferRuby(VALUE ruby){
+	imageRuby = ruby;
+}
+
+Uint32 RaycastRenderer::getSDLColor(int r, int g, int b, int a){
+	r = std::max(std::min(r,255),0);
+	g = std::max(std::min(g,255),0);
+	b = std::max(std::min(b,255),0);
+	a = std::max(std::min(a,255),0);
+	return SDL_MapRGBA(buffer->format,Uint8(r),Uint8(g),Uint8(b),Uint8(a));
+}
+
+Uint32 RaycastRenderer::getSDLColor(unsigned int rgb, bool hasAlpha){
+	int a = 255;
+	if (hasAlpha)
+		a = (rgb >> 24) & 0xFF;
+	return getSDLColor((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, a);
+}
+
+Uint32 RaycastRenderer::getSDLColor(const Color &color, bool hasAlpha){
+	int a = 255;
+	if (hasAlpha)
+		a = int(color.alpha+0.5);
+	return getSDLColor(int(color.red+0.5),int(color.green+0.5),int(color.blue+0.5),a);
+}
+
+void RaycastRenderer::fillRect(int x, int y, int w, int h, Uint32 color){
+	SDL_Rect rect {x,y,w,h};
+	if (SDL_FillRect(buffer, &rect, color) != 0){
+		const char* errorStr = SDL_GetError();
+		if (strlen(errorStr) > 0)
+			throw Exception(Exception::SDLError, "Error drawing rectangle (%d, %d), %d x %d - Cause: %s", x, y, w, h, errorStr);
+		else
+			throw Exception(Exception::SDLError, "Error drawing rectangle (%d, %d), %d x %d", x, y, w, h);
+	}
+}
+
+void RaycastRenderer::vertLine(int x, int y1, int y2, Uint32 color){
+	if (y1 > y2){
+		int temp = y1;
+		y1 = y2;
+		y2 = temp;
+	}
+	fillRect(x,y1,1,y2-y1+1,color);
+}
+
+Uint32 RaycastRenderer::changeBrightness(Uint32 color, Uint32 shade){
+	Uint32 rgb = color & 0xFF000000;
+	rgb |= (((color & 0x000000FF) * shade) >> 8) & 0x000000FF;
+	rgb |= (((color & 0x0000FF00) * shade) >> 8) & 0x0000FF00;
+	rgb |= (((color & 0x00FF0000) * shade) >> 8) & 0x00FF0000;
+	return rgb;
+}
+
+Uint32 RaycastRenderer::changeBrightness(Uint32 color, double brightness){
+	return changeBrightness(color,getShade(brightness));
+}
+
+Uint32 RaycastRenderer::getShade(double brightness){
+	return static_cast<Uint32>(brightness * 256.0);
+}
+
+void RaycastRenderer::renderTest(const RaycastLevelData &level, RaycastPlayer &player, RaycastTextureCache &textures){
+	guardDisposed();
+	SDL_ClearError();
+	int w = width();
+	int h = height();
+	fillRect(0,0,w,h/2,getSDLColor(level.getCeilingColor()));
+	fillRect(0,h/2,w,h-h/2,getSDLColor(level.getFloorColor()));
+	
+	Uint32 magenta = getSDLColor(255,0,255);
+	
+	Uint32 *pixels = static_cast<Uint32*>(buffer->pixels);
+	int pitch = buffer->pitch / 4;
+	
+	// Iterate through each column in the bitmap
+	for (int x = 0; x < w; x++){
+		// Calculate the ray position and direction
+		double cameraX = 2.0 * x / double(w) - 1;
+		
+		double rayDirX = player.getDirX() + player.getPlaneX() * cameraX;
+		double rayDirY = player.getDirY() + player.getPlaneY() * cameraX;
+		
+		RaycastHit *hit = player.raycast(level, rayDirX, rayDirY);
+		
+		// Calculate the height of the line to draw on the screen
+		double lh = h / hit->distance;
+		
+		int lineHeight;
+		if (std::isinf(lh))
+			lineHeight = h;
+		else
+			lineHeight = int(lh);
+		
+		// Calculate the lowest and highest pixel to fill in the current stripe
+		int drawStart = -lineHeight / 2 + h/2;
+		if (drawStart < 0)
+			drawStart = 0;
+			
+		int drawEnd = (lineHeight / 2 + h/2) + 1;
+		if (drawEnd >= h)
+			drawEnd = h-1;
+		
+		// Give the x and y sides different brightness
+		double brightness = 1.0;
+		if (hit->side == 1)
+			brightness = 0.5;
+		
+		// Choose the wall color or texture
+		int textureIndex = level.get(hit->mapX,hit->mapY) - 1;
+		RaycastWallTexture texture;
+		if (textureIndex < textures.wallTextureSize()){
+			texture = textures.getWallTexture(textureIndex);
+			if (!texture.isColor()&&!texture.isBitmap())
+				texture = textures.getDefaultWallTexture();
+		} else {
+			texture = textures.getDefaultWallTexture();
+		}
+		
+		if (texture.isColor()){
+			vertLine(x,drawStart,drawEnd,changeBrightness(getSDLColor(texture.color),brightness));
+		} else if (texture.isBitmap()){
+			// Calculate where exactly the wall was hit
+			double wallX;
+			if (hit->side == 0)
+				wallX = hit->startX + hit->distance * hit->dirX;
+			else
+				wallX = hit->startY + hit->distance * hit->dirY;
+			wallX -= floor(wallX);
+			
+			// Calculate the x-coordinate on the texture
+			int texX = int(wallX * double(texture.width));
+			if ((hit->side == 1 && hit->dirX > 0) || (hit->side == 0 && hit->dirY < 0))
+				texX = texture.width - texX - 1;
+			texX = texture.width - texX - 1;
+			
+			// How much to increase the texture coordinate per screen pixel
+		    double step = (1.0 * texture.height) / lineHeight;
+		    
+		    Uint32 shade = static_cast<Uint32>(brightness * 256.0);
+		    
+		    // Starting texture y-coordinate
+		    double texPos = (drawStart - h / 2.0 + lineHeight / 2.0) * step;
+		    for (int y = drawStart; y < drawEnd; y++){
+		    	// Cast the texture coordinate to an integer and make sure it stays within texture height - 1 in case of overflow
+		    	int texY = std::min(int(texPos+0.5),texture.height-1);
+		    	texPos += step;
+		    	
+		    	pixels[pitch * y + x] = changeBrightness(texture.getPixel(texX,texY),shade);
+			}
+		} else {
+			vertLine(x,drawStart,drawEnd,changeBrightness(magenta,brightness));
+		}
+		delete hit;
+	}
+	
+	image->replaceRaw(buffer->pixels,w*h*4);
+}
+
+void RaycastRenderer::releaseResources(){
+	SDL_FreeSurface(buffer);
+}
+
+const char* RaycastRenderer::klassName() const{
+	return "RaycastRenderer";
 }
