@@ -151,6 +151,8 @@ RaycastObject::RaycastObject(double x,double y,double dir,double radius,int text
 	this -> radius = radius;
 	rubySelf = Qnil;
 	this->texture = texture;
+	if (opacity < 0 || opacity > 255)
+		throw Exception(Exception::ArgumentError, "Opacity must be between 0 and 255");
 	this->opacity = opacity;
 }
 
@@ -272,6 +274,8 @@ void RaycastObject::setTexture(int texture){
 }
 
 void RaycastObject::setOpacity(double value){
+	if (value < 0 || value > 255)
+		throw Exception(Exception::ArgumentError, "Opacity must be between 0 and 255");
 	opacity = value;
 }
 
