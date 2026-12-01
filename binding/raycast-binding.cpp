@@ -158,6 +158,7 @@ DEF_PROP(RaycastObject, double, DirRad, float, rb_float_new);
 DEF_PROP(RaycastObject, double, DirAngle, float, rb_float_new);
 DEF_PROP(RaycastObject, double, Radius, float, rb_float_new);
 DEF_PROP(RaycastObject, bool, Active, bool, rb_bool_new);
+DEF_PROP_I(RaycastObject, Texture);
 
 RB_METHOD(raycastObjectGetDir){
 	RB_UNUSED_PARAM;
@@ -1730,6 +1731,8 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"radius=",RaycastObjectSetRadius);
 	_rb_define_method(rayObjKlass,"active?",RaycastObjectGetActive);
 	_rb_define_method(rayObjKlass,"active?=",RaycastObjectSetActive);
+	_rb_define_method(rayObjKlass,"texture",RaycastObjectGetTexture);
+	_rb_define_method(rayObjKlass,"texture=",RaycastObjectSetTexture);
 	_rb_define_method(rayObjKlass,"map_x",raycastObjectGetMapX);
 	_rb_define_method(rayObjKlass,"map_y",raycastObjectGetMapY);
 	_rb_define_method(rayObjKlass,"set_position",raycastObjectSetPosition);

@@ -80,7 +80,7 @@ class RaycastObject{
 		// Keep track of this object in Ruby.
 		VALUE rubySelf;
 		RaycastObject();
-		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0);
+		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0,int texture = -1);
 		RaycastObject(const RaycastObject &obj);
 		RaycastObject(const VALUE &arr);
 		~RaycastObject();
@@ -93,6 +93,7 @@ class RaycastObject{
 		DECL_ATTR(DirAngle, double);
 		DECL_ATTR(Active, bool);
 		DECL_ATTR(Radius, double);
+		DECL_ATTR(Texture, int);
 		
 		void setPosition(double x, double y);
 		int getMapX() const;
@@ -110,7 +111,7 @@ class RaycastObject{
 		Vec2D dir;
 		bool active;
 		double radius;
-		
+		int texture;
 };
 /**
 	Struct for representing a wall or object that was hit by a raycast.
@@ -185,8 +186,8 @@ RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, 
 class RaycastEntity : public RaycastObject{
 	public:
 		RaycastEntity();
-		RaycastEntity(double x,double y,double dir = 0.0,double radius = 0.0,double moveSpeed = 0.0, double turnSpeed = 0.0, double reach = 0.0);
-		RaycastEntity(double x,double y,double dir,double radius,double moveSpeed, double turnSpeed, double reach, double sprintSpeed);
+		RaycastEntity(double x,double y,double dir = 0.0,double radius = 0.0,int texture=-1,double moveSpeed = 0.0, double turnSpeed = 0.0, double reach = 0.0);
+		RaycastEntity(double x,double y,double dir,double radius,int texture,double moveSpeed, double turnSpeed, double reach, double sprintSpeed);
 		RaycastEntity(const RaycastEntity &entity);
 		RaycastEntity(const VALUE &arr);
 		~RaycastEntity();
