@@ -139,10 +139,9 @@ RB_METHOD_GUARD(raycastObjectInitialize){
 		double dir = 0.0;
 		double r = 0.0;
 		int texture = -1;
-		double opacity = 255;
-		rb_get_args(argc, argv, "ff|ffif", &x, &y, &dir, &r, &texture, &opacity RB_ARG_END);
+		rb_get_args(argc, argv, "ff|ffi", &x, &y, &dir, &r, &texture RB_ARG_END);
 		
-		obj = new RaycastObject(x,y,dir,r,texture,opacity);
+		obj = new RaycastObject(x,y,dir,r,texture);
 	}
 	
 	RTYPEDDATA_DATA(self) = obj;
@@ -158,7 +157,6 @@ DEF_PROP(RaycastObject, double, DirY, float, rb_float_new);
 DEF_PROP(RaycastObject, double, DirRad, float, rb_float_new);
 DEF_PROP(RaycastObject, double, DirAngle, float, rb_float_new);
 DEF_PROP(RaycastObject, double, Radius, float, rb_float_new);
-DEF_PROP(RaycastObject, double, Opacity, float, rb_float_new);
 
 RB_METHOD_GUARD(RaycastObjectGetActive){
 	RB_UNUSED_PARAM;
@@ -191,7 +189,7 @@ RB_METHOD_GUARD(RaycastObjectGetTexture){
 	int texture = 0;
 	GFX_GUARD_EXC(texture = o->getTexture(););
 	
-	if (textures < 0)
+	if (texture < 0)
 		return Qnil;
 	return rb_fix_new(texture);
 }
@@ -212,6 +210,379 @@ RB_METHOD_GUARD(RaycastObjectSetTexture){
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Integer or nil", rb_obj_classname(texture));
 	GFX_GUARD_EXC(o->setTexture(t););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetOpacity){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool set = false;
+	double opacity = 0;
+	GFX_GUARD_EXC(set = o->getTextureControls().isOpacitySet();
+				  opacity = o->getTextureControls().getOpacity(););
+	
+	if (set)
+		return Qnil;
+	else
+		return rb_float_new(opacity);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetOpacity){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE opacity;
+	rb_get_args(argc, argv, "o", &opacity RB_ARG_END);
+	
+	if (NIL_P(opacity)){
+		GFX_GUARD_EXC(o->getTextureControls().clearOpacity(););
+	}
+	else if (RB_FLOAT_TYPE_P(opacity) || FIXNUM_P(opacity) || RB_TYPE_P(opacity, T_BIGNUM)){
+		GFX_GUARD_EXC(o->getTextureControls().setOpacity(NUM2DBL(opacity)););
+	}
+	else
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(opacity));
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetScaleX){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool set = false;
+	double value = 0;
+	GFX_GUARD_EXC(set = o->getTextureControls().isScaleXSet();
+				  value = o->getTextureControls().getScaleX(););
+	
+	if (set)
+		return Qnil;
+	else
+		return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetScaleX){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	
+	if (NIL_P(value)){
+		GFX_GUARD_EXC(o->getTextureControls().clearScaleX(););
+	}
+	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
+		GFX_GUARD_EXC(o->getTextureControls().setScaleX(NUM2DBL(value)););
+	}
+	else
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetScaleY){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool set = false;
+	double value = 0;
+	GFX_GUARD_EXC(set = o->getTextureControls().isScaleYSet();
+				  value = o->getTextureControls().getScaleY(););
+	
+	if (set)
+		return Qnil;
+	else
+		return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetScaleY){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	
+	if (NIL_P(value)){
+		GFX_GUARD_EXC(o->getTextureControls().clearScaleY(););
+	}
+	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
+		GFX_GUARD_EXC(o->getTextureControls().setScaleY(NUM2DBL(value)););
+	}
+	else
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetScale){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	double x;
+	rb_get_args(argc, argv, "f", &x RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->getTextureControls().setScale(x););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetZ){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool set = false;
+	double value = 0;
+	GFX_GUARD_EXC(set = o->getTextureControls().isZSet();
+				  value = o->getTextureControls().getZ(););
+	
+	if (set)
+		return Qnil;
+	else
+		return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetZ){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	
+	if (NIL_P(value)){
+		GFX_GUARD_EXC(o->getTextureControls().clearZ(););
+	}
+	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
+		GFX_GUARD_EXC(o->getTextureControls().setZ(NUM2DBL(value)););
+	}
+	else
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetBrightness){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool set = false;
+	double value = 0;
+	GFX_GUARD_EXC(set = o->getTextureControls().isBrightnessSet();
+				  value = o->getTextureControls().getBrightness(););
+	
+	if (set)
+		return Qnil;
+	else
+		return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetBrightness){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	
+	if (NIL_P(value)){
+		GFX_GUARD_EXC(o->getTextureControls().clearBrightness(););
+	}
+	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
+		GFX_GUARD_EXC(o->getTextureControls().setBrightness(NUM2DBL(value)););
+	}
+	else
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetHorizFlipped){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool set = false;
+	bool value = false;
+	GFX_GUARD_EXC(set = o->getTextureControls().isHorizFlippedSet();
+				  value = o->getTextureControls().getHorizFlipped(););
+	
+	if (set)
+		return Qnil;
+	else
+		return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetHorizFlipped){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	
+	if (NIL_P(value)){
+		GFX_GUARD_EXC(o->getTextureControls().clearHorizFlipped(););
+	}
+	else if (value == Qtrue || value == Qfalse){
+		GFX_GUARD_EXC(o->getTextureControls().setHorizFlipped(value == Qtrue););
+	}
+	else
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetVertFlipped){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool set = false;
+	bool value = false;
+	GFX_GUARD_EXC(set = o->getTextureControls().isVertFlippedSet();
+				  value = o->getTextureControls().getVertFlipped(););
+	
+	if (set)
+		return Qnil;
+	else
+		return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetVertFlipped){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	
+	if (NIL_P(value)){
+		GFX_GUARD_EXC(o->getTextureControls().clearVertFlipped(););
+	}
+	else if (value == Qtrue || value == Qfalse){
+		GFX_GUARD_EXC(o->getTextureControls().setVertFlipped(value == Qtrue););
+	}
+	else
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetInverted){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool set = false;
+	bool value = false;
+	GFX_GUARD_EXC(set = o->getTextureControls().isInvertedSet();
+				  value = o->getTextureControls().getInverted(););
+	
+	if (set)
+		return Qnil;
+	else
+		return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetInverted){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	
+	if (NIL_P(value)){
+		GFX_GUARD_EXC(o->getTextureControls().clearInverted(););
+	}
+	else if (value == Qtrue || value == Qfalse){
+		GFX_GUARD_EXC(o->getTextureControls().setInverted(value == Qtrue););
+	}
+	else
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetXor){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool set = false;
+	bool value = false;
+	GFX_GUARD_EXC(set = o->getTextureControls().isXorSet();
+				  value = o->getTextureControls().getXor(););
+	
+	if (set)
+		return Qnil;
+	else
+		return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetXor){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	
+	if (NIL_P(value)){
+		GFX_GUARD_EXC(o->getTextureControls().clearXor(););
+	}
+	else if (value == Qtrue || value == Qfalse){
+		GFX_GUARD_EXC(o->getTextureControls().setXor(value == Qtrue););
+	}
+	else
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetNegated){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool set = false;
+	bool value = false;
+	GFX_GUARD_EXC(set = o->getTextureControls().isNegatedSet();
+				  value = o->getTextureControls().getNegated(););
+	
+	if (set)
+		return Qnil;
+	else
+		return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetNegated){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	
+	if (NIL_P(value)){
+		GFX_GUARD_EXC(o->getTextureControls().clearNegated(););
+	}
+	else if (value == Qtrue || value == Qfalse){
+		GFX_GUARD_EXC(o->getTextureControls().setNegated(value == Qtrue););
+	}
+	else
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
 		
 	return *argv;
 }
@@ -286,12 +657,12 @@ RB_METHOD_GUARD(raycastEntityInitialize){
 		
 		obj = getPrivateDataCheck<RaycastEntity>(rayObj, RaycastEntityType);
 		e = new RaycastEntity(*obj);
-	} else if (argc == 10){
-		double x, y, dir, r, move, turn, reach, sprint, opacity;
+	} else if (argc == 9){
+		double x, y, dir, r, move, turn, reach, sprint;
 		int texture;
-		rb_get_args(argc, argv, "ffffifffff", &x, &y, &dir, &r, &texture, &opacity, &move, &turn, &reach, &sprint RB_ARG_END);
+		rb_get_args(argc, argv, "ffffiffff", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &sprint RB_ARG_END);
 		
-		e = new RaycastEntity(x,y,dir,r,texture,opacity,move,turn,reach,sprint);
+		e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach,sprint);
 	} else {
 		double x, y;
 		double dir = 0.0;
@@ -300,10 +671,9 @@ RB_METHOD_GUARD(raycastEntityInitialize){
 		double turn = 0.0;
 		double reach = 0.0;
 		int texture = -1;
-		double opacity = 255;
-		rb_get_args(argc, argv, "ff|ffiffff", &x, &y, &dir, &r, &texture, &opacity, &move, &turn, &reach RB_ARG_END);
+		rb_get_args(argc, argv, "ff|ffifff", &x, &y, &dir, &r, &texture, &move, &turn, &reach RB_ARG_END);
 		
-		e = new RaycastEntity(x,y,dir,r,texture,opacity,move,turn,reach);
+		e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach);
 	}
 	
 	RTYPEDDATA_DATA(self) = e;
@@ -1895,6 +2265,25 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"texture=",RaycastObjectSetTexture);
 	_rb_define_method(rayObjKlass,"opacity",RaycastObjectGetOpacity);
 	_rb_define_method(rayObjKlass,"opacity=",RaycastObjectSetOpacity);
+	_rb_define_method(rayObjKlass,"scale_x",RaycastObjectGetScaleX);
+	_rb_define_method(rayObjKlass,"scale_x=",RaycastObjectSetScaleX);
+	_rb_define_method(rayObjKlass,"scale_y",RaycastObjectGetScaleY);
+	_rb_define_method(rayObjKlass,"scale_y=",RaycastObjectSetScaleY);
+	_rb_define_method(rayObjKlass,"scale=",RaycastObjectSetScale);
+	_rb_define_method(rayObjKlass,"z",RaycastObjectGetZ);
+	_rb_define_method(rayObjKlass,"z=",RaycastObjectSetZ);
+	_rb_define_method(rayObjKlass,"brightness",RaycastObjectGetBrightness);
+	_rb_define_method(rayObjKlass,"brightness=",RaycastObjectSetBrightness);
+	_rb_define_method(rayObjKlass,"flipped_horizontally?",RaycastObjectGetHorizFlipped);
+	_rb_define_method(rayObjKlass,"flipped_horizontally?=",RaycastObjectSetHorizFlipped);
+	_rb_define_method(rayObjKlass,"flipped_vertically?",RaycastObjectGetVertFlipped);
+	_rb_define_method(rayObjKlass,"flipped_vertically?=",RaycastObjectSetVertFlipped);
+	_rb_define_method(rayObjKlass,"inverted?",RaycastObjectGetInverted);
+	_rb_define_method(rayObjKlass,"inverted?=",RaycastObjectSetInverted);
+	_rb_define_method(rayObjKlass,"xor_mode?",RaycastObjectGetXor);
+	_rb_define_method(rayObjKlass,"xor_mode?=",RaycastObjectSetXor);
+	_rb_define_method(rayObjKlass,"negated?",RaycastObjectGetNegated);
+	_rb_define_method(rayObjKlass,"negated?=",RaycastObjectSetNegated);
 	_rb_define_method(rayObjKlass,"map_x",raycastObjectGetMapX);
 	_rb_define_method(rayObjKlass,"map_y",raycastObjectGetMapY);
 	_rb_define_method(rayObjKlass,"set_position",raycastObjectSetPosition);

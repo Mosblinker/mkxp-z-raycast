@@ -141,7 +141,253 @@ Vec2 rotateVector(const Vec2 &vector, double r){
 	return Vec2(float(vector.x*c+vector.y*s),float(vector.x*-s+vector.y*c));
 }
 
-RaycastObject::RaycastObject(double x,double y,double dir,double radius,int texture, double opacity){
+bool RaycastSpriteControls::isFlagSet(int flag) const{
+	return (flags & flag) != 0;
+}
+
+void RaycastSpriteControls::setFlag(int flag, bool value){
+	if (value)
+		flags |= flag;
+	else
+		flags &= ~flag;
+}
+
+bool RaycastSpriteControls::getHorizFlipped() const{
+	return isFlagSet(0x00000001);
+}
+
+void RaycastSpriteControls::setHorizFlipped(bool value){
+	setFlag(0x00000003,value);
+}
+
+bool RaycastSpriteControls::isHorizFlippedSet() const{
+	return isFlagSet(0x00000002);
+}
+
+void RaycastSpriteControls::clearHorizFlipped(){
+	setFlag(0x00000002,false);
+}
+
+bool RaycastSpriteControls::getVertFlipped() const{
+	return isFlagSet(0x00000004);
+}
+
+void RaycastSpriteControls::setVertFlipped(bool value){
+	setFlag(0x0000000C,value);
+}
+
+bool RaycastSpriteControls::isVertFlippedSet() const{
+	return isFlagSet(0x00000008);
+}
+
+void RaycastSpriteControls::clearVertFlipped(){
+	setFlag(0x00000008,false);
+}
+
+bool RaycastSpriteControls::getInverted() const{
+	return isFlagSet(0x00000010);
+}
+
+void RaycastSpriteControls::setInverted(bool value){
+	setFlag(0x00000030,value);
+}
+
+bool RaycastSpriteControls::isInvertedSet() const{
+	return isFlagSet(0x00000020);
+}
+
+void RaycastSpriteControls::clearInverted(){
+	setFlag(0x00000020,false);
+}
+
+bool RaycastSpriteControls::getXor() const{
+	return isFlagSet(0x00000040);
+}
+
+void RaycastSpriteControls::setXor(bool value){
+	setFlag(0x000000C0,value);
+	if (value)
+		clearNegated();
+}
+
+bool RaycastSpriteControls::isXorSet() const{
+	return isFlagSet(0x00000080);
+}
+
+void RaycastSpriteControls::clearXor(){
+	setFlag(0x00000080,false);
+}
+
+bool RaycastSpriteControls::getNegated() const{
+	return isFlagSet(0x00000100);
+}
+
+void RaycastSpriteControls::setNegated(bool value){
+	setFlag(0x00000300,value);
+	if (value)
+		clearXor();
+}
+
+bool RaycastSpriteControls::isNegatedSet() const{
+	return isFlagSet(0x00000200);
+}
+
+void RaycastSpriteControls::clearNegated(){
+	setFlag(0x00000200,false);
+}
+
+int RaycastSpriteControls::getFlags() const{
+	return flags;
+}
+
+void RaycastSpriteControls::setFlags(int flags){
+	this->flags = flags;
+}
+
+RaycastSpriteControls::RaycastSpriteControls(const RaycastSpriteControls &o){
+	this -> opacity = o.opacity;
+	this -> flags = o.flags;
+	this -> scaleX = o.scaleX;
+	this -> scaleY = o.scaleY;
+	this -> z = o.z;
+	this -> brightness = o.brightness;
+}
+
+RaycastSpriteControls::RaycastSpriteControls(const VALUE &arr){
+	Check_Type(arr, T_ARRAY);
+	
+	if (RARRAY_LEN(arr) < 6)
+		rb_raise(rb_eArgError, "corrupted Raycast Sprite Control marshal data");
+	
+	flags = NUM2INT(rb_ary_entry(arr, 0));
+	opacity = NUM2DBL(rb_ary_entry(arr, 1));
+	scaleX = NUM2DBL(rb_ary_entry(arr, 2));
+	scaleY = NUM2DBL(rb_ary_entry(arr, 3));
+	z = NUM2DBL(rb_ary_entry(arr, 4));
+	brightness = NUM2DBL(rb_ary_entry(arr, 5));
+}
+
+bool RaycastSpriteControls::isValueSet(int flag) const{
+	return (valuesSet & flag) != 0;
+}
+
+void RaycastSpriteControls::setValue(int flag, bool value){
+	if (value)
+		valuesSet |= flag;
+	else
+		valuesSet &= ~flag;
+}
+
+void RaycastSpriteControls::setOpacity(double value){
+	if (value < 0 || value > 255)
+		throw Exception(Exception::ArgumentError, "Opacity must be between 0 and 255");
+	opacity = value;
+	setValue(0x01, true);
+}
+
+double RaycastSpriteControls::getOpacity() const{
+	return opacity;
+}
+
+bool RaycastSpriteControls::isOpacitySet() const{
+	return isValueSet(0x01);
+}
+
+void RaycastSpriteControls::clearOpacity(){
+	setValue(0x01, false);
+}
+
+void RaycastSpriteControls::setScaleX(double value){
+	scaleX = value;
+	setValue(0x02, true);
+}
+
+double RaycastSpriteControls::getScaleX() const{
+	return scaleX;
+}
+
+bool RaycastSpriteControls::isScaleXSet() const{
+	return isValueSet(0x02);
+}
+
+void RaycastSpriteControls::clearScaleX(){
+	setValue(0x02, false);
+}
+
+void RaycastSpriteControls::setScaleY(double value){
+	scaleY = value;
+	setValue(0x04, true);
+}
+
+double RaycastSpriteControls::getScaleY() const{
+	return scaleY;
+}
+
+bool RaycastSpriteControls::isScaleYSet() const{
+	return isValueSet(0x04);
+}
+
+void RaycastSpriteControls::clearScaleY(){
+	setValue(0x04, false);
+}
+
+void RaycastSpriteControls::setScale(double x, double y){
+	setScaleX(x);
+	setScaleY(y);
+}
+
+void RaycastSpriteControls::setScale(double scale){
+	setScale(scale,scale);
+}
+
+void RaycastSpriteControls::setZ(double value){
+	z = value;
+	setValue(0x08, true);
+}
+
+double RaycastSpriteControls::getZ() const{
+	return z;
+}
+
+bool RaycastSpriteControls::isZSet() const{
+	return isValueSet(0x08);
+}
+
+void RaycastSpriteControls::clearZ(){
+	setValue(0x08, false);
+}
+
+void RaycastSpriteControls::setBrightness(double value){
+	if (brightness < 0 || brightness > 255)
+		throw Exception(Exception::ArgumentError, "Brightness must be between 0 and 255");
+	brightness = value;
+	setValue(0x10, true);
+}
+
+double RaycastSpriteControls::getBrightness() const{
+	return brightness;
+}
+
+bool RaycastSpriteControls::isBrightnessSet() const{
+	return isValueSet(0x10);
+}
+
+void RaycastSpriteControls::clearBrightness(){
+	setValue(0x10, false);
+}
+
+VALUE RaycastSpriteControls::toRubyArray(VALUE arr){
+	if (NIL_P(arr))
+		arr = rb_ary_new();
+	rb_ary_push(arr, rb_float_new(opacity));
+	rb_ary_push(arr, rb_fix_new(flags));
+	rb_ary_push(arr, rb_float_new(scaleX));
+	rb_ary_push(arr, rb_float_new(scaleY));
+	rb_ary_push(arr, rb_float_new(z));
+	return arr;
+}
+
+RaycastObject::RaycastObject(double x,double y,double dir,double radius,int texture){
 	this -> x = x;
 	this -> y = y;
 	this -> dir = Vec2D(1.0,0.0);
@@ -151,17 +397,15 @@ RaycastObject::RaycastObject(double x,double y,double dir,double radius,int text
 	this -> radius = radius;
 	rubySelf = Qnil;
 	this->texture = texture;
-	if (opacity < 0 || opacity > 255)
-		throw Exception(Exception::ArgumentError, "Opacity must be between 0 and 255");
-	this->opacity = opacity;
 }
 
 RaycastObject::RaycastObject() : RaycastObject(0.0,0.0) {}
 
-RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX(),obj.getY(),0.0,obj.getRadius(),obj.getTexture(),obj.getOpacity()){
+RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX(),obj.getY(),0.0,obj.getRadius(),obj.getTexture()){
 	dir.x = obj.getDirX();
 	dir.y = obj.getDirY();
 	this -> active = obj.getActive();
+	this->ctrls = RaycastSpriteControls(obj.getTextureControlsConst());
 }
 
 RaycastObject::RaycastObject(const VALUE &arr){
@@ -177,7 +421,7 @@ RaycastObject::RaycastObject(const VALUE &arr){
 	this -> active = RTEST(rb_ary_entry(arr, 4));
 	radius = NUM2DBL(rb_ary_entry(arr, 5));
 	texture = NUM2INT(rb_ary_entry(arr, 6));
-	opacity = NUM2DBL(rb_ary_entry(arr, 7));
+	ctrls = RaycastSpriteControls(rb_ary_entry(arr, 7));
 }
 
 RaycastObject::~RaycastObject(){
@@ -273,14 +517,16 @@ void RaycastObject::setTexture(int texture){
 	this -> texture = texture;
 }
 
-void RaycastObject::setOpacity(double value){
-	if (value < 0 || value > 255)
-		throw Exception(Exception::ArgumentError, "Opacity must be between 0 and 255");
-	opacity = value;
+RaycastSpriteControls RaycastObject::getTextureControls(){
+	return ctrls;
 }
 
-double RaycastObject::getOpacity() const{
-	return opacity;
+RaycastSpriteControls RaycastObject::getTextureControlsConst() const{
+	return ctrls;
+}
+
+void RaycastObject::setTextureControls(const RaycastSpriteControls &o){
+	ctrls = RaycastSpriteControls(o);
 }
 
 RaycastObjectType RaycastObject::type(){
@@ -298,8 +544,8 @@ VALUE RaycastObject::toRubyArray(VALUE arr){
 	rb_ary_push(arr, rb_float_new(dir.y));
 	rb_ary_push(arr, active ? Qtrue : Qfalse);
 	rb_ary_push(arr, rb_float_new(radius));
-	rb_ary_push(arr, rb_int_new(texture));
-	rb_ary_push(arr, rb_float_new(opacity));
+	rb_ary_push(arr, rb_fix_new(texture));
+	rb_ary_push(arr, ctrls.toRubyArray());
 	return arr;
 }
 
@@ -570,7 +816,7 @@ RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, 
 	return raycastFromPoint(level,x,y,dir.x,dir.y,limit,ctrlFlags);
 }
 
-RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int texture,double opacity,double moveSpeed,double turnSpeed,double reach) : RaycastObject(x,y,dir,radius,texture,opacity){
+RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int texture,double moveSpeed,double turnSpeed,double reach) : RaycastObject(x,y,dir,radius,texture){
 	this -> moveSpeed = moveSpeed;
 	this -> turnSpeed = turnSpeed;
 	sprintSpeedSet = false;
@@ -578,20 +824,21 @@ RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int text
 	this -> reach = reach;
 }
 
-RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int texture,double opacity,double moveSpeed, double turnSpeed,double reach,double sprintSpeed) : RaycastEntity(x,y,dir,radius,texture,opacity,moveSpeed,turnSpeed,reach){
+RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int texture,double moveSpeed, double turnSpeed,double reach,double sprintSpeed) : RaycastEntity(x,y,dir,radius,texture,moveSpeed,turnSpeed,reach){
 	sprintSpeedSet = true;
 	this -> sprintSpeed = sprintSpeed;
 }
 
 RaycastEntity::RaycastEntity() : RaycastEntity(0.0,0.0) {}
 
-RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity.getX(),entity.getY(),0.0,entity.getRadius(),entity.getTexture(),entity.getOpacity(),entity.getMoveSpeed(),entity.getTurnSpeed(),entity.getReach()){
+RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity.getX(),entity.getY(),0.0,entity.getRadius(),entity.getTexture(),entity.getMoveSpeed(),entity.getTurnSpeed(),entity.getReach()){
 	setDirX(entity.getDirX());
 	setDirY(entity.getDirY());
 	setActive(entity.getActive());
 	if (entity.isSprintSpeedSet())
 		setSprintSpeed(entity.getSprintSpeed());
 	setReach(entity.getReach());
+	setTextureControls(entity.getTextureControlsConst());
 }
 
 RaycastEntity::RaycastEntity(const VALUE &arr){
@@ -607,7 +854,7 @@ RaycastEntity::RaycastEntity(const VALUE &arr){
 	setActive(RTEST(rb_ary_entry(arr, 4)));
 	setRadius(NUM2DBL(rb_ary_entry(arr, 5)));
 	setTexture(NUM2INT(rb_ary_entry(arr,6)));
-	setOpacity(NUM2DBL(rb_ary_entry(arr, 7)));
+	setTextureControls(RaycastSpriteControls(rb_ary_entry(arr, 7)));
 	this -> moveSpeed = NUM2DBL(rb_ary_entry(arr, 8));
 	this -> turnSpeed = NUM2DBL(rb_ary_entry(arr, 9));
 	VALUE sprint = rb_ary_entry(arr, 9);
@@ -792,7 +1039,7 @@ VALUE RaycastEntity::toRubyArray(VALUE arr){
 	rb_ary_push(arr, getActive() ? Qtrue : Qfalse);
 	rb_ary_push(arr, rb_float_new(getRadius()));
 	rb_ary_push(arr, rb_fix_new(getTexture()));
-	rb_ary_push(arr, rb_float_new(getOpacity()));
+	rb_ary_push(arr, getTextureControls().toRubyArray());
 	rb_ary_push(arr, rb_float_new(moveSpeed));
 	rb_ary_push(arr, rb_float_new(turnSpeed));
 	if (sprintSpeedSet)
@@ -828,7 +1075,7 @@ RaycastPlayer::RaycastPlayer(const RaycastPlayer &player) : RaycastPlayer(player
 	setMoveSpeed(player.getMoveSpeed());
 	setTurnSpeed(player.getTurnSpeed());
 	setTexture(player.getTexture());
-	setOpacity(player.getOpacity());
+	setTextureControls(player.getTextureControlsConst());
 	if (player.isSprintSpeedSet())
 		setSprintSpeed(player.getSprintSpeed());
 	setReach(player.getReach());
@@ -847,7 +1094,7 @@ RaycastPlayer::RaycastPlayer(const VALUE &arr){
 	setActive(RTEST(rb_ary_entry(arr, 4)));
 	setRadius(NUM2DBL(rb_ary_entry(arr, 5)));
 	setTexture(NUM2INT(rb_ary_entry(arr, 6)));
-	setOpacity(NUM2DBL(rb_ary_entry(arr, 7)));
+	setTextureControls(RaycastSpriteControls(rb_ary_entry(arr, 7)));
 	setMoveSpeed(NUM2DBL(rb_ary_entry(arr, 8)));
 	setTurnSpeed(NUM2DBL(rb_ary_entry(arr, 9)));
 	VALUE sprint = rb_ary_entry(arr, 10);
@@ -895,7 +1142,7 @@ VALUE RaycastPlayer::toRubyArray(VALUE arr){
 	rb_ary_push(arr, getActive() ? Qtrue : Qfalse);
 	rb_ary_push(arr, rb_float_new(getRadius()));
 	rb_ary_push(arr, rb_fix_new(getTexture()));
-	rb_ary_push(arr, rb_float_new(getOpacity()));
+	rb_ary_push(arr, getTextureControls().toRubyArray());
 	rb_ary_push(arr, rb_float_new(getMoveSpeed()));
 	rb_ary_push(arr, rb_float_new(getTurnSpeed()));
 	if (isSprintSpeedSet())
@@ -1242,11 +1489,21 @@ Uint32 RaycastRenderer::getShade(double brightness){
 	return static_cast<Uint32>(brightness * 256.0);
 }
 
-Uint32 RaycastRenderer::applyPixel(Uint32 baseColor, Uint32 color, Uint32 opacity, Uint32 shade){
+Uint32 RaycastRenderer::applyPixel(Uint32 baseColor, Uint32 color, Uint32 opacity, Uint32 shade, bool invert, bool doXor, bool negate){
 	Uint32 a = ((((color & 0xFF000000) >> 24) * opacity)>>8) & 0xFF;
 	if (a == 0)
 		return baseColor;
+	if (invert)
+		color = ~color;
 	color = changeBrightness(color,shade);
+	if (doXor)
+		color = baseColor ^ color;
+	if (negate){
+		int r = (0xFF - ((baseColor >> 16) & 0xFF)) / 2 + ((color >> 16) & 0xFF) / 2;
+		int g = (0xFF - ((baseColor >> 8) & 0xFF)) / 2 + ((color >> 8) & 0xFF) / 2;
+		int b = (0xFF - (baseColor & 0xFF)) / 2 + (color & 0xFF) / 2;
+		color = ((r & 0xFF) << 16) | ((b & 0xFF) << 8) | (b & 0xFF);
+	}
 	double a1 = ((baseColor & 0xFF000000) >> 24) * 1.0;
 	if (a == 0xFF || a1 == 0)
 		return color;
@@ -1386,7 +1643,7 @@ void RaycastRenderer::renderTest(){
 	for (int i = 0; i < level->getObjectCount(); i++){
 		RaycastObject* obj = level->getObject(i);
 		// If the current object either doesn't have a texture or is the player
-		if (obj && obj->getTexture() >= 0 && obj != player){
+		if (obj && obj->getTexture() >= 0 && obj != player && obj->getActive()){
 			double distanceX = (player->getX() - obj->getX());
 			double distanceY = (player->getY() - obj->getY());
 			double distance = distanceX*distanceX + distanceY*distanceY;
@@ -1404,9 +1661,41 @@ void RaycastRenderer::renderTest(){
 	
 	// After sorting the sprites, do the projection and draw them
 	for (int i = 0; i < spriteOrder.size(); i++){
+		RaycastObject *obj = level->getObject(spriteOrder.at(i).second);
 		// Translate the sprite position relative to the camera
-		double spriteX = level->getObject(spriteOrder.at(i).second)->getX() - player->getX();
-		double spriteY = level->getObject(spriteOrder.at(i).second)->getY() - player->getY();
+		double spriteX = obj->getX() - player->getX();
+		double spriteY = obj->getY() - player->getY();
+		
+		int textureIndex = obj->getTexture();
+		RaycastCachedTexture texture;
+		if (textureIndex < textures->getSpriteTextureCount())
+			texture = textures->getSpriteTexture(textureIndex);
+		else
+			texture = textures->getDefaultCachedTexture();
+		RaycastSpriteControls objTextCtrls = obj->getTextureControls();
+		double op = texture.ctrls.getOpacity();
+		if (objTextCtrls.isOpacitySet())
+			op = objTextCtrls.getOpacity();
+		Uint32 opacity = getShade(op / 255.0);
+		double brightness = texture.ctrls.getBrightness();
+		if (objTextCtrls.isBrightnessSet())
+			brightness = objTextCtrls.getBrightness();
+		Uint32 shade = getShade(brightness / 255.0);
+		bool hFlipped = texture.ctrls.getHorizFlipped();
+		if (objTextCtrls.isHorizFlippedSet())
+			hFlipped = objTextCtrls.getHorizFlipped();
+		bool vFlipped = texture.ctrls.getVertFlipped();
+		if (objTextCtrls.isVertFlippedSet())
+			vFlipped = objTextCtrls.getVertFlipped();
+		bool invert = texture.ctrls.getInverted();
+		if (objTextCtrls.isInvertedSet())
+			invert = objTextCtrls.getInverted();
+		bool doXor = texture.ctrls.getXor();
+		if (objTextCtrls.isXorSet())
+			doXor = objTextCtrls.getXor();
+		bool negate = texture.ctrls.getNegated();
+		if (objTextCtrls.isNegatedSet())
+			negate = objTextCtrls.getNegated();
 		
 		// Transform the sprite with the inverse camera matrix
 		
@@ -1418,15 +1707,6 @@ void RaycastRenderer::renderTest(){
 		double transformY = invDet * (-player->getPlaneY() * spriteX + player->getPlaneX() * spriteY);
 		
 		int spriteScreenX = int((w / 2.0) * (1 + transformX / transformY));
-		
-		int textureIndex = level->getObject(spriteOrder.at(i).second)->getTexture();
-		RaycastCachedTexture texture;
-		if (textureIndex < textures->getSpriteTextureCount())
-			texture = textures->getSpriteTexture(textureIndex);
-		else
-			texture = textures->getDefaultCachedTexture();
-		Uint32 opacity = getShade(level->getObject(spriteOrder.at(i).second)->getOpacity() / 255.0);
-		
 		
 		// Calculate the heigth of the sprite on the screen
 		
@@ -1455,6 +1735,8 @@ void RaycastRenderer::renderTest(){
 			for (int stripe = drawStartX; stripe <= drawEndX; stripe++){
 				int texX = int(256 * (stripe - (-spriteWidth / 2 + spriteScreenX)) * texture.width / spriteWidth) / 256;
 				texX = std::max(std::min(texX,texture.width-1),0);
+				if (hFlipped)
+					texX = texture.width - texX - 1;
 				// The conditions in the if are:
 	            // 1. It's in front of the camera plane so you don't see things behind you
 	            // 2. It's on the screen (left)
@@ -1466,8 +1748,10 @@ void RaycastRenderer::renderTest(){
 	            		// 256 and 128 factors to avoid floats
 	            		int d = y * 256 - h * 128 + spriteHeight * 128;
 	            		int texY = ((d * texture.height) / spriteHeight) / 256;
+	            		if (vFlipped)
+	            			texY = texture.height - texY - 1;
 	            		Uint32 color = texture.getPixel(texX,std::max(std::min(texY,texture.height-1),0));
-	            		pixels[pitch * y + stripe] = applyPixel(pixels[pitch * y + stripe], color, opacity);
+	            		pixels[pitch * y + stripe] = applyPixel(pixels[pitch * y + stripe], color, opacity, shade, invert, doXor, negate);
 					}
 				}
 			}

@@ -67,6 +67,67 @@ struct Vec2D{
 
 Vec2 rotateVector(const Vec2 &vector, double r);
 
+class RaycastSpriteControls{
+	public:
+		RaycastSpriteControls();
+		RaycastSpriteControls(const RaycastSpriteControls &o);
+		RaycastSpriteControls(const VALUE &arr);
+		
+		DECL_ATTR(Opacity, double);
+		bool isOpacitySet() const;
+		void clearOpacity();
+		
+		DECL_ATTR(ScaleX, double);
+		bool isScaleXSet() const;
+		void clearScaleX();
+		
+		DECL_ATTR(ScaleY, double);
+		bool isScaleYSet() const;
+		void clearScaleY();
+		
+		void setScale(double x, double y);
+		void setScale(double scale);
+		
+		DECL_ATTR(Z, double);
+		bool isZSet() const;
+		void clearZ();
+		
+		DECL_ATTR(Brightness, double);
+		bool isBrightnessSet() const;
+		void clearBrightness();
+		
+		DECL_ATTR(Flags, int);
+		
+		DECL_ATTR(HorizFlipped, bool);
+		bool isHorizFlippedSet() const;
+		void clearHorizFlipped();
+		DECL_ATTR(VertFlipped, bool);
+		bool isVertFlippedSet() const;
+		void clearVertFlipped();
+		DECL_ATTR(Inverted, bool);
+		bool isInvertedSet() const;
+		void clearInverted();
+		DECL_ATTR(Xor, bool);
+		bool isXorSet() const;
+		void clearXor();
+		DECL_ATTR(Negated, bool);
+		bool isNegatedSet() const;
+		void clearNegated();
+		VALUE toRubyArray(VALUE arr = Qnil);
+	private:
+		double opacity = 255;
+		double scaleX = 1.0;
+		double scaleY = 1.0;
+		double z = 0.0;
+		double brightness = 1.0;
+		int valuesSet = 0;
+		bool isValueSet(int flag) const;
+		void setValue(int flag, bool value);
+		int flags = 0;
+		bool isFlagSet(int flag) const;
+		void setFlag(int flag, bool value);
+};
+
 enum RaycastObjectType{
 	RAYCAST_OBJECT,
 	RAYCAST_ENTITY,
@@ -80,7 +141,7 @@ class RaycastObject{
 		// Keep track of this object in Ruby.
 		VALUE rubySelf;
 		RaycastObject();
-		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0,int texture = -1, double opacity = 255);
+		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0,int texture = -1);
 		RaycastObject(const RaycastObject &obj);
 		RaycastObject(const VALUE &arr);
 		~RaycastObject();
@@ -94,7 +155,9 @@ class RaycastObject{
 		DECL_ATTR(Active, bool);
 		DECL_ATTR(Radius, double);
 		DECL_ATTR(Texture, int);
-		DECL_ATTR(Opacity, double);
+		RaycastSpriteControls getTextureControls();
+		RaycastSpriteControls getTextureControlsConst() const;
+		void setTextureControls(const RaycastSpriteControls &o);
 		
 		void setPosition(double x, double y);
 		int getMapX() const;
@@ -113,7 +176,7 @@ class RaycastObject{
 		bool active;
 		double radius;
 		int texture;
-		double opacity;
+		RaycastSpriteControls ctrls;
 };
 /**
 	Struct for representing a wall or object that was hit by a raycast.
@@ -271,11 +334,12 @@ struct RaycastCachedTexture{
 	std::vector<Uint32> pixels;
 	int width = 0;
 	int height = 0;
+	RaycastSpriteControls ctrls;
 	
 	// Do not use unless needing to temporarilly create a texture
-	RaycastCachedTexture(){}
+	RaycastCachedTexture(){};
 	RaycastCachedTexture(Bitmap* bmp, VALUE ruby = Qnil);
-	RaycastCachedTexture(const Color &c) : color(Color(c.red,c.green,c.blue)) {}
+	RaycastCachedTexture(const Color &c) : color(Color(c.red,c.green,c.blue)) {};
 	
 	bool isBitmap() const;
 	bool isColor() const;
@@ -364,7 +428,7 @@ class RaycastRenderer : public Disposable{
 		Uint32 changeBrightness(Uint32 color, Uint32 shade);
 		Uint32 changeBrightness(Uint32 color, double brightness = 1.0);
 		Uint32 getShade(double brightness = 1.0);
-		Uint32 applyPixel(Uint32 baseColor, Uint32 color, Uint32 opacity = 256, Uint32 shade = 256);
+		Uint32 applyPixel(Uint32 baseColor, Uint32 color, Uint32 opacity = 256, Uint32 shade = 256, bool invert = false, bool doXor = false, bool negate = false);
 		
 		RaycastTextureCache* textures = 0;
 		RaycastPlayer* player = 0;
