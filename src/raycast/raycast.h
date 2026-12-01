@@ -287,7 +287,7 @@ class RaycastTextureCache{
 		void addWallTexture(Bitmap* bmp, VALUE ruby = Qnil);
 		void addWallTexture(const Color &color);
 		RaycastCachedTexture removeWallTexture(int index);
-		void clearWallTextures();
+		void removeAllWallTextures();
 		int wallTextureCount() const;
 		
 		RaycastCachedTexture getSpriteTexture(int index) const;
@@ -298,7 +298,7 @@ class RaycastTextureCache{
 		void addSpriteTexture(const RaycastCachedTexture &texture);
 		void addSpriteTexture(Bitmap* bmp, VALUE ruby = Qnil);
 		RaycastCachedTexture removeSpriteTexture(int index);
-		void clearSpriteTextures();
+		void removeAllSpriteTextures();
 		int spriteTextureCount() const;
 		
 		Bitmap* getDefaultTexture() const;

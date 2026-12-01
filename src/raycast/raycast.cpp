@@ -946,7 +946,7 @@ RaycastCachedTexture RaycastTextureCache::removeWallTexture(int index){
 	return old;
 }
 
-void RaycastTextureCache::clearWallTextures(){
+void RaycastTextureCache::removeAllWallTextures(){
 	wallTextures.clear();
 }
 
@@ -997,7 +997,7 @@ RaycastCachedTexture RaycastTextureCache::removeSpriteTexture(int index){
 	return old;
 }
 
-void RaycastTextureCache::clearSpriteTextures(){
+void RaycastTextureCache::removeAllSpriteTextures(){
 	spriteTextures.clear();
 }
 

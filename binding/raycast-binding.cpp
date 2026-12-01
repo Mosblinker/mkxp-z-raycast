@@ -1218,7 +1218,7 @@ RB_METHOD_GUARD(raycastTextureCacheClearWallTexture){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
-	GFX_GUARD_EXC(o->clearWallTextures(););
+	GFX_GUARD_EXC(o->removeAllWallTextures(););
 	
 	return *argv;
 }
@@ -1328,7 +1328,7 @@ RB_METHOD_GUARD(raycastTextureCacheClearSpriteTexture){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
-	GFX_GUARD_EXC(o->clearSpriteTextures(););
+	GFX_GUARD_EXC(o->removeAllSpriteTextures(););
 	
 	return *argv;
 }
@@ -1662,7 +1662,7 @@ RB_METHOD_GUARD(raycastLevelDataMarshalLoad){
 	
 	Check_Type(arr, T_ARRAY);
 	
-	if (RARRAY_LEN(arr) < 5)
+	if (RARRAY_LEN(arr) < 6)
 		rb_raise(rb_eArgError, "corrupted RaycastLevelData marshal data");
 	
 	int width = NUM2INT(rb_ary_entry(arr, 0));
@@ -1690,6 +1690,10 @@ RB_METHOD_GUARD(raycastLevelDataMarshalLoad){
 			o->set(x,y,value);
 		}
 	}
+	
+	VALUE objects = rb_ary_entry(arr, 5);
+	Check_Type(objects, T_ARRAY);
+	
 	
 	RTYPEDDATA_DATA(self) = o;
 	o->rubySelf = self;
@@ -1825,7 +1829,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayTextCacheKlass,"append_wall_texture",raycastTextureCacheAppendWallTexture);
 	_rb_define_method(rayTextCacheKlass,"add_wall_texture",raycastTextureCacheAddWallTexture);
 	_rb_define_method(rayTextCacheKlass,"remove_wall_texture",raycastTextureCacheRemoveWallTexture);
-	_rb_define_method(rayTextCacheKlass,"clear_wall_textures",raycastTextureCacheClearWallTexture);
+	_rb_define_method(rayTextCacheKlass,"remove_all_wall_textures",raycastTextureCacheClearWallTexture);
 	_rb_define_method(rayTextCacheKlass,"wall_texture_count",raycastTextureCacheWallTextureCount);
 	
 	_rb_define_method(rayTextCacheKlass,"default_texture",raycastTextureCacheGetDefaultTexture);
@@ -1837,7 +1841,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayTextCacheKlass,"append_sprite_texture",raycastTextureCacheAppendSpriteTexture);
 	_rb_define_method(rayTextCacheKlass,"add_sprite_texture",raycastTextureCacheAddSpriteTexture);
 	_rb_define_method(rayTextCacheKlass,"remove_sprite_texture",raycastTextureCacheRemoveSpriteTexture);
-	_rb_define_method(rayTextCacheKlass,"clear_sprite_textures",raycastTextureCacheClearSpriteTexture);
+	_rb_define_method(rayTextCacheKlass,"remove_all_sprite_textures",raycastTextureCacheClearSpriteTexture);
 	_rb_define_method(rayTextCacheKlass,"sprite_texture_count",raycastTextureCacheSpriteTextureCount);
 	
 	// Register the RaycastRenderer class and methods
