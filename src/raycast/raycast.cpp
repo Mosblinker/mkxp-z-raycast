@@ -432,6 +432,45 @@ void RaycastLevelData::set(int x, int y, int value){
 }
 
 
+RaycastObject* RaycastLevelData::getObject(int index) const{
+	if (index < 0 || index >= objects.size())
+		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,objects.size());
+	return objects.at(index);
+}
+
+RaycastObject* RaycastLevelData::setObject(int index, RaycastObject* object){
+	RaycastObject* old = getObject(index);
+	objects.at(index) = object;
+	return old;
+}
+
+void RaycastLevelData::addObject(int index, RaycastObject* object){
+	if (index < 0 || index > objects.size())
+		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,objects.size());
+	if (index == objects.size())
+		objects.push_back(object);
+	else
+		objects.insert(objects.begin()+index, object);
+}
+
+void RaycastLevelData::addObject(RaycastObject* object){
+	addObject(objects.size(),object);
+}
+
+RaycastObject* RaycastLevelData::removeObject(int index){
+	RaycastObject* old = getObject(index);
+	objects.erase(objects.begin()+index);
+	return old;
+}
+
+void RaycastLevelData::removeAllObjects(){
+	objects.clear();
+}
+
+int RaycastLevelData::getObjectCount() const{
+	return objects.size();
+}
+
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls

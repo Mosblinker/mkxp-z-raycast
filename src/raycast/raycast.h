@@ -167,6 +167,14 @@ class RaycastLevelData{
 		bool contains(int x, int y) const;
 		int get(int x, int y) const;
 		void set(int x, int y, int value);
+		RaycastObject* getObject(int index);
+		RaycastObject* setObject(int index, RaycastObject* object);
+		void addObject(int index, RaycastObject* object);
+		void addObject(RaycastObject* object);
+		RaycastObject* removeObject(int index);
+		void removeAllObjects();
+		int getObjectCount() const;
+		
 	
 	private:
 		RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb);
@@ -176,6 +184,7 @@ class RaycastLevelData{
 		Color floor;
 		Color ceiling;
 		std::vector<int> map;
+		std::vector<RaycastObject*> objects;
 
 		int getIndex(int x, int y) const;
 };

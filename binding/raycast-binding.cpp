@@ -531,9 +531,11 @@ RB_METHOD(raycastHitGetObject){
 
 // Add RaycastLevelData class
 static void raycastLevelDataMark(void *ptr){
-//	RaycastLevelData *data = static_cast<RaycastLevelData*>(ptr);
-//	if (hit && hit->isObjectHit() && !NIL_P(hit->obj->rubySelf))
-//		rb_gc_mark(hit->obj->rubySelf);
+	RaycastLevelData *data = static_cast<RaycastLevelData*>(ptr);
+	for (int i = 0; i < data->getObjectCount(); i++){
+		if (data.getObject(i) && !NIL_P(data.getObject(i)))
+			rb_qc_mark(data.getObject(i));
+	}
 }
 
 static void raycastLevelDataFree(void *ptr){
@@ -778,6 +780,119 @@ RB_METHOD_GUARD(raycastLevelDataSetMap){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(raycastLevelDataGetObject){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	
+	RaycastObject *obj = o->getObject(index);
+	return wrapRaycastObject(obj);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetObject){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	int index;
+	VALUE obj;
+	rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
+	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
+	
+	o->setObject(index,rayObj);
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataInsertObject){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	int index;
+	VALUE obj;
+	rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
+	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
+	
+	o->addObject(index, rayObj);
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataAppendObject){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	VALUE obj;
+	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
+	
+	o->addObject(rayObj);
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataAddObject){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	VALUE index;
+	VALUE obj = Qnil;
+	rb_get_args(argc, argv, "o|o", &index, &obj RB_ARG_END);
+	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
+	
+	o->addObject(index, rayObj);
+	VALUE index;
+	VALUE texture = Qnil;
+	rb_get_args(argc, argv, "o|o", &index, &texture RB_ARG_END);
+	
+	if (NIL_P(obj)){
+		RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(index, RaycastObjectType);
+		o->addObject(rayObj);
+	} else {
+		int i = NUM2INT(index);
+		RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
+		o->addObject(index, rayObj);
+	}
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataRemoveObject){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	o->removeObject(index);
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataClearObjects){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	o->removeAllObjects();
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataObjectCount){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	return rb_fix_new(o->getObjectCount());
+}
+RB_METHOD_GUARD_END
+
+
+
+// Raycast methods
 RB_METHOD_GUARD(raycastGlobalRaycast){
 	RB_UNUSED_PARAM;
 	
@@ -1663,7 +1778,7 @@ RB_METHOD_GUARD(raycastLevelDataMarshalLoad){
 	
 	Check_Type(arr, T_ARRAY);
 	
-	if (RARRAY_LEN(arr) < 6)
+	if (RARRAY_LEN(arr) < 5)
 		rb_raise(rb_eArgError, "corrupted RaycastLevelData marshal data");
 	
 	int width = NUM2INT(rb_ary_entry(arr, 0));
@@ -1692,9 +1807,13 @@ RB_METHOD_GUARD(raycastLevelDataMarshalLoad){
 		}
 	}
 	
-	VALUE objects = rb_ary_entry(arr, 5);
-	Check_Type(objects, T_ARRAY);
-	
+//	VALUE objects = rb_ary_entry(arr, 5);
+//	Check_Type(objects, T_ARRAY);
+//	long objCount = RARRAY_LEN(objects);
+//	for (long i = 0; i < objCount; i++){
+//		VALUE obj = rb_ary_entry(objects, i);
+//		for 
+//	}
 	
 	RTYPEDDATA_DATA(self) = o;
 	o->rubySelf = self;
@@ -1801,6 +1920,14 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"contains?",raycastLevelDataContains);
 	_rb_define_method(rayLevelKlass,"get",raycastLevelDataGetMap);
 	_rb_define_method(rayLevelKlass,"set",raycastLevelDataSetMap);
+	_rb_define_method(rayLevelKlass,"get_object",raycastLevelDataGetObject);
+	_rb_define_method(rayLevelKlass,"set_object",raycastLevelDataSetObject);
+	_rb_define_method(rayLevelKlass,"insert_object",raycastLevelDataInsertObject);
+	_rb_define_method(rayLevelKlass,"append_object",raycastLevelDataAppendObject);
+	_rb_define_method(rayLevelKlass,"add_object",raycastLevelDataAddObject);
+	_rb_define_method(rayLevelKlass,"remove_object",raycastLevelDataRemoveObject);
+	_rb_define_method(rayLevelKlass,"remove_all_objects",raycastLevelDataClearObjects);
+	_rb_define_method(rayLevelKlass,"object_count",raycastLevelDataObjectCount);
 	
 	// Raycast Methods
 	rb_define_global_function("raycast", RUBY_METHOD_FUNC(raycastGlobalRaycast), -1);
