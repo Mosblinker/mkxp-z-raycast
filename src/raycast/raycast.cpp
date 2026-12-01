@@ -1442,7 +1442,7 @@ void RaycastRenderer::renderTest(){
 			
 		// Calculate the width of the sprite
 		// TODO: Rework to make sprites not have to be square
-		int spriteWidth = std::abs(int(h / transformY));
+		int spriteWidth = std::abs(int(h / transformY * double(texture.width)/texture.height));
 		int drawStartX = -spriteWidth / 2 + spriteScreenX;
 		if (drawStartX < 0)
 			drawStartX = 0;
