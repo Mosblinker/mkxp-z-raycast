@@ -1036,12 +1036,12 @@ RB_METHOD_GUARD_END
 static void raycastTextureCacheMark(void *ptr){
 	RaycastTextureCache *cache = static_cast<RaycastTextureCache*>(ptr);
 	if (cache){
-		for (int i = 0; i < cache->wallTextureCount(); i++){
+		for (int i = 0; i < cache->getWallTextureCount(); i++){
 			RaycastCachedTexture texture = cache->getWallTexture(i);
 			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
 				rb_gc_mark(texture.bitmapRuby);
 		}
-		for (int i = 0; i < cache->spriteTextureCount(); i++){
+		for (int i = 0; i < cache->getSpriteTextureCount(); i++){
 			RaycastCachedTexture texture = cache->getSpriteTexture(i);
 			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
 				rb_gc_mark(texture.bitmapRuby);
