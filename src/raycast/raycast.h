@@ -15,6 +15,11 @@
 #include "etc.h"
 #include <vector>
 #include <ruby.h>
+#include <SDL.h>
+#include <SDL_image.h>
+#include <SDL_ttf.h>
+#include <SDL_rect.h>
+#include <SDL_surface.h>
 
 double floatMod(double a, double b);
 
@@ -251,14 +256,18 @@ struct RaycastWallTexture{
 	Bitmap* bitmap = nullptr;
 	VALUE bitmapRuby = Qnil;
 	Color color;
+	std::vector<Uint32> pixels;
+	int width = 0;
+	int height = 0;
 	
 	// Do not use unless needing to temporarilly create a texture
 	RaycastWallTexture(){}
-	RaycastWallTexture(Bitmap* bmp, VALUE ruby = Qnil) : bitmap(bmp),bitmapRuby(ruby) {}
+	RaycastWallTexture(Bitmap* bmp, VALUE ruby = Qnil);
 	RaycastWallTexture(const Color &c) : color(Color(c.red,c.green,c.blue)) {}
 	
-	bool isBitmap();
-	bool isColor();
+	bool isBitmap() const;
+	bool isColor() const;
+	Uint32 getPixel(int x, int y) const;
 };
 
 class RaycastTextureCache{
@@ -285,15 +294,47 @@ class RaycastTextureCache{
 		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);
 		VALUE getDefaultTextureRuby() const;
 		void setDefaultTextureRuby(VALUE ruby);
+		RaycastWallTexture getDefaultWallTexture();
 	
 	private:
 		std::vector<RaycastWallTexture> wallTextures;
-		Bitmap* defaultTexture;
-		VALUE rubyDefault;
+		RaycastWallTexture defaultTexture;
 };
+
+int boundToByte(int value);
 
 void drawVerticalStrip(Bitmap &buffer, int x, int y1, int y2, const Bitmap &texture,const RaycastHit &hit, int lineHeight, double brightness = 1.0);
 
 void renderRaycastTemp(Bitmap &buffer, const RaycastLevelData &level, RaycastPlayer &player, const RaycastTextureCache &textures);
+
+void renderRaycastTemp2(Bitmap &buffer, Bitmap &bufferDark, const RaycastLevelData &level, RaycastPlayer &player, const RaycastTextureCache &textures);
+
+Uint32 getSDLColor(const SDL_PixelFormat * format, int r, int g, int b);
+
+Uint32 getSDLColor(const SDL_PixelFormat * format, const Color &color);
+
+Uint32 getSDLColor(const SDL_PixelFormat * format, int rgb);
+
+int fillRect(SDL_Surface *surface, int x, int y, int w, int h, int r, int g, int b);
+
+int fillRect(SDL_Surface *surface, int x, int y, int w, int h, const Color &color);
+
+int fillRect(SDL_Surface *surface, int x, int y, int w, int h, int rgb);
+
+int fillRectU(SDL_Surface *surface, int x, int y, int w, int h, Uint32 rgb);
+
+int drawVertLine(SDL_Surface *surface, int x, int y1, int y2, int r, int g, int b);
+
+int drawVertLine(SDL_Surface *surface, int x, int y1, int y2, const Color &color);
+
+int drawVertLine(SDL_Surface *surface, int x, int y1, int y2, int rgb);
+
+int drawVertLineU(SDL_Surface *surface, int x, int y1, int y2, Uint32 rgb);
+
+void drawVerticalStripSurf(SDL_Surface *surface, int x, int y1, int y2, const RaycastWallTexture &texture,const RaycastHit &hit, int lineHeight, double brightness = 1.0);
+
+void renderRaycastTemp3(Bitmap &buffer, const RaycastLevelData &level, RaycastPlayer &player, RaycastTextureCache &textures);
+
+// TODO: Move raycast rendering code into its own class, and make it reuse the SDL_Surface that it renders to.
 
 #endif

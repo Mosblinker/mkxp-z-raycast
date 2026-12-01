@@ -4,8 +4,14 @@
 #include "bitmap.h"
 #include "etc.h"
 #include <vector>
+#include <cstring>
 #include <ruby.h>
 #include "exception.h"
+#include <SDL.h>
+#include <SDL_image.h>
+#include <SDL_ttf.h>
+#include <SDL_rect.h>
+#include <SDL_surface.h>
 
 #ifndef M_PI
 # define M_PI 3.14159265358979323846
@@ -827,21 +833,59 @@ VALUE RaycastPlayer::toRubyArray(VALUE arr){
 	return arr;
 }
 
-//RaycastAnimatedTexture::RaycastAnimatedTexture()	
-bool RaycastWallTexture::isBitmap(){
+RaycastWallTexture::RaycastWallTexture(Bitmap* bmp, VALUE ruby) : bitmap(bmp),bitmapRuby(ruby) {
+	if (bmp){
+		width = bmp->width();
+		height = bmp->height();
+		pixels.resize(width*height);
+		SDL_Surface *surface = bmp->surface();
+		if (surface){
+			SDL_Surface *conv = SDL_ConvertSurfaceFormat(surface, SDL_PIXELFORMAT_ABGR8888, 0);
+			int pitch;
+			Uint32 *p = 0;
+			if (conv){
+				for (int y = 0; y < height; y++){
+					const Uint32 *row = reinterpret_cast<const Uint32*>(static_cast<const Uint8*>(conv->pixels) + y * conv->pitch);
+					std::memcpy(&pixels[y*width], row, width*sizeof(Uint32));
+				}
+				SDL_FreeSurface(conv);
+			} else {
+				int pitch = surface->pitch / 4;
+				Uint32 *p = static_cast<Uint32*>(surface->pixels);
+				for (int y = 0; y < height; y++){
+					for (int x = 0; x < width; x++){
+						pixels.push_back(p[x+y*pitch]);
+					}
+				}
+			}
+		} else {
+			bmp->getRaw(pixels.data(),pixels.size()*sizeof(Uint32));
+		}
+	}
+		
+}
+	
+bool RaycastWallTexture::isBitmap() const{
 	return !isColor();
 }
 
-bool RaycastWallTexture::isColor(){
+bool RaycastWallTexture::isColor() const{
 	return !bitmap;
+}
+
+Uint32 RaycastWallTexture::getPixel(int x, int y) const{
+	if (isColor())
+		return ((int(color.alpha + 0.5) & 0xFF) << 24) | ((int(color.red + 0.5) & 0xFF) << 16) | ((int(color.green + 0.5) & 0xFF) << 8) | (int(color.blue + 0.5) & 0xFF);
+	else{
+		return pixels.at(x + y*width);
+	}
 }
 
 RaycastTextureCache::RaycastTextureCache(Bitmap* defaultTexture, VALUE rubyDefault){
 	if (!defaultTexture)
-		this -> defaultTexture = getMissingTexture(64,64);
+		this -> defaultTexture = RaycastWallTexture(getMissingTexture(64,64), rubyDefault);
 	else
-		this -> defaultTexture = defaultTexture;
-	this -> rubyDefault = rubyDefault;
+		this -> defaultTexture = RaycastWallTexture(defaultTexture, rubyDefault);
 	rubySelf = Qnil;
 }
 
@@ -907,20 +951,23 @@ int RaycastTextureCache::wallTextureSize() const{
 }
 
 Bitmap* RaycastTextureCache::getDefaultTexture() const{
-	return defaultTexture;
+	return defaultTexture.bitmap;
 }
 
 void RaycastTextureCache::setDefaultTexture(Bitmap* bmp, VALUE ruby){
-	defaultTexture = bmp;
-	rubyDefault = ruby;
+	defaultTexture = RaycastWallTexture(bmp, ruby);
 }
 
 VALUE RaycastTextureCache::getDefaultTextureRuby() const{
-	return rubyDefault;
+	return defaultTexture.bitmapRuby;
 }
 
 void RaycastTextureCache::setDefaultTextureRuby(VALUE ruby){
-	rubyDefault = ruby;
+	defaultTexture.bitmapRuby = ruby;
+}
+
+RaycastWallTexture RaycastTextureCache::getDefaultWallTexture(){
+	return defaultTexture;
 }
 
 void drawVerticalStrip(Bitmap &buffer, int x, int y1, int y2, const Bitmap &texture, const RaycastHit &hit, int lineHeight, double brightness){
@@ -1015,4 +1062,263 @@ void renderRaycastTemp(Bitmap &buffer, const RaycastLevelData &level, RaycastPla
 		else
 			drawVerticalStrip(buffer,x,drawStart,drawEnd,*textures.getDefaultTexture(),*hit,lineHeight,brightness);
 	}
+void renderRaycastTemp2(Bitmap &buffer, Bitmap &bufferDark, const RaycastLevelData &level, RaycastPlayer &player, const RaycastTextureCache &textures){
+	buffer.clear();
+	bufferDark.clear();
+	int w = buffer.width();
+	int h = buffer.height();
+//	buffer.fillRect(0,0,w,h/2,level.getCeilingColor().norm);
+//	buffer.fillRect(0,h/2,w,h-h/2,level.getFloorColor().norm);
+	Color magenta = Color(255,0,255);
+	// terate through each column in the bitmap
+	for (int x = 0; x < w; x++){
+		// Calculate the ray position and direction
+		double cameraX = 2.0 * x / double(w) - 1;
+		
+		double rayDirX = player.getDirX() + player.getPlaneX() * cameraX;
+		double rayDirY = player.getDirY() + player.getPlaneY() * cameraX;
+		
+		RaycastHit *hit = player.raycast(level, rayDirX, rayDirY);
+		
+		// Calculate the height of the line to draw on the screen
+		double lh = h / hit->distance;
+		
+		int lineHeight;
+		if (std::isinf(lh))
+			lineHeight = h;
+		else
+			lineHeight = int(lh);
+		
+		// Calculate the lowest and highest pixel to fill in the current stripe
+		int drawStart = -lineHeight / 2 + h/2;
+		if (drawStart < 0)
+			drawStart = 0;
+			
+		int drawEnd = (lineHeight / 2 + h/2) + 1;
+		if (drawEnd >= h)
+			drawEnd = h-1;
+		
+		// Give the x and y sides different brightness
+		double brightness = 1.0;
+		if (hit->side == 1)
+			brightness = 0.5;
+		
+		// Choose the wall color or texture
+		int textureIndex = level.get(hit->mapX,hit->mapY) - 1;
+		if (textureIndex < textures.wallTextureSize()){
+			RaycastWallTexture texture = textures.getWallTexture(textureIndex);
+			
+			if (texture.isColor()){
+				if (hit->side == 1)
+					bufferDark.drawLine(x,drawStart,x,drawEnd,texture.color);
+				else
+					buffer.drawLine(x,drawStart,x,drawEnd,texture.color);
+			}
+			else if (texture.isBitmap()){
+				if (hit->side == 1)
+					drawVerticalStrip(bufferDark,x,drawStart,drawEnd,*texture.bitmap,*hit,lineHeight);
+				else
+					drawVerticalStrip(buffer,x,drawStart,drawEnd,*texture.bitmap,*hit,lineHeight,brightness);
+			}
+			else if (!textures.getDefaultTexture()){
+				if (hit->side == 1)
+					bufferDark.drawLine(x,drawStart,x,drawEnd,magenta);
+				else
+					buffer.drawLine(x,drawStart,x,drawEnd,magenta);
+			}
+			else{
+				if (hit->side == 1)
+					drawVerticalStrip(bufferDark,x,drawStart,drawEnd,*textures.getDefaultTexture(),*hit,lineHeight);
+				else
+					drawVerticalStrip(buffer,x,drawStart,drawEnd,*textures.getDefaultTexture(),*hit,lineHeight,brightness);
+			}
+		} else if (!textures.getDefaultTexture()){
+			if (hit->side == 1)
+				bufferDark.drawLine(x,drawStart,x,drawEnd,magenta);
+			else
+				buffer.drawLine(x,drawStart,x,drawEnd,magenta);
+		}
+		else{
+			if (hit->side == 1)
+				drawVerticalStrip(bufferDark,x,drawStart,drawEnd,*textures.getDefaultTexture(),*hit,lineHeight);
+			else
+				drawVerticalStrip(buffer,x,drawStart,drawEnd,*textures.getDefaultTexture(),*hit,lineHeight,brightness);
+		}
+	}
+}
+
+int boundToByte(int value){
+	return std::max(std::min(value,255),0);
+}
+
+Uint32 getSDLColor(const SDL_PixelFormat * format, int r, int g, int b){
+	return SDL_MapRGB(format,Uint8(boundToByte(r)),Uint8(boundToByte(g)),Uint8(boundToByte(b)));
+}
+
+Uint32 getSDLColor(const SDL_PixelFormat * format, const Color &color){
+	return getSDLColor(format,int(color.red+0.5),int(color.green+0.5),int(color.blue+0.5));
+}
+
+Uint32 getSDLColor(const SDL_PixelFormat * format, int rgb){
+	return getSDLColor(format,(rgb >> 16) & 0xFF,(rgb >> 8) & 0xFF,rgb & 0xFF);
+}
+
+int fillRectU(SDL_Surface * surface, int x, int y, int w, int h, Uint32 rgb){
+	SDL_Rect rect {x,y,w,h};
+	return SDL_FillRect(surface, &rect, rgb);
+}
+
+int fillRect(SDL_Surface * surface, int x, int y, int w, int h, int r, int g, int b){
+	return fillRectU(surface, x,y,w,h, getSDLColor(surface->format, r,g,b));
+}
+
+int fillRect(SDL_Surface * surface, int x, int y, int w, int h, const Color &color){
+	return fillRect(surface,x,y,w,h,int(color.red+0.5),int(color.green+0.5),int(color.blue+0.5));
+}
+
+int fillRect(SDL_Surface * surface, int x, int y, int w, int h, int rgb){
+	return fillRect(surface,x,y,w,h,(rgb >> 16) & 0xFF,(rgb >> 8) & 0xFF,rgb & 0xFF);
+}
+
+int drawVertLineU(SDL_Surface * surface, int x, int y1, int y2, Uint32 rgb){
+	if (y1 > y2){
+		int temp = y1;
+		y1 = y2;
+		y2 = temp;
+	}
+	return fillRectU(surface,x,y1,1,y2-y1+1,rgb);
+}
+
+int drawVertLine(SDL_Surface * surface, int x, int y1, int y2, int r, int g, int b){
+	if (y1 > y2){
+		int temp = y1;
+		y1 = y2;
+		y2 = temp;
+	}
+	return fillRect(surface,x,y1,1,y2-y1+1,r,g,b);
+}
+
+int drawVertLine(SDL_Surface * surface, int x, int y1, int y2, const Color &color){
+	if (y1 > y2){
+		int temp = y1;
+		y1 = y2;
+		y2 = temp;
+	}
+	return fillRect(surface,x,y1,1,y2-y1+1,color);
+}
+
+int drawVertLine(SDL_Surface * surface, int x, int y1, int y2, int rgb){
+	if (y1 > y2){
+		int temp = y1;
+		y1 = y2;
+		y2 = temp;
+	}
+	return fillRect(surface,x,y1,1,y2-y1+1,rgb);
+}
+
+void drawVerticalStripSurf(SDL_Surface *surface, int x, int y1, int y2, const RaycastWallTexture &texture,const RaycastHit &hit, int lineHeight, double brightness){
+	// Calculate where exactly the wall was hit
+	double wallX;
+	if (hit.side == 0)
+		wallX = hit.startX + hit.distance * hit.dirX;
+	else
+		wallX = hit.startY + hit.distance * hit.dirY;
+	wallX -= floor(wallX);
+	
+	// Calculate the x-coordinate on the texture
+	int texX = int(wallX * double(texture.width));
+	if ((hit.side == 1 && hit.dirX > 0) || (hit.side == 0 && hit.dirY < 0))
+		texX = texture.width - texX - 1;
+	texX = texture.width - texX - 1;
+	
+	// How much to increase the texture coordinate per screen pixel
+    double step = (1.0 * texture.height) / lineHeight;
+    
+    Uint32 *pixels = static_cast<Uint32*>(surface->pixels);
+    int pitch = surface->pitch / 4;
+    
+    Uint32 shade = static_cast<Uint32>(brightness * 256.0);
+    
+    // Starting texture y-coordinate
+    double texPos = (y1 - surface->h / 2.0 + lineHeight / 2.0) * step;
+    for (int y = y1; y < y2; y++){
+    	// Cast the texture coordinate to an integer and make sure it stays within texture height - 1 in case of overflow
+    	int texY = std::min(int(texPos+0.5),texture.height-1);
+    	texPos += step;
+    	
+    	Uint32 color = texture.getPixel(texX,texY);
+    	Uint32 rgb = 0xFF000000;
+    	rgb |= (((color & 0x000000FF) * shade) >> 8) & 0x000000FF;
+    	rgb |= (((color & 0x0000FF00) * shade) >> 8) & 0x0000FF00;
+    	rgb |= (((color & 0x00FF0000) * shade) >> 8) & 0x00FF0000;
+    	pixels[pitch * y + x] = rgb;
+	}
+}
+
+void renderRaycastTemp3(Bitmap &buffer, const RaycastLevelData &level, RaycastPlayer &player, RaycastTextureCache &textures){
+	int w = buffer.width();
+	int h = buffer.height();
+	SDL_Surface *bufferSurf = SDL_CreateRGBSurfaceWithFormat(0,w,h,32,SDL_PIXELFORMAT_ABGR8888);
+	
+	fillRect(bufferSurf,0,0,w,h/2,level.getCeilingColor());
+	fillRect(bufferSurf,0,h/2,w,h-h/2,level.getFloorColor());
+	
+	Color magenta = Color(255,0,255);
+	
+	// terate through each column in the bitmap
+	for (int x = 0; x < w; x++){
+		// Calculate the ray position and direction
+		double cameraX = 2.0 * x / double(w) - 1;
+		
+		double rayDirX = player.getDirX() + player.getPlaneX() * cameraX;
+		double rayDirY = player.getDirY() + player.getPlaneY() * cameraX;
+		
+		RaycastHit *hit = player.raycast(level, rayDirX, rayDirY);
+		
+		// Calculate the height of the line to draw on the screen
+		double lh = h / hit->distance;
+		
+		int lineHeight;
+		if (std::isinf(lh))
+			lineHeight = h;
+		else
+			lineHeight = int(lh);
+		
+		// Calculate the lowest and highest pixel to fill in the current stripe
+		int drawStart = -lineHeight / 2 + h/2;
+		if (drawStart < 0)
+			drawStart = 0;
+			
+		int drawEnd = (lineHeight / 2 + h/2) + 1;
+		if (drawEnd >= h)
+			drawEnd = h-1;
+		
+		// Give the x and y sides different brightness
+		double brightness = 1.0;
+		if (hit->side == 1)
+			brightness = 0.5;
+		
+		// Choose the wall color or texture
+		int textureIndex = level.get(hit->mapX,hit->mapY) - 1;
+		RaycastWallTexture texture;
+		if (textureIndex < textures.wallTextureSize()){
+			texture = textures.getWallTexture(textureIndex);
+			if (!texture.isColor()&&!texture.isBitmap())
+				texture = textures.getDefaultWallTexture();
+		} else {
+			texture = textures.getDefaultWallTexture();
+		}
+		
+		if (texture.isColor()){
+			drawVertLine(bufferSurf,x,drawStart,drawEnd,changeBrightness(texture.color,brightness));
+		} else if (texture.isBitmap()){
+			drawVerticalStripSurf(bufferSurf,x,drawStart,drawEnd,texture,*hit,lineHeight,brightness);
+		} else {
+			drawVertLine(bufferSurf,x,drawStart,drawEnd,changeBrightness(magenta,brightness));
+		}
+	}
+	
+	buffer.replaceRaw(bufferSurf->pixels,w*h*4);
+	
+	SDL_FreeSurface(bufferSurf);
 }

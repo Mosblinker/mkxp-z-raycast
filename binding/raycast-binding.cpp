@@ -1268,6 +1268,41 @@ RB_METHOD_GUARD(raycastRenderTest){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(raycastRenderTest2){
+	RB_UNUSED_PARAM;
+	
+	VALUE bmp, drk, lvl, plr, tex;
+	rb_get_args(argc, argv, "ooooo", &bmp, &drk, &lvl, &plr, &tex RB_ARG_END);
+	
+	Bitmap *buffer = getPrivateDataCheck<Bitmap>(bmp, BitmapType);
+	Bitmap *bufferDark = getPrivateDataCheck<Bitmap>(drk, BitmapType);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+	RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
+	RaycastTextureCache *textures = getPrivateDataCheck<RaycastTextureCache>(tex, RaycastTextureCacheType);
+	
+	GFX_GUARD_EXC(renderRaycastTemp2(*buffer,*bufferDark,*level,*player,*textures););
+		
+	return Qnil;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRenderTest3){
+	RB_UNUSED_PARAM;
+	
+	VALUE bmp, lvl, plr, tex;
+	rb_get_args(argc, argv, "oooo", &bmp, &lvl, &plr, &tex RB_ARG_END);
+	
+	Bitmap *buffer = getPrivateDataCheck<Bitmap>(bmp, BitmapType);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+	RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
+	RaycastTextureCache *textures = getPrivateDataCheck<RaycastTextureCache>(tex, RaycastTextureCacheType);
+	
+	GFX_GUARD_EXC(renderRaycastTemp3(*buffer,*level,*player,*textures););
+		
+	return Qnil;
+}
+RB_METHOD_GUARD_END
+
 
 
 // Save and load methods
@@ -1526,4 +1561,6 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"marshal_load",raycastLevelDataMarshalLoad);
 	
 	rb_define_global_function("render_raycast_test", RUBY_METHOD_FUNC(raycastRenderTest), -1);
+	rb_define_global_function("render_raycast_test_2", RUBY_METHOD_FUNC(raycastRenderTest2), -1);
+	rb_define_global_function("render_raycast_test_3", RUBY_METHOD_FUNC(raycastRenderTest3), -1);
 }
