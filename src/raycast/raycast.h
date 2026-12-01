@@ -364,6 +364,7 @@ class RaycastRenderer : public Disposable{
 		Uint32 changeBrightness(Uint32 color, Uint32 shade);
 		Uint32 changeBrightness(Uint32 color, double brightness = 1.0);
 		Uint32 getShade(double brightness = 1.0);
+		Uint32 applyPixel(Uint32 baseColor, Uint32 color, Uint32 opacity = 256, Uint32 shade = 256);
 		
 		RaycastTextureCache* textures = 0;
 		RaycastPlayer* player = 0;

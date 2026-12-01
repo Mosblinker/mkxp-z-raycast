@@ -1242,6 +1242,31 @@ Uint32 RaycastRenderer::getShade(double brightness){
 	return static_cast<Uint32>(brightness * 256.0);
 }
 
+Uint32 RaycastRenderer::applyPixel(Uint32 baseColor, Uint32 color, Uint32 opacity, Uint32 shade){
+	Uint32 a = ((((color & 0xFF000000) >> 24) * opacity)>>8) & 0xFF;
+	if (a == 0)
+		return baseColor;
+	color = changeBrightness(color,shade);
+	double a1 = ((baseColor & 0xFF000000) >> 24) * 1.0;
+	if (a == 0xFF || a1 == 0)
+		return color;
+	// Blend the two colors
+	a1 /= 255.0;
+	double a2 = a / 255.0;
+	double w1 = a1 * (1 - a2);
+	double ao = a2 + w1;
+	if (ao <= 0)
+		return 0x00000000;
+	double r = (((color >> 16) & 0xFF)*a2 + ((baseColor >> 16) & 0xFF)*w1) / ao;
+	double g = (((color >> 8) & 0xFF)*a2 + ((baseColor >> 8) & 0xFF)*w1) / ao;
+	double b = ((color & 0xFF)*a2 + (baseColor & 0xFF)*w1) / ao;
+	Uint32 rgb = (int((ao * 255) + 0.5) & 0xFF) << 24;
+	rgb |= (int(r + 0.5) & 0xFF) << 16;
+	rgb |= (int(g + 0.5) & 0xFF) << 8;
+	rgb |= int(b + 0.5) & 0xFF;
+	return rgb;
+}
+
 void RaycastRenderer::renderTest(){
 	guardDisposed();
 	SDL_ClearError();
