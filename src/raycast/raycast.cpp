@@ -1280,6 +1280,17 @@ void RaycastRenderer::renderTest(){
 	Uint32 *pixels = static_cast<Uint32*>(buffer->pixels);
 	int pitch = buffer->pitch / 4;
 	
+	// 1 Dimensional z-buffer
+	std::vector<double> zBuffer;
+	zBuffer.resize(w);
+	
+	// Arrays used to sort the sprites
+//	std::vector<int> spriteOrder;
+//	spriteOrder.reserve(level->getObjectCount());
+//	std::vector
+	std::vector<std::pair<double, int>>spriteOrder;
+	spriteOrder.reserve(level->getObjectCount());
+	
 	// Iterate through each column in the bitmap
 	for (int x = 0; x < w; x++){
 		// Calculate the ray position and direction
@@ -1362,7 +1373,110 @@ void RaycastRenderer::renderTest(){
 		} else {
 			vertLine(x,drawStart,drawEnd,changeBrightness(magenta,brightness));
 		}
+		
+		// Set the z-buffer for the sprite casting
+		// The perpendicular distance is used
+		zBuffer.at(x) = hit->distance;
 		delete hit;
+	}
+	
+	// Sprite casting
+	
+	// Sort the sprites from far to close
+	for (int i = 0; i < level->getObjectCount(); i++){
+		RaycastObject* obj = level->getObject(i);
+		// If the current object either doesn't have a texture or is the player
+		if (obj && obj->getTexture() >= 0 && obj != player){
+			double distanceX = (player->getX() - obj->getX());
+			double distanceY = (player->getY() - obj->getY());
+			double distance = distanceX*distanceX + distanceY*distanceY;
+			std::pair<double, int> order;
+			order.first = distance;
+			order.second = i;
+			spriteOrder.push_back(order);
+		}
+	}
+	spriteOrder.shrink_to_fit();
+	
+	// Sort the sprites based on distance and reverse the order (from farthest to nearest)
+	std::sort(spriteOrder.begin(), spriteOrder.end());
+	std::reverse(spriteOrder.begin(), spriteOrder.end());
+	
+	// After sorting the sprites, do the projection and draw them
+	for (int i = 0; i < spriteOrder.size(); i++){
+		// Translate the sprite position relative to the camera
+		double spriteX = level->getObject(spriteOrder.at(i).second)->getX() - player->getX();
+		double spriteY = level->getObject(spriteOrder.at(i).second)->getY() - player->getY();
+		
+		// Transform the sprite with the inverse camera matrix
+		
+		// Required for correct matrix multiplication
+		double invDet = 1.0 / (player->getPlaneX() * player->getDirY() - player->getDirX() * player->getPlaneY());
+		
+		double transformX = invDet * (player->getDirY() * spriteX - player->getDirX() * spriteY);
+		// This is actually the depth inside the screen, what Z is in 3D
+		double transformY = invDet * (-player->getPlaneY() * spriteX + player->getPlaneX() * spriteY);
+		
+		int spriteScreenX = int((w / 2.0) * (1 + transformX / transformY));
+		
+		int textureIndex = level->getObject(spriteOrder.at(i).second)->getTexture();
+		RaycastCachedTexture texture;
+		if (textureIndex < textures->getSpriteTextureCount())
+			texture = textures->getSpriteTexture(textureIndex);
+		else
+			texture = textures->getDefaultCachedTexture();
+		Uint32 opacity = getShade(level->getObject(spriteOrder.at(i).second)->getOpacity() / 255.0);
+		
+		
+		// Calculate the heigth of the sprite on the screen
+		
+		// Using transformY instead of the real distance prevents fisheye
+		int spriteHeight = std::abs(int(h / transformY));
+		// Calculate the lowest and highest pixel to fill in current stripe
+		int drawStartY = -spriteHeight / 2 + h / 2;
+		if (drawStartY < 0)
+			drawStartY = 0;
+		int drawEndY = spriteHeight / 2 + h / 2;
+		if (drawEndY >= h)
+			drawEndY = h - 1;
+			
+		// Calculate the width of the sprite
+		// TODO: Rework to make sprites not have to be square
+		int spriteWidth = std::abs(int(h / transformY));
+		int drawStartX = -spriteWidth / 2 + spriteScreenX;
+		if (drawStartX < 0)
+			drawStartX = 0;
+		int drawEndX = spriteWidth / 2 + spriteScreenX;
+		if (drawEndX >= w)
+			drawEndX = w-1;
+		
+		if (texture.isBitmap()){
+			// Loop through every vertical stripe of the sprite on screen
+			for (int stripe = drawStartX; stripe <= drawEndX; stripe++){
+				int texX = int(256 * (stripe - (-spriteWidth / 2 + spriteScreenX)) * texture.width / spriteWidth) / 256;
+				texX = std::max(std::min(texX,texture.width-1),0);
+				// The conditions in the if are:
+	            // 1. It's in front of the camera plane so you don't see things behind you
+	            // 2. It's on the screen (left)
+	            // 3. It's on the screen (right)
+	            // 4. Z-buffer, with perpendicular distance
+	            if (transformY > 0 && stripe > 0 && stripe < w && transformY < zBuffer.at(stripe)){
+	            	// For every pixel of the current stripe
+	            	for (int y = drawStartY; y <= drawEndY; y++){
+	            		// 256 and 128 factors to avoid floats
+	            		int d = y * 256 - h * 128 + spriteHeight * 128;
+	            		int texY = ((d * texture.height) / spriteHeight) / 256;
+	            		Uint32 color = texture.getPixel(texX,std::max(std::min(texY,texture.height-1),0));
+	            		pixels[pitch * y + stripe] = applyPixel(pixels[pitch * y + stripe], color, opacity);
+					}
+				}
+			}
+		} else {
+			Uint32 color = magenta;
+			if (texture.isColor())
+				color = getSDLColor(texture.color);
+			fillRect(drawStartX,drawStartY,std::max(drawEndX-drawStartX+1,w),std::max(drawEndY-drawStartY+1,h),color);
+		}
 	}
 	
 	image->replaceRaw(buffer->pixels,w*h*4);
