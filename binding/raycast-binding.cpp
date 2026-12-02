@@ -2417,14 +2417,14 @@ void raycastBindingInit(){
 	_rb_define_method(rayTextCacheKlass,"default_texture",raycastTextureCacheGetDefaultTexture);
 	_rb_define_method(rayTextCacheKlass,"default_texture=",raycastTextureCacheSetDefaultTexture);
 	
-	_rb_define_method(rayTextCacheKlass,"get_sprite_texture",raycastTextureCacheGetSpriteTexture);
-	_rb_define_method(rayTextCacheKlass,"set_sprite_texture",raycastTextureCacheSetSpriteTexture);
-	_rb_define_method(rayTextCacheKlass,"insert_sprite_texture",raycastTextureCacheInsertSpriteTexture);
-	_rb_define_method(rayTextCacheKlass,"append_sprite_texture",raycastTextureCacheAppendSpriteTexture);
-	_rb_define_method(rayTextCacheKlass,"add_sprite_texture",raycastTextureCacheAddSpriteTexture);
-	_rb_define_method(rayTextCacheKlass,"remove_sprite_texture",raycastTextureCacheRemoveSpriteTexture);
-	_rb_define_method(rayTextCacheKlass,"remove_all_sprite_textures",raycastTextureCacheClearSpriteTexture);
-	_rb_define_method(rayTextCacheKlass,"sprite_texture_count",raycastTextureCacheSpriteTextureCount);
+	_rb_define_method(rayTextCacheKlass,"get_sprite",raycastTextureCacheGetSprite);
+	_rb_define_method(rayTextCacheKlass,"set_sprite",raycastTextureCacheSetSprite);
+	_rb_define_method(rayTextCacheKlass,"insert_sprite",raycastTextureCacheInsertSprite);
+	_rb_define_method(rayTextCacheKlass,"append_sprite",raycastTextureCacheAppendSprite);
+	_rb_define_method(rayTextCacheKlass,"add_sprite",raycastTextureCacheAddSprite);
+	_rb_define_method(rayTextCacheKlass,"remove_sprite",raycastTextureCacheRemoveSprite);
+	_rb_define_method(rayTextCacheKlass,"remove_all_sprites",raycastTextureCacheClearSprite);
+	_rb_define_method(rayTextCacheKlass,"sprite_count",raycastTextureCacheSpriteCount);
 	
 	// Register the RaycastRenderer class and methods
 	VALUE rayRenderKlass = rb_define_class("RaycastRenderer", rb_cObject);
