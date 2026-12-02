@@ -542,28 +542,6 @@ RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, 
 	mapCollision.resize(size, 0);
 //	floor.resize(size, 0);
 //	ceiling.resize(size, 0);
-//	for (int y = 0; y < h; y++){
-//		std::vector<int> triggerRow;
-//		triggerRow.insert(triggerRow.end(), w, 0);
-//		mapTriggers.push_back(triggerRow);
-//		std::vector<int> tagRow;
-//		tagRow.insert(tagRow.end(), w, -1);
-//		mapTags.push_back(tagRow);
-//		std::vector<int> interactableRow;
-//		interactableRow.insert(interactableRow.end(), w, 0);
-//		interactable.push_back(interactableRow);
-//		std::vector<int> overRow;
-//		overRow.insert(overRow.end(), w, -1);
-//		textureOverrides.push_back(overRow);
-//		std::vector<double> durRow;
-//		durRow.insert(durRow.end(), w, 0.0);
-//		cooldownDur.push_back(durRow);
-//		std::vector<double> timerRow;
-//		timerRow.insert(timerRow.end(), w, 0.0);
-//		cooldown.push_back(timerRow);
-//	}
-//	startCount = 0;
-//	tCount = 0;
 	rubySelf = Qnil;
 }
 
