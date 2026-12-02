@@ -1720,6 +1720,7 @@ void RaycastRenderer::renderTest(){
 	            	// For every pixel of the current stripe
 	            	for (int y = drawStartY; y <= drawEndY; y++){
 	            		// 256 and 128 factors to avoid floats
+	            		int d = (y-vMoveScreen) * 256 - h * 128 + spriteHeight * 128;
 	            		int texY = ((d * texture.height) / spriteHeight) / 256;
 	            		if (vFlipped)
 	            			texY = texture.height - texY - 1;
