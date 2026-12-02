@@ -98,12 +98,6 @@ class RaycastSpriteControls{
 		
 		DECL_ATTR(Flags, int);
 		
-		DECL_ATTR(HorizFlipped, bool);
-		bool isHorizFlippedSet() const;
-		void clearHorizFlipped();
-		DECL_ATTR(VertFlipped, bool);
-		bool isVertFlippedSet() const;
-		void clearVertFlipped();
 		DECL_ATTR(Inverted, bool);
 		bool isInvertedSet() const;
 		void clearInverted();
@@ -114,10 +108,6 @@ class RaycastSpriteControls{
 		bool isNegatedSet() const;
 		void clearNegated();
 		
-		int getValuesSet() const;
-		void setValuesSet(int value);
-		bool isValueSet(int flag) const;
-		void setValue(int flag, bool value);
 		bool isFlagSet(int flag) const;
 		void setFlag(int flag, bool value);
 		
@@ -130,7 +120,6 @@ class RaycastSpriteControls{
 		double scaleY = 1.0;
 		double z = 0.0;
 		double brightness = 255.0;
-		int valuesSet = 0;
 		int flags = 0;
 };
 

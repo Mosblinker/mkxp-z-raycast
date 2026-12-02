@@ -161,33 +161,21 @@ RaycastSpriteControls::RaycastSpriteControls(const VALUE &arr){
 void RaycastSpriteControls::initFromArray(const VALUE &arr, const char* type){
 	Check_Type(arr, T_ARRAY);
 	
-	if (RARRAY_LEN(arr) < 7)
+	if (RARRAY_LEN(arr) < 6)
 		rb_raise(rb_eArgError, "corrupted %s marshal data", type);
 	flags = NUM2INT(rb_ary_entry(arr, 0));
-	valuesSet = NUM2INT(rb_ary_entry(arr, 1));
-	opacity = NUM2DBL(rb_ary_entry(arr, 2));
-	scaleX = NUM2DBL(rb_ary_entry(arr, 3));
-	scaleY = NUM2DBL(rb_ary_entry(arr, 4));
-	z = NUM2DBL(rb_ary_entry(arr, 5));
-	brightness = NUM2DBL(rb_ary_entry(arr, 6));
-}
-
-bool RaycastSpriteControls::isValueSet(int flag) const{
-	return (valuesSet & flag) != 0;
-}
-
-void RaycastSpriteControls::setValue(int flag, bool value){
-	if (value)
-		valuesSet |= flag;
-	else
-		valuesSet &= ~flag;
+	opacity = NUM2DBL(rb_ary_entry(arr, 1));
+	scaleX = NUM2DBL(rb_ary_entry(arr, 2));
+	scaleY = NUM2DBL(rb_ary_entry(arr, 3));
+	z = NUM2DBL(rb_ary_entry(arr, 4));
+	brightness = NUM2DBL(rb_ary_entry(arr, 5));
 }
 
 void RaycastSpriteControls::setOpacity(double value){
 	if (value < 0 || value > 255)
 		throw Exception(Exception::ArgumentError, "Opacity must be between 0 and 255");
 	opacity = value;
-	setValue(0x01, true);
+	setFlag(0x00000040, true);
 }
 
 double RaycastSpriteControls::getOpacity() const{
@@ -195,16 +183,16 @@ double RaycastSpriteControls::getOpacity() const{
 }
 
 bool RaycastSpriteControls::isOpacitySet() const{
-	return isValueSet(0x01);
+	return isFlagSet(0x00000040);
 }
 
 void RaycastSpriteControls::clearOpacity(){
-	setValue(0x01, false);
+	setFlag(0x00000040, false);
 }
 
 void RaycastSpriteControls::setScaleX(double value){
 	scaleX = value;
-	setValue(0x02, true);
+	setFlag(0x00000080, true);
 }
 
 double RaycastSpriteControls::getScaleX() const{
@@ -212,16 +200,16 @@ double RaycastSpriteControls::getScaleX() const{
 }
 
 bool RaycastSpriteControls::isScaleXSet() const{
-	return isValueSet(0x02);
+	return isFlagSet(0x00000080);
 }
 
 void RaycastSpriteControls::clearScaleX(){
-	setValue(0x02, false);
+	setFlag(0x00000080, false);
 }
 
 void RaycastSpriteControls::setScaleY(double value){
 	scaleY = value;
-	setValue(0x04, true);
+	setFlag(0x00000100, true);
 }
 
 double RaycastSpriteControls::getScaleY() const{
@@ -229,11 +217,11 @@ double RaycastSpriteControls::getScaleY() const{
 }
 
 bool RaycastSpriteControls::isScaleYSet() const{
-	return isValueSet(0x04);
+	return isFlagSet(0x00000100);
 }
 
 void RaycastSpriteControls::clearScaleY(){
-	setValue(0x04, false);
+	setFlag(0x00000100, false);
 }
 
 void RaycastSpriteControls::setScale(double x, double y){
@@ -247,7 +235,7 @@ void RaycastSpriteControls::setScale(double scale){
 
 void RaycastSpriteControls::setZ(double value){
 	z = value;
-	setValue(0x08, true);
+	setFlag(0x00000200, true);
 }
 
 double RaycastSpriteControls::getZ() const{
@@ -255,18 +243,18 @@ double RaycastSpriteControls::getZ() const{
 }
 
 bool RaycastSpriteControls::isZSet() const{
-	return isValueSet(0x08);
+	return isFlagSet(0x00000200);
 }
 
 void RaycastSpriteControls::clearZ(){
-	setValue(0x08, false);
+	setFlag(0x00000200, false);
 }
 
 void RaycastSpriteControls::setBrightness(double value){
 	if (brightness < 0 || brightness > 255)
 		throw Exception(Exception::ArgumentError, "Brightness must be between 0 and 255");
 	brightness = value;
-	setValue(0x10, true);
+	setFlag(0x00000400, true);
 }
 
 double RaycastSpriteControls::getBrightness() const{
@@ -274,7 +262,11 @@ double RaycastSpriteControls::getBrightness() const{
 }
 
 bool RaycastSpriteControls::isBrightnessSet() const{
-	return isValueSet(0x10);
+	return isFlagSet(0x00000400);
+}
+
+void RaycastSpriteControls::clearBrightness(){
+	setFlag(0x00000400, false);
 }
 
 bool RaycastSpriteControls::isFlagSet(int flag) const{
@@ -288,88 +280,56 @@ void RaycastSpriteControls::setFlag(int flag, bool value){
 		flags &= ~flag;
 }
 
-bool RaycastSpriteControls::getHorizFlipped() const{
+bool RaycastSpriteControls::getInverted() const{
 	return isFlagSet(0x00000001);
 }
 
-void RaycastSpriteControls::setHorizFlipped(bool value){
+void RaycastSpriteControls::setInverted(bool value){
 	setFlag(0x00000003,value);
 }
 
-bool RaycastSpriteControls::isHorizFlippedSet() const{
+bool RaycastSpriteControls::isInvertedSet() const{
 	return isFlagSet(0x00000002);
 }
 
-void RaycastSpriteControls::clearHorizFlipped(){
+void RaycastSpriteControls::clearInverted(){
 	setFlag(0x00000002,false);
 }
 
-bool RaycastSpriteControls::getVertFlipped() const{
+bool RaycastSpriteControls::getXor() const{
 	return isFlagSet(0x00000004);
 }
 
-void RaycastSpriteControls::setVertFlipped(bool value){
-	setFlag(0x0000000C,value);
-}
-
-bool RaycastSpriteControls::isVertFlippedSet() const{
-	return isFlagSet(0x00000008);
-}
-
-void RaycastSpriteControls::clearVertFlipped(){
-	setFlag(0x00000008,false);
-}
-
-bool RaycastSpriteControls::getInverted() const{
-	return isFlagSet(0x00000010);
-}
-
-void RaycastSpriteControls::setInverted(bool value){
-	setFlag(0x00000030,value);
-}
-
-bool RaycastSpriteControls::isInvertedSet() const{
-	return isFlagSet(0x00000020);
-}
-
-void RaycastSpriteControls::clearInverted(){
-	setFlag(0x00000020,false);
-}
-
-bool RaycastSpriteControls::getXor() const{
-	return isFlagSet(0x00000040);
-}
-
 void RaycastSpriteControls::setXor(bool value){
-	setFlag(0x000000C0,value);
+	setFlag(0x0000000C,value);
 	if (value)
 		clearNegated();
 }
 
 bool RaycastSpriteControls::isXorSet() const{
-	return isFlagSet(0x00000080);
+	return isFlagSet(0x00000008);
 }
 
 void RaycastSpriteControls::clearXor(){
-	setFlag(0x00000080,false);
+	setFlag(0x00000008,false);
 }
 
 bool RaycastSpriteControls::getNegated() const{
-	return isFlagSet(0x00000100);
+	return isFlagSet(0x00000010);
 }
 
 void RaycastSpriteControls::setNegated(bool value){
-	setFlag(0x00000300,value);
+	setFlag(0x00000030,value);
 	if (value)
 		clearXor();
 }
 
 bool RaycastSpriteControls::isNegatedSet() const{
-	return isFlagSet(0x00000200);
+	return isFlagSet(0x00000020);
 }
 
 void RaycastSpriteControls::clearNegated(){
-	setFlag(0x00000200,false);
+	setFlag(0x00000020,false);
 }
 
 int RaycastSpriteControls::getFlags() const{
@@ -380,23 +340,10 @@ void RaycastSpriteControls::setFlags(int flags){
 	this->flags = flags;
 }
 
-void RaycastSpriteControls::clearBrightness(){
-	setValue(0x10, false);
-}
-
-int RaycastSpriteControls::getValuesSet() const{
-	return valuesSet;
-}
-
-void RaycastSpriteControls::setValuesSet(int value){
-	valuesSet = value;
-}
-
 VALUE RaycastSpriteControls::spriteToArray(VALUE arr){
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	rb_ary_push(arr, rb_fix_new(flags));
-	rb_ary_push(arr, rb_fix_new(valuesSet));
 	rb_ary_push(arr, rb_float_new(opacity));
 	rb_ary_push(arr, rb_float_new(scaleX));
 	rb_ary_push(arr, rb_float_new(scaleY));
@@ -427,7 +374,6 @@ RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX()
 	setScale(obj.getScaleX(),obj.getScaleY());
 	setZ(obj.getZ());
 	setBrightness(obj.getBrightness());
-	setValuesSet(obj.getValuesSet());
 }
 
 RaycastObject::RaycastObject(const VALUE &arr){
@@ -853,7 +799,6 @@ RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity
 	setScale(entity.getScaleX(),entity.getScaleY());
 	setZ(entity.getZ());
 	setBrightness(entity.getBrightness());
-	setValuesSet(entity.getValuesSet());
 }
 
 RaycastEntity::RaycastEntity(const VALUE &arr){
@@ -1095,7 +1040,6 @@ RaycastPlayer::RaycastPlayer(const RaycastPlayer &player) : RaycastPlayer(player
 	setScale(player.getScaleX(),player.getScaleY());
 	setZ(player.getZ());
 	setBrightness(player.getBrightness());
-	setValuesSet(player.getValuesSet());
 	if (player.isSprintSpeedSet())
 		setSprintSpeed(player.getSprintSpeed());
 	setReach(player.getReach());
@@ -1700,12 +1644,6 @@ void RaycastRenderer::renderTest(){
 		if (obj->isBrightnessSet())
 			brightness = obj->getBrightness();
 		Uint32 shade = getShade(brightness / 255.0);
-		bool hFlipped = texture.ctrls.getHorizFlipped();
-		if (obj->isHorizFlippedSet())
-			hFlipped = obj->getHorizFlipped();
-		bool vFlipped = texture.ctrls.getVertFlipped();
-		if (obj->isVertFlippedSet())
-			vFlipped = obj->getVertFlipped();
 		bool invert = texture.ctrls.getInverted();
 		if (obj->isInvertedSet())
 			invert = obj->getInverted();
@@ -1715,6 +1653,16 @@ void RaycastRenderer::renderTest(){
 		bool negate = texture.ctrls.getNegated();
 		if (obj->isNegatedSet())
 			negate = obj->getNegated();
+		double scaleX = texture.ctrls.getScaleX();
+		if (obj->isScaleXSet())
+			scaleX = obj->getScaleX();
+		double scaleY = texture.ctrls.getScaleY();
+		if (obj->isScaleYSet())
+			scaleY = obj->getScaleY();
+		if (scaleX == 0 || scaleY == 0)
+			continue;
+		bool hFlipped = scaleX < 0;
+		bool vFlipped = scaleY < 0;
 		
 		// Transform the sprite with the inverse camera matrix
 		

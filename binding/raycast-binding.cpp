@@ -412,35 +412,10 @@ RB_METHOD_GUARD(RaycastObjectGetHorizFlipped){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	bool set = false;
 	bool value = false;
-	GFX_GUARD_EXC(set = o->isHorizFlippedSet();
-				  value = o->getHorizFlipped(););
+	GFX_GUARD_EXC(value = o->isScaleXSet() && o->getScaleX() < 0;);
 	
-	if (set)
-		return Qnil;
-	else
-		return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetHorizFlipped){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	
-	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->clearHorizFlipped(););
-	}
-	else if (value == Qtrue || value == Qfalse){
-		GFX_GUARD_EXC(o->setHorizFlipped(value == Qtrue););
-	}
-	else
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
-		
-	return *argv;
+	return rb_bool_new(value);
 }
 RB_METHOD_GUARD_END
 
@@ -448,35 +423,10 @@ RB_METHOD_GUARD(RaycastObjectGetVertFlipped){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	bool set = false;
 	bool value = false;
-	GFX_GUARD_EXC(set = o->isVertFlippedSet();
-				  value = o->getVertFlipped(););
+	GFX_GUARD_EXC(value = o->isScaleYSet() && o->getScaleY() < 0;);
 	
-	if (set)
-		return Qnil;
-	else
-		return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetVertFlipped){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	
-	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->clearVertFlipped(););
-	}
-	else if (value == Qtrue || value == Qfalse){
-		GFX_GUARD_EXC(o->setVertFlipped(value == Qtrue););
-	}
-	else
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
-		
-	return *argv;
+	return rb_bool_new(value);
 }
 RB_METHOD_GUARD_END
 
@@ -2275,9 +2225,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"brightness",RaycastObjectGetBrightness);
 	_rb_define_method(rayObjKlass,"brightness=",RaycastObjectSetBrightness);
 	_rb_define_method(rayObjKlass,"flipped_horizontally?",RaycastObjectGetHorizFlipped);
-	_rb_define_method(rayObjKlass,"flipped_horizontally=",RaycastObjectSetHorizFlipped);
 	_rb_define_method(rayObjKlass,"flipped_vertically?",RaycastObjectGetVertFlipped);
-	_rb_define_method(rayObjKlass,"flipped_vertically=",RaycastObjectSetVertFlipped);
 	_rb_define_method(rayObjKlass,"inverted?",RaycastObjectGetInverted);
 	_rb_define_method(rayObjKlass,"inverted=",RaycastObjectSetInverted);
 	_rb_define_method(rayObjKlass,"xor_mode?",RaycastObjectGetXor);
