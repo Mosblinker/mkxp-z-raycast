@@ -1927,7 +1927,7 @@ void RaycastRenderer::renderTest(){
 	            			pixels[pitch * y + stripe] = applyPixel(pixels[pitch * y + stripe], color, opacity, shade, invert, doXor, negate);
 	            		}
 					} else{
-						vertLine(x,drawStartY,drawEndY,changeBrightness(color, shade, invert));
+						vertLine(stripe,drawStartY,drawEndY,changeBrightness(color, shade, invert));
 					}
 				}
 			}
