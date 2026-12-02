@@ -2055,6 +2055,265 @@ RB_METHOD_GUARD(raycastTextureCacheSetDefaultTexture){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(raycastTextureCacheGetOpacity){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	
+	double opacity = 0;
+	GFX_GUARD_EXC(opacity = o->getSprite(index).getOpacity(););
+	
+	return rb_float_new(opacity);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheSetOpacity){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	double opacity;
+	rb_get_args(argc, argv, "if", &index, &opacity RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->getSprite(index).setOpacity(opacity););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheGetScaleX){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getSprite(index).getScaleX(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheSetScaleX){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	double value;
+	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->getSprite(index).setScaleX(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheGetScaleY){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getSprite(index).getScaleY(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheSetScaleY){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	double value;
+	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->getSprite(index).setScaleY(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheSetScale){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	double value;
+	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->getSprite(index).setScale(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheGetZ){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getSprite(index).getZ(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheSetZ){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	double value;
+	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->getSprite(index).setZ(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheGetBrightness){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getSprite(index).getBrightness(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheSetBrightness){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	double value;
+	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->getSprite(index).setBrightness(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheGetHorizFlipped){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	bool value = false
+	GFX_GUARD_EXC(value = o->getSprite(index).getScaleX() < 0;);
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheGetVertFlipped){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	bool value = false
+	GFX_GUARD_EXC(value = o->getSprite(index).getScaleY() < 0;);
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheGetInverted){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getSprite(index).getInverted(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheSetInverted){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	bool value;
+	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->getSprite(index).setInverted(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheGetXor){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getSprite(index).getXor(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheSetXor){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	bool value;
+	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->getSprite(index).setXor(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheGetNegated){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getSprite(index).getNegated(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastTextureCacheSetNegated){
+	RB_UNUSED_PARAM;
+	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
+	
+	int index;
+	bool value;
+	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->getSprite(index).setNegated(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+
+
 // Add RaycastRenderer class
 static void raycastRendererMark(void *ptr){
 	RaycastRenderer *r = static_cast<RaycastRenderer*>(ptr);
@@ -2565,6 +2824,26 @@ void raycastBindingInit(){
 	_rb_define_method(rayTextCacheKlass,"remove_sprite",raycastTextureCacheRemoveSprite);
 	_rb_define_method(rayTextCacheKlass,"remove_all_sprites",raycastTextureCacheClearSprite);
 	_rb_define_method(rayTextCacheKlass,"sprite_count",raycastTextureCacheSpriteCount);
+	
+	_rb_define_method(rayTextCacheKlass,"get_sprite_opacity",raycastTextureCacheGetOpacity);
+	_rb_define_method(rayTextCacheKlass,"set_sprite_opacity",raycastTextureCacheSetOpacity);
+	_rb_define_method(rayTextCacheKlass,"get_sprite_scale_x",raycastTextureCacheGetScaleX);
+	_rb_define_method(rayTextCacheKlass,"set_sprite_scale_x",raycastTextureCacheSetScaleX);
+	_rb_define_method(rayTextCacheKlass,"get_sprite_scale_y",raycastTextureCacheGetScaleY);
+	_rb_define_method(rayTextCacheKlass,"set_sprite_scale_y",raycastTextureCacheSetScaleY);
+	_rb_define_method(rayTextCacheKlass,"set_sprite_scale",raycastTextureCacheSetScale);
+	_rb_define_method(rayTextCacheKlass,"get_sprite_z",raycastTextureCacheGetZ);
+	_rb_define_method(rayTextCacheKlass,"set_sprite_z",raycastTextureCacheSetZ);
+	_rb_define_method(rayTextCacheKlass,"get_sprite_brightness",raycastTextureCacheGetBrightness);
+	_rb_define_method(rayTextCacheKlass,"set_sprite_brightness",raycastTextureCacheSetBrightness);
+	_rb_define_method(rayTextCacheKlass,"is_sprite_flipped_horizontally?",raycastTextureCacheGetHorizFlipped);
+	_rb_define_method(rayTextCacheKlass,"is_sprite_flipped_vertically?",raycastTextureCacheGetVertFlipped);
+	_rb_define_method(rayTextCacheKlass,"is_sprite_inverted?",raycastTextureCacheGetInverted);
+	_rb_define_method(rayTextCacheKlass,"set_sprite_inverted",raycastTextureCacheSetInverted);
+	_rb_define_method(rayTextCacheKlass,"is_sprite_xor_mode?",raycastTextureCacheGetXor);
+	_rb_define_method(rayTextCacheKlass,"set_sprite_xor_mode",raycastTextureCacheSetXor);
+	_rb_define_method(rayTextCacheKlass,"is_sprite_negated?",raycastTextureCacheGetNegated);
+	_rb_define_method(rayTextCacheKlass,"set_sprite_negated",raycastTextureCacheSetNegated);
 	
 	// Register the RaycastRenderer class and methods
 	VALUE rayRenderKlass = rb_define_class("RaycastRenderer", rb_cObject);
