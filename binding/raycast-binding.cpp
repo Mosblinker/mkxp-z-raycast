@@ -2211,7 +2211,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetHorizFlipped){
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	bool value = false
+	bool value = false;
 	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleX() < 0;);
 	
 	return rb_bool_new(value);
@@ -2224,7 +2224,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetVertFlipped){
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	bool value = false
+	bool value = false;
 	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleY() < 0;);
 	
 	return rb_bool_new(value);
