@@ -932,11 +932,11 @@ RB_METHOD_GUARD(raycastLevelDataInitialize){
 	VALUE arr;
 	VALUE color1 = Qnil;
 	VALUE color2 = Qnil;
-	VALUE floorArr = Qnil;
-	VALUE ceilingArr = Qnil;
+//	VALUE floorArr = Qnil;
+//	VALUE ceilingArr = Qnil;
 	VALUE collisionArr = Qnil;
 	
-	rb_get_args(argc, argv, "iio|ooooo", &width, &height, &arr, &color1, &color2, &floorArr, &ceilingArr, &collisionArr RB_ARG_END);
+	rb_get_args(argc, argv, "iio|ooo", &width, &height, &arr, &color1, &color2, &collisionArr RB_ARG_END);
 	
 	Check_Type(arr, T_ARRAY);
 	
@@ -984,50 +984,50 @@ RB_METHOD_GUARD(raycastLevelDataInitialize){
 		}
 	}
 	
-	if (!NIL_P(floorArr)){
-		Check_Type(floorArr, T_ARRAY);
-		
-		long rows1 = RARRAY_LEN(floorArr);
-		for (long y = 0; y < rows1 && y < height; y++){
-			VALUE row = rb_ary_entry(floorArr, y);
-			Check_Type(row, T_ARRAY);
-			
-			long columns = RARRAY_LEN(row);
-			
-			for (long x = 0; x < columns && x < width; x++){
-				VALUE cell = rb_ary_entry(row, x);
-				int value = 0;
-				if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
-					value = NUM2INT(cell);
-				else
-					throw Exception(Exception::TypeError, "Floor value at [%ld][%ld] must be an Integer", x, y);
-				data->setFloor(x,y,value);
-			}
-		}
-	}
-	
-	if (!NIL_P(ceilingArr)){
-		Check_Type(ceilingArr, T_ARRAY);
-		
-		long rows1 = RARRAY_LEN(ceilingArr);
-		for (long y = 0; y < rows1 && y < height; y++){
-			VALUE row = rb_ary_entry(ceilingArr, y);
-			Check_Type(row, T_ARRAY);
-			
-			long columns = RARRAY_LEN(row);
-			
-			for (long x = 0; x < columns && x < width; x++){
-				VALUE cell = rb_ary_entry(row, x);
-				int value = 0;
-				if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
-					value = NUM2INT(cell);
-				else
-					throw Exception(Exception::TypeError, "Ceiling value at [%ld][%ld] must be an Integer", x, y);
-				data->setCeiling(x,y,value);
-			}
-		}
-	}
+//	if (!NIL_P(floorArr)){
+//		Check_Type(floorArr, T_ARRAY);
+//		
+//		long rows1 = RARRAY_LEN(floorArr);
+//		for (long y = 0; y < rows1 && y < height; y++){
+//			VALUE row = rb_ary_entry(floorArr, y);
+//			Check_Type(row, T_ARRAY);
+//			
+//			long columns = RARRAY_LEN(row);
+//			
+//			for (long x = 0; x < columns && x < width; x++){
+//				VALUE cell = rb_ary_entry(row, x);
+//				int value = 0;
+//				if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
+//					value = NUM2INT(cell);
+//				else
+//					throw Exception(Exception::TypeError, "Floor value at [%ld][%ld] must be an Integer", x, y);
+//				data->setFloor(x,y,value);
+//			}
+//		}
+//	}
 //	
+//	if (!NIL_P(ceilingArr)){
+//		Check_Type(ceilingArr, T_ARRAY);
+//		
+//		long rows1 = RARRAY_LEN(ceilingArr);
+//		for (long y = 0; y < rows1 && y < height; y++){
+//			VALUE row = rb_ary_entry(ceilingArr, y);
+//			Check_Type(row, T_ARRAY);
+//			
+//			long columns = RARRAY_LEN(row);
+//			
+//			for (long x = 0; x < columns && x < width; x++){
+//				VALUE cell = rb_ary_entry(row, x);
+//				int value = 0;
+//				if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
+//					value = NUM2INT(cell);
+//				else
+//					throw Exception(Exception::TypeError, "Ceiling value at [%ld][%ld] must be an Integer", x, y);
+//				data->setCeiling(x,y,value);
+//			}
+//		}
+//	}
+	
 	if (!NIL_P(collisionArr)){
 		Check_Type(collisionArr, T_ARRAY);
 		
@@ -1217,47 +1217,47 @@ RB_METHOD_GUARD(raycastLevelDataSetMap){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetFloor){
-	RB_UNUSED_PARAM;
-	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y;
-	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
-	return rb_fix_new(o->getFloor(x,y));
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataSetFloor){
-	RB_UNUSED_PARAM;
-	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y,value;
-	rb_get_args(argc, argv, "iii", &x, &y, &value RB_ARG_END);
-	o->setFloor(x,y,value);
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataGetCeiling){
-	RB_UNUSED_PARAM;
-	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y;
-	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
-	return rb_fix_new(o->getCeiling(x,y));
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataSetCeiling){
-	RB_UNUSED_PARAM;
-	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y,value;
-	rb_get_args(argc, argv, "iii", &x, &y, &value RB_ARG_END);
-	o->setCeiling(x,y,value);
-	return *argv;
-}
-RB_METHOD_GUARD_END
+//RB_METHOD_GUARD(raycastLevelDataGetFloor){
+//	RB_UNUSED_PARAM;
+//	
+//	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+//	int x,y;
+//	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
+//	return rb_fix_new(o->getFloor(x,y));
+//}
+//RB_METHOD_GUARD_END
+//
+//RB_METHOD_GUARD(raycastLevelDataSetFloor){
+//	RB_UNUSED_PARAM;
+//	
+//	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+//	int x,y,value;
+//	rb_get_args(argc, argv, "iii", &x, &y, &value RB_ARG_END);
+//	o->setFloor(x,y,value);
+//	return *argv;
+//}
+//RB_METHOD_GUARD_END
+//
+//RB_METHOD_GUARD(raycastLevelDataGetCeiling){
+//	RB_UNUSED_PARAM;
+//	
+//	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+//	int x,y;
+//	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
+//	return rb_fix_new(o->getCeiling(x,y));
+//}
+//RB_METHOD_GUARD_END
+//
+//RB_METHOD_GUARD(raycastLevelDataSetCeiling){
+//	RB_UNUSED_PARAM;
+//	
+//	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+//	int x,y,value;
+//	rb_get_args(argc, argv, "iii", &x, &y, &value RB_ARG_END);
+//	o->setCeiling(x,y,value);
+//	return *argv;
+//}
+//RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(raycastLevelDataGetHorizFlipped){
 	RB_UNUSED_PARAM;
@@ -2500,10 +2500,10 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"contains?",raycastLevelDataContains);
 	_rb_define_method(rayLevelKlass,"get",raycastLevelDataGetMap);
 	_rb_define_method(rayLevelKlass,"set",raycastLevelDataSetMap);
-	_rb_define_method(rayLevelKlass,"get_floor",raycastLevelDataGetFloor);
-	_rb_define_method(rayLevelKlass,"set_floor",raycastLevelDataSetFloor);
-	_rb_define_method(rayLevelKlass,"get_ceiling",raycastLevelDataGetCeiling);
-	_rb_define_method(rayLevelKlass,"set_ceiling",raycastLevelDataSetCeiling);
+//	_rb_define_method(rayLevelKlass,"get_floor",raycastLevelDataGetFloor);
+//	_rb_define_method(rayLevelKlass,"set_floor",raycastLevelDataSetFloor);
+//	_rb_define_method(rayLevelKlass,"get_ceiling",raycastLevelDataGetCeiling);
+//	_rb_define_method(rayLevelKlass,"set_ceiling",raycastLevelDataSetCeiling);
 	_rb_define_method(rayLevelKlass,"get_collision",raycastLevelDataGetCollision);
 	_rb_define_method(rayLevelKlass,"set_collision",raycastLevelDataSetCollision);
 	_rb_define_method(rayLevelKlass,"flipped_horizontally?",raycastLevelDataGetHorizFlipped);
