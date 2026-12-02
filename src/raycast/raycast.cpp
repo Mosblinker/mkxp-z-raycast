@@ -543,6 +543,7 @@ RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, 
 	int size = w*h;
 	map.resize(size, 0);
 	mapFlags.resize(size, 0);
+	mapCollision.resize(size, 0);
 //	for (int y = 0; y < h; y++){
 //		std::vector<int> collisionRow;
 //		collisionRow.insert(collisionRow.end(), w, 0);
@@ -700,6 +701,19 @@ bool RaycastLevelData::getInverted(int x, int y) const{
 
 void RaycastLevelData::setInverted(int x, int y, bool value){
 	setFlag(x,y,0x00000004,value);
+}
+
+int RaycastLevelData::getCollision(int x, int y) const{
+	if (!contains(x,y))
+		return 1;
+	return mapCollision.at(getIndex(x,y));
+}
+
+void RaycastLevelData::setCollision(int x, int y, int collision){
+	if (contains(x,y))
+		mapCollision.at(getIndex(x,y)) = collision;
+	else
+		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
 }
 
 
