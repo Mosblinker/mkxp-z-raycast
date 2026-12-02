@@ -1578,13 +1578,13 @@ RB_METHOD_GUARD_END
 static void raycastTextureCacheMark(void *ptr){
 	RaycastTextureCache *cache = static_cast<RaycastTextureCache*>(ptr);
 	if (cache){
-		for (int i = 0; i < cache->getWallTextureCount(); i++){
-			RaycastCachedTexture texture = cache->getWallTexture(i);
+		for (int i = 0; i < cache->getTextureCount(); i++){
+			RaycastCachedTexture texture = cache->getTexture(i);
 			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
 				rb_gc_mark(texture.bitmapRuby);
 		}
-		for (int i = 0; i < cache->getSpriteTextureCount(); i++){
-			RaycastCachedTexture texture = cache->getSpriteTexture(i);
+		for (int i = 0; i < cache->getSpriteCount(); i++){
+			RaycastCachedTexture texture = cache->getSprite(i);
 			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
 				rb_gc_mark(texture.bitmapRuby);
 		}
@@ -1637,7 +1637,7 @@ RB_METHOD_GUARD(raycastTextureCacheInitialize){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheGetWallTexture){
+RB_METHOD_GUARD(raycastTextureCacheGetTexture){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
@@ -1645,7 +1645,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetWallTexture){
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	
 	RaycastCachedTexture texture;
-	GFX_GUARD_EXC(texture = o->getWallTexture(index););
+	GFX_GUARD_EXC(texture = o->getTexture(index););
 	if (texture.isBitmap()){
 		if (NIL_P(texture.bitmapRuby))
 			texture.bitmapRuby = wrapObject(texture.bitmap,BitmapType);
@@ -1669,7 +1669,7 @@ RaycastCachedTexture getBitmapTextureFromRuby(VALUE texture, int argIndex){
 	}
 }
 
-RaycastCachedTexture getWallTextureFromRuby(VALUE texture, int argIndex){
+RaycastCachedTexture getTextureFromRuby(VALUE texture, int argIndex){
 	if (rb_typeddata_is_kind_of(texture, &BitmapType)){
 		Bitmap *bmp = getPrivateData<Bitmap>(texture);
 		if (!bmp || bmp->isDisposed())
@@ -1683,48 +1683,48 @@ RaycastCachedTexture getWallTextureFromRuby(VALUE texture, int argIndex){
 	}
 }
 
-RB_METHOD_GUARD(raycastTextureCacheSetWallTexture){
+RB_METHOD_GUARD(raycastTextureCacheSetTexture){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
 	int index;
 	VALUE texture;
 	rb_get_args(argc, argv, "io", &index, &texture RB_ARG_END);
-	RaycastCachedTexture t = getWallTextureFromRuby(texture, 2);
+	RaycastCachedTexture t = getTextureFromRuby(texture, 2);
 	
-	GFX_GUARD_EXC(o->setWallTexture(index, t););
+	GFX_GUARD_EXC(o->setTexture(index, t););
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheInsertWallTexture){
+RB_METHOD_GUARD(raycastTextureCacheInsertTexture){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
 	int index;
 	VALUE texture;
 	rb_get_args(argc, argv, "io", &index, &texture RB_ARG_END);
-	RaycastCachedTexture t = getWallTextureFromRuby(texture, 2);
+	RaycastCachedTexture t = getTextureFromRuby(texture, 2);
 	
-	GFX_GUARD_EXC(o->addWallTexture(index, t););
+	GFX_GUARD_EXC(o->addTexture(index, t););
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheAppendWallTexture){
+RB_METHOD_GUARD(raycastTextureCacheAppendTexture){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
 	VALUE texture;
 	rb_get_args(argc, argv, "o", &texture RB_ARG_END);
-	RaycastCachedTexture t = getWallTextureFromRuby(texture, 1);
+	RaycastCachedTexture t = getTextureFromRuby(texture, 1);
 	
-	GFX_GUARD_EXC(o->addWallTexture(t););
+	GFX_GUARD_EXC(o->addTexture(t););
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheAddWallTexture){
+RB_METHOD_GUARD(raycastTextureCacheAddTexture){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
@@ -1733,49 +1733,49 @@ RB_METHOD_GUARD(raycastTextureCacheAddWallTexture){
 	rb_get_args(argc, argv, "o|o", &index, &texture RB_ARG_END);
 	
 	if (NIL_P(texture)){
-		RaycastCachedTexture t = getWallTextureFromRuby(index, 1);
-		GFX_GUARD_EXC(o->addWallTexture(t););
+		RaycastCachedTexture t = getTextureFromRuby(index, 1);
+		GFX_GUARD_EXC(o->addTexture(t););
 	} else {
 		int i = NUM2INT(index);
-		RaycastCachedTexture t = getWallTextureFromRuby(texture, 2);
-		GFX_GUARD_EXC(o->addWallTexture(i,t););
+		RaycastCachedTexture t = getTextureFromRuby(texture, 2);
+		GFX_GUARD_EXC(o->addTexture(i,t););
 	}
 	
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheRemoveWallTexture){
+RB_METHOD_GUARD(raycastTextureCacheRemoveTexture){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	GFX_GUARD_EXC(o->removeWallTexture(index););
+	GFX_GUARD_EXC(o->removeTexture(index););
 	
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheClearWallTexture){
+RB_METHOD_GUARD(raycastTextureCacheClearTexture){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
-	GFX_GUARD_EXC(o->removeAllWallTextures(););
+	GFX_GUARD_EXC(o->removeAllTextures(););
 	
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheWallTextureCount){
+RB_METHOD_GUARD(raycastTextureCacheTextureCount){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
-	return rb_fix_new(o->getWallTextureCount());
+	return rb_fix_new(o->getTextureCount());
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheGetSpriteTexture){
+RB_METHOD_GUARD(raycastTextureCacheGetSprite){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
@@ -1783,7 +1783,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetSpriteTexture){
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	
 	RaycastCachedTexture texture;
-	GFX_GUARD_EXC(texture = o->getSpriteTexture(index););
+	GFX_GUARD_EXC(texture = o->getSprite(index););
 	if (texture.isBitmap()){
 		if (NIL_P(texture.bitmapRuby))
 			texture.bitmapRuby = wrapObject(texture.bitmap,BitmapType);
@@ -1793,7 +1793,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetSpriteTexture){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheSetSpriteTexture){
+RB_METHOD_GUARD(raycastTextureCacheSetSprite){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
@@ -1802,12 +1802,12 @@ RB_METHOD_GUARD(raycastTextureCacheSetSpriteTexture){
 	rb_get_args(argc, argv, "io", &index, &texture RB_ARG_END);
 	RaycastCachedTexture t = getBitmapTextureFromRuby(texture, 2);
 	
-	GFX_GUARD_EXC(o->setSpriteTexture(index, t););
+	GFX_GUARD_EXC(o->setSprite(index, t););
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheInsertSpriteTexture){
+RB_METHOD_GUARD(raycastTextureCacheInsertSprite){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
@@ -1816,12 +1816,12 @@ RB_METHOD_GUARD(raycastTextureCacheInsertSpriteTexture){
 	rb_get_args(argc, argv, "io", &index, &texture RB_ARG_END);
 	RaycastCachedTexture t = getBitmapTextureFromRuby(texture, 2);
 	
-	GFX_GUARD_EXC(o->addSpriteTexture(index, t););
+	GFX_GUARD_EXC(o->addSprite(index, t););
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheAppendSpriteTexture){
+RB_METHOD_GUARD(raycastTextureCacheAppendSprite){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
@@ -1829,12 +1829,12 @@ RB_METHOD_GUARD(raycastTextureCacheAppendSpriteTexture){
 	rb_get_args(argc, argv, "o", &texture RB_ARG_END);
 	RaycastCachedTexture t = getBitmapTextureFromRuby(texture, 1);
 	
-	GFX_GUARD_EXC(o->addSpriteTexture(t););
+	GFX_GUARD_EXC(o->addSprite(t););
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheAddSpriteTexture){
+RB_METHOD_GUARD(raycastTextureCacheAddSprite){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
@@ -1844,44 +1844,44 @@ RB_METHOD_GUARD(raycastTextureCacheAddSpriteTexture){
 	
 	if (NIL_P(texture)){
 		RaycastCachedTexture t = getBitmapTextureFromRuby(index, 1);
-		GFX_GUARD_EXC(o->addSpriteTexture(t););
+		GFX_GUARD_EXC(o->addSprite(t););
 	} else {
 		int i = NUM2INT(index);
 		RaycastCachedTexture t = getBitmapTextureFromRuby(texture, 2);
-		GFX_GUARD_EXC(o->addSpriteTexture(i,t););
+		GFX_GUARD_EXC(o->addSprite(i,t););
 	}
 	
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheRemoveSpriteTexture){
+RB_METHOD_GUARD(raycastTextureCacheRemoveSprite){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	GFX_GUARD_EXC(o->removeSpriteTexture(index););
+	GFX_GUARD_EXC(o->removeSprite(index););
 	
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheClearSpriteTexture){
+RB_METHOD_GUARD(raycastTextureCacheClearSprite){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
-	GFX_GUARD_EXC(o->removeAllSpriteTextures(););
+	GFX_GUARD_EXC(o->removeAllSprites(););
 	
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastTextureCacheSpriteTextureCount){
+RB_METHOD_GUARD(raycastTextureCacheSpriteCount){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
-	return rb_fix_new(o->getSpriteTextureCount());
+	return rb_fix_new(o->getSpriteCount());
 }
 RB_METHOD_GUARD_END
 
@@ -2405,14 +2405,14 @@ void raycastBindingInit(){
 	rb_define_alloc_func(rayTextCacheKlass, raycastTextureCacheAllocate);
 
 	_rb_define_method(rayTextCacheKlass,"initialize",raycastTextureCacheInitialize);
-	_rb_define_method(rayTextCacheKlass,"get_wall_texture",raycastTextureCacheGetWallTexture);
-	_rb_define_method(rayTextCacheKlass,"set_wall_texture",raycastTextureCacheSetWallTexture);
-	_rb_define_method(rayTextCacheKlass,"insert_wall_texture",raycastTextureCacheInsertWallTexture);
-	_rb_define_method(rayTextCacheKlass,"append_wall_texture",raycastTextureCacheAppendWallTexture);
-	_rb_define_method(rayTextCacheKlass,"add_wall_texture",raycastTextureCacheAddWallTexture);
-	_rb_define_method(rayTextCacheKlass,"remove_wall_texture",raycastTextureCacheRemoveWallTexture);
-	_rb_define_method(rayTextCacheKlass,"remove_all_wall_textures",raycastTextureCacheClearWallTexture);
-	_rb_define_method(rayTextCacheKlass,"wall_texture_count",raycastTextureCacheWallTextureCount);
+	_rb_define_method(rayTextCacheKlass,"get_texture",raycastTextureCacheGetTexture);
+	_rb_define_method(rayTextCacheKlass,"set_texture",raycastTextureCacheSetTexture);
+	_rb_define_method(rayTextCacheKlass,"insert_texture",raycastTextureCacheInsertTexture);
+	_rb_define_method(rayTextCacheKlass,"append_texture",raycastTextureCacheAppendTexture);
+	_rb_define_method(rayTextCacheKlass,"add_texture",raycastTextureCacheAddTexture);
+	_rb_define_method(rayTextCacheKlass,"remove_texture",raycastTextureCacheRemoveTexture);
+	_rb_define_method(rayTextCacheKlass,"remove_all_textures",raycastTextureCacheClearTexture);
+	_rb_define_method(rayTextCacheKlass,"texture_count",raycastTextureCacheTextureCount);
 	
 	_rb_define_method(rayTextCacheKlass,"default_texture",raycastTextureCacheGetDefaultTexture);
 	_rb_define_method(rayTextCacheKlass,"default_texture=",raycastTextureCacheSetDefaultTexture);

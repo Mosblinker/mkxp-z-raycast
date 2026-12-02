@@ -363,30 +363,30 @@ class RaycastTextureCache{
 		VALUE rubySelf;
 		RaycastTextureCache(Bitmap* defaultTexture = nullptr, VALUE rubyDefault = Qnil);
 		
-		RaycastCachedTexture getWallTexture(int index) const;
-		RaycastCachedTexture setWallTexture(int index, const RaycastCachedTexture &texture);
-		RaycastCachedTexture setWallTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
-		RaycastCachedTexture setWallTexture(int index, const Color &color);
-		void addWallTexture(int index, const RaycastCachedTexture &texture);
-		void addWallTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
-		void addWallTexture(int index, const Color &color);
-		void addWallTexture(const RaycastCachedTexture &texture);
-		void addWallTexture(Bitmap* bmp, VALUE ruby = Qnil);
-		void addWallTexture(const Color &color);
-		RaycastCachedTexture removeWallTexture(int index);
-		void removeAllWallTextures();
-		int getWallTextureCount() const;
+		RaycastCachedTexture getTexture(int index) const;
+		RaycastCachedTexture setTexture(int index, const RaycastCachedTexture &texture);
+		RaycastCachedTexture setTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
+		RaycastCachedTexture setTexture(int index, const Color &color);
+		void addTexture(int index, const RaycastCachedTexture &texture);
+		void addTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
+		void addTexture(int index, const Color &color);
+		void addTexture(const RaycastCachedTexture &texture);
+		void addTexture(Bitmap* bmp, VALUE ruby = Qnil);
+		void addTexture(const Color &color);
+		RaycastCachedTexture removeTexture(int index);
+		void removeAllTextures();
+		int getTextureCount() const;
 		
-		RaycastCachedTexture getSpriteTexture(int index) const;
-		RaycastCachedTexture setSpriteTexture(int index, const RaycastCachedTexture &texture);
-		RaycastCachedTexture setSpriteTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
-		void addSpriteTexture(int index, const RaycastCachedTexture &texture);
-		void addSpriteTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
-		void addSpriteTexture(const RaycastCachedTexture &texture);
-		void addSpriteTexture(Bitmap* bmp, VALUE ruby = Qnil);
-		RaycastCachedTexture removeSpriteTexture(int index);
-		void removeAllSpriteTextures();
-		int getSpriteTextureCount() const;
+		RaycastCachedTexture getSprite(int index) const;
+		RaycastCachedTexture setSprite(int index, const RaycastCachedTexture &texture);
+		RaycastCachedTexture setSprite(int index, Bitmap* bmp, VALUE ruby = Qnil);
+		void addSprite(int index, const RaycastCachedTexture &texture);
+		void addSprite(int index, Bitmap* bmp, VALUE ruby = Qnil);
+		void addSprite(const RaycastCachedTexture &texture);
+		void addSprite(Bitmap* bmp, VALUE ruby = Qnil);
+		RaycastCachedTexture removeSprite(int index);
+		void removeAllSprites();
+		int getSpriteCount() const;
 		
 		Bitmap* getDefaultTexture() const;
 		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);
@@ -395,8 +395,8 @@ class RaycastTextureCache{
 		RaycastCachedTexture getDefaultCachedTexture() const;
 	
 	private:
-		std::vector<RaycastCachedTexture> wallTextures;
-		std::vector<RaycastCachedTexture> spriteTextures;
+		std::vector<RaycastCachedTexture> textures;
+		std::vector<RaycastCachedTexture> sprites;
 		RaycastCachedTexture defaultTexture;
 };
 
