@@ -302,8 +302,6 @@ bool RaycastSpriteControls::getXor() const{
 
 void RaycastSpriteControls::setXor(bool value){
 	setFlag(0x0000000C,value);
-	if (value)
-		clearNegated();
 }
 
 bool RaycastSpriteControls::isXorSet() const{
@@ -320,8 +318,6 @@ bool RaycastSpriteControls::getNegated() const{
 
 void RaycastSpriteControls::setNegated(bool value){
 	setFlag(0x00000030,value);
-	if (value)
-		clearXor();
 }
 
 bool RaycastSpriteControls::isNegatedSet() const{
