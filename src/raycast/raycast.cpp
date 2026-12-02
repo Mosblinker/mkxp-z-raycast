@@ -1593,9 +1593,9 @@ void RaycastRenderer::renderTest(){
 	SDL_ClearError();
 	int w = width();
 	int h = height();
-	fillRect(0,0,w,h/2,getSDLColor(level->getCeilingColor()));
-	fillRect(0,h/2,w,h-h/2,getSDLColor(level->getFloorColor()));
 	
+	Uint32 floorColor = getSDLColor(level->getFloorColor());
+	Uint32 ceilingColor = getSDLColor(level->getCeilingColor());
 	Uint32 magenta = getSDLColor(255,0,255);
 	
 	Uint32 *pixels = static_cast<Uint32*>(buffer->pixels);
@@ -1676,6 +1676,8 @@ void RaycastRenderer::renderTest(){
 						ty = texture.height - ty - 1;
 					pixels[pitch * y + x] = changeBrightness(texture.getPixel(tx,ty),halfBright,inverted);
 				}
+			} else {
+				pixels[pitch * y + x] = floorColor;
 			}
 			
 			if (ceilIndex >= 0){
@@ -1699,7 +1701,8 @@ void RaycastRenderer::renderTest(){
 						ty = texture.height - ty - 1;
 					pixels[pitch * screenY + x] = changeBrightness(texture.getPixel(tx,ty),halfBright,inverted);
 				}
-			}
+			} else
+				pixels[pitch * screenY + x] = ceilingColor;
 			
 			floorX += floorStepX;
 			floorY += floorStepY;
@@ -1743,7 +1746,7 @@ void RaycastRenderer::renderTest(){
 		int textureIndex = (level->get(hit->mapX,hit->mapY)) - 1;
 		bool inverted = level->getInverted(hit->mapX,hit->mapY);
 		RaycastCachedTexture texture;
-		if (textureIndex < textures->getTextureCount()){
+		if (textureIndex >= 0 && textureIndex < textures->getTextureCount()){
 			texture = textures->getTexture(textureIndex);
 			if (!texture.isColor()&&!texture.isBitmap())
 				texture = textures->getDefaultCachedTexture();
