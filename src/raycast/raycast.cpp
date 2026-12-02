@@ -786,6 +786,8 @@ RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, 
 	int mapX = (int)x;
 	int mapY = (int)y;
 	
+	bool collision = (ctrlFlags & 0x00000001) != 0;
+	
 	// The length of the ray from the current position to the next x or y-side of the box
 	double sideDistX, sideDistY;
 	
@@ -835,7 +837,10 @@ RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, 
             side = 0;
 		}
 		// Check if the ray has hit a wall
-		if (level.get(mapX,mapY) > 0)
+		if (collision){
+			if (level.getCollision(mapX,mapY) > 0)
+				hit = 1;
+		} else if (level.get(mapX,mapY) > 0)
 			hit = 1;
 		// If the ray has hit the limit in distance before we 
 		if (limit > 0 && !std::isinf(limit) && ((side == 1 && sideDistX - deltaDistX > limit) || (side == 0 && sideDistY - deltaDistY > limit)))
@@ -1004,7 +1009,7 @@ RaycastHit* RaycastEntity::move(const RaycastLevelData &level, double dir, doubl
 	if (movement < 0.0)
 		rayDir.rotate(M_PI);
 	
-    RaycastHit* hit = raycast(level,rayDir);
+    RaycastHit* hit = raycast(level,rayDir,-1,0x00000001);
     
     if (!hit || hit->distance > std::abs(movement)){
     	setX(getX() + direction.x*movement);
