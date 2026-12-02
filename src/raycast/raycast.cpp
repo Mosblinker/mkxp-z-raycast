@@ -540,8 +540,6 @@ RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, 
 	map.resize(size, 0);
 	mapFlags.resize(size, 0);
 	mapCollision.resize(size, 0);
-	floor.resize(size, 0);
-	ceiling.resize(size, 0);
 //	for (int y = 0; y < h; y++){
 //		std::vector<int> triggerRow;
 //		triggerRow.insert(triggerRow.end(), w, 0);
