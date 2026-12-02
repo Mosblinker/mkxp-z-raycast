@@ -1913,7 +1913,24 @@ void RaycastRenderer::renderTest(){
 			Uint32 color = magenta;
 			if (texture.isColor())
 				color = getSDLColor(texture.color);
-			fillRect(drawStartX,drawStartY,std::max(drawEndX-drawStartX+1,w),std::max(drawEndY-drawStartY+1,h),color);
+			// Loop through every vertical stripe of the sprite on screen
+			for (int stripe = drawStartX; stripe <= drawEndX; stripe++){
+				// The conditions in the if are:
+	            // 1. It's in front of the camera plane so you don't see things behind you
+	            // 2. It's on the screen (left)
+	            // 3. It's on the screen (right)
+	            // 4. Z-buffer, with perpendicular distance
+				if (transformY > 0 && stripe >= 0 && stripe < w && transformY < zBuffer.at(stripe)){
+					if (opacity != 256 || (color & 0xFF000000) != 0xFF000000 || doXor || negate){
+						// For every pixel of the current stripe
+	            		for (int y = drawStartY; y <= drawEndY; y++){
+	            			pixels[pitch * y + stripe] = applyPixel(pixels[pitch * y + stripe], color, opacity, shade, invert, doXor, negate);
+	            		}
+					} else{
+						vertLine(x,drawStartY,drawEndY,changeBrightness(color, shade, invert));
+					}
+				}
+			}
 		}
 	}
 	

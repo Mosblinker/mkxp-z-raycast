@@ -343,8 +343,9 @@ struct RaycastCachedTexture{
 	VALUE bitmapRuby = Qnil;
 	Color color;
 	std::vector<Uint32> pixels;
-	int width = 0;
-	int height = 0;
+	int width = 8;
+	int height = 8;
+	// Only really used for sprites
 	RaycastSpriteControls ctrls;
 	
 	// Do not use unless needing to temporarilly create a texture
@@ -377,6 +378,8 @@ class RaycastTextureCache{
 		void removeAllTextures();
 		int getTextureCount() const;
 		
+		// Sprites should really only be bitmap textures, however to make them 
+		// work, they must also be cached
 		RaycastCachedTexture getSprite(int index) const;
 		RaycastCachedTexture setSprite(int index, const RaycastCachedTexture &texture);
 		RaycastCachedTexture setSprite(int index, Bitmap* bmp, VALUE ruby = Qnil);
