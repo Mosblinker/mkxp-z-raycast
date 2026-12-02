@@ -235,6 +235,10 @@ class RaycastLevelData{
 		void setInverted(int x, int y, bool value);
 		int getCollision(int x, int y) const;
 		void setCollision(int x, int y, int value);
+		int getFloor(int x, int y) const;
+		void setFloor(int x, int y, int value);
+		int getCeiling(int x, int y) const;
+		void setCeiling(int x, int y, int value);
 		RaycastObject* getObject(int index) const;
 		RaycastObject* setObject(int index, RaycastObject* object);
 		void addObject(int index, RaycastObject* object);
@@ -249,12 +253,14 @@ class RaycastLevelData{
 		
 		int w;
 		int h;
-		Color floor;
-		Color ceiling;
+		Color floorC;
+		Color ceilingC;
 		std::vector<int> map;
 		std::vector<RaycastObject*> objects;
 		std::vector<int> mapFlags;
 		std::vector<int> mapCollision;
+		std::vector<int> floor;
+		std::vector<int> ceiling;
 
 		int getIndex(int x, int y) const;
 };

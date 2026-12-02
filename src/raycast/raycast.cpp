@@ -534,16 +534,15 @@ bool RaycastHit::isObjectHit() const{
 RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb){
 	w = width;
 	h = height;
-	this -> floor = Color(fr,fg,fb);
-	this -> ceiling = Color(cr,cg,cb);
+	this -> floorC = Color(fr,fg,fb);
+	this -> ceilingC = Color(cr,cg,cb);
 	int size = w*h;
 	map.resize(size, 0);
 	mapFlags.resize(size, 0);
 	mapCollision.resize(size, 0);
+	floor.resize(size, 0);
+	ceiling.resize(size, 0);
 //	for (int y = 0; y < h; y++){
-//		std::vector<int> collisionRow;
-//		collisionRow.insert(collisionRow.end(), w, 0);
-//		mapCollision.push_back(collisionRow);
 //		std::vector<int> triggerRow;
 //		triggerRow.insert(triggerRow.end(), w, 0);
 //		mapTriggers.push_back(triggerRow);
@@ -595,35 +594,35 @@ int RaycastLevelData::size() const{
 }
 
 Color RaycastLevelData::getFloorColor() const{
-	return floor;
+	return floorC;
 }
 
 void RaycastLevelData::setFloorColor(const Color &color){
-	floor = Color(color.red,color.green,color.blue);
+	floorC = Color(color.red,color.green,color.blue);
 }
 
 void RaycastLevelData::setFloorColor(int color){
-	floor = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
+	floorC = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
 }
 
 void RaycastLevelData::setFloorColor(unsigned char r, unsigned char g, unsigned char b){
-	floor = Color(r, g, b);
+	floorC = Color(r, g, b);
 }
 
 Color RaycastLevelData::getCeilingColor() const{
-	return ceiling;
+	return ceilingC;
 }
 
 void RaycastLevelData::setCeilingColor(const Color &color){
-	ceiling = Color(color.red,color.green,color.blue);
+	ceilingC = Color(color.red,color.green,color.blue);
 }
 
 void RaycastLevelData::setCeilingColor(int color){
-	ceiling = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
+	ceilingC = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
 }
 
 void RaycastLevelData::setCeilingColor(unsigned char r, unsigned char g, unsigned char b){
-	ceiling = Color(r, g, b);
+	ceilingC = Color(r, g, b);
 }
 
 bool RaycastLevelData::contains(int x, int y) const{
@@ -708,6 +707,32 @@ int RaycastLevelData::getCollision(int x, int y) const{
 void RaycastLevelData::setCollision(int x, int y, int collision){
 	if (contains(x,y))
 		mapCollision.at(getIndex(x,y)) = collision;
+	else
+		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
+}
+
+int RaycastLevelData::getFloor(int x, int y) const{
+	if (!contains(x,y))
+		return 0;
+	return floor.at(getIndex(x,y));
+}
+
+void RaycastLevelData::setFloor(int x, int y, int value){
+	if (contains(x,y))
+		floor.at(getIndex(x,y)) = value;
+	else
+		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
+}
+
+int RaycastLevelData::getCeiling(int x, int y) const{
+	if (!contains(x,y))
+		return 0;
+	return ceiling.at(getIndex(x,y));
+}
+
+void RaycastLevelData::setCeiling(int x, int y, int value){
+	if (contains(x,y))
+		ceiling.at(getIndex(x,y)) = value;
 	else
 		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
 }
