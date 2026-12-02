@@ -1457,8 +1457,9 @@ Uint32 RaycastRenderer::applyPixel(Uint32 baseColor, Uint32 color, Uint32 opacit
 	Uint32 a = ((((color & 0xFF000000) >> 24) * opacity)>>8) & 0xFF;
 	if (a == 0)
 		return baseColor;
+	Uint32 aTemp = color & 0xFF000000;
 	if (invert)
-		color = ~color;
+		color = ~color & 0x00FFFFFF;
 	color = changeBrightness(color,shade);
 	if (doXor)
 		color = baseColor ^ color;
@@ -1470,7 +1471,7 @@ Uint32 RaycastRenderer::applyPixel(Uint32 baseColor, Uint32 color, Uint32 opacit
 	}
 	double a1 = ((baseColor & 0xFF000000) >> 24) * 1.0;
 	if (a == 0xFF || a1 == 0)
-		return color;
+		return (color & 0x00FFFFFF) | aTemp;
 	// Blend the two colors
 	a1 /= 255.0;
 	double a2 = a / 255.0;
