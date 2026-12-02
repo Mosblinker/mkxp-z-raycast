@@ -2077,7 +2077,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetOpacity){
 	double opacity;
 	rb_get_args(argc, argv, "if", &index, &opacity RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).setOpacity(opacity););
+	GFX_GUARD_EXC(o->getSprite(index).ctrls.setOpacity(opacity););
 		
 	return *argv;
 }
@@ -2090,7 +2090,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetScaleX){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	double value = 0;
-	GFX_GUARD_EXC(value = o->getSprite(index).getScaleX(););
+	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleX(););
 	
 	return rb_float_new(value);
 }
@@ -2104,7 +2104,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetScaleX){
 	double value;
 	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).setScaleX(value););
+	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScaleX(value););
 		
 	return *argv;
 }
@@ -2117,7 +2117,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetScaleY){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	double value = 0;
-	GFX_GUARD_EXC(value = o->getSprite(index).getScaleY(););
+	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleY(););
 	
 	return rb_float_new(value);
 }
@@ -2131,7 +2131,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetScaleY){
 	double value;
 	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).setScaleY(value););
+	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScaleY(value););
 		
 	return *argv;
 }
@@ -2145,7 +2145,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetScale){
 	double value;
 	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).setScale(value););
+	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScale(value););
 		
 	return *argv;
 }
@@ -2158,7 +2158,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetZ){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	double value = 0;
-	GFX_GUARD_EXC(value = o->getSprite(index).getZ(););
+	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getZ(););
 	
 	return rb_float_new(value);
 }
@@ -2172,7 +2172,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetZ){
 	double value;
 	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).setZ(value););
+	GFX_GUARD_EXC(o->getSprite(index).ctrls.setZ(value););
 		
 	return *argv;
 }
@@ -2185,7 +2185,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetBrightness){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	double value = 0;
-	GFX_GUARD_EXC(value = o->getSprite(index).getBrightness(););
+	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getBrightness(););
 	
 	return rb_float_new(value);
 }
@@ -2199,7 +2199,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetBrightness){
 	double value;
 	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).setBrightness(value););
+	GFX_GUARD_EXC(o->getSprite(index).ctrls.setBrightness(value););
 		
 	return *argv;
 }
@@ -2212,7 +2212,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetHorizFlipped){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	bool value = false
-	GFX_GUARD_EXC(value = o->getSprite(index).getScaleX() < 0;);
+	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleX() < 0;);
 	
 	return rb_bool_new(value);
 }
@@ -2225,7 +2225,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetVertFlipped){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	bool value = false
-	GFX_GUARD_EXC(value = o->getSprite(index).getScaleY() < 0;);
+	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleY() < 0;);
 	
 	return rb_bool_new(value);
 }
@@ -2238,7 +2238,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetInverted){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	bool value = false;
-	GFX_GUARD_EXC(value = o->getSprite(index).getInverted(););
+	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getInverted(););
 	
 	return rb_bool_new(value);
 }
@@ -2252,7 +2252,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetInverted){
 	bool value;
 	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).setInverted(value););
+	GFX_GUARD_EXC(o->getSprite(index).ctrls.setInverted(value););
 		
 	return *argv;
 }
@@ -2265,7 +2265,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetXor){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	bool value = false;
-	GFX_GUARD_EXC(value = o->getSprite(index).getXor(););
+	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getXor(););
 	
 	return rb_bool_new(value);
 }
@@ -2279,7 +2279,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetXor){
 	bool value;
 	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).setXor(value););
+	GFX_GUARD_EXC(o->getSprite(index).ctrls.setXor(value););
 		
 	return *argv;
 }
@@ -2292,7 +2292,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetNegated){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	bool value = false;
-	GFX_GUARD_EXC(value = o->getSprite(index).getNegated(););
+	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getNegated(););
 	
 	return rb_bool_new(value);
 }
@@ -2306,7 +2306,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetNegated){
 	bool value;
 	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).setNegated(value););
+	GFX_GUARD_EXC(o->getSprite(index).ctrls.setNegated(value););
 		
 	return *argv;
 }
