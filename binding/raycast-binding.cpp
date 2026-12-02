@@ -1023,7 +1023,7 @@ RB_METHOD_GUARD(raycastLevelDataInitialize){
 					value = NUM2INT(cell);
 				else
 					throw Exception(Exception::TypeError, "Ceiling value at [%ld][%ld] must be an Integer", x, y);
-				data->setFloor(x,y,value);
+				data->setCeiling(x,y,value);
 			}
 		}
 	}
