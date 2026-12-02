@@ -711,32 +711,6 @@ void RaycastLevelData::setCollision(int x, int y, int collision){
 		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
 }
 
-int RaycastLevelData::getFloor(int x, int y) const{
-	if (!contains(x,y))
-		return 0;
-	return floor.at(getIndex(x,y));
-}
-
-void RaycastLevelData::setFloor(int x, int y, int value){
-	if (contains(x,y))
-		floor.at(getIndex(x,y)) = value;
-	else
-		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
-}
-
-int RaycastLevelData::getCeiling(int x, int y) const{
-	if (!contains(x,y))
-		return 0;
-	return ceiling.at(getIndex(x,y));
-}
-
-void RaycastLevelData::setCeiling(int x, int y, int value){
-	if (contains(x,y))
-		ceiling.at(getIndex(x,y)) = value;
-	else
-		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
-}
-
 
 RaycastObject* RaycastLevelData::getObject(int index) const{
 	if (index < 0 || index >= objects.size())
@@ -1593,9 +1567,9 @@ void RaycastRenderer::renderTest(){
 	SDL_ClearError();
 	int w = width();
 	int h = height();
+	fillRect(0,0,w,h/2,getSDLColor(level->getCeilingColor()));
+	fillRect(0,h/2,w,h-h/2,getSDLColor(level->getFloorColor()));
 	
-	Uint32 floorColor = getSDLColor(level->getFloorColor());
-	Uint32 ceilingColor = getSDLColor(level->getCeilingColor());
 	Uint32 magenta = getSDLColor(255,0,255);
 	
 	Uint32 *pixels = static_cast<Uint32*>(buffer->pixels);
@@ -1611,103 +1585,6 @@ void RaycastRenderer::renderTest(){
 //	std::vector
 	std::vector<std::pair<double, int>>spriteOrder;
 	spriteOrder.reserve(level->getObjectCount());
-	
-	// Vertical position of the camera
-	double posZ = 0.5 * h;
-	// Raycast direction for leftmost ray (x = 0 and rightmost ray (x = w)
-	double rayDirX0 = player->getDirX() - player->getPlaneX();
-	double rayDirY0 = player->getDirY() - player->getPlaneY();
-	double rayDirX1 = player->getDirX() + player->getPlaneX();
-	double rayDirY1 = player->getDirY() + player->getPlaneY();
-	
-	// Floor and ceiling Casting
-	for (int y = h/2; y < h; y++){
-		// Current y position compared to the center of the screen
-		int p = y-h/2;
-		
-		// Horizontal distance from the camera to the floor for the current row.
-		// 0.5 is the z position exactly in the middle between floor and ceiling.
-		double rowDistance = posZ / p;
-		
-		// Calculate the real world step vector we have to add for each x 
-		// (parallel to the camera plane). Adding step by step avoids 
-		// multiplications with a weight in the inner loop.
-		double floorStepX = rowDistance * (rayDirX1 - rayDirX0) / w;
-		double floorStepY = rowDistance * (rayDirY1 - rayDirY0) / w;
-		
-		// Real world coordinates of the leftmost column. This will be updated as we step to the right.
-		double floorX = player->getX() + rowDistance * rayDirX0;
-		double floorY = player->getY() + rowDistance * rayDirY0;
-		
-		Uint32 halfBright = getShade(0.5);
-		
-		int screenY = h - y - 1;
-		
-		for (int x = 0; x < w; x++){
-			int cellX = int(floorX);
-			int cellY = int(floorY);
-			bool inverted = level->getInverted(cellX,cellY);
-			bool hFlipped = level->getHorizFlipped(cellX,cellY);
-			bool vFlipped = level->getVertFlipped(cellX,cellY);
-			
-			// Choose the textures
-			int floorIndex = level->getFloor(cellX,cellY) - 1;
-			int ceilIndex = level->getCeiling(cellX,cellY) - 1;
-			
-			
-			if (floorIndex >= 0){
-				RaycastCachedTexture texture;
-				if (floorIndex < textures->getTextureCount()){
-					texture = textures->getTexture(floorIndex);
-					if (!texture.isColor()&&!texture.isBitmap())
-						texture = textures->getDefaultCachedTexture();
-				} else {
-					texture = textures->getDefaultCachedTexture();
-				}
-				
-				if (!texture.isBitmap())
-					pixels[pitch * y + x] = changeBrightness(getSDLColor(texture.color),halfBright,inverted);
-				else{
-					int tx = std::max(std::min(int(texture.width * (floorX - cellX)),texture.width-1),0);
-					if (hFlipped)
-						tx = texture.width - tx - 1;
-					int ty = std::max(std::min(int(texture.height * (floorY - cellY)),texture.height-1),0);
-					if (vFlipped)
-						ty = texture.height - ty - 1;
-					pixels[pitch * y + x] = changeBrightness(texture.getPixel(tx,ty),halfBright,inverted);
-				}
-			} else {
-				pixels[pitch * y + x] = floorColor;
-			}
-			
-			if (ceilIndex >= 0){
-				RaycastCachedTexture texture;
-				if (ceilIndex < textures->getTextureCount()){
-					texture = textures->getTexture(ceilIndex);
-					if (!texture.isColor()&&!texture.isBitmap())
-						texture = textures->getDefaultCachedTexture();
-				} else {
-					texture = textures->getDefaultCachedTexture();
-				}
-				
-				if (!texture.isBitmap())
-					pixels[pitch * screenY + x] = changeBrightness(getSDLColor(texture.color),halfBright,inverted);
-				else{
-					int tx = std::max(std::min(int(texture.width * (floorX - cellX)),texture.width-1),0);
-					if (hFlipped)
-						tx = texture.width - tx - 1;
-					int ty = std::max(std::min(int(texture.height * (floorY - cellY)),texture.height-1),0);
-					if (vFlipped)
-						ty = texture.height - ty - 1;
-					pixels[pitch * screenY + x] = changeBrightness(texture.getPixel(tx,ty),halfBright,inverted);
-				}
-			} else
-				pixels[pitch * screenY + x] = ceilingColor;
-			
-			floorX += floorStepX;
-			floorY += floorStepY;
-		}
-	}
 	
 	// Iterate through each column in the bitmap
 	for (int x = 0; x < w; x++){
