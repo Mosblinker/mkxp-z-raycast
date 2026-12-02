@@ -2063,7 +2063,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetOpacity){
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	
 	double opacity = 0;
-	GFX_GUARD_EXC(opacity = o->getSprite(index).getOpacity(););
+	GFX_GUARD_EXC(opacity = o->getSprite(index).ctrls.getOpacity(););
 	
 	return rb_float_new(opacity);
 }
