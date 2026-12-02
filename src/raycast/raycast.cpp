@@ -1716,7 +1716,7 @@ void RaycastRenderer::renderTest(){
 	            // 2. It's on the screen (left)
 	            // 3. It's on the screen (right)
 	            // 4. Z-buffer, with perpendicular distance
-	            if (transformY > 0 && stripe > 0 && stripe < w && transformY < zBuffer.at(stripe)){
+	            if (transformY > 0 && stripe >= 0 && stripe < w && transformY < zBuffer.at(stripe)){
 	            	// For every pixel of the current stripe
 	            	for (int y = drawStartY; y <= drawEndY; y++){
 	            		// 256 and 128 factors to avoid floats
