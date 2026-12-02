@@ -1664,6 +1664,11 @@ void RaycastRenderer::renderTest(){
 			continue;
 		bool hFlipped = scaleX < 0;
 		bool vFlipped = scaleY < 0;
+		double spriteZ = texture.ctrls.getZ();
+		if (obj->isZSet())
+			spriteZ = obj->getZ();
+		spriteZ *= texture.height;
+		spriteZ = -spriteZ;
 		
 		// Transform the sprite with the inverse camera matrix
 		
@@ -1677,20 +1682,21 @@ void RaycastRenderer::renderTest(){
 		int spriteScreenX = int((w / 2.0) * (1 + transformX / transformY));
 		
 		// Calculate the heigth of the sprite on the screen
+		int vMoveScreen = int(spriteZ / transformY);
 		
 		// Using transformY instead of the real distance prevents fisheye
-		int spriteHeight = std::abs(int(h / transformY));
+		int spriteHeight = std::abs(int(h / transformY)) * std::abs(scaleY);
 		// Calculate the lowest and highest pixel to fill in current stripe
-		int drawStartY = -spriteHeight / 2 + h / 2;
+		int drawStartY = -spriteHeight / 2 + h / 2 + vMoveScreen;
 		if (drawStartY < 0)
 			drawStartY = 0;
-		int drawEndY = spriteHeight / 2 + h / 2;
+		int drawEndY = spriteHeight / 2 + h / 2 + vMoveScreen;
 		if (drawEndY >= h)
 			drawEndY = h - 1;
 			
 		// Calculate the width of the sprite
 		// TODO: Rework to make sprites not have to be square
-		int spriteWidth = std::abs(int(h / transformY * double(texture.width)/texture.height));
+		int spriteWidth = std::abs(int(h / transformY * double(texture.width)/texture.height)) * std::abs(scaleX);
 		int drawStartX = -spriteWidth / 2 + spriteScreenX;
 		if (drawStartX < 0)
 			drawStartX = 0;
@@ -1714,7 +1720,6 @@ void RaycastRenderer::renderTest(){
 	            	// For every pixel of the current stripe
 	            	for (int y = drawStartY; y <= drawEndY; y++){
 	            		// 256 and 128 factors to avoid floats
-	            		int d = y * 256 - h * 128 + spriteHeight * 128;
 	            		int texY = ((d * texture.height) / spriteHeight) / 256;
 	            		if (vFlipped)
 	            			texY = texture.height - texY - 1;
