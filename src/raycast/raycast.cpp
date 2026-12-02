@@ -1530,14 +1530,14 @@ Uint32 RaycastRenderer::applyPixel(Uint32 baseColor, Uint32 color, Uint32 opacit
 	if (invert)
 		color = ~color & 0x00FFFFFF;
 	color = changeBrightness(color,shade);
-	if (doXor)
-		color = baseColor ^ color;
 	if (negate){
 		int r = (0xFF - ((baseColor >> 16) & 0xFF)) / 2 + ((color >> 16) & 0xFF) / 2;
 		int g = (0xFF - ((baseColor >> 8) & 0xFF)) / 2 + ((color >> 8) & 0xFF) / 2;
 		int b = (0xFF - (baseColor & 0xFF)) / 2 + (color & 0xFF) / 2;
 		color = ((r & 0xFF) << 16) | ((b & 0xFF) << 8) | (b & 0xFF);
 	}
+	if (doXor)
+		color = baseColor ^ color;
 	double a1 = ((baseColor & 0xFF000000) >> 24) * 1.0;
 	if (a == 0xFF || a1 == 0)
 		return (color & 0x00FFFFFF) | aTemp;
