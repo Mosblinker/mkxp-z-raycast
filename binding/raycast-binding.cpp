@@ -1146,6 +1146,72 @@ RB_METHOD_GUARD(raycastLevelDataSetMap){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(raycastLevelDataGetHorizFlipped){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	int x,y;
+	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
+	return rb_bool_new(o->getHorizFlipped(x,y));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetHorizFlipped){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	int x,y;
+	bool value;
+	rb_get_args(argc, argv, "iib", &x, &y, &value RB_ARG_END);
+	o->setHorizFlipped(x,y,value);
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataGetVertFlipped){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	int x,y;
+	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
+	return rb_bool_new(o->getVertFlipped(x,y));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetVertFlipped){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	int x,y;
+	bool value;
+	rb_get_args(argc, argv, "iib", &x, &y, &value RB_ARG_END);
+	o->setVertFlipped(x,y,value);
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataGetInverted){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	int x,y;
+	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
+	return rb_bool_new(o->getInverted(x,y));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetInverted){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	int x,y;
+	bool value;
+	rb_get_args(argc, argv, "iib", &x, &y, &value RB_ARG_END);
+	o->setInverted(x,y,value);
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 RB_METHOD_GUARD(raycastLevelDataGetObject){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
@@ -2300,6 +2366,12 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"contains?",raycastLevelDataContains);
 	_rb_define_method(rayLevelKlass,"get",raycastLevelDataGetMap);
 	_rb_define_method(rayLevelKlass,"set",raycastLevelDataSetMap);
+	_rb_define_method(rayLevelKlass,"flipped_horizontally?",raycastLevelDataGetHorizFlipped);
+	_rb_define_method(rayLevelKlass,"set_flipped_horizontally",raycastLevelDataSetHorizFlipped);
+	_rb_define_method(rayLevelKlass,"flipped_vertically?",raycastLevelDataGetVertFlipped);
+	_rb_define_method(rayLevelKlass,"set_flipped_vertically",raycastLevelDataSetVertFlipped);
+	_rb_define_method(rayLevelKlass,"inverted?",raycastLevelDataGetInverted);
+	_rb_define_method(rayLevelKlass,"set_inverted",raycastLevelDataSetInverted);
 	_rb_define_method(rayLevelKlass,"get_object",raycastLevelDataGetObject);
 	_rb_define_method(rayLevelKlass,"set_object",raycastLevelDataSetObject);
 	_rb_define_method(rayLevelKlass,"insert_object",raycastLevelDataInsertObject);

@@ -540,7 +540,9 @@ RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, 
 	h = height;
 	this -> floor = Color(fr,fg,fb);
 	this -> ceiling = Color(cr,cg,cb);
-	map.resize(w*h, 0);
+	int size = w*h;
+	map.resize(size, 0);
+	mapFlags.resize(size, 0);
 //	for (int y = 0; y < h; y++){
 //		std::vector<int> collisionRow;
 //		collisionRow.insert(collisionRow.end(), w, 0);
@@ -645,7 +647,59 @@ void RaycastLevelData::set(int x, int y, int value){
 	if (contains(x,y))
 		map.at(getIndex(x,y)) = value;
 	else
-		throw Exception(Exception::ArgumentError, "(%ld, %ld) out of range for map", x, y);
+		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
+}
+
+int RaycastLevelData::getFlags(int x, int y) const{
+	if (!contains(x,y))
+		return 0;
+	return mapFlags.at(getIndex(x,y));
+}
+
+void RaycastLevelData::setFlags(int x, int y, int value){
+	if (contains(x,y))
+		mapFlags.at(getIndex(x,y)) = value;
+	else
+		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
+}
+
+bool RaycastLevelData::getFlag(int x, int y, int flag) const{
+	return (getFlags(x,y) & flag) != 0;
+}
+
+void RaycastLevelData::setFlag(int x, int y, int flag, bool value){
+	if (!contains(x,y))
+		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
+	int flags = getFlags(x,y);
+	if (value)
+		flags |= flag;
+	else
+		flags &= ~flag;
+	setFlags(x,y,flags);
+}
+
+bool RaycastLevelData::getHorizFlipped(int x, int y) const{
+	return getFlag(x,y,0x00000001);
+}
+
+void RaycastLevelData::setHorizFlipped(int x, int y, bool value){
+	setFlag(x,y,0x00000001,value);
+}
+
+bool RaycastLevelData::getVertFlipped(int x, int y) const{
+	return getFlag(x,y,0x00000002);
+}
+
+void RaycastLevelData::setVertFlipped(int x, int y, bool value){
+	setFlag(x,y,0x00000002,value);
+}
+
+bool RaycastLevelData::getInverted(int x, int y) const{
+	return getFlag(x,y,0x00000004);
+}
+
+void RaycastLevelData::setInverted(int x, int y, bool value){
+	setFlag(x,y,0x00000004,value);
 }
 
 
@@ -1435,18 +1489,23 @@ void RaycastRenderer::horizLine(int y, int x1, int x2, Uint32 color){
 	fillRect(x1,y,std::min(x2-x1+1,width()),1,color);
 }
 
-Uint32 RaycastRenderer::changeBrightness(Uint32 color, Uint32 shade){
-	if (shade >= 256)
+Uint32 RaycastRenderer::changeBrightness(Uint32 color, Uint32 shade, bool invert){
+	if (shade >= 256){
+		if (invert)
+			return (~color & 0x00FFFFFF) | (color & 0xFF000000);
 		return color;
+	}
 	Uint32 rgb = color & 0xFF000000;
+	if (invert)
+		color = ~color & 0x00FFFFFF;
 	rgb |= (((color & 0x000000FF) * shade) >> 8) & 0x000000FF;
 	rgb |= (((color & 0x0000FF00) * shade) >> 8) & 0x0000FF00;
 	rgb |= (((color & 0x00FF0000) * shade) >> 8) & 0x00FF0000;
 	return rgb;
 }
 
-Uint32 RaycastRenderer::changeBrightness(Uint32 color, double brightness){
-	return changeBrightness(color,getShade(brightness));
+Uint32 RaycastRenderer::changeBrightness(Uint32 color, double brightness, bool invert){
+	return changeBrightness(color,getShade(brightness),invert);
 }
 
 Uint32 RaycastRenderer::getShade(double brightness){
@@ -1548,6 +1607,7 @@ void RaycastRenderer::renderTest(){
 		
 		// Choose the wall color or texture
 		int textureIndex = (level->get(hit->mapX,hit->mapY)) - 1;
+		bool inverted = level->getInverted(hit->mapX,hit->mapY);
 		RaycastCachedTexture texture;
 		if (textureIndex < textures->getWallTextureCount()){
 			texture = textures->getWallTexture(textureIndex);
@@ -1558,7 +1618,7 @@ void RaycastRenderer::renderTest(){
 		}
 		
 		if (texture.isColor()){
-			vertLine(x,drawStart,drawEnd,changeBrightness(getSDLColor(texture.color),brightness));
+			vertLine(x,drawStart,drawEnd,changeBrightness(getSDLColor(texture.color),brightness,inverted));
 		} else if (texture.isBitmap()){
 			// Calculate where exactly the wall was hit
 			double wallX;
@@ -1572,7 +1632,8 @@ void RaycastRenderer::renderTest(){
 			int texX = int(wallX * double(texture.width));
 			if ((hit->side == 1 && hit->dirX > 0) || (hit->side == 0 && hit->dirY < 0))
 				texX = texture.width - texX - 1;
-			texX = texture.width - texX - 1;
+			if (!level->getHorizFlipped(hit->mapX,hit->mapY))
+				texX = texture.width - texX - 1;
 			
 			// How much to increase the texture coordinate per screen pixel
 		    double step = 1.0 * texture.height / lineHeight;
@@ -1588,12 +1649,15 @@ void RaycastRenderer::renderTest(){
 		    		temp += 0.5;
 		    	// Cast the texture coordinate to an integer and make sure it stays within texture height - 1 in case of overflow
 		    	int texY = std::max(std::min(int(temp),texture.height-1),0);
+		    	if (level->getVertFlipped(hit->mapX,hit->mapY))
+		    		texY = texture.height - texY - 1;
+		    		
 		    	texPos += step;
 		    	
-		    	pixels[pitch * y + x] = changeBrightness(texture.getPixel(texX,texY),shade);
+		    	pixels[pitch * y + x] = changeBrightness(texture.getPixel(texX,texY),shade,inverted);
 			}
 		} else {
-			vertLine(x,drawStart,drawEnd,changeBrightness(magenta,brightness));
+			vertLine(x,drawStart,drawEnd,changeBrightness(magenta,brightness,inverted));
 		}
 		
 		// Set the z-buffer for the sprite casting

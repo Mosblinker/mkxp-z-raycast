@@ -223,6 +223,16 @@ class RaycastLevelData{
 		bool contains(int x, int y) const;
 		int get(int x, int y) const;
 		void set(int x, int y, int value);
+		int getFlags(int x, int y) const;
+		void setFlags(int x, int y, int flags);
+		bool getFlag(int x, int y, int flag) const;
+		void setFlag(int x, int y, int flag, bool value);
+		bool getHorizFlipped(int x, int y) const;
+		void setHorizFlipped(int x, int y, bool value);
+		bool getVertFlipped(int x, int y) const;
+		void setVertFlipped(int x, int y, bool value);
+		bool getInverted(int x, int y) const;
+		void setInverted(int x, int y, bool value);
 		RaycastObject* getObject(int index) const;
 		RaycastObject* setObject(int index, RaycastObject* object);
 		void addObject(int index, RaycastObject* object);
@@ -241,6 +251,7 @@ class RaycastLevelData{
 		Color ceiling;
 		std::vector<int> map;
 		std::vector<RaycastObject*> objects;
+		std::vector<int> mapFlags;
 
 		int getIndex(int x, int y) const;
 };
@@ -416,8 +427,8 @@ class RaycastRenderer : public Disposable{
 		void fillRect(int x, int y, int w, int h, Uint32 color);
 		void vertLine(int x, int y1, int y2, Uint32 color);
 		void horizLine(int y, int x1, int x2, Uint32 color);
-		Uint32 changeBrightness(Uint32 color, Uint32 shade);
-		Uint32 changeBrightness(Uint32 color, double brightness = 1.0);
+		Uint32 changeBrightness(Uint32 color, Uint32 shade, bool invert = false);
+		Uint32 changeBrightness(Uint32 color, double brightness = 1.0, bool invert = false);
 		Uint32 getShade(double brightness = 1.0);
 		Uint32 applyPixel(Uint32 baseColor, Uint32 color, Uint32 opacity = 256, Uint32 shade = 256, bool invert = false, bool doXor = false, bool negate = false);
 		
