@@ -1222,6 +1222,9 @@ Uint32 RaycastCachedTexture::getPixel(int x, int y) const{
 Uint32 getPixel(int x, int y, int w, int h, const std::vector<Uint32> &pixels){
 	if (x < 0 || x >= w || y < 0 || y >= h)
 		throw Exception(Exception::ArgumentError, "Pixel (%d, %d) out of bounds for size %d x %d",x,y,w,h);
+	int i = x + y*w;
+	if (i >= pixels.size())
+		throw Exception(Exception::RuntimeError, "Size Mismatch (%d x %d != %d) in getPixel(x,y,w,h,pixels)",w,h,pixels.size());
 	return pixels.at(x + y*w);
 }
 
@@ -1470,30 +1473,7 @@ const std::vector<Uint32>* RaycastTextureCache::getPixels(int index, int type, d
 }
 
 Uint32 RaycastTextureCache::getPixel(int index, int type, int x, int y, double h, double s, double l, bool invert){
-	int size = 1;
-	switch(type){
-		case 0:
-			size = textures.size();
-			break;
-		case 1:
-			size = sprites.size();
-			break;
-		default:
-			return defaultTexture.getPixel(x,y);
-	}
-	if (index < 0 || index >= size)
-		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,size);
-	int hFixed = int(h * 1000000);
-	int sFixed = int(s * 1000000);
-	int lFixed = int(l * 1000000);
-	if (hFixed == 0 && sFixed == 100000000 && lFixed == 0 && !invert){
-		switch(type){
-			case 0:
-				return textures.at(index).getPixel(x,y);
-			case 1:
-				return sprites.at(index).getPixel(x,y);
-		}
-	}
+	std::vector<Uint32> pixels* = getPixels(index, type, h, s, l, invert);
 	bool isColor;
 	int width, height;
 	switch(type){
@@ -1513,10 +1493,9 @@ Uint32 RaycastTextureCache::getPixel(int index, int type, int x, int y, double h
 		i = 0;
 	else if (x < 0 || x >= width || y < 0 || y >= height)
 		throw Exception(Exception::ArgumentError, "Pixel (%d, %d) out of bounds for size %d x %d",x,y,width,height);
-	RaycastTextureCacheKey key = RaycastTextureCacheKey(index,type,hFixed,sFixed,lFixed,invert);
-	if (pixelCache.count(key))
-		return pixelCache.at(key).at(i);
-	return createTextureVersion(key)->at(i);
+	else if (i >= pixels->size())
+		throw Exception(Exception::RuntimeError, "Size Mismatch (%d x %d != %d) in RaycastTextureCache::getPixel()",width,height,pixels->size()
+	return pixels->at(i);
 }
 
 int getRGBIntFromHSL(double n1, double n2, double hue){
