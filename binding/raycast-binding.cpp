@@ -62,8 +62,8 @@ RB_METHOD_GUARD(vectorRotate){
 		throw Exception(Exception::ArgumentError, "Vector array must have only two elements");
 	}
 	
-	double x = rb_ary_entry(arr, 0);
-	double y = rb_ary_entry(arr, 1);
+	double x = NUM2DBL(rb_ary_entry(arr, 0));
+	double y = NUM2DBL(rb_ary_entry(arr, 1));
 	
 	double s = sin(rad);
 	double c = cos(rad);
@@ -441,6 +441,55 @@ RB_METHOD_GUARD(RaycastObjectSetLightness){
 	GFX_GUARD_EXC(o->setLightness(value););
 		
 	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetHSL){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	double h, s, l;
+	rb_get_args(argc, argv, "fff", &h, &s, &l RB_ARG_END);
+	GFX_GUARD_EXC(o->setHSL(h,s,l););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetHSLArr){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE arr;
+	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
+	Check_Type(arr, T_ARRAY);
+	
+	long len = RARRAY_LEN(arr);
+	
+	if (len != 3){
+		throw Exception(Exception::ArgumentError, "HSL array must have only three elements");
+	}
+	double h = NUM2DBL(rb_ary_entry(arr, 0));
+	double s = NUM2DBL(rb_ary_entry(arr, 1));
+	double l = NUM2DBL(rb_ary_entry(arr, 2));
+	
+	GFX_GUARD_EXC(o->setHSL(h,s,l););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetHSL){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE arr = rb_ary_new();
+	
+	rb_ary_push(arr, rb_float_new(o->getHue()));
+	rb_ary_push(arr, rb_float_new(o->getSaturation()));
+	rb_ary_push(arr, rb_float_new(o->getLightness()));
+		
+	return arr;
 }
 RB_METHOD_GUARD_END
 
@@ -2758,6 +2807,9 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"saturation=",RaycastObjectSetSaturation);
 	_rb_define_method(rayObjKlass,"lightness",RaycastObjectGetLightness);
 	_rb_define_method(rayObjKlass,"lightness=",RaycastObjectSetLightness);
+	_rb_define_method(rayObjKlass,"hsl",RaycastObjectGetHSL);
+	_rb_define_method(rayObjKlass,"hsl=",RaycastObjectSetHSLArr);
+	_rb_define_method(rayObjKlass,"set_hsl",RaycastObjectSetHSL);
 	_rb_define_method(rayObjKlass,"flipped_horizontally?",RaycastObjectGetHorizFlipped);
 	_rb_define_method(rayObjKlass,"flipped_vertically?",RaycastObjectGetVertFlipped);
 	_rb_define_method(rayObjKlass,"inverted?",RaycastObjectGetInverted);
