@@ -241,6 +241,8 @@ class RaycastLevelData{
 		void setVertFlipped(int x, int y, bool value);
 		bool getInverted(int x, int y) const;
 		void setInverted(int x, int y, bool value);
+		bool getTextureRotated(int x, int y) const;
+		void setTextureRotated(int x, int y, bool value);
 		int getCollision(int x, int y) const;
 		void setCollision(int x, int y, int value);
 //		int getFloor(int x, int y) const;

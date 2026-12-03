@@ -699,6 +699,14 @@ void RaycastLevelData::setInverted(int x, int y, bool value){
 	setFlag(x,y,0x00000004,value);
 }
 
+bool RaycastLevelData::getTextureRotated(int x, int y) const{
+	return getFlag(x,y,0x00000008);
+}
+
+void RaycastLevelData::setTextureRotated(int x, int y, bool value){
+	setFlag(x,y,0x00000008,value);
+}
+
 int RaycastLevelData::getCollision(int x, int y) const{
 	if (!contains(x,y))
 		return 1;
@@ -2029,7 +2037,7 @@ void RaycastRenderer::renderTest(){
 		} else if (textured || defaultTexture.isBitmap()){
 			int tw = texW;
 			int th = texH;
-			bool rotated = false;
+			bool rotated = level->getTextureRotated(hit->mapX,hit->mapY);
 			if (rotated){
 				tw = texH;
 				th = texW;
