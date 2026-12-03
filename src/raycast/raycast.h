@@ -373,19 +373,46 @@ Uint32 shiftHSL(Uint32 color, double h, double s, double l);
 Uint32 getPixel(int x, int y, int w, int h, const std::vector<Uint32> &pixels);
 
 struct RaycastTextureCacheKey{
-	int index;
-	int type;
 	// Fixed point h, s, l. These are expected to be in the style XXX.XXXXXX
 	int h;
 	int s;
 	int l;
 	bool invert;
-	RaycastTextureCacheKey(int index, int type, int h = 0, int s = 100000000, int l = 0, bool invert = false) : index(index),type(type),h(h),s(s),l(l),invert(invert) {}
+	RaycastTextureCacheKey(int h = 0, int s = 100000000, int l = 0, bool invert = false) : h(h),s(s),l(l),invert(invert) {}
 	bool operator==(const RaycastTextureCacheKey &other) const;
 };
 
 struct RaycastTextureCacheKeyHash{
 	std::size_t operator()(const RaycastTextureCacheKey& s) const noexcept;
+};
+
+class RaycastTextureCacheVector{
+	public:
+		RaycastTextureCacheVector();
+		
+		RaycastCachedTexture get(int index) const;
+		RaycastCachedTexture set(int index, const RaycastCachedTexture &texture);
+		RaycastCachedTexture set(int index, Bitmap* bmp, VALUE ruby = Qnil);
+		RaycastCachedTexture set(int index, const Color &color);
+		void add(int index, const RaycastCachedTexture &texture);
+		void add(int index, Bitmap* bmp, VALUE ruby = Qnil);
+		void add(int index, const Color &color);
+		void add(const RaycastCachedTexture &texture);
+		void add(Bitmap* bmp, VALUE ruby = Qnil);
+		void add(const Color &color);
+		RaycastCachedTexture remove(int index);
+		void clear();
+		int size() const;
+		int getWidth(int index) const;
+		int getHeight(int index) const;
+		bool isColor(int index) const;
+		bool isBitmap(int index) const;
+		const std::vector<Uint32>* getPixels(int index, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
+		Uint32 getPixel(int index, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
+	private:
+		std::vector<RaycastCachedTexture> textures;
+		std::vector<std::unordered_map<RaycastTextureCacheKey, std::vector<Uint32>, RaycastTextureCacheKeyHash>> pixelCache;
+		const std::vector<Uint32>* createTextureVersion(int index, const RaycastTextureCacheKey &key);
 };
 
 class RaycastTextureCache{
@@ -413,6 +440,7 @@ class RaycastTextureCache{
 		bool isTextureBitmap(int index) const;
 		const std::vector<Uint32>* getTexturePixels(int index, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
 		Uint32 getTexturePixel(int index, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
+		const RaycastTextureCacheVector* getTextures();
 		
 		// Sprites should really only be bitmap textures, however to make them 
 		// work, they must also be cached
@@ -432,6 +460,7 @@ class RaycastTextureCache{
 		bool isSpriteBitmap(int index) const;
 		const std::vector<Uint32>* getSpritePixels(int index, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
 		Uint32 getSpritePixel(int index, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
+		const RaycastTextureCacheVector* getSprites();
 		
 		Bitmap* getDefaultTexture() const;
 		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);
@@ -440,13 +469,9 @@ class RaycastTextureCache{
 		RaycastCachedTexture getDefaultCachedTexture() const;
 	
 	private:
-		std::vector<RaycastCachedTexture> textures;
-		std::vector<RaycastCachedTexture> sprites;
+		RaycastTextureCacheVector textures;
+		RaycastTextureCacheVector sprites;
 		RaycastCachedTexture defaultTexture;
-		std::unordered_map<RaycastTextureCacheKey, std::vector<Uint32>, RaycastTextureCacheKeyHash> pixelCache;
-		const std::vector<Uint32>* getPixels(int index, int type, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
-		Uint32 getPixel(int index, int type, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
-		const std::vector<Uint32>* createTextureVersion(const RaycastTextureCacheKey &key);
 };
 
 class RaycastRenderer : public Disposable{

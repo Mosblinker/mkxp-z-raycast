@@ -1380,8 +1380,6 @@ RB_METHOD_GUARD(raycastLevelDataGetTextureRotated){
 	int x,y;
 	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
 	return rb_bool_new(o->getTextureRotated(x,y));
-	
-	return rb_bool_new(value);
 }
 RB_METHOD_GUARD_END
 
