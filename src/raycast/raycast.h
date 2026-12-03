@@ -20,6 +20,7 @@
 #include <SDL_ttf.h>
 #include <SDL_rect.h>
 #include <SDL_surface.h>
+#include <unordered_map>
 
 double floatMod(double a, double b);
 
@@ -69,9 +70,9 @@ Vec2 rotateVector(const Vec2 &vector, double r);
 
 class RaycastSpriteControls{
 	public:
+		// Keep track of this object in Ruby.
+		VALUE rubySelf;
 		RaycastSpriteControls();
-		RaycastSpriteControls(const RaycastSpriteControls &o);
-		RaycastSpriteControls(const VALUE &arr);
 		
 		DECL_ATTR(Opacity, double);
 		bool isOpacitySet() const;
@@ -92,34 +93,31 @@ class RaycastSpriteControls{
 		bool isZSet() const;
 		void clearZ();
 		
-		DECL_ATTR(Brightness, double);
-		bool isBrightnessSet() const;
-		void clearBrightness();
-		
-		DECL_ATTR(Flags, int);
-		
-		DECL_ATTR(Inverted, bool);
-		bool isInvertedSet() const;
-		void clearInverted();
 		DECL_ATTR(Xor, bool);
 		bool isXorSet() const;
 		void clearXor();
+		
 		DECL_ATTR(Negated, bool);
 		bool isNegatedSet() const;
 		void clearNegated();
 		
+		bool isHorizFlipped() const;
+		bool isVertFlipped() const;
+		
+		DECL_ATTR(Flags, int);
 		bool isFlagSet(int flag) const;
 		void setFlag(int flag, bool value);
 		
-		VALUE spriteToArray(VALUE arr = Qnil);
+		VALUE toRubyArray();
+		virtual VALUE toRubyArray(VALUE arr) = 0;
 	protected:
-		void initFromArray(const VALUE &arr, const char* type = "RaycastSpriteControls");
+		void initFromArray(const VALUE &arr, const char* type, int minLength = 5);
+		VALUE spriteToArray(VALUE arr = Qnil);
 	private:
 		double opacity = 255;
 		double scaleX = 1.0;
 		double scaleY = 1.0;
 		double z = 0.0;
-		double brightness = 255.0;
 		int flags = 0;
 };
 
@@ -133,8 +131,6 @@ enum RaycastObjectType{
 */
 class RaycastObject : public RaycastSpriteControls{
 	public:
-		// Keep track of this object in Ruby.
-		VALUE rubySelf;
 		RaycastObject();
 		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0,int texture = -1);
 		RaycastObject(const RaycastObject &obj);
@@ -150,6 +146,13 @@ class RaycastObject : public RaycastSpriteControls{
 		DECL_ATTR(Active, bool);
 		DECL_ATTR(Radius, double);
 		DECL_ATTR(Texture, int);
+		DECL_ATTR(Hue, double);
+		DECL_ATTR(Saturation, double);
+		DECL_ATTR(Lightness, double);
+		void setHSL(double h, double s, double l);
+		
+		DECL_ATTR(Inverted, bool);
+		DECL_ATTR(SpriteRotated, bool);
 		
 		void setPosition(double x, double y);
 		int getMapX() const;
@@ -160,14 +163,19 @@ class RaycastObject : public RaycastSpriteControls{
 		virtual RaycastObjectType type();
 		
 		VALUE toRubyArray();
-		virtual VALUE toRubyArray(VALUE arr);
+		VALUE toRubyArray(VALUE arr) override;
+	protected:
+		void initFromArrayObj(const VALUE &arr, const char* type, int minLength = 14);
+		VALUE objToArray(VALUE arr = Qnil);
 	private:	
 		double x;
 		double y;
 		Vec2D dir;
-		bool active;
 		double radius;
 		int texture;
+		double hue;
+		double saturation;
+		double lightness;
 };            
 /**
 	Struct for representing a wall or object that was hit by a raycast.
@@ -303,14 +311,15 @@ class RaycastEntity : public RaycastObject{
 		RaycastHit* sprintForward(const RaycastLevelData &level, double delta, double analog = 1.0);
 		RaycastHit* sprintCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog = 1.0);
 		
-		
 		RaycastObjectType type() override;
 		
 		VALUE toRubyArray(VALUE arr) override;
+	protected:
+		void initFromArrayEntity(const VALUE &arr, const char* type, int minLength = 18);
+		VALUE entityToArray(VALUE arr = Qnil);
 	private:
 		double moveSpeed;
 		double turnSpeed;
-		bool sprintSpeedSet;
 		double sprintSpeed;
 		double reach;
 };
@@ -337,25 +346,44 @@ class RaycastPlayer : public RaycastEntity{
 		Vec2D plane;
 };
 
-
 struct RaycastCachedTexture{
 	Bitmap* bitmap = nullptr;
 	VALUE bitmapRuby = Qnil;
 	Color color;
 	std::vector<Uint32> pixels;
-	int width = 8;
-	int height = 8;
-	// Only really used for sprites
-	RaycastSpriteControls ctrls;
+	int width = 1;
+	int height = 1;
 	
 	// Do not use unless needing to temporarilly create a texture
 	RaycastCachedTexture(){};
 	RaycastCachedTexture(Bitmap* bmp, VALUE ruby = Qnil);
-	RaycastCachedTexture(const Color &c) : color(Color(c.red,c.green,c.blue)) {};
+	RaycastCachedTexture(const Color &c);
 	
 	bool isBitmap() const;
 	bool isColor() const;
 	Uint32 getPixel(int x, int y) const;
+};
+
+int getRGBIntFromHSL(double n1, double n2, double hue);
+
+Uint32 shiftHSL(Uint32 color, double h, double s, double l);
+
+Uint32 getPixel(int x, int y, int w, int h, const std::vector<Uint32> &pixels);
+
+struct RaycastTextureCacheKey{
+	int index;
+	int type;
+	// Fixed point h, s, l. These are expected to be in the style XXX.XXXXXX
+	int h;
+	int s;
+	int l;
+	bool invert;
+	RaycastTextureCacheKey(int index, int type, int h = 0, int s = 100000000, int l = 0, bool invert = false) : index(index),type(type),h(h),s(s),l(l),invert(invert) {}
+	bool operator==(const RaycastTextureCacheKey &other) const;
+};
+
+struct RaycastTextureCacheKeyHash{
+	std::size_t operator()(const RaycastTextureCacheKey& s) const noexcept;
 };
 
 class RaycastTextureCache{
@@ -377,6 +405,12 @@ class RaycastTextureCache{
 		RaycastCachedTexture removeTexture(int index);
 		void removeAllTextures();
 		int getTextureCount() const;
+		int getTextureWidth(int index) const;
+		int getTextureHeight(int index) const;
+		bool isTextureColor(int index) const;
+		bool isTextureBitmap(int index) const;
+		const std::vector<Uint32>* getTexturePixels(int index, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
+		Uint32 getTexturePixel(int index, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
 		
 		// Sprites should really only be bitmap textures, however to make them 
 		// work, they must also be cached
@@ -390,6 +424,12 @@ class RaycastTextureCache{
 		RaycastCachedTexture removeSprite(int index);
 		void removeAllSprites();
 		int getSpriteCount() const;
+		int getSpriteWidth(int index) const;
+		int getSpriteHeight(int index) const;
+		bool isSpriteColor(int index) const;
+		bool isSpriteBitmap(int index) const;
+		const std::vector<Uint32>* getSpritePixels(int index, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
+		Uint32 getSpritePixel(int index, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
 		
 		Bitmap* getDefaultTexture() const;
 		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);
@@ -401,6 +441,10 @@ class RaycastTextureCache{
 		std::vector<RaycastCachedTexture> textures;
 		std::vector<RaycastCachedTexture> sprites;
 		RaycastCachedTexture defaultTexture;
+		std::unordered_map<RaycastTextureCacheKey, std::vector<Uint32>, RaycastTextureCacheKeyHash> pixelCache;
+		const std::vector<Uint32>* getPixels(int index, int type, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
+		Uint32 getPixel(int index, int type, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
+		const std::vector<Uint32>* createTextureVersion(const RaycastTextureCacheKey &key);
 };
 
 class RaycastRenderer : public Disposable{
@@ -442,7 +486,7 @@ class RaycastRenderer : public Disposable{
 		Uint32 changeBrightness(Uint32 color, Uint32 shade, bool invert = false);
 		Uint32 changeBrightness(Uint32 color, double brightness = 1.0, bool invert = false);
 		Uint32 getShade(double brightness = 1.0);
-		Uint32 applyPixel(Uint32 baseColor, Uint32 color, Uint32 opacity = 256, Uint32 shade = 256, bool invert = false, bool doXor = false, bool negate = false);
+		Uint32 applyPixel(Uint32 color, Uint32 baseColor = 0xFF000000, Uint32 opacity = 256, Uint32 shade = 256, bool doXor = false, bool negate = false);
 		
 		RaycastTextureCache* textures = 0;
 		RaycastPlayer* player = 0;

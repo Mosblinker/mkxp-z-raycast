@@ -372,37 +372,73 @@ RB_METHOD_GUARD(RaycastObjectSetZ){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectGetBrightness){
+RB_METHOD_GUARD(RaycastObjectGetHue){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	bool set = false;
 	double value = 0;
-	GFX_GUARD_EXC(set = o->isBrightnessSet();
-				  value = o->getBrightness(););
+	GFX_GUARD_EXC(value = o->getHue(););
 	
-	if (set)
-		return Qnil;
-	else
-		return rb_float_new(value);
+	return rb_float_new(value);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectSetBrightness){
+RB_METHOD_GUARD(RaycastObjectSetHue){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	double value;
+	rb_get_args(argc, argv, "f", &value RB_ARG_END);
 	
-	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->clearBrightness(););
-	}
-	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-		GFX_GUARD_EXC(o->setBrightness(NUM2DBL(value)););
-	}
-	else
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
+	GFX_GUARD_EXC(o->setHue(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetSaturation){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getSaturation(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetSaturation){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	double value;
+	rb_get_args(argc, argv, "f", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setSaturation(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetLightness){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getLightness(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetLightness){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	double value;
+	rb_get_args(argc, argv, "f", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setLightness(value););
 		
 	return *argv;
 }
@@ -434,15 +470,10 @@ RB_METHOD_GUARD(RaycastObjectGetInverted){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	bool set = false;
 	bool value = false;
-	GFX_GUARD_EXC(set = o->isInvertedSet();
-				  value = o->getInverted(););
+	GFX_GUARD_EXC(value = o->getInverted(););
 	
-	if (set)
-		return Qnil;
-	else
-		return rb_bool_new(value);
+	return rb_bool_new(value);
 }
 RB_METHOD_GUARD_END
 
@@ -450,17 +481,34 @@ RB_METHOD_GUARD(RaycastObjectSetInverted){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	bool value;
+	rb_get_args(argc, argv, "b", &value RB_ARG_END);
 	
-	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->clearInverted(););
-	}
-	else if (value == Qtrue || value == Qfalse){
-		GFX_GUARD_EXC(o->setInverted(value == Qtrue););
-	}
-	else
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
+	GFX_GUARD_EXC(o->setInverted(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetSpriteRotated){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getSpriteRotated(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetSpriteRotated){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool value;
+	rb_get_args(argc, argv, "b", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setSpriteRotated(value););
 		
 	return *argv;
 }
@@ -2063,7 +2111,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetOpacity){
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	
 	double opacity = 0;
-	GFX_GUARD_EXC(opacity = o->getSprite(index).ctrls.getOpacity(););
+//	GFX_GUARD_EXC(opacity = o->getSprite(index).ctrls.getOpacity(););
 	
 	return rb_float_new(opacity);
 }
@@ -2077,7 +2125,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetOpacity){
 	double opacity;
 	rb_get_args(argc, argv, "if", &index, &opacity RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).ctrls.setOpacity(opacity););
+//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setOpacity(opacity););
 		
 	return *argv;
 }
@@ -2090,7 +2138,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetScaleX){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	double value = 0;
-	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleX(););
+//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleX(););
 	
 	return rb_float_new(value);
 }
@@ -2104,7 +2152,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetScaleX){
 	double value;
 	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScaleX(value););
+//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScaleX(value););
 		
 	return *argv;
 }
@@ -2117,7 +2165,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetScaleY){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	double value = 0;
-	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleY(););
+//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleY(););
 	
 	return rb_float_new(value);
 }
@@ -2131,7 +2179,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetScaleY){
 	double value;
 	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScaleY(value););
+//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScaleY(value););
 		
 	return *argv;
 }
@@ -2145,7 +2193,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetScale){
 	double value;
 	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScale(value););
+//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScale(value););
 		
 	return *argv;
 }
@@ -2158,7 +2206,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetZ){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	double value = 0;
-	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getZ(););
+//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getZ(););
 	
 	return rb_float_new(value);
 }
@@ -2172,7 +2220,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetZ){
 	double value;
 	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).ctrls.setZ(value););
+//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setZ(value););
 		
 	return *argv;
 }
@@ -2185,7 +2233,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetBrightness){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	double value = 0;
-	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getBrightness(););
+//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getBrightness(););
 	
 	return rb_float_new(value);
 }
@@ -2199,7 +2247,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetBrightness){
 	double value;
 	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).ctrls.setBrightness(value););
+//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setBrightness(value););
 		
 	return *argv;
 }
@@ -2212,7 +2260,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetHorizFlipped){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	bool value = false;
-	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleX() < 0;);
+//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleX() < 0;);
 	
 	return rb_bool_new(value);
 }
@@ -2225,7 +2273,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetVertFlipped){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	bool value = false;
-	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleY() < 0;);
+//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleY() < 0;);
 	
 	return rb_bool_new(value);
 }
@@ -2238,7 +2286,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetInverted){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	bool value = false;
-	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getInverted(););
+//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getInverted(););
 	
 	return rb_bool_new(value);
 }
@@ -2252,7 +2300,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetInverted){
 	bool value;
 	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).ctrls.setInverted(value););
+//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setInverted(value););
 		
 	return *argv;
 }
@@ -2265,7 +2313,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetXor){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	bool value = false;
-	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getXor(););
+//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getXor(););
 	
 	return rb_bool_new(value);
 }
@@ -2279,7 +2327,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetXor){
 	bool value;
 	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).ctrls.setXor(value););
+//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setXor(value););
 		
 	return *argv;
 }
@@ -2292,7 +2340,7 @@ RB_METHOD_GUARD(raycastTextureCacheGetNegated){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	bool value = false;
-	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getNegated(););
+//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getNegated(););
 	
 	return rb_bool_new(value);
 }
@@ -2306,7 +2354,7 @@ RB_METHOD_GUARD(raycastTextureCacheSetNegated){
 	bool value;
 	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->getSprite(index).ctrls.setNegated(value););
+//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setNegated(value););
 		
 	return *argv;
 }
@@ -2681,8 +2729,12 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"scale=",RaycastObjectSetScale);
 	_rb_define_method(rayObjKlass,"z",RaycastObjectGetZ);
 	_rb_define_method(rayObjKlass,"z=",RaycastObjectSetZ);
-	_rb_define_method(rayObjKlass,"brightness",RaycastObjectGetBrightness);
-	_rb_define_method(rayObjKlass,"brightness=",RaycastObjectSetBrightness);
+	_rb_define_method(rayObjKlass,"hue",RaycastObjectGetHue);
+	_rb_define_method(rayObjKlass,"hue=",RaycastObjectSetHue);
+	_rb_define_method(rayObjKlass,"saturation",RaycastObjectGetSaturation);
+	_rb_define_method(rayObjKlass,"saturation=",RaycastObjectSetSaturation);
+	_rb_define_method(rayObjKlass,"lightness",RaycastObjectGetLightness);
+	_rb_define_method(rayObjKlass,"lightness=",RaycastObjectSetLightness);
 	_rb_define_method(rayObjKlass,"flipped_horizontally?",RaycastObjectGetHorizFlipped);
 	_rb_define_method(rayObjKlass,"flipped_vertically?",RaycastObjectGetVertFlipped);
 	_rb_define_method(rayObjKlass,"inverted?",RaycastObjectGetInverted);
@@ -2691,6 +2743,8 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"xor_mode=",RaycastObjectSetXor);
 	_rb_define_method(rayObjKlass,"negated?",RaycastObjectGetNegated);
 	_rb_define_method(rayObjKlass,"negated=",RaycastObjectSetNegated);
+	_rb_define_method(rayObjKlass,"sprite_rotated?",RaycastObjectGetSpriteRotated);
+	_rb_define_method(rayObjKlass,"sprite_rotated=",RaycastObjectSetSpriteRotated);
 	_rb_define_method(rayObjKlass,"map_x",raycastObjectGetMapX);
 	_rb_define_method(rayObjKlass,"map_y",raycastObjectGetMapY);
 	_rb_define_method(rayObjKlass,"set_position",raycastObjectSetPosition);
