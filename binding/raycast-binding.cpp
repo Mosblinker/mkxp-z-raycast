@@ -1278,18 +1278,17 @@ RB_METHOD_GUARD(RaycastLevelDataObjectsAdd){
 	RB_UNUSED_PARAM;
 	RaycastLevelDataObjects *o = getPrivateData<RaycastLevelDataObjects>(self);
 	
-	VALUE index;
-	VALUE obj = Qnil;
-	rb_get_args(argc, argv, "o|o", &index, &obj RB_ARG_END);
-	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
-	
-	if (NIL_P(obj)){
-		RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(index, RaycastObjectType);
+	if (args == 1){
+		VALUE obj;
+		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+		RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
 		o->level->addObject(rayObj);
 	} else {
-		int i = NUM2INT(index);
+		int index;
+		VALUE obj;
+		rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
 		RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
-		o->level->addObject(index, rayObj);
+		o->level->addObject(index,rayObj);
 	}
 	
 	return *argv;
@@ -2184,18 +2183,17 @@ RB_METHOD_GUARD(RaycastTextureCacheVectorAdd){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheVectorProxy *o = getPrivateData<RaycastTextureCacheVectorProxy>(self);
 	
-	VALUE index;
-	VALUE texture = Qnil;
-	rb_get_args(argc, argv, "o|o", &index, &texture RB_ARG_END);
-	RaycastTextureCacheVector* cache = o->getTextures();
-	
-	if (NIL_P(texture)){
+	if (args == 1){
+		VALUE texture;
+		rb_get_args(argc, argv, "o", &texture RB_ARG_END);
 		RaycastCachedTexture t = getTextureFromRuby(index, 1);
 		GFX_GUARD_EXC(cache->add(t););
 	} else {
-		int i = NUM2INT(index);
+		int index;
+		VALUE texture;
+		rb_get_args(argc, argv, "io", &index, &texture RB_ARG_END);
 		RaycastCachedTexture t = getTextureFromRuby(texture, 2);
-		GFX_GUARD_EXC(cache->add(i,t););
+		GFX_GUARD_EXC(cache->add(index,t););
 	}
 	
 	return *argv;
