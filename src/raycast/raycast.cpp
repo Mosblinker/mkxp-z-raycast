@@ -563,6 +563,9 @@ RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, 
 	map.resize(size, 0);
 	mapFlags.resize(size, 0);
 	mapCollision.resize(size, 0);
+	hue.resize(size, 0.0);
+	saturation.resize(size, 100.0);
+	lightness.resize(size, 0.0);
 //	floor.resize(size, 0);
 //	ceiling.resize(size, 0);
 	rubySelf = Qnil;
@@ -630,7 +633,9 @@ bool RaycastLevelData::contains(int x, int y) const{
 	return x >= 0 && x < w && y >= 0 && y < h;
 }
 
-int RaycastLevelData::getIndex(int x, int y) const{
+int RaycastLevelData::getIndex(int x, int y, bool check) const{
+	if (check && !contains(x,y))
+		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map %d x %d", x, y, w, h);
 	return y*w+x;
 }
 
@@ -641,10 +646,7 @@ int RaycastLevelData::get(int x, int y) const{
 }
 
 void RaycastLevelData::set(int x, int y, int value){
-	if (contains(x,y))
-		map.at(getIndex(x,y)) = value;
-	else
-		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
+	map.at(getIndex(x,y,true)) = value;
 }
 
 int RaycastLevelData::getFlags(int x, int y) const{
@@ -654,10 +656,7 @@ int RaycastLevelData::getFlags(int x, int y) const{
 }
 
 void RaycastLevelData::setFlags(int x, int y, int value){
-	if (contains(x,y))
-		mapFlags.at(getIndex(x,y)) = value;
-	else
-		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
+	mapFlags.at(getIndex(x,y,true)) = value;
 }
 
 bool RaycastLevelData::getFlag(int x, int y, int flag) const{
@@ -666,7 +665,7 @@ bool RaycastLevelData::getFlag(int x, int y, int flag) const{
 
 void RaycastLevelData::setFlag(int x, int y, int flag, bool value){
 	if (!contains(x,y))
-		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
+		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map %d x %d", x, y, w, h);
 	int flags = getFlags(x,y);
 	if (value)
 		flags |= flag;
@@ -699,12 +698,67 @@ void RaycastLevelData::setInverted(int x, int y, bool value){
 	setFlag(x,y,0x00000004,value);
 }
 
-bool RaycastLevelData::getTextureRotated(int x, int y) const{
+bool RaycastLevelData::getRotated(int x, int y) const{
 	return getFlag(x,y,0x00000008);
 }
 
-void RaycastLevelData::setTextureRotated(int x, int y, bool value){
+void RaycastLevelData::setRotated(int x, int y, bool value){
 	setFlag(x,y,0x00000008,value);
+}
+
+void RaycastLevelData::setHue(int x, int y, double value){
+	if (!contains(x,y))
+		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map %d x %d", x, y, w, h);
+	if (value < 0 || value > 360)
+		throw Exception(Exception::ArgumentError, "Hue must be between 0 and 360");
+	hue.at(getIndex(x,y)) = value;
+}
+
+double RaycastLevelData::getHue(int x, int y) const{
+	if (!contains(x,y))
+		return 0.0;
+	return hue.at(getIndex(x,y));
+}
+
+void RaycastLevelData::setSaturation(int x, int y, double value){
+	if (!contains(x,y))
+		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map %d x %d", x, y, w, h);
+	if (value < 0 || value > 200)
+		throw Exception(Exception::ArgumentError, "Saturation must be between 0 and 200");
+	saturation.at(getIndex(x,y)) = value;
+}
+
+double RaycastLevelData::getSaturation(int x, int y) const{
+	if (!contains(x,y))
+		return 100.0;
+	return saturation.at(getIndex(x,y));
+}
+
+void RaycastLevelData::setLightness(int x, int y, double value){
+	if (!contains(x,y))
+		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map %d x %d", x, y, w, h);
+	if (value < -255 || value > 255)
+		throw Exception(Exception::ArgumentError, "Lightness must be between -255 and 255");
+	lightness.at(getIndex(x,y)) = value;
+}
+
+double RaycastLevelData::getLightness(int x, int y) const{
+	if (!contains(x,y))
+		return 0.0;
+	return lightness.at(getIndex(x,y));
+}
+
+void RaycastLevelData::setHSL(int x, int y, double h, double s, double l){
+	int index = getIndex(x,y,true);
+	if (h < 0 || h > 360)
+		throw Exception(Exception::ArgumentError, "Hue must be between 0 and 360");
+	if (s < 0 || s > 200)
+		throw Exception(Exception::ArgumentError, "Saturation must be between 0 and 200");
+	if (l < -255 || l > 255)
+		throw Exception(Exception::ArgumentError, "Lightness must be between -255 and 255");
+	hue.at(index) = h;
+	saturation.at(index) = s;
+	lightness.at(index) = l;
 }
 
 int RaycastLevelData::getCollision(int x, int y) const{
@@ -2041,11 +2095,9 @@ void RaycastRenderer::renderTest(){
 			if (textured)
 				textured = textures->isTextureColor(texIndex) || textures->isTextureBitmap(texIndex);
 			if (textured){
-				bool inverted = level->getInverted(hit->mapX,hit->mapY);
-				double hue = 0.0;
-				double sat = 100.0;
-				double light = 0.0;
-				texturePixels = textures->getTexturePixels(texIndex,hue,sat,light,inverted);
+				texturePixels = textures->getTexturePixels(texIndex,level->getHue(hit->mapX,hit->mapY),
+					level->getSaturation(hit->mapX,hit->mapY),level->getLightness(hit->mapX,hit->mapY),
+					level->getInverted(hit->mapX,hit->mapY));
 			}
 			if (textured && texturePixels){
 				texW = textures->getTextureWidth(texIndex);

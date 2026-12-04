@@ -243,6 +243,13 @@ class RaycastLevelData{
 		void setInverted(int x, int y, bool value);
 		bool getTextureRotated(int x, int y) const;
 		void setTextureRotated(int x, int y, bool value);
+		double getHue(int x, int y) const;
+		void setHue(int x, int y, double value);
+		double getSaturation(int x, int y) const;
+		void setSaturation(int x, int y, double value);
+		double getLightness(int x, int y) const;
+		void setLightness(int x, int y, double value);
+		void setHSL(int x, int y, double h, double s, double l);
 		int getCollision(int x, int y) const;
 		void setCollision(int x, int y, int value);
 //		int getFloor(int x, int y) const;
@@ -269,10 +276,13 @@ class RaycastLevelData{
 		std::vector<RaycastObject*> objects;
 		std::vector<int> mapFlags;
 		std::vector<int> mapCollision;
+		std::vector<double> hue;
+		std::vector<double> saturation;
+		std::vector<double> lightness;
 //		std::vector<int> floor;
 //		std::vector<int> ceiling;
 
-		int getIndex(int x, int y) const;
+		int getIndex(int x, int y, bool check = false) const;
 };
 
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
