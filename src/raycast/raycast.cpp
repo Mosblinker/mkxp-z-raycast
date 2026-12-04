@@ -1586,9 +1586,9 @@ const std::vector<Uint32>* RaycastTextureCacheVector::getPixels(int index, doubl
 	if (hFixed == 0 && sFixed == 100000000 && lFixed == 0 && !invert)
 		return &textures.at(index).pixels;
 	RaycastTextureCacheKey key = RaycastTextureCacheKey(hFixed,sFixed,lFixed,invert);
-	if (pixelCache.at(index).count(key))
-		return &pixelCache.at(index).at(key);
-	return createTextureVersion(index,key);
+	if (!pixelCache.at(index).count(key))
+		createTextureVersion(index,key);
+	return &pixelCache.at(index).at(key);
 }
 
 Uint32 RaycastTextureCacheVector::getPixel(int index, int x, int y, double h, double s, double l, bool invert){
