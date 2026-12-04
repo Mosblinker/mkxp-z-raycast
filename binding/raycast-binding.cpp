@@ -539,25 +539,25 @@ RB_METHOD_GUARD(RaycastObjectSetInverted){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectGetSpriteRotated){
+RB_METHOD_GUARD(RaycastObjectGetRotated){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
 	bool value = false;
-	GFX_GUARD_EXC(value = o->getSpriteRotated(););
+	GFX_GUARD_EXC(value = o->getRotated(););
 	
 	return rb_bool_new(value);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectSetSpriteRotated){
+RB_METHOD_GUARD(RaycastObjectSetRotated){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
 	bool value;
 	rb_get_args(argc, argv, "b", &value RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->setSpriteRotated(value););
+	GFX_GUARD_EXC(o->setRotated(value););
 		
 	return *argv;
 }
@@ -2818,8 +2818,8 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"xor_mode=",RaycastObjectSetXor);
 	_rb_define_method(rayObjKlass,"negated?",RaycastObjectGetNegated);
 	_rb_define_method(rayObjKlass,"negated=",RaycastObjectSetNegated);
-	_rb_define_method(rayObjKlass,"sprite_rotated?",RaycastObjectGetSpriteRotated);
-	_rb_define_method(rayObjKlass,"sprite_rotated=",RaycastObjectSetSpriteRotated);
+	_rb_define_method(rayObjKlass,"rotated?",RaycastObjectGetRotated);
+	_rb_define_method(rayObjKlass,"rotated=",RaycastObjectSetRotated);
 	_rb_define_method(rayObjKlass,"map_x",raycastObjectGetMapX);
 	_rb_define_method(rayObjKlass,"map_y",raycastObjectGetMapY);
 	_rb_define_method(rayObjKlass,"set_position",raycastObjectSetPosition);

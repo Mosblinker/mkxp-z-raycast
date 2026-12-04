@@ -490,11 +490,11 @@ bool RaycastObject::getInverted() const{
 	return isFlagSet(0x00000200);
 }
 
-void RaycastObject::setSpriteRotated(bool value){
+void RaycastObject::setRotated(bool value){
 	setFlag(0x00000400,value);
 }
 
-bool RaycastObject::getSpriteRotated() const{
+bool RaycastObject::getRotated() const{
 	return isFlagSet(0x00000400);
 }
 
@@ -2047,8 +2047,8 @@ void RaycastRenderer::renderTest(){
 //	}
 
 	int texW,texH,texIndex;
-	int lastMapX = -1;
-	int lastMapY = -1;
+	int lastMapX = -2;
+	int lastMapY = -2;
 	const std::vector<Uint32> *texturePixels = nullptr;
 	bool textured;
 	
@@ -2117,7 +2117,7 @@ void RaycastRenderer::renderTest(){
 		} else if (textured || defaultTexture.isBitmap()){
 			int tw = texW;
 			int th = texH;
-			bool rotated = level->getTextureRotated(hit->mapX,hit->mapY);
+			bool rotated = level->getRotated(hit->mapX,hit->mapY);
 			if (rotated){
 				tw = texH;
 				th = texW;
@@ -2237,7 +2237,7 @@ void RaycastRenderer::renderTest(){
 		if (scaleX == 0 || scaleY == 0)
 			continue;
 		
-		bool rotated = obj->getSpriteRotated();
+		bool rotated = obj->getRotated();
 		int tw = (rotated) ? texH : texW;
 		int th = (rotated) ? texW : texH;
 		

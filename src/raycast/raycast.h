@@ -152,7 +152,7 @@ class RaycastObject : public RaycastSpriteControls{
 		void setHSL(double h, double s, double l);
 		
 		DECL_ATTR(Inverted, bool);
-		DECL_ATTR(SpriteRotated, bool);
+		DECL_ATTR(Rotated, bool);
 		
 		void setPosition(double x, double y);
 		int getMapX() const;
@@ -241,8 +241,8 @@ class RaycastLevelData{
 		void setVertFlipped(int x, int y, bool value);
 		bool getInverted(int x, int y) const;
 		void setInverted(int x, int y, bool value);
-		bool getTextureRotated(int x, int y) const;
-		void setTextureRotated(int x, int y, bool value);
+		bool getRotated(int x, int y) const;
+		void setRotated(int x, int y, bool value);
 		double getHue(int x, int y) const;
 		void setHue(int x, int y, double value);
 		double getSaturation(int x, int y) const;
