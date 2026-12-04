@@ -153,6 +153,9 @@ class RaycastObject : public RaycastSpriteControls{
 		
 		DECL_ATTR(Inverted, bool);
 		DECL_ATTR(Rotated, bool);
+		DECL_ATTR(RedChannel, bool);
+		DECL_ATTR(GreenChannel, bool);
+		DECL_ATTR(BlueChannel, bool);
 		
 		void setPosition(double x, double y);
 		int getMapX() const;
@@ -212,7 +215,10 @@ enum RaycastLevelDataLayerTypeEnum{
 	RAYCAST_LEVEL_DATA_HUE_LAYER,
 	RAYCAST_LEVEL_DATA_SATURATION_LAYER,
 	RAYCAST_LEVEL_DATA_LIGHTNESS_LAYER,
-	RAYCAST_LEVEL_DATA_HSL_LAYER
+	RAYCAST_LEVEL_DATA_HSL_LAYER,
+	RAYCAST_LEVEL_DATA_RED_CHANNEL_LAYER,
+	RAYCAST_LEVEL_DATA_GREEN_CHANNEL_LAYER,
+	RAYCAST_LEVEL_DATA_BLUE_CHANNEL_LAYER
 	
 	
 	
@@ -267,6 +273,12 @@ class RaycastLevelData{
 		double getLightness(int x, int y) const;
 		void setLightness(int x, int y, double value);
 		void setHSL(int x, int y, double h, double s, double l);
+		bool getRedChannel(int x, int y) const;
+		void setRedChannel(int x, int y, bool value);
+		bool getGreenChannel(int x, int y) const;
+		void setGreenChannel(int x, int y, bool value);
+		bool getBlueChannel(int x, int y) const;
+		void setBlueChannel(int x, int y, bool value);
 		int getCollision(int x, int y) const;
 		void setCollision(int x, int y, int value);
 //		int getFloor(int x, int y) const;
@@ -485,8 +497,7 @@ class RaycastRenderer : public Disposable{
 		int height() const;
 		SDL_Surface* surface() const;
 		Bitmap* getBuffer() const;
-		VALUE getBufferRuby() const;
-		void setBufferRuby(VALUE ruby);
+		DECL_ATTR(BufferRuby, VALUE);
 		RaycastTextureCache* getTextureCache() const;
 		RaycastPlayer* getPlayer() const;
 		void setPlayer(RaycastPlayer* player);
@@ -511,10 +522,10 @@ class RaycastRenderer : public Disposable{
 		void fillRect(int x, int y, int w, int h, Uint32 color);
 		void vertLine(int x, int y1, int y2, Uint32 color);
 		void horizLine(int y, int x1, int x2, Uint32 color);
-		Uint32 changeBrightness(Uint32 color, Uint32 shade, bool invert = false);
-		Uint32 changeBrightness(Uint32 color, double brightness = 1.0, bool invert = false);
+		Uint32 changeBrightness(Uint32 color, Uint32 shade, bool invert = false, bool red = true, bool green = true, bool blue = true);
+		Uint32 changeBrightness(Uint32 color, double brightness = 1.0, bool invert = false, bool red = true, bool green = true, bool blue = true));
 		Uint32 getShade(double brightness = 1.0);
-		Uint32 applyPixel(Uint32 color, Uint32 baseColor = 0xFF000000, Uint32 opacity = 256, Uint32 shade = 256, bool doXor = false, bool negate = false);
+		Uint32 applyPixel(Uint32 color, Uint32 baseColor = 0xFF000000, Uint32 opacity = 256, Uint32 shade = 256, bool doXor = false, bool negate = false, bool red = true, bool green = true, bool blue = true));
 		bool isTextureChanged(double h, double s, double l, bool invert);
 		
 		RaycastTextureCache* textures = 0;

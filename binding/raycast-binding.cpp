@@ -563,6 +563,78 @@ RB_METHOD_GUARD(RaycastObjectSetRotated){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastObjectGetRedChannel){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getRedChannel(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetRedChannel){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool value;
+	rb_get_args(argc, argv, "b", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setRedChannel(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetGreenChannel){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getGreenChannel(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetGreenChannel){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool value;
+	rb_get_args(argc, argv, "b", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setGreenChannel(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectGetBlueChannel){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getBlueChannel(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetBlueChannel){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	bool value;
+	rb_get_args(argc, argv, "b", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setBlueChannel(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 RB_METHOD_GUARD(RaycastObjectGetXor){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
@@ -1077,6 +1149,12 @@ struct RaycastLevelDataLayer{
 				return rb_float_new(level->getLightness(x,y));
 			case 8:
 				return getHSL(x,y);
+			case 9:
+				return rb_bool_new(level->getRedChannel(x,y));
+			case 10:
+				return rb_bool_new(level->getGreenChannel(x,y));
+			case 11:
+				return rb_bool_new(level->getBlueChannel(x,y));
 			default:
 				return level->get(x,y);
 		}
@@ -1086,7 +1164,7 @@ struct RaycastLevelDataLayer{
 		int vInt = 0;
 		double vDouble = 0;
 		bool vBool = false;
-		if (type > 0 && type < 5){
+		if ((type > 0 && type < 5) || (type >= 9 && type < 12)){
 			if (value == Qtrue || value == Qfalse)
 				vBool = value == Qtrue;
 			else
@@ -1130,6 +1208,15 @@ struct RaycastLevelDataLayer{
 				break;
 			case 7:
 				level->setLightness(x,y,vDouble);
+				break;
+			case 9:
+				level->setRedChannel(x,y,vBool);
+				break;
+			case 10:
+				level->setGreenChannel(x,y,vBool);
+				break;
+			case 11:
+				level->setBlueChannel(x,y,vBool);
 				break;
 			default:
 				level->set(x,y,vInt);
@@ -1753,6 +1840,33 @@ RB_METHOD_GUARD(raycastLevelDataHSL){
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
 	
 	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_HSL_LAYER);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataRedChannel){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_RED_CHANNEL_LAYER);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataGreenChannel){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_GREEN_CHANNEL_LAYER);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataBlueChannel){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_BLUE_CHANNEL_LAYER);
 }
 RB_METHOD_GUARD_END
 
@@ -3065,6 +3179,12 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"flipped_vertically?",RaycastObjectGetVertFlipped);
 	_rb_define_method(rayObjKlass,"inverted?",RaycastObjectGetInverted);
 	_rb_define_method(rayObjKlass,"inverted=",RaycastObjectSetInverted);
+	_rb_define_method(rayObjKlass,"red_channel?",RaycastObjectGetRedChannel);
+	_rb_define_method(rayObjKlass,"red_channel=",RaycastObjectSetRedChannel);
+	_rb_define_method(rayObjKlass,"green_channel?",RaycastObjectGetGreenChannel);
+	_rb_define_method(rayObjKlass,"green_channel=",RaycastObjectSetGreenChannel);
+	_rb_define_method(rayObjKlass,"blue_channel?",RaycastObjectGetBlueChannel);
+	_rb_define_method(rayObjKlass,"blue_channel=",RaycastObjectSetBlueChannel);
 	_rb_define_method(rayObjKlass,"xor_mode?",RaycastObjectGetXor);
 	_rb_define_method(rayObjKlass,"xor_mode=",RaycastObjectSetXor);
 	_rb_define_method(rayObjKlass,"negated?",RaycastObjectGetNegated);
@@ -3170,6 +3290,9 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"lightness",raycastLevelDataLightness);
 	_rb_define_method(rayLevelKlass,"hsl",raycastLevelDataHSL);
 	_rb_define_method(rayLevelKlass,"set_hsl",raycastLevelDataSetHSL);
+	_rb_define_method(rayLevelKlass,"red_channel",raycastLevelDataRedChannel);
+	_rb_define_method(rayLevelKlass,"green_channel",raycastLevelDataGreenChannel);
+	_rb_define_method(rayLevelKlass,"blue_channel",raycastLevelDataBlueChannel);
 	_rb_define_method(rayLevelKlass,"objects",raycastLevelDataObjects);
 	
 	// Raycast Methods
