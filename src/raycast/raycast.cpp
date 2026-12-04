@@ -569,6 +569,7 @@ RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, 
 //	floor.resize(size, 0);
 //	ceiling.resize(size, 0);
 	rubySelf = Qnil;
+	objArrRuby = Qnil;
 }
 
 RaycastLevelData::RaycastLevelData(int width, int height, const Color &floor, const Color &ceiling) : 

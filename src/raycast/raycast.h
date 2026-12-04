@@ -280,11 +280,12 @@ class RaycastLevelData{
 		RaycastObject* removeObject(int index);
 		void removeAllObjects();
 		int getObjectCount() const;
+		VALUE objArrRuby;
 		
 		VALUE getRubyLayer(int type);
 		void setRubyLayer(int type, VALUE layer);
 		bool hasRubyLayer(int type);
-	
+		
 	private:
 		RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb);
 		

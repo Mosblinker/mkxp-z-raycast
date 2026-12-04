@@ -1017,6 +1017,10 @@ const rb_data_type_t RaycastLevelDataType = {
 	RUBY_TYPED_FREE_IMMEDIATELY
 };
 
+static VALUE raycastLevelDataAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastLevelDataType, nullptr);
+}
+
 // RaycastLevelData layer proxy
 struct RaycastLevelDataLayer{
 	RaycastLevelData *level;
@@ -1177,11 +1181,148 @@ RB_METHOD_GUARD(raycastLevelDataLayerSet){
 }
 RB_METHOD_GUARD_END
 
-// Add RaycastLevelData methods
-static VALUE raycastLevelDataAllocate(VALUE klass){
-	return TypedData_Wrap_Struct(klass, &RaycastLevelDataType, nullptr);
+// Add proxy class for objects in level data
+struct RaycastLevelDataObjects{
+	RaycastLevelData *level;
+};
+
+static void raycastLevelDataObjectsMark(void *ptr){
+	RaycastLevelDataObjects *o = static_cast<RaycastLevelDataObjects*>(ptr);
+	if (o && o->level){
+		if (!NIL_P(o->level->rubySelf))
+			rb_gc_mark(o->level->rubySelf);
+		for (int i = 0; i < o->level->getObjectCount(); i++){
+			if (o->level->getObject(i) && o->level->getObject(i)->rubySelf)
+				rb_gc_mark(o->level->getObject(i)->rubySelf);
+		}
+	}
 }
 
+static void raycastLevelDataObjectsFree(void *ptr){
+	delete static_cast<RaycastLevelDataObjects*>(ptr);
+}
+
+const rb_data_type_t RaycastLevelDataObjectsType = {
+	"RaycastLevelDataObjects",
+	{
+		raycastLevelDataObjectsMark,
+		raycastLevelDataObjectsFree,
+		nullptr
+	},
+	nullptr,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
+
+static VALUE raycastLevelDataObjectsAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastLevelDataObjectsType, nullptr);
+}
+
+RB_METHOD_GUARD(RaycastLevelDataObjectsGet){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataObjects *o = getPrivateData<RaycastLevelDataObjects>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	
+	return wrapRaycastObject(o->level->getObject(index));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataObjectsSet){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataObjects *o = getPrivateData<RaycastLevelDataObjects>(self);
+	
+	int index;
+	VALUE obj;
+	rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
+	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
+	
+	o->level->setObject(index,rayObj);
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataObjectsInsert){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataObjects *o = getPrivateData<RaycastLevelDataObjects>(self);
+	
+	int index;
+	VALUE obj;
+	rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
+	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
+	
+	o->level->addObject(index, rayObj);
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataObjectsAppend){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataObjects *o = getPrivateData<RaycastLevelDataObjects>(self);
+	
+	VALUE obj;
+	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
+	
+	o->level->addObject(rayObj);
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataObjectsAdd){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataObjects *o = getPrivateData<RaycastLevelDataObjects>(self);
+	
+	VALUE index;
+	VALUE obj = Qnil;
+	rb_get_args(argc, argv, "o|o", &index, &obj RB_ARG_END);
+	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
+	
+	if (NIL_P(obj)){
+		RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(index, RaycastObjectType);
+		o->level->addObject(rayObj);
+	} else {
+		int i = NUM2INT(index);
+		RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
+		o->level->addObject(index, rayObj);
+	}
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataObjectsRemove){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataObjects *o = getPrivateData<RaycastLevelDataObjects>(self);
+	
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	o->level->removeObject(index);
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataObjectsClear){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataObjects *o = getPrivateData<RaycastLevelDataObjects>(self);
+	
+	o->level->removeAllObjects();
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataObjectsSize){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataObjects *o = getPrivateData<RaycastLevelDataObjects>(self);
+	
+	return rb_fix_new(o->level->getObjectCount());
+}
+RB_METHOD_GUARD_END
+
+// Add RaycastLevelData methods
 RB_METHOD_GUARD(raycastLevelDataInitialize){
 	RaycastLevelData *data = 0;
 	
@@ -1625,110 +1766,21 @@ RB_METHOD_GUARD(raycastLevelDataSetHSL){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetObject){
+RB_METHOD_GUARD(raycastLevelDataObjects){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
 	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	
-	RaycastObject *obj = o->getObject(index);
-	return wrapRaycastObject(obj);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataSetObject){
-	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	int index;
-	VALUE obj;
-	rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
-	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
-	
-	o->setObject(index,rayObj);
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataInsertObject){
-	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	int index;
-	VALUE obj;
-	rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
-	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
-	
-	o->addObject(index, rayObj);
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataAppendObject){
-	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	VALUE obj;
-	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
-	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
-	
-	o->addObject(rayObj);
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataAddObject){
-	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	VALUE index;
-	VALUE obj = Qnil;
-	rb_get_args(argc, argv, "o|o", &index, &obj RB_ARG_END);
-	RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
-	
-	if (NIL_P(obj)){
-		RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(index, RaycastObjectType);
-		o->addObject(rayObj);
-	} else {
-		int i = NUM2INT(index);
-		RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
-		o->addObject(index, rayObj);
+	if (NIL_P(o->objArrRuby)){
+		RaycastLevelDataObjects *objArr = new RaycastLevelDataObjects();
+		objArr->level = o;
+		o->objArrRuby = wrapObject(objArr, RaycastLevelDataObjectsType);
 	}
 	
-	return *argv;
+	return o->objArrRuby;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataRemoveObject){
-	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	o->removeObject(index);
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataClearObjects){
-	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	o->removeAllObjects();
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataObjectCount){
-	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	return rb_fix_new(o->getObjectCount());
-}
-RB_METHOD_GUARD_END
 
 
 
@@ -3040,6 +3092,19 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelLayerKlass,"[]",raycastLevelDataLayerGet);
 	_rb_define_method(rayLevelLayerKlass,"[]=",raycastLevelDataLayerSet);
 	
+	// Register the objects class for RaycastLevelData
+	VALUE rayLevelObjKlass = rb_define_class("RaycastLevelDataObjects", rb_cObject);
+	rb_define_alloc_func(rayLevelObjKlass, raycastLevelDataObjectsAllocate);
+	_rb_define_method(rayLevelObjKlass,"[]",RaycastLevelDataObjectsGet);
+	_rb_define_method(rayLevelObjKlass,"[]=",RaycastLevelDataObjectsSet);
+	_rb_define_method(rayLevelObjKlass,"insert",RaycastLevelDataObjectsInsert);
+	_rb_define_method(rayLevelObjKlass,"push",RaycastLevelDataObjectsAppend);
+	_rb_define_method(rayLevelObjKlass,"append",RaycastLevelDataObjectsAppend);
+	_rb_define_method(rayLevelObjKlass,"add",RaycastLevelDataObjectsAdd);
+	_rb_define_method(rayLevelObjKlass,"remove",RaycastLevelDataObjectsRemove);
+	_rb_define_method(rayLevelObjKlass,"clear",RaycastLevelDataObjectsClear);
+	_rb_define_method(rayLevelObjKlass,"size",RaycastLevelDataObjectsSize);
+	
 	_rb_define_method(rayLevelKlass,"initialize",raycastLevelDataInitialize);
 	_rb_define_method(rayLevelKlass,"width",raycastLevelDataWidth);
 	_rb_define_method(rayLevelKlass,"height",raycastLevelDataHeight);
@@ -3064,15 +3129,8 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"saturation",raycastLevelDataSaturation);
 	_rb_define_method(rayLevelKlass,"lightness",raycastLevelDataLightness);
 	_rb_define_method(rayLevelKlass,"hsl",raycastLevelDataHSL);
-	_rb_define_method(rayObjKlass,"set_hsl",RaycastObjectSetHSL);
-	_rb_define_method(rayLevelKlass,"get_object",raycastLevelDataGetObject);
-	_rb_define_method(rayLevelKlass,"set_object",raycastLevelDataSetObject);
-	_rb_define_method(rayLevelKlass,"insert_object",raycastLevelDataInsertObject);
-	_rb_define_method(rayLevelKlass,"append_object",raycastLevelDataAppendObject);
-	_rb_define_method(rayLevelKlass,"add_object",raycastLevelDataAddObject);
-	_rb_define_method(rayLevelKlass,"remove_object",raycastLevelDataRemoveObject);
-	_rb_define_method(rayLevelKlass,"remove_all_objects",raycastLevelDataClearObjects);
-	_rb_define_method(rayLevelKlass,"object_count",raycastLevelDataObjectCount);
+	_rb_define_method(rayLevelKlass,"set_hsl",raycastLevelDataSetHSL);
+	_rb_define_method(rayLevelKlass,"objects",raycastLevelDataObjects);
 	
 	// Raycast Methods
 	rb_define_global_function("raycast", RUBY_METHOD_FUNC(raycastGlobalRaycast), -1);
