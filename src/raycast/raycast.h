@@ -504,10 +504,18 @@ class RaycastRenderer : public Disposable{
 		RaycastLevelData* getLevel() const;
 		void setLevel(RaycastLevelData* level);
 		
+		DECL_ATTR(Flags, int);
+		bool getFlag(int flag) const;
+		void setFlag(int flag, bool value);
+		DECL_ATTR(RedChannel,double);
+		DECL_ATTR(GreenChannel,double);
+		DECL_ATTR(BlueChannel,double);
+		DECL_ATTR(Inverted,bool);
+		DECL_ATTR(HorizFlipped,bool);
+		DECL_ATTR(VertFlipped,bool);
+		
 		void createTextures();
 		void renderTest();
-		
-		
 	private:
 		void releaseResources() override;
 		const char *klassName() const override;
@@ -515,6 +523,10 @@ class RaycastRenderer : public Disposable{
 		SDL_Surface *buffer = 0;
 		Bitmap *image = 0;
 		VALUE imageRuby;
+		int flags = 0x00000000;
+		double redChannel = 255.0;
+		double greenChannel = 255.0;
+		double blueChannel = 255.0;
 		
 		Uint32 getSDLColor(int r, int g, int b, int a = 0xFF);
 		Uint32 getSDLColor(unsigned int rgb, bool hasAlpha = false);
@@ -522,10 +534,10 @@ class RaycastRenderer : public Disposable{
 		void fillRect(int x, int y, int w, int h, Uint32 color);
 		void vertLine(int x, int y1, int y2, Uint32 color);
 		void horizLine(int y, int x1, int x2, Uint32 color);
-		Uint32 changeBrightness(Uint32 color, Uint32 shade, bool invert = false, bool red = true, bool green = true, bool blue = true);
-		Uint32 changeBrightness(Uint32 color, double brightness = 1.0, bool invert = false, bool red = true, bool green = true, bool blue = true));
+		Uint32 changeBrightness(Uint32 color, Uint32 shade, bool invert = false, bool red = true, bool green = true, bool blue = true, Uint32 red1 = 256, Uint32 green1 = 256, Uint32 blue1 = 256);
+		Uint32 changeBrightness(Uint32 color, double brightness = 1.0, bool invert = false, bool red = true, bool green = true, bool blue = true, Uint32 red1 = 256, Uint32 green1 = 256, Uint32 blue1 = 256);
 		Uint32 getShade(double brightness = 1.0);
-		Uint32 applyPixel(Uint32 color, Uint32 baseColor = 0xFF000000, Uint32 opacity = 256, Uint32 shade = 256, bool doXor = false, bool negate = false, bool red = true, bool green = true, bool blue = true));
+		Uint32 applyPixel(Uint32 color, Uint32 baseColor = 0xFF000000, Uint32 opacity = 256, Uint32 shade = 256, bool doXor = false, bool negate = false, bool red = true, bool green = true, bool blue = true, Uint32 red1 = 256, Uint32 green1 = 256, Uint32 blue1 = 256);
 		bool isTextureChanged(double h, double s, double l, bool invert);
 		
 		RaycastTextureCache* textures = 0;

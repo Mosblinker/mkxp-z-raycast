@@ -498,7 +498,7 @@ RB_METHOD_GUARD(RaycastObjectGetHorizFlipped){
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
 	bool value = false;
-	GFX_GUARD_EXC(value = o->isScaleXSet() && o->getScaleX() < 0;);
+	GFX_GUARD_EXC(value = o->isHorizFlipped(););
 	
 	return rb_bool_new(value);
 }
@@ -509,7 +509,7 @@ RB_METHOD_GUARD(RaycastObjectGetVertFlipped){
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
 	bool value = false;
-	GFX_GUARD_EXC(value = o->isScaleYSet() && o->getScaleY() < 0;);
+	GFX_GUARD_EXC(value = o->isVertFlipped(););
 	
 	return rb_bool_new(value);
 }
@@ -2896,6 +2896,150 @@ RB_METHOD_GUARD(raycastRendererHeight){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(raycastRendererGetHorizFlipped){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getHorizFlipped(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererSetHorizFlipped){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	bool value;
+	rb_get_args(argc, argv, "b", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setHorizFlipped(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererGetVertFlipped){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getVertFlipped(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererSetVertFlipped){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	bool value;
+	rb_get_args(argc, argv, "b", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setVertFlipped(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererGetInverted){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getInverted(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererSetInverted){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	bool value;
+	rb_get_args(argc, argv, "b", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setInverted(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererGetRedChannel){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getRedChannel(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererSetRedChannel){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	double value;
+	rb_get_args(argc, argv, "f", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setRedChannel(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererGetGreenChannel){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getGreenChannel(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererSetGreenChannel){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	double value;
+	rb_get_args(argc, argv, "f", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setGreenChannel(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererGetBlueChannel){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getBlueChannel(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastRendererSetBlueChannel){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	double value;
+	rb_get_args(argc, argv, "f", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setBlueChannel(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 VALUE getBufferFromRenderer(RaycastRenderer *o){
 	if (NIL_P(o->getBufferRuby()))
 		o->setBufferRuby(wrapObject(o->getBuffer(),BitmapType));
@@ -3375,6 +3519,18 @@ void raycastBindingInit(){
 	_rb_define_method(rayRenderKlass,"level",raycastRendererGetLevel);
 	_rb_define_method(rayRenderKlass,"level=",raycastRendererSetLevel);
 	_rb_define_method(rayRenderKlass,"cache_texture_versions",raycastRendererCreateVersions);
+	_rb_define_method(rayRenderKlass,"flipped_horizontally?",raycastRendererGetHorizFlipped);
+	_rb_define_method(rayRenderKlass,"flipped_horizontally=",raycastRendererGetHorizFlipped);
+	_rb_define_method(rayRenderKlass,"flipped_vertically?",raycastRendererGetVertFlipped);
+	_rb_define_method(rayRenderKlass,"flipped_vertically=",raycastRendererGetVertFlipped);
+	_rb_define_method(rayRenderKlass,"inverted?",raycastRendererGetInverted);
+	_rb_define_method(rayRenderKlass,"inverted=",raycastRendererSetInverted);
+	_rb_define_method(rayRenderKlass,"red_channel?",raycastRendererGetRedChannel);
+	_rb_define_method(rayRenderKlass,"red_channel=",raycastRendererSetRedChannel);
+	_rb_define_method(rayRenderKlass,"green_channel?",raycastRendererGetGreenChannel);
+	_rb_define_method(rayRenderKlass,"green_channel=",raycastRendererSetGreenChannel);
+	_rb_define_method(rayRenderKlass,"blue_channel?",raycastRendererGetBlueChannel);
+	_rb_define_method(rayRenderKlass,"blue_channel=",raycastRendererSetBlueChannel);
 	_rb_define_method(rayRenderKlass,"render_test",raycastRendererRenderTest);
 	
 	// Save and load methods

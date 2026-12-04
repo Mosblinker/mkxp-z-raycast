@@ -245,6 +245,10 @@ void RaycastSpriteControls::clearScaleX(){
 	setFlag(0x00000020, false);
 }
 
+bool RaycastSpriteControls::isHorizFlipped() const{
+	return isScaleXSet() && scaleX < 0;
+}
+
 void RaycastSpriteControls::setScaleY(double value){
 	scaleY = value;
 	setFlag(0x00000040, true);
@@ -260,6 +264,10 @@ bool RaycastSpriteControls::isScaleYSet() const{
 
 void RaycastSpriteControls::clearScaleY(){
 	setFlag(0x00000040, false);
+}
+
+bool RaycastSpriteControls::isVertFlipped() const{
+	return isScaleYSet() && scaleY < 0;
 }
 
 void RaycastSpriteControls::setScale(double x, double y){
@@ -1747,6 +1755,73 @@ void RaycastRenderer::setLevel(RaycastLevelData* level){
 	this->level = level;
 }
 
+int RaycastRenderer::getFlags() const{
+	return flags;
+}
+
+void RaycastRenderer::setFlags(int flags){
+	this -> flags = flags;
+}
+
+bool RaycastRenderer::getFlag(int flag) const{
+	return (flags & flag) != 0;
+}
+
+void RaycastRenderer::setFlag(int flag, bool value){
+	if (value)
+		flags |= flag;
+	else
+		flags &= ~flag;
+}
+
+double RaycastRenderer::getRedChannel() const{
+	return redChannel;
+}
+
+void RaycastRenderer::setRedChannel(double value){
+	redChannel = value;
+}
+
+double RaycastRenderer::getGreenChannel() const{
+	return greenChannel;
+}
+
+void RaycastRenderer::setGreenChannel(double value){
+	greenChannel = value;
+}
+
+double RaycastRenderer::getBlueChannel() const{
+	return blueChannel;
+}
+
+void RaycastRenderer::setBlueChannel(double value){
+	blueChannel = value;
+}
+
+bool RaycastRenderer::getInverted() const{
+	return getFlag(0x00000001);
+}
+
+void RaycastRenderer::setInverted(bool value){
+	return setFlag(0x00000001, value);
+}
+
+bool RaycastRenderer::getHorizFlipped() const{
+	return getFlag(0x00000010);
+}
+
+void RaycastRenderer::setHorizFlipped(bool value){
+	return setFlag(0x00000002, value);
+}
+
+bool RaycastRenderer::getVertFlipped() const{
+	return getFlag(0x00000004);
+}
+
+void RaycastRenderer::setVertFlipped(bool value){
+	return setFlag(0x00000004, value);
+}
+
 bool RaycastRenderer::isTextureChanged(double h, double s, double l, bool invert){
 	return h != 0 || s != 100.0 || l != 0.0 || invert;
 }
@@ -1825,7 +1900,9 @@ void RaycastRenderer::horizLine(int y, int x1, int x2, Uint32 color){
 	fillRect(x1,y,std::min(x2-x1+1,width()),1,color);
 }
 
-Uint32 RaycastRenderer::changeBrightness(Uint32 color, Uint32 shade, bool invert, bool red, bool green, bool blue){
+Uint32 RaycastRenderer::changeBrightness(Uint32 color, Uint32 shade, bool invert, bool red, bool green, bool blue, Uint32 red1, Uint32 green1, Uint32 blue1){
+	if (getInverted())
+		color = (~color & 0x00FFFFFF) | (color & 0xFF000000);
 	if (!red)
 		color &= 0xFFFFFF00;
 	if (!green)
@@ -1834,32 +1911,74 @@ Uint32 RaycastRenderer::changeBrightness(Uint32 color, Uint32 shade, bool invert
 		color &= 0xFF00FFFF;
 	if (shade >= 256){
 		if (invert)
-			return (~color & 0x00FFFFFF) | (color & 0xFF000000);
+			color = (~color & 0x00FFFFFF) | (color & 0xFF000000);
+		if (red1 == 0)
+			color &= 0xFFFFFF00;
+		else if (red1 < 256){
+			int value = color & 0x000000FF;
+			color &= 0xFFFFFF00;
+			color |= ((value * red1) >> 8) & 0x000000FF;
+		}
+		if (green1 == 0)
+			color &= 0xFFFF00FF;
+		else if (green1 < 256){
+			int value = color & 0x0000FF00;
+			color &= 0xFFFF00FF;
+			color |= ((value * green1) >> 8) & 0x0000FF00;
+		}
+		if (blue1 == 0)
+			color &= 0xFF00FFFF;
+		else if (blue1 < 256){
+			int value = color & 0x00FF0000;
+			color &= 0xFF00FFFF;
+			color |= ((value * blue1) >> 8) & 0x00FF0000;
+		}
 		return color;
 	}
 	Uint32 rgb = color & 0xFF000000;
 	if (invert)
 		color = ~color & 0x00FFFFFF;
+	if (red1 == 0)
+		color &= 0xFFFFFF00;
+	else if (red1 < 256){
+		int value = color & 0x000000FF;
+		color &= 0xFFFFFF00;
+		color |= ((value * red1) >> 8) & 0x000000FF;
+	}
+	if (green1 == 0)
+		color &= 0xFFFF00FF;
+	else if (green1 < 256){
+		int value = color & 0x0000FF00;
+		color &= 0xFFFF00FF;
+		color |= ((value * green1) >> 8) & 0x0000FF00;
+	}
+	if (blue1 == 0)
+		color &= 0xFF00FFFF;
+	else if (blue1 < 256){
+		int value = color & 0x00FF0000;
+		color &= 0xFF00FFFF;
+		color |= ((value * blue1) >> 8) & 0x00FF0000;
+	}
 	rgb |= (((color & 0x000000FF) * shade) >> 8) & 0x000000FF;
 	rgb |= (((color & 0x0000FF00) * shade) >> 8) & 0x0000FF00;
 	rgb |= (((color & 0x00FF0000) * shade) >> 8) & 0x00FF0000;
 	return rgb;
 }
 
-Uint32 RaycastRenderer::changeBrightness(Uint32 color, double brightness, bool invert, bool red, bool green, bool blue){
-	return changeBrightness(color,getShade(brightness),invert);
+Uint32 RaycastRenderer::changeBrightness(Uint32 color, double brightness, bool invert, bool red, bool green, bool blue, Uint32 red1, Uint32 green1, Uint32 blue1){
+	return changeBrightness(color,getShade(brightness),invert,red,green,blue,red1,green1,blue1);
 }
 
 Uint32 RaycastRenderer::getShade(double brightness){
 	return static_cast<Uint32>(brightness * 256.0);
 }
 
-Uint32 RaycastRenderer::applyPixel(Uint32 color, Uint32 baseColor, Uint32 opacity, Uint32 shade, bool doXor, bool negate, bool red, bool green, bool blue){
+Uint32 RaycastRenderer::applyPixel(Uint32 color, Uint32 baseColor, Uint32 opacity, Uint32 shade, bool doXor, bool negate, bool red, bool green, bool blue, Uint32 red1, Uint32 green1, Uint32 blue1){
 	Uint32 a = ((((color & 0xFF000000) >> 24) * opacity)>>8) & 0xFF;
 	if (a == 0)
 		return baseColor;
 	Uint32 aTemp = color & 0xFF000000;
-	color = changeBrightness(color,shade,false,red,green,blue);
+	color = changeBrightness(color,shade,false,red,green,blue,red1,green1,blue1);
 	if (negate){
 		int r = (0xFF - ((baseColor >> 16) & 0xFF)) / 2 + ((color >> 16) & 0xFF) / 2;
 		int g = (0xFF - ((baseColor >> 8) & 0xFF)) / 2 + ((color >> 8) & 0xFF) / 2;
@@ -1895,6 +2014,9 @@ void RaycastRenderer::renderTest(){
 	int h = height();
 	fillRect(0,0,w,h/2,getSDLColor(level->getCeilingColor()));
 	fillRect(0,h/2,w,h-h/2,getSDLColor(level->getFloorColor()));
+	Uint32 red1 = getShade(redChannel / 255.0);
+	Uint32 green1 = getShade(greenChannel / 255.0);
+	Uint32 blue1 = getShade(blueChannel / 255.0);
 	
 //	Uint32 floorColor = getSDLColor(level->getFloorColor());
 //	Uint32 ceilingColor = getSDLColor(level->getCeilingColor());
@@ -2020,6 +2142,9 @@ void RaycastRenderer::renderTest(){
 	
 	// Iterate through each column in the bitmap
 	for (int x = 0; x < w; x++){
+		int drawX = x;
+		if (getHorizFlipped())
+			drawX = w - x - 1;
 		// Calculate the ray position and direction
 		double cameraX = 2.0 * x / double(w) - 1;
 		
@@ -2075,11 +2200,14 @@ void RaycastRenderer::renderTest(){
 				textured = false;
 			}
 		}
+		bool red = level->getRedChannel(hit->mapX,hit->mapY) || !textured;
+		bool green = level->getGreenChannel(hit->mapX,hit->mapY) || !textured;
+		bool blue = level->getBlueChannel(hit->mapX,hit->mapY) || !textured;
 		
 		if (textured && (textures->getTextures()->isColor(texIndex) || (texH == 1 && texW == 1))){
-			vertLine(x,drawStart,drawEnd,changeBrightness(texturePixels->at(0),shade,false,red,green,blue));
+			vertLine(drawX,drawStart,drawEnd,changeBrightness(texturePixels->at(0),shade,false,red,green,blue,red1,green1,blue1));
 		} else if (!textured && (defaultTexture.isColor() || (texH == 1 && texW == 1))){
-			vertLine(x,drawStart,drawEnd,changeBrightness(defaultTexture.getPixel(0,0),shade));
+			vertLine(drawX,drawStart,drawEnd,changeBrightness(defaultTexture.getPixel(0,0),shade,false,red,green,blue,red1,green1,blue1));
 		} else if (textured || defaultTexture.isBitmap()){
 			int tw = texW;
 			int th = texH;
@@ -2103,9 +2231,6 @@ void RaycastRenderer::renderTest(){
 				texX = tw - texX - 1;
 			if (!level->getHorizFlipped(hit->mapX,hit->mapY))
 				texX = tw - texX - 1;
-			bool red = level->getRedChannel(hit->mapX,hit->mapY) && textured;
-			bool green = level->getGreenChannel(hit->mapX,hit->mapY) && textured;
-			bool blue = level->getBlueChannel(hit->mapX,hit->mapY) && textured;
 			
 			// How much to increase the texture coordinate per screen pixel
 		    double step = 1.0 * th / lineHeight;
@@ -2135,10 +2260,13 @@ void RaycastRenderer::renderTest(){
 		    		color = getPixel(tx,ty,tw,th,*texturePixels);
 		    	else
 		    		color = defaultTexture.getPixel(tx,ty);
-		    	pixels[pitch * y + x] = changeBrightness(color,shade,false,red,green,blue);
+		    	int drawY = y;
+		    	if (getVertFlipped())
+		    		drawY = h - y - 1;
+		    	pixels[pitch * drawY + drawX] = changeBrightness(color,shade,false,red,green,blue,red1,green1,blue1);
 			}
 		} else {
-			vertLine(x,drawStart,drawEnd,changeBrightness(magenta,shade));
+			vertLine(drawX,drawStart,drawEnd,changeBrightness(magenta,shade,false,true,true,true,red1,green1,blue1));
 		}
 		
 		// Set the z-buffer for the sprite casting
@@ -2236,9 +2364,9 @@ void RaycastRenderer::renderTest(){
 		spriteZ *= th;
 		spriteZ = -spriteZ;
 		
-		bool red = obj->getRedChannel() && textured;
-		bool green = obj->getGreenChannel() && textured;
-		bool blue = obj->getBlueChannel() && textured;
+		bool red = obj->getRedChannel() || !textured;
+		bool green = obj->getGreenChannel() || !textured;
+		bool blue = obj->getBlueChannel() || !textured;
 		
 		Uint32 shade = 256;
 		
@@ -2279,6 +2407,9 @@ void RaycastRenderer::renderTest(){
 		if (textures->getSprites()->isBitmap(texIndex)){
 			// Loop through every vertical stripe of the sprite on screen
 			for (int stripe = drawStartX; stripe <= drawEndX; stripe++){
+				int drawX = stripe;
+				if (getHorizFlipped())
+					drawX = w - stripe - 1;
 				int texX = int(256 * (stripe - (-spriteWidth / 2 + spriteScreenX)) * tw / spriteWidth) / 256;
 				texX = std::max(std::min(texX,tw-1),0);
 				if (hFlipped)
@@ -2308,7 +2439,10 @@ void RaycastRenderer::renderTest(){
 							color = getPixel(tx,ty,texW,texH,*texturePixels);
 						else
 							color = defaultTexture.getPixel(texX,texY);
-	            		pixels[pitch * y + stripe] = applyPixel(color, pixels[pitch * y + stripe], opacity, shade, doXor, negate,red,green,blue);
+						int drawY = y;
+						if (getVertFlipped())
+							drawY = h - y - 1;
+	            		pixels[pitch * drawY + drawX] = applyPixel(color, pixels[pitch * drawY + drawX], opacity, shade, doXor, negate,red,green,blue,red1,green1,blue1);
 					}
 				}
 			}
@@ -2318,6 +2452,9 @@ void RaycastRenderer::renderTest(){
 				color = texturePixels->at(0);
 			// Loop through every vertical stripe of the sprite on screen
 			for (int stripe = drawStartX; stripe <= drawEndX; stripe++){
+				int drawX = stripe;
+				if (getHorizFlipped())
+					drawX = w - stripe - 1;
 				// The conditions in the if are:
 	            // 1. It's in front of the camera plane so you don't see things behind you
 	            // 2. It's on the screen (left)
@@ -2327,10 +2464,10 @@ void RaycastRenderer::renderTest(){
 					if (opacity != 256 || (color & 0xFF000000) != 0xFF000000 || doXor || negate){
 						// For every pixel of the current stripe
 	            		for (int y = drawStartY; y <= drawEndY; y++){
-	            			pixels[pitch * y + stripe] = applyPixel(pixels[pitch * y + stripe], color, opacity, shade, doXor, negate,red,green,blue);
+	            			pixels[pitch * y + drawX] = applyPixel(pixels[pitch * y + drawX], color, opacity, shade, doXor, negate,red,green,blue,red1,green1,blue1);
 	            		}
 					} else{
-						vertLine(stripe,drawStartY,drawEndY,changeBrightness(color, shade, false,red,green,blue));
+						vertLine(drawX,drawStartY,drawEndY,changeBrightness(color, shade, false,red,green,blue,red1,green1,blue1));
 					}
 				}
 			}
