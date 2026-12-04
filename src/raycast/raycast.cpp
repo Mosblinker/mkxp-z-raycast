@@ -839,6 +839,23 @@ int RaycastLevelData::getObjectCount() const{
 	return objects.size();
 }
 
+VALUE RaycastLevelData::getRubyLayer(int type){
+	if (hasRubyLayer(type))
+		return layers.at(type);
+	return Qnil;
+}
+
+void RaycastLevelData::setRubyLayer(int type, VALUE layer){
+	if (hasRubyLayer(type))
+		layers.at(type) = layer;
+	else
+		layers.insert({type,layer});
+}
+
+bool RaycastLevelData::hasRubyLayer(int type){
+	return layers.count(type);
+}
+
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls

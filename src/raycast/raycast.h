@@ -202,6 +202,23 @@ struct RaycastHit{
 	bool isObjectHit() const;
 };
 
+// Add a proxy class for level data
+enum RaycastLevelDataLayerTypeEnum{
+	RAYCAST_LEVEL_DATA_COLLISION_LAYER,
+	RAYCAST_LEVEL_DATA_HORIZ_FLIPPED_LAYER,
+	RAYCAST_LEVEL_DATA_VERT_FLIPPED_LAYER,
+	RAYCAST_LEVEL_DATA_INVERTED_LAYER,
+	RAYCAST_LEVEL_DATA_ROTATED_LAYER,
+	RAYCAST_LEVEL_DATA_HUE_LAYER,
+	RAYCAST_LEVEL_DATA_SATURATION_LAYER,
+	RAYCAST_LEVEL_DATA_LIGHTNESS_LAYER,
+	RAYCAST_LEVEL_DATA_HSL_LAYER
+	
+	
+	
+//	RAYCAST_LEVEL_DATA_FLOOR_LAYER,
+//	RAYCAST_LEVEL_DATA_CEILING_LAYER,
+};
 /**
 	
 */
@@ -264,6 +281,9 @@ class RaycastLevelData{
 		void removeAllObjects();
 		int getObjectCount() const;
 		
+		VALUE getRubyLayer(int type);
+		void setRubyLayer(int type, VALUE layer);
+		bool hasRubyLayer(int type);
 	
 	private:
 		RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb);
@@ -283,6 +303,7 @@ class RaycastLevelData{
 //		std::vector<int> ceiling;
 
 		int getIndex(int x, int y, bool check = false) const;
+		std::unordered_map<int, VALUE> layers;
 };
 
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);

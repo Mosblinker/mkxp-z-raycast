@@ -1017,6 +1017,166 @@ const rb_data_type_t RaycastLevelDataType = {
 	RUBY_TYPED_FREE_IMMEDIATELY
 };
 
+// RaycastLevelData layer proxy
+struct RaycastLevelDataLayer{
+	RaycastLevelData *level;
+	RaycastLevelDataLayerTypeEnum type;
+	
+	VALUE getHSL(int x, int y){
+		VALUE arr = rb_ary_new();
+		rb_ary_push(arr, rb_float_new(level->getHue(x,y)));
+		rb_ary_push(arr, rb_float_new(level->getSaturation(x,y)));
+		rb_ary_push(arr, rb_float_new(level->getLightness(x,y)));
+		return arr;
+	}
+	
+	void setHSL(int x, int y, VALUE arr){
+		Check_Type(arr, T_ARRAY);
+	
+		long len = RARRAY_LEN(arr);
+		
+		if (len != 3){
+			throw Exception(Exception::ArgumentError, "HSL array must have only three elements");
+		}
+		double h = NUM2DBL(rb_ary_entry(arr, 0));
+		double s = NUM2DBL(rb_ary_entry(arr, 1));
+		double l = NUM2DBL(rb_ary_entry(arr, 2));
+		
+		level->setHSL(x,y,h,s,l);
+	}
+	
+	VALUE get(int x, int y){
+		switch(type){
+			case 0:
+				return rb_fix_new(level->getCollision(x,y));
+			case 1:
+				return rb_bool_new(level->getHorizFlipped(x,y));
+			case 2:
+				return rb_bool_new(level->getVertFlipped(x,y));
+			case 3:
+				return rb_bool_new(level->getInverted(x,y));
+			case 4:
+				return rb_bool_new(level->getRotated(x,y));
+			case 5:
+				return rb_float_new(level->getHue(x,y));
+			case 6:
+				return rb_float_new(level->getSaturation(x,y));
+			case 7:
+				return rb_float_new(level->getLightness(x,y));
+			case 8:
+				return getHSL(x,y);
+			default:
+				return level->get(x,y);
+		}
+	}
+	
+	void set(int x, int y, VALUE value){
+		int vInt = 0;
+		double vDouble = 0;
+		bool vBool = false;
+		if (type > 0 && type < 5){
+			if (value == Qtrue || value == Qfalse)
+				vBool = value == Qtrue;
+			else
+				throw Exception(Exception::TypeError, "Argument 1 is %s, expected either true or false", rb_obj_classname(value));
+		}
+		else if (type >= 5 && type < 8){
+			if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
+				vDouble = NUM2DBL(value);
+			else
+				throw Exception(Exception::TypeError, "Argument 1 is %s, expected Float", rb_obj_classname(value));
+		} else if (type == 8){
+			setHSL(x,y,value);
+			return;
+		} else {
+			if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
+				vInt = NUM2INT(value);
+			else
+				throw Exception(Exception::TypeError, "Argument 1 is %s, expected Integer", rb_obj_classname(value));
+		}
+		switch(type){
+			case 0:
+				level->setCollision(x,y,vInt);
+				break;
+			case 1:
+				level->setHorizFlipped(x,y,vBool);
+				break;
+			case 2:
+				level->setVertFlipped(x,y,vBool);
+				break;
+			case 3:
+				level->setInverted(x,y,vBool);
+				break;
+			case 4:
+				level->setRotated(x,y,vBool);
+				break;
+			case 5:
+				level->setHue(x,y,vDouble);
+				break;
+			case 6:
+				level->setSaturation(x,y,vDouble);
+				break;
+			case 7:
+				level->setLightness(x,y,vDouble);
+				break;
+			default:
+				level->set(x,y,vInt);
+		}
+	}
+};
+
+static void raycastLevelDataLayerMark(void *ptr){
+	RaycastLevelDataLayer *layer = static_cast<RaycastLevelDataLayer*>(ptr);
+	if (layer && layer->level && !NIL_P(layer->level->rubySelf))
+		rb_gc_mark(layer->level->rubySelf);
+}
+
+static void raycastLevelDataLayerFree(void *ptr){
+	delete static_cast<RaycastLevelDataLayer*>(ptr);
+}
+
+const rb_data_type_t RaycastLevelDataLayerType = {
+	"RaycastLevelDataLayer",
+	{
+		raycastLevelDataLayerMark,
+		raycastLevelDataLayerFree,
+		nullptr
+	},
+	nullptr,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
+
+static VALUE raycastLevelDataLayerAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastLevelDataLayerType, nullptr);
+}
+
+RB_METHOD_GUARD(raycastLevelDataLayerGet){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataLayer *layer = getPrivateData<RaycastLevelDataLayer>(self);
+	
+	int x, y;
+	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
+	
+	return layer->get(x,y);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataLayerSet){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataLayer *layer = getPrivateData<RaycastLevelDataLayer>(self);
+	
+	int x, y;
+	VALUE value;
+	
+	rb_get_args(argc, argv, "iio", &x, &y, &value RB_ARG_END);
+	
+	layer->set(x,y,value);
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 // Add RaycastLevelData methods
 static VALUE raycastLevelDataAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &RaycastLevelDataType, nullptr);
@@ -1314,6 +1474,20 @@ RB_METHOD_GUARD(raycastLevelDataSetMap){
 }
 RB_METHOD_GUARD_END
 
+VALUE getRaycastLevelDataLayer(RaycastLevelData *o, RaycastLevelDataLayerTypeEnum type){
+	if (o->hasRubyLayer(type)){
+		VALUE layer = o->getRubyLayer(type);
+		if (!NIL_P(layer))
+			return layer;
+	}
+	RaycastLevelDataLayer *l = new RaycastLevelDataLayer();
+	l->level = o;
+	l->type = type;
+	VALUE layer = wrapObject(l,RaycastLevelDataLayerType);
+	o->setRubyLayer(type,layer);
+	return layer;
+}
+
 //RB_METHOD_GUARD(raycastLevelDataGetFloor){
 //	RB_UNUSED_PARAM;
 //	
@@ -1356,112 +1530,97 @@ RB_METHOD_GUARD_END
 //}
 //RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetHorizFlipped){
+RB_METHOD_GUARD(raycastLevelDataCollision){
 	RB_UNUSED_PARAM;
 	
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y;
-	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
-	return rb_bool_new(o->getHorizFlipped(x,y));
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_COLLISION_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetHorizFlipped){
+RB_METHOD_GUARD(raycastLevelDataHorizFlipped){
 	RB_UNUSED_PARAM;
 	
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y;
-	bool value;
-	rb_get_args(argc, argv, "iib", &x, &y, &value RB_ARG_END);
-	o->setHorizFlipped(x,y,value);
-	return *argv;
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_HORIZ_FLIPPED_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetVertFlipped){
+RB_METHOD_GUARD(raycastLevelDataVertFlipped){
 	RB_UNUSED_PARAM;
 	
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y;
-	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
-	return rb_bool_new(o->getVertFlipped(x,y));
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_VERT_FLIPPED_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetVertFlipped){
+RB_METHOD_GUARD(raycastLevelDataInverted){
 	RB_UNUSED_PARAM;
 	
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y;
-	bool value;
-	rb_get_args(argc, argv, "iib", &x, &y, &value RB_ARG_END);
-	o->setVertFlipped(x,y,value);
-	return *argv;
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_INVERTED_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetInverted){
+RB_METHOD_GUARD(raycastLevelDataRotated){
 	RB_UNUSED_PARAM;
 	
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y;
-	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
-	return rb_bool_new(o->getInverted(x,y));
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_ROTATED_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetInverted){
+RB_METHOD_GUARD(raycastLevelDataHue){
 	RB_UNUSED_PARAM;
 	
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y;
-	bool value;
-	rb_get_args(argc, argv, "iib", &x, &y, &value RB_ARG_END);
-	o->setInverted(x,y,value);
-	return *argv;
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_HUE_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetTextureRotated){
+RB_METHOD_GUARD(raycastLevelDataSaturation){
 	RB_UNUSED_PARAM;
 	
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y;
-	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
-	return rb_bool_new(o->getTextureRotated(x,y));
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_SATURATION_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetTextureRotated){
+RB_METHOD_GUARD(raycastLevelDataLightness){
 	RB_UNUSED_PARAM;
 	
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_LIGHTNESS_LAYER);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataHSL){
+	RB_UNUSED_PARAM;
+	
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_HSL_LAYER);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetHSL){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
 	int x,y;
-	bool value;
-	rb_get_args(argc, argv, "iib", &x, &y, &value RB_ARG_END);
-	o->setTextureRotated(x,y,value);
+	double h, s, l;
+	rb_get_args(argc, argv, "iifff", &x, &y, &h, &s, &l RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setHSL(x,y,h,s,l););
 		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataGetCollision){
-	RB_UNUSED_PARAM;
-	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y;
-	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
-	return rb_fix_new(o->getCollision(x,y));
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataSetCollision){
-	RB_UNUSED_PARAM;
-	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	int x,y,value;
-	rb_get_args(argc, argv, "iii", &x, &y, &value RB_ARG_END);
-	o->setCollision(x,y,value);
 	return *argv;
 }
 RB_METHOD_GUARD_END
@@ -2875,6 +3034,12 @@ void raycastBindingInit(){
 	VALUE rayLevelKlass = rb_define_class("RaycastLevelData", rb_cObject);
 	rb_define_alloc_func(rayLevelKlass, raycastLevelDataAllocate);
 	
+	// Register the layer class for RaycastLevelData
+	VALUE rayLevelLayerKlass = rb_define_class("RaycastLevelDataLayer", rb_cObject);
+	rb_define_alloc_func(rayLevelLayerKlass, raycastLevelDataLayerAllocate);
+	_rb_define_method(rayLevelLayerKlass,"[]",raycastLevelDataLayerGet);
+	_rb_define_method(rayLevelLayerKlass,"[]=",raycastLevelDataLayerSet);
+	
 	_rb_define_method(rayLevelKlass,"initialize",raycastLevelDataInitialize);
 	_rb_define_method(rayLevelKlass,"width",raycastLevelDataWidth);
 	_rb_define_method(rayLevelKlass,"height",raycastLevelDataHeight);
@@ -2886,22 +3051,20 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"ceiling_color=",raycastLevelDataSetCeilingColor);
 	_rb_define_method(rayLevelKlass,"set_ceiling_color",raycastLevelDataSetCeilingColorInt);
 	_rb_define_method(rayLevelKlass,"contains?",raycastLevelDataContains);
-	_rb_define_method(rayLevelKlass,"get",raycastLevelDataGetMap);
-	_rb_define_method(rayLevelKlass,"set",raycastLevelDataSetMap);
-//	_rb_define_method(rayLevelKlass,"get_floor",raycastLevelDataGetFloor);
-//	_rb_define_method(rayLevelKlass,"set_floor",raycastLevelDataSetFloor);
-//	_rb_define_method(rayLevelKlass,"get_ceiling",raycastLevelDataGetCeiling);
-//	_rb_define_method(rayLevelKlass,"set_ceiling",raycastLevelDataSetCeiling);
-	_rb_define_method(rayLevelKlass,"get_collision",raycastLevelDataGetCollision);
-	_rb_define_method(rayLevelKlass,"set_collision",raycastLevelDataSetCollision);
-	_rb_define_method(rayLevelKlass,"flipped_horizontally?",raycastLevelDataGetHorizFlipped);
-	_rb_define_method(rayLevelKlass,"set_flipped_horizontally",raycastLevelDataSetHorizFlipped);
-	_rb_define_method(rayLevelKlass,"flipped_vertically?",raycastLevelDataGetVertFlipped);
-	_rb_define_method(rayLevelKlass,"set_flipped_vertically",raycastLevelDataSetVertFlipped);
-	_rb_define_method(rayLevelKlass,"rotated?",raycastLevelDataGetTextureRotated);
-	_rb_define_method(rayLevelKlass,"set_rotated",raycastLevelDataSetTextureRotated);
-	_rb_define_method(rayLevelKlass,"inverted?",raycastLevelDataGetInverted);
-	_rb_define_method(rayLevelKlass,"set_inverted",raycastLevelDataSetInverted);
+	_rb_define_method(rayLevelKlass,"[]",raycastLevelDataGetMap);
+	_rb_define_method(rayLevelKlass,"[]=",raycastLevelDataSetMap);
+//	_rb_define_method(rayLevelKlass,"floor",raycastLevelDataFloor);
+//	_rb_define_method(rayLevelKlass,"ceiling",raycastLevelDataCeiling);
+	_rb_define_method(rayLevelKlass,"collision",raycastLevelDataCollision);
+	_rb_define_method(rayLevelKlass,"flipped_horizontally",raycastLevelDataHorizFlipped);
+	_rb_define_method(rayLevelKlass,"flipped_vertically",raycastLevelDataVertFlipped);
+	_rb_define_method(rayLevelKlass,"rotated",raycastLevelDataRotated);
+	_rb_define_method(rayLevelKlass,"inverted",raycastLevelDataInverted);
+	_rb_define_method(rayLevelKlass,"hue",raycastLevelDataHue);
+	_rb_define_method(rayLevelKlass,"saturation",raycastLevelDataSaturation);
+	_rb_define_method(rayLevelKlass,"lightness",raycastLevelDataLightness);
+	_rb_define_method(rayLevelKlass,"hsl",raycastLevelDataHSL);
+	_rb_define_method(rayObjKlass,"set_hsl",RaycastObjectSetHSL);
 	_rb_define_method(rayLevelKlass,"get_object",raycastLevelDataGetObject);
 	_rb_define_method(rayLevelKlass,"set_object",raycastLevelDataSetObject);
 	_rb_define_method(rayLevelKlass,"insert_object",raycastLevelDataInsertObject);
