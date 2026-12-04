@@ -1591,148 +1591,8 @@ RaycastTextureCache::RaycastTextureCache(Bitmap* defaultTexture, VALUE rubyDefau
 	rubySelf = Qnil;
 }
 
-RaycastCachedTexture RaycastTextureCache::getTexture(int index) const{
-	return textures.get(index);
-}
-
-RaycastCachedTexture RaycastTextureCache::setTexture(int index, const RaycastCachedTexture &texture){
-	return textures.set(index, texture);
-}
-
-RaycastCachedTexture RaycastTextureCache::setTexture(int index, Bitmap* bmp, VALUE ruby){
-	return textures.set(index, bmp, ruby);
-}
-
-RaycastCachedTexture RaycastTextureCache::setTexture(int index, const Color &color){
-	return textures.set(index, color);
-}
-
-void RaycastTextureCache::addTexture(int index, const RaycastCachedTexture &texture){
-	textures.add(index, texture);
-}
-
-void RaycastTextureCache::addTexture(int index, Bitmap* bmp, VALUE ruby){
-	textures.add(index, bmp, ruby);
-}
-
-void RaycastTextureCache::addTexture(int index, const Color &color){
-	textures.add(index, color);
-}
-
-void RaycastTextureCache::addTexture(const RaycastCachedTexture &texture){
-	textures.add(texture);
-}
-
-void RaycastTextureCache::addTexture(Bitmap* bmp, VALUE ruby){
-	textures.add(bmp, ruby);
-}
-
-void RaycastTextureCache::addTexture(const Color &color){
-	textures.add(color);
-}
-
-RaycastCachedTexture RaycastTextureCache::removeTexture(int index){
-	return textures.remove(index);
-}
-
-void RaycastTextureCache::removeAllTextures(){
-	textures.clear();
-}
-
-int RaycastTextureCache::getTextureCount() const{
-	return textures.size();
-}
-
-int RaycastTextureCache::getTextureWidth(int index) const{
-	return textures.getWidth(index);
-}
-
-int RaycastTextureCache::getTextureHeight(int index) const{
-	return textures.getHeight(index);
-}
-
-bool RaycastTextureCache::isTextureColor(int index) const{
-	return textures.isColor(index);
-}
-
-bool RaycastTextureCache::isTextureBitmap(int index) const{
-	return textures.isBitmap(index);
-}
-
-const std::vector<Uint32>* RaycastTextureCache::getTexturePixels(int index, double h, double s, double l, bool invert){
-	return textures.getPixels(index,h,s,l,invert);
-}
-
-Uint32 RaycastTextureCache::getTexturePixel(int index, int x, int y, double h, double s, double l, bool invert){
-	return textures.getPixel(index,x,y,h,s,l,invert);
-}
-
 RaycastTextureCacheVector* RaycastTextureCache::getTextures(){
 	return &textures;
-}
-
-RaycastCachedTexture RaycastTextureCache::getSprite(int index) const{
-	return sprites.get(index);
-}
-
-RaycastCachedTexture RaycastTextureCache::setSprite(int index, const RaycastCachedTexture &texture){
-	return sprites.set(index, texture);
-}
-
-RaycastCachedTexture RaycastTextureCache::setSprite(int index, Bitmap* bmp, VALUE ruby){
-	return sprites.set(index,bmp,ruby);
-}
-
-void RaycastTextureCache::addSprite(int index, const RaycastCachedTexture &texture){
-	sprites.add(index, texture);
-}
-
-void RaycastTextureCache::addSprite(int index, Bitmap* bmp, VALUE ruby){
-	sprites.add(index, bmp,ruby);
-}
-
-void RaycastTextureCache::addSprite(const RaycastCachedTexture &texture){
-	sprites.add(texture);
-}
-
-void RaycastTextureCache::addSprite(Bitmap* bmp, VALUE ruby){
-	sprites.add(bmp,ruby);
-}
-
-RaycastCachedTexture RaycastTextureCache::removeSprite(int index){
-	return sprites.remove(index);
-}
-
-void RaycastTextureCache::removeAllSprites(){
-	sprites.clear();
-}
-
-int RaycastTextureCache::getSpriteCount() const{
-	return sprites.size();
-}
-
-int RaycastTextureCache::getSpriteWidth(int index) const{
-	return sprites.getWidth(index);
-}
-
-int RaycastTextureCache::getSpriteHeight(int index) const{
-	return sprites.getHeight(index);
-}
-
-bool RaycastTextureCache::isSpriteColor(int index) const{
-	return sprites.isColor(index);
-}
-
-bool RaycastTextureCache::isSpriteBitmap(int index) const{
-	return sprites.isBitmap(index);
-}
-
-const std::vector<Uint32>* RaycastTextureCache::getSpritePixels(int index, double h, double s, double l, bool invert){
-	return sprites.getPixels(index,h,s,l,invert);
-}
-
-Uint32 RaycastTextureCache::getSpritePixel(int index, int x, int y, double h, double s, double l, bool invert){
-	return sprites.getPixel(index,x,y,h,s,l,invert);
 }
 
 RaycastTextureCacheVector* RaycastTextureCache::getSprites(){
@@ -2016,8 +1876,8 @@ void RaycastRenderer::renderTest(){
 //			
 //			if (floorIndex >= 0){
 //				RaycastCachedTexture texture;
-//				if (floorIndex < textures->getTextureCount()){
-//					texture = textures->getTexture(floorIndex);
+//				if (floorIndex < textures->getTextures()->size()){
+//					texture = textures->getTextures()->get(floorIndex);
 //					if (!texture.isColor()&&!texture.isBitmap())
 //						texture = textures->getDefaultCachedTexture();
 //				} else {
@@ -2041,8 +1901,8 @@ void RaycastRenderer::renderTest(){
 //			
 //			if (ceilIndex >= 0){
 //				RaycastCachedTexture texture;
-//				if (ceilIndex < textures->getTextureCount()){
-//					texture = textures->getTexture(ceilIndex);
+//				if (ceilIndex < textures->getTextures()->size()){
+//					texture = textures->getTextures()->get(ceilIndex);
 //					if (!texture.isColor()&&!texture.isBitmap())
 //						texture = textures->getDefaultCachedTexture();
 //				} else {
@@ -2113,17 +1973,17 @@ void RaycastRenderer::renderTest(){
 			lastMapX = hit->mapX;
 			lastMapY = hit->mapY;
 			texIndex = (level->get(hit->mapX,hit->mapY)) - 1;
-			textured = texIndex >= 0 && texIndex < textures->getTextureCount();
+			textured = texIndex >= 0 && texIndex < textures->getTextures()->size();
 			if (textured)
-				textured = textures->isTextureColor(texIndex) || textures->isTextureBitmap(texIndex);
+				textured = textures->getTextures()->isColor(texIndex) || textures->getTextures()->isBitmap(texIndex);
 			if (textured){
-				texturePixels = textures->getTexturePixels(texIndex,level->getHue(hit->mapX,hit->mapY),
+				texturePixels = textures->getTextures()->getPixels(texIndex,level->getHue(hit->mapX,hit->mapY),
 					level->getSaturation(hit->mapX,hit->mapY),level->getLightness(hit->mapX,hit->mapY),
 					level->getInverted(hit->mapX,hit->mapY));
 			}
 			if (textured && texturePixels){
-				texW = textures->getTextureWidth(texIndex);
-				texH = textures->getTextureHeight(texIndex);
+				texW = textures->getTextures()->getWidth(texIndex);
+				texH = textures->getTextures()->getHeight(texIndex);
 			} else {
 				texturePixels = &defaultTexture.pixels;
 				texW = defaultTexture.width;
@@ -2132,7 +1992,7 @@ void RaycastRenderer::renderTest(){
 			}
 		}
 		
-		if (textured && (textures->isTextureColor(texIndex) || (texH == 1 && texW == 1))){
+		if (textured && (textures->getTextures()->isColor(texIndex) || (texH == 1 && texW == 1))){
 			vertLine(x,drawStart,drawEnd,changeBrightness(texturePixels->at(0),shade));
 		} else if (!textured && (defaultTexture.isColor() || (texH == 1 && texW == 1))){
 			vertLine(x,drawStart,drawEnd,changeBrightness(defaultTexture.getPixel(0,0),shade));
@@ -2230,14 +2090,14 @@ void RaycastRenderer::renderTest(){
 		double spriteY = obj->getY() - player->getY();
 		
 		texIndex = obj->getTexture();
-		textured = texIndex >= 0 && texIndex < textures->getSpriteCount();
+		textured = texIndex >= 0 && texIndex < textures->getSprites()->size();
 		if (textured)
-			textured = textures->isSpriteColor(texIndex) || textures->isSpriteBitmap(texIndex);
+			textured = textures->getSprites()->isColor(texIndex) || textures->getSprites()->isBitmap(texIndex);
 		if (textured)
-			texturePixels = textures->getSpritePixels(texIndex,obj->getHue(),obj->getSaturation(),obj->getLightness(),obj->getInverted());
+			texturePixels = textures->getSprites()->getPixels(texIndex,obj->getHue(),obj->getSaturation(),obj->getLightness(),obj->getInverted());
 		if (textured && texturePixels){
-			texW = textures->getSpriteWidth(texIndex);
-			texH = textures->getSpriteHeight(texIndex);
+			texW = textures->getSprites()->getWidth(texIndex);
+			texH = textures->getSprites()->getHeight(texIndex);
 		} else {
 			texturePixels = &defaultTexture.pixels;
 			texW = defaultTexture.width;
@@ -2323,7 +2183,7 @@ void RaycastRenderer::renderTest(){
 		if (drawEndX >= w)
 			drawEndX = w-1;
 		
-		if (textures->isSpriteBitmap(texIndex)){
+		if (textures->getSprites()->isBitmap(texIndex)){
 			// Loop through every vertical stripe of the sprite on screen
 			for (int stripe = drawStartX; stripe <= drawEndX; stripe++){
 				int texX = int(256 * (stripe - (-spriteWidth / 2 + spriteScreenX)) * tw / spriteWidth) / 256;

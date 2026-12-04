@@ -456,45 +456,10 @@ class RaycastTextureCache{
 		VALUE rubySelf;
 		RaycastTextureCache(Bitmap* defaultTexture = nullptr, VALUE rubyDefault = Qnil);
 		
-		RaycastCachedTexture getTexture(int index) const;
-		RaycastCachedTexture setTexture(int index, const RaycastCachedTexture &texture);
-		RaycastCachedTexture setTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
-		RaycastCachedTexture setTexture(int index, const Color &color);
-		void addTexture(int index, const RaycastCachedTexture &texture);
-		void addTexture(int index, Bitmap* bmp, VALUE ruby = Qnil);
-		void addTexture(int index, const Color &color);
-		void addTexture(const RaycastCachedTexture &texture);
-		void addTexture(Bitmap* bmp, VALUE ruby = Qnil);
-		void addTexture(const Color &color);
-		RaycastCachedTexture removeTexture(int index);
-		void removeAllTextures();
-		int getTextureCount() const;
-		int getTextureWidth(int index) const;
-		int getTextureHeight(int index) const;
-		bool isTextureColor(int index) const;
-		bool isTextureBitmap(int index) const;
-		const std::vector<Uint32>* getTexturePixels(int index, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
-		Uint32 getTexturePixel(int index, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
 		RaycastTextureCacheVector* getTextures();
 		
 		// Sprites should really only be bitmap textures, however to make them 
 		// work, they must also be cached
-		RaycastCachedTexture getSprite(int index) const;
-		RaycastCachedTexture setSprite(int index, const RaycastCachedTexture &texture);
-		RaycastCachedTexture setSprite(int index, Bitmap* bmp, VALUE ruby = Qnil);
-		void addSprite(int index, const RaycastCachedTexture &texture);
-		void addSprite(int index, Bitmap* bmp, VALUE ruby = Qnil);
-		void addSprite(const RaycastCachedTexture &texture);
-		void addSprite(Bitmap* bmp, VALUE ruby = Qnil);
-		RaycastCachedTexture removeSprite(int index);
-		void removeAllSprites();
-		int getSpriteCount() const;
-		int getSpriteWidth(int index) const;
-		int getSpriteHeight(int index) const;
-		bool isSpriteColor(int index) const;
-		bool isSpriteBitmap(int index) const;
-		const std::vector<Uint32>* getSpritePixels(int index, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
-		Uint32 getSpritePixel(int index, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
 		RaycastTextureCacheVector* getSprites();
 		
 		Bitmap* getDefaultTexture() const;
