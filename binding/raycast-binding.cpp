@@ -1278,7 +1278,7 @@ RB_METHOD_GUARD(RaycastLevelDataObjectsAdd){
 	RB_UNUSED_PARAM;
 	RaycastLevelDataObjects *o = getPrivateData<RaycastLevelDataObjects>(self);
 	
-	if (args == 1){
+	if (argc == 1){
 		VALUE obj;
 		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
 		RaycastObject *rayObj = getPrivateDataCheck<RaycastObject>(obj, RaycastObjectType);
@@ -2182,11 +2182,12 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheVectorAdd){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheVectorProxy *o = getPrivateData<RaycastTextureCacheVectorProxy>(self);
+	RaycastTextureCacheVector* cache = o->getTextures();
 	
-	if (args == 1){
+	if (argc == 1){
 		VALUE texture;
 		rb_get_args(argc, argv, "o", &texture RB_ARG_END);
-		RaycastCachedTexture t = getTextureFromRuby(index, 1);
+		RaycastCachedTexture t = getTextureFromRuby(texture, 1);
 		GFX_GUARD_EXC(cache->add(t););
 	} else {
 		int index;
@@ -2230,6 +2231,52 @@ RB_METHOD_GUARD(RaycastTextureCacheVectorSize){
 	
 	RaycastTextureCacheVector* cache = o->getTextures();
 	return rb_fix_new(cache->size());
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastTextureCacheVectorCreateVersion){
+	RB_UNUSED_PARAM;
+	RaycastTextureCacheVectorProxy *o = getPrivateData<RaycastTextureCacheVectorProxy>(self);
+	int index;
+	double h,s,l;
+	bool invert = false;
+	
+	RaycastTextureCacheVector* cache = o->getTextures();
+	
+	if (argc == 2 || argc == 3){
+		VALUE arr;
+		bool isInvert = false;
+		if (argc == 2){
+			rb_get_args(argc, argv, "io", &index, &arr RB_ARG_END);
+			if (arr == Qtrue || arr == Qfalse){
+				invert = arr == Qtrue;
+				h = 0.0;
+				s = 100.0;
+				l = 0.0;
+				isInvert = true;
+			}
+		} else {
+			rb_get_args(argc, argv, "iob", &index, &arr, &invert RB_ARG_END);
+		}
+		if (!isInvert){
+			Check_Type(arr, T_ARRAY);
+	
+			long len = RARRAY_LEN(arr);
+			
+			if (len != 3){
+				throw Exception(Exception::ArgumentError, "HSL array must have only three elements");
+			}
+			double h = NUM2DBL(rb_ary_entry(arr, 0));
+			double s = NUM2DBL(rb_ary_entry(arr, 1));
+			double l = NUM2DBL(rb_ary_entry(arr, 2));
+		}
+	} else {
+		rb_get_args(argc, argv, "ifff|b", &index, &h, &s, &l, &invert RB_ARG_END);
+	}
+	
+	cache->getPixels(index,h,s,l,invert);
+	
+	return *argv;
 }
 RB_METHOD_GUARD_END
 
@@ -2821,6 +2868,16 @@ RB_METHOD_GUARD(raycastRendererSetLevel){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(raycastRendererCreateVersions){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	GFX_GUARD_EXC(o->createTextures(););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 RB_METHOD_GUARD(raycastRendererRenderTest){
 	RB_UNUSED_PARAM;
 	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
@@ -3147,6 +3204,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayTextCacheVecKlass,"remove",RaycastTextureCacheVectorRemove);
 	_rb_define_method(rayTextCacheVecKlass,"clear",RaycastTextureCacheVectorClear);
 	_rb_define_method(rayTextCacheVecKlass,"size",RaycastTextureCacheVectorSize);
+	_rb_define_method(rayTextCacheVecKlass,"cache_version",RaycastTextureCacheVectorCreateVersion);
 	
 	// Register the RaycastTextureCache class and methods
 	VALUE rayTextCacheKlass = rb_define_class("RaycastTextureCache", rb_cObject);
@@ -3193,6 +3251,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayRenderKlass,"player=",raycastRendererSetPlayer);
 	_rb_define_method(rayRenderKlass,"level",raycastRendererGetLevel);
 	_rb_define_method(rayRenderKlass,"level=",raycastRendererSetLevel);
+	_rb_define_method(rayRenderKlass,"cache_texture_versions",raycastRendererCreateVersions);
 	_rb_define_method(rayRenderKlass,"render_test",raycastRendererRenderTest);
 	
 	// Save and load methods

@@ -1696,6 +1696,33 @@ void RaycastRenderer::setLevel(RaycastLevelData* level){
 	this->level = level;
 }
 
+bool RaycastRenderer::isTextureChanged(double h, double s, double l, bool invert){
+	return h != 0 || s != 100.0 || l != 0.0 || invert;
+}
+
+void RaycastRenderer::createTextures(){
+	for (int y = 0; y < level->height(); y++){
+		for (int x = 0; x < level->width(); x++){
+			int index = level->get(x,y)-1;
+			if (index >= 0 && index < textures->getTextures()->size() && 
+				isTextureChanged(level->getHue(x,y),level->getSaturation(x,y),
+					level->getLightness(x,y),level->getInverted(x,y)))
+				textures->getTextures()->getPixels(index,level->getHue(x,y),
+					level->getSaturation(x,y),level->getLightness(x,y),
+					level->getInverted(x,y));
+		}
+	}
+	for (int i = 0; i < level->getObjectCount(); i++){
+		RaycastObject *obj = level->getObject(i);
+		int index = obj->getTexture()-1;
+		if (index >= 0 && index < textures->getSprites()->size() && 
+			isTextureChanged(obj->getHue(),obj->getSaturation(),
+				obj->getLightness(),obj->getInverted()))
+			textures->getSprites()->getPixels(index,obj->getHue(),
+			obj->getSaturation(),obj->getLightness(),obj->getInverted());
+	}
+}
+
 Uint32 RaycastRenderer::getSDLColor(int r, int g, int b, int a){
 	r = std::max(std::min(r,255),0);
 	g = std::max(std::min(g,255),0);

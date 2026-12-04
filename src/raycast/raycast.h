@@ -493,6 +493,7 @@ class RaycastRenderer : public Disposable{
 		RaycastLevelData* getLevel() const;
 		void setLevel(RaycastLevelData* level);
 		
+		void createTextures();
 		void renderTest();
 		
 		
@@ -514,6 +515,7 @@ class RaycastRenderer : public Disposable{
 		Uint32 changeBrightness(Uint32 color, double brightness = 1.0, bool invert = false);
 		Uint32 getShade(double brightness = 1.0);
 		Uint32 applyPixel(Uint32 color, Uint32 baseColor = 0xFF000000, Uint32 opacity = 256, Uint32 shade = 256, bool doXor = false, bool negate = false);
+		bool isTextureChanged(double h, double s, double l, bool invert);
 		
 		RaycastTextureCache* textures = 0;
 		RaycastPlayer* player = 0;
