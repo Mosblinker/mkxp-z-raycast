@@ -583,7 +583,7 @@ RaycastLevelData::RaycastLevelData(int width, int height, int floor, int ceiling
 }
 
 RaycastLevelData::~RaycastLevelData(){
-	
+	objects.clear();
 }
 
 int RaycastLevelData::width() const{
@@ -855,6 +855,10 @@ void RaycastLevelData::setRubyLayer(int type, VALUE layer){
 
 bool RaycastLevelData::hasRubyLayer(int type){
 	return layers.count(type);
+}
+
+const std::unordered_map<int, VALUE>* RaycastLevelData::getRubyLayers(){
+	return &layers;
 }
 
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
@@ -1417,7 +1421,7 @@ Uint32 shiftHSL(Uint32 color, double h, double s, double l){
 }
 
 RaycastTextureCacheVector::RaycastTextureCacheVector(){
-	rubySelf = Qnil;
+	rubyProxy = Qnil;
 }
 
 RaycastCachedTexture RaycastTextureCacheVector::get(int index) const{

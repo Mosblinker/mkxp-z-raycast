@@ -285,6 +285,7 @@ class RaycastLevelData{
 		VALUE getRubyLayer(int type);
 		void setRubyLayer(int type, VALUE layer);
 		bool hasRubyLayer(int type);
+		const std::unordered_map<int, VALUE>* getRubyLayers();
 		
 	private:
 		RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb);
@@ -421,7 +422,7 @@ struct RaycastTextureCacheKeyHash{
 class RaycastTextureCacheVector{
 	public:
 		// Keep track of this object in Ruby.
-		VALUE rubySelf;
+		VALUE rubyProxy;
 		RaycastTextureCacheVector();
 		
 		RaycastCachedTexture get(int index) const;

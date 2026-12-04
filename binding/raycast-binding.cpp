@@ -995,9 +995,16 @@ RB_METHOD(raycastHitGetObject){
 // Add RaycastLevelData class
 static void raycastLevelDataMark(void *ptr){
 	RaycastLevelData *data = static_cast<RaycastLevelData*>(ptr);
-	for (int i = 0; i < data->getObjectCount(); i++){
-		if (data->getObject(i) && !NIL_P(data->getObject(i)->rubySelf))
-			rb_gc_mark(data->getObject(i)->rubySelf);
+	if (data){
+		for (auto i = data->getRubyLayers()->begin(); i != data->getRubyLayers()->end(); ++i){
+			if (!NIL_P(i->second))
+				rb_gc_mark(i->second);
+		}
+		rb_gc_mark(data->objArrRuby);
+		for (int i = 0; i < data->getObjectCount(); i++){
+			if (data->getObject(i) && data->getObject(i)->rubySelf)
+				rb_gc_mark(data->getObject(i)->rubySelf);
+		}
 	}
 }
 
@@ -1025,6 +1032,7 @@ static VALUE raycastLevelDataAllocate(VALUE klass){
 struct RaycastLevelDataLayer{
 	RaycastLevelData *level;
 	RaycastLevelDataLayerTypeEnum type;
+	VALUE levelRuby;
 	
 	VALUE getHSL(int x, int y){
 		VALUE arr = rb_ary_new();
@@ -1131,8 +1139,8 @@ struct RaycastLevelDataLayer{
 
 static void raycastLevelDataLayerMark(void *ptr){
 	RaycastLevelDataLayer *layer = static_cast<RaycastLevelDataLayer*>(ptr);
-	if (layer && layer->level && !NIL_P(layer->level->rubySelf))
-		rb_gc_mark(layer->level->rubySelf);
+	if (layer && !NIL_P(layer->levelRuby))
+		rb_gc_mark(layer->levelRuby);
 }
 
 static void raycastLevelDataLayerFree(void *ptr){
@@ -1184,17 +1192,13 @@ RB_METHOD_GUARD_END
 // Add proxy class for objects in level data
 struct RaycastLevelDataObjects{
 	RaycastLevelData *level;
+	VALUE levelRuby;
 };
 
 static void raycastLevelDataObjectsMark(void *ptr){
 	RaycastLevelDataObjects *o = static_cast<RaycastLevelDataObjects*>(ptr);
-	if (o && o->level){
-		if (!NIL_P(o->level->rubySelf))
-			rb_gc_mark(o->level->rubySelf);
-		for (int i = 0; i < o->level->getObjectCount(); i++){
-			if (o->level->getObject(i) && o->level->getObject(i)->rubySelf)
-				rb_gc_mark(o->level->getObject(i)->rubySelf);
-		}
+	if (o && !NIL_P(o->levelRuby)){
+		rb_gc_mark(o->levelRuby);
 	}
 }
 
@@ -1624,6 +1628,7 @@ VALUE getRaycastLevelDataLayer(RaycastLevelData *o, RaycastLevelDataLayerTypeEnu
 	RaycastLevelDataLayer *l = new RaycastLevelDataLayer();
 	l->level = o;
 	l->type = type;
+	l->levelRuby = o->rubySelf;
 	VALUE layer = wrapObject(l,RaycastLevelDataLayerType);
 	o->setRubyLayer(type,layer);
 	return layer;
@@ -1773,6 +1778,7 @@ RB_METHOD_GUARD(raycastLevelDataObjects){
 	if (NIL_P(o->objArrRuby)){
 		RaycastLevelDataObjects *objArr = new RaycastLevelDataObjects();
 		objArr->level = o;
+		objArr->levelRuby = o->rubySelf;
 		o->objArrRuby = wrapObject(objArr, RaycastLevelDataObjectsType);
 	}
 	
@@ -2039,20 +2045,32 @@ RB_METHOD_GUARD(raycastEntitySprintCardinal){
 }
 RB_METHOD_GUARD_END
 
-// Add RaycastTextureCacheVector class
-static void raycastTextureCacheVectorMark(void *ptr){
-	RaycastTextureCacheVector *cache = static_cast<RaycastTextureCacheVector*>(ptr);
-	if (cache){
-		for (int i = 0; i < cache->size(); i++){
-			RaycastCachedTexture texture = cache->get(i);
-			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
-				rb_gc_mark(texture.bitmapRuby);
+// Add RaycastTextureCacheVector proxy class
+struct RaycastTextureCacheVectorProxy{
+	RaycastTextureCache* cache;
+	VALUE cacheRuby;
+	int type;
+	
+	RaycastTextureCacheVector* getTextures(){
+		switch(type){
+			case 0:
+				return cache->getTextures();
+			case 1:
+				return cache->getSprites();
 		}
+		return cache->getTextures();
+	}
+};
+
+static void raycastTextureCacheVectorMark(void *ptr){
+	RaycastTextureCacheVectorProxy *cache = static_cast<RaycastTextureCacheVectorProxy*>(ptr);
+	if (cache && !NIL_P(cache->cacheRuby)){
+		rb_gc_mark(cache->cacheRuby);
 	}
 }
 
 static void raycastTextureCacheVectorFree(void *ptr){
-	delete static_cast<RaycastTextureCacheVector*>(ptr);
+	delete static_cast<RaycastTextureCacheVectorProxy*>(ptr);
 }
 
 const rb_data_type_t RaycastTextureCacheVectorType = {
@@ -2073,13 +2091,14 @@ static VALUE raycastTextureCacheVectorAllocate(VALUE klass){
 
 RB_METHOD_GUARD(RaycastTextureCacheVectorGet){
 	RB_UNUSED_PARAM;
-	RaycastTextureCacheVector *o = getPrivateData<RaycastTextureCacheVector>(self);
+	RaycastTextureCacheVectorProxy *o = getPrivateData<RaycastTextureCacheVectorProxy>(self);
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	
+	RaycastTextureCacheVector* cache = o->getTextures();
 	RaycastCachedTexture texture;
-	GFX_GUARD_EXC(texture = o->get(index););
+	GFX_GUARD_EXC(texture = cache->get(index););
 	if (texture.isBitmap()){
 		if (NIL_P(texture.bitmapRuby))
 			texture.bitmapRuby = wrapObject(texture.bitmap,BitmapType);
@@ -2119,60 +2138,64 @@ RaycastCachedTexture getTextureFromRuby(VALUE texture, int argIndex){
 
 RB_METHOD_GUARD(RaycastTextureCacheVectorSet){
 	RB_UNUSED_PARAM;
-	RaycastTextureCacheVector *o = getPrivateData<RaycastTextureCacheVector>(self);
+	RaycastTextureCacheVectorProxy *o = getPrivateData<RaycastTextureCacheVectorProxy>(self);
 	
 	int index;
 	VALUE texture;
+	RaycastTextureCacheVector* cache = o->getTextures();
 	rb_get_args(argc, argv, "io", &index, &texture RB_ARG_END);
 	RaycastCachedTexture t = getTextureFromRuby(texture, 2);
 	
-	GFX_GUARD_EXC(o->set(index, t););
+	GFX_GUARD_EXC(cache->set(index, t););
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastTextureCacheVectorInsert){
 	RB_UNUSED_PARAM;
-	RaycastTextureCacheVector *o = getPrivateData<RaycastTextureCacheVector>(self);
+	RaycastTextureCacheVectorProxy *o = getPrivateData<RaycastTextureCacheVectorProxy>(self);
 	
 	int index;
 	VALUE texture;
+	RaycastTextureCacheVector* cache = o->getTextures();
 	rb_get_args(argc, argv, "io", &index, &texture RB_ARG_END);
 	RaycastCachedTexture t = getTextureFromRuby(texture, 2);
 	
-	GFX_GUARD_EXC(o->add(index, t););
+	GFX_GUARD_EXC(cache->add(index, t););
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastTextureCacheVectorAppend){
 	RB_UNUSED_PARAM;
-	RaycastTextureCacheVector *o = getPrivateData<RaycastTextureCacheVector>(self);
+	RaycastTextureCacheVectorProxy *o = getPrivateData<RaycastTextureCacheVectorProxy>(self);
 	
 	VALUE texture;
+	RaycastTextureCacheVector* cache = o->getTextures();
 	rb_get_args(argc, argv, "o", &texture RB_ARG_END);
 	RaycastCachedTexture t = getTextureFromRuby(texture, 1);
 	
-	GFX_GUARD_EXC(o->add(t););
+	GFX_GUARD_EXC(cache->add(t););
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastTextureCacheVectorAdd){
 	RB_UNUSED_PARAM;
-	RaycastTextureCacheVector *o = getPrivateData<RaycastTextureCacheVector>(self);
+	RaycastTextureCacheVectorProxy *o = getPrivateData<RaycastTextureCacheVectorProxy>(self);
 	
 	VALUE index;
 	VALUE texture = Qnil;
 	rb_get_args(argc, argv, "o|o", &index, &texture RB_ARG_END);
+	RaycastTextureCacheVector* cache = o->getTextures();
 	
 	if (NIL_P(texture)){
 		RaycastCachedTexture t = getTextureFromRuby(index, 1);
-		GFX_GUARD_EXC(o->add(t););
+		GFX_GUARD_EXC(cache->add(t););
 	} else {
 		int i = NUM2INT(index);
 		RaycastCachedTexture t = getTextureFromRuby(texture, 2);
-		GFX_GUARD_EXC(o->add(i,t););
+		GFX_GUARD_EXC(cache->add(i,t););
 	}
 	
 	return *argv;
@@ -2181,11 +2204,12 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastTextureCacheVectorRemove){
 	RB_UNUSED_PARAM;
-	RaycastTextureCacheVector *o = getPrivateData<RaycastTextureCacheVector>(self);
+	RaycastTextureCacheVectorProxy *o = getPrivateData<RaycastTextureCacheVectorProxy>(self);
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	GFX_GUARD_EXC(o->remove(index););
+	RaycastTextureCacheVector* cache = o->getTextures();
+	GFX_GUARD_EXC(cache->remove(index););
 	
 	return *argv;
 }
@@ -2193,9 +2217,10 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastTextureCacheVectorClear){
 	RB_UNUSED_PARAM;
-	RaycastTextureCacheVector *o = getPrivateData<RaycastTextureCacheVector>(self);
+	RaycastTextureCacheVectorProxy *o = getPrivateData<RaycastTextureCacheVectorProxy>(self);
 	
-	GFX_GUARD_EXC(o->clear(););
+	RaycastTextureCacheVector* cache = o->getTextures();
+	GFX_GUARD_EXC(cache->clear(););
 	
 	return *argv;
 }
@@ -2203,9 +2228,10 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastTextureCacheVectorSize){
 	RB_UNUSED_PARAM;
-	RaycastTextureCacheVector *o = getPrivateData<RaycastTextureCacheVector>(self);
+	RaycastTextureCacheVectorProxy *o = getPrivateData<RaycastTextureCacheVectorProxy>(self);
 	
-	return rb_fix_new(o->size());
+	RaycastTextureCacheVector* cache = o->getTextures();
+	return rb_fix_new(cache->size());
 }
 RB_METHOD_GUARD_END
 
@@ -2213,18 +2239,23 @@ RB_METHOD_GUARD_END
 static void raycastTextureCacheMark(void *ptr){
 	RaycastTextureCache *cache = static_cast<RaycastTextureCache*>(ptr);
 	if (cache){
-		for (int i = 0; i < cache->getTextureCount(); i++){
-			RaycastCachedTexture texture = cache->getTexture(i);
+		for (int i = 0; i < cache->getTextures()->size(); i++){
+			RaycastCachedTexture texture = cache->getTextures()->get(i);
 			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
 				rb_gc_mark(texture.bitmapRuby);
 		}
-		for (int i = 0; i < cache->getSpriteCount(); i++){
-			RaycastCachedTexture texture = cache->getSprite(i);
+		for (int i = 0; i < cache->getSprites()->size(); i++){
+			RaycastCachedTexture texture = cache->getSprites()->get(i);
 			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
 				rb_gc_mark(texture.bitmapRuby);
 		}
+		if (!NIL_P(cache->getTextures()->rubyProxy))
+			rb_gc_mark(cache->getTextures()->rubyProxy);
+		if (!NIL_P(cache->getSprites()->rubyProxy))
+			rb_gc_mark(cache->getSprites()->rubyProxy);
 		if (cache->getDefaultTexture() && !NIL_P(cache->getDefaultTextureRuby()))
 			rb_gc_mark(cache->getDefaultTextureRuby());
+		
 	}
 }
 
@@ -2266,23 +2297,29 @@ RB_METHOD_GUARD(raycastTextureCacheInitialize){
 		GFX_GUARD_EXC(o = new RaycastTextureCache(bitmap,bmp););
 	}
 	
-	o->getTextures()->rubySelf = wrapObject(o->getTextures(),RaycastTextureCacheVectorType);
-	o->getSprites()->rubySelf = wrapObject(o->getSprites(),RaycastTextureCacheVectorType);
-	
 	RTYPEDDATA_DATA(self) = o;
 	o->rubySelf = self;
 	return self;
 }
 RB_METHOD_GUARD_END
 
+VALUE createTextureCacheVectorProxy(RaycastTextureCache *o, int type){
+	RaycastTextureCacheVectorProxy *proxy = new RaycastTextureCacheVectorProxy();
+	proxy->cache = o;
+	proxy->cacheRuby = o->rubySelf;
+	proxy->type = type;
+	return wrapObject(proxy,RaycastTextureCacheVectorType);
+}
+
 RB_METHOD_GUARD(raycastTextureCacheTextures){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
-	if (NIL_P(o->getTextures()->rubySelf))
-		o->getTextures()->rubySelf = wrapObject(o->getTextures(),RaycastTextureCacheVectorType);
+	if (NIL_P(o->getTextures()->rubyProxy)){
+		o->getTextures()->rubyProxy = createTextureCacheVectorProxy(o,0);
+	}
 	
-	return o->getTextures()->rubySelf;
+	return o->getTextures()->rubyProxy;
 }
 RB_METHOD_GUARD_END
 
@@ -2290,10 +2327,11 @@ RB_METHOD_GUARD(raycastTextureCacheSprites){
 	RB_UNUSED_PARAM;
 	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
 	
-	if (NIL_P(o->getSprites()->rubySelf))
-		o->getSprites()->rubySelf = wrapObject(o->getSprites(),RaycastTextureCacheVectorType);
+	if (NIL_P(o->getSprites()->rubyProxy)){
+		o->getSprites()->rubyProxy = createTextureCacheVectorProxy(o,1);
+	}
 	
-	return o->getSprites()->rubySelf;
+	return o->getSprites()->rubyProxy;
 }
 RB_METHOD_GUARD_END
 
