@@ -420,6 +420,8 @@ struct RaycastTextureCacheKeyHash{
 
 class RaycastTextureCacheVector{
 	public:
+		// Keep track of this object in Ruby.
+		VALUE rubySelf;
 		RaycastTextureCacheVector();
 		
 		RaycastCachedTexture get(int index) const;
@@ -472,7 +474,7 @@ class RaycastTextureCache{
 		bool isTextureBitmap(int index) const;
 		const std::vector<Uint32>* getTexturePixels(int index, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
 		Uint32 getTexturePixel(int index, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
-		const RaycastTextureCacheVector* getTextures();
+		RaycastTextureCacheVector* getTextures();
 		
 		// Sprites should really only be bitmap textures, however to make them 
 		// work, they must also be cached
@@ -492,7 +494,7 @@ class RaycastTextureCache{
 		bool isSpriteBitmap(int index) const;
 		const std::vector<Uint32>* getSpritePixels(int index, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
 		Uint32 getSpritePixel(int index, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
-		const RaycastTextureCacheVector* getSprites();
+		RaycastTextureCacheVector* getSprites();
 		
 		Bitmap* getDefaultTexture() const;
 		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);

@@ -1417,7 +1417,7 @@ Uint32 shiftHSL(Uint32 color, double h, double s, double l){
 }
 
 RaycastTextureCacheVector::RaycastTextureCacheVector(){
-	
+	rubySelf = Qnil;
 }
 
 RaycastCachedTexture RaycastTextureCacheVector::get(int index) const{
@@ -1663,7 +1663,7 @@ Uint32 RaycastTextureCache::getTexturePixel(int index, int x, int y, double h, d
 	return textures.getPixel(index,x,y,h,s,l,invert);
 }
 
-const RaycastTextureCacheVector* RaycastTextureCache::getTextures(){
+RaycastTextureCacheVector* RaycastTextureCache::getTextures(){
 	return &textures;
 }
 
@@ -1731,7 +1731,7 @@ Uint32 RaycastTextureCache::getSpritePixel(int index, int x, int y, double h, do
 	return sprites.getPixel(index,x,y,h,s,l,invert);
 }
 
-const RaycastTextureCacheVector* RaycastTextureCache::getSprites(){
+RaycastTextureCacheVector* RaycastTextureCache::getSprites(){
 	return &sprites;
 }
 
