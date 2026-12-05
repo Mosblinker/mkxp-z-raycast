@@ -3610,6 +3610,26 @@ RB_METHOD_GUARD(raycastPlayerMarshalLoad){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD(RaycastSpritePathMarshalDump){
+	RB_UNUSED_PARAM;
+	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
+	
+	return o->toRubyArray();
+}
+
+RB_METHOD_GUARD(RaycastSpritePathMarshalLoad){
+	RB_UNUSED_PARAM;
+	
+	VALUE arr;
+	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
+	
+	RaycastSpritePath *o = new RaycastSpritePath(arr);
+	RTYPEDDATA_DATA(self) = o;
+	o->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
 RB_METHOD(raycastLevelDataMarshalDump){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
@@ -3982,6 +4002,8 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"marshal_load",raycastObjectMarshalLoad);
 	_rb_define_method(rayEntKlass,"marshal_load",raycastEntityMarshalLoad);
 	_rb_define_method(rayPlrKlass,"marshal_load",raycastPlayerMarshalLoad);
+	_rb_define_method(raySptKlass,"marshal_dump",RaycastSpritePathMarshalDump);
+	_rb_define_method(raySptKlass,"marshal_load",RaycastSpritePathMarshalLoad);
 	_rb_define_method(rayLevelKlass,"marshal_dump",raycastLevelDataMarshalDump);
 	_rb_define_method(rayLevelKlass,"marshal_load",raycastLevelDataMarshalLoad);
 	
