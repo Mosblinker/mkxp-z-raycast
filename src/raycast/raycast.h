@@ -20,6 +20,7 @@
 #include <SDL_ttf.h>
 #include <SDL_rect.h>
 #include <SDL_surface.h>
+#include <string>
 #include <unordered_map>
 
 double floatMod(double a, double b);
@@ -119,6 +120,34 @@ class RaycastSpriteControls{
 		double scaleY = 1.0;
 		double z = 0.0;
 		int flags = 0;
+};
+
+class RaycastSpritePath : public RaycastSpriteControls{
+	public:
+		RaycastSpritePath(const std::string &path, int directions = 1, int frames = 1);
+		RaycastSpritePath(const char* path, int directions = 1, int frames = 1);
+		RaycastSpritePath();
+		RaycastSpritePath(const RaycastSpritePath &path);
+		RaycastSpritePath(const VALUE &arr);
+		
+		std::string getPath() const;
+		void setPath(const std::string &path);
+		void setPath(const char* path);
+		DECL_ATTR(Directions, int);
+		DECL_ATTR(FrameCount, int);
+		
+		double getDuration(int index) const;
+		void setDuration(int index, double duration);
+		
+		VALUE toRubyArray();
+		VALUE toRubyArray(VALUE arr) override;
+		VALUE durationRuby = Qnil;
+		
+	private:
+		std::string path;
+		int directions;
+		int frames;
+		std::vector<double> durations;
 };
 
 enum RaycastObjectType{
