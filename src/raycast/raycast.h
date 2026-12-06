@@ -284,12 +284,6 @@ struct RaycastCachedTexture{
 	Uint32 getPixel(int x, int y) const;
 };
 
-int getRGBIntFromHSL(double n1, double n2, double hue);
-
-Uint32 shiftHSL(Uint32 color, double h, double s, double l);
-
-Uint32 getPixel(int x, int y, int w, int h, const std::vector<Uint32> &pixels);
-
 struct RaycastTextureCacheKey{
 	// Fixed point h, s, l. These are expected to be in the style XXX.XXXXXX
 	int h;

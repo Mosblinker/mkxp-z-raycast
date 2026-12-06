@@ -938,15 +938,6 @@ Uint32 RaycastCachedTexture::getPixel(int x, int y) const{
 	return pixels.at(x + y*width);
 }
 
-Uint32 getPixel(int x, int y, int w, int h, const std::vector<Uint32> &pixels){
-	if (x < 0 || x >= w || y < 0 || y >= h)
-		throw Exception(Exception::ArgumentError, "Pixel (%d, %d) out of bounds for size %d x %d",x,y,w,h);
-	int i = x + y*w;
-	if (i >= pixels.size())
-		throw Exception(Exception::RuntimeError, "Size Mismatch (%d x %d != %d) in getPixel(x,y,w,h,pixels)",w,h,pixels.size());
-	return pixels.at(x + y*w);
-}
-
 bool RaycastTextureCacheKey::operator==(const RaycastTextureCacheKey &other) const{
 	return h == other.h && s == other.s && l == other.l && invert == other.invert;
 }
@@ -961,98 +952,6 @@ std::size_t RaycastTextureCacheKeyHash::operator()(const RaycastTextureCacheKey&
 	combineHash(hash,std::hash<int>{}(key.l));
 	combineHash(hash,std::hash<bool>{}(key.invert));
 	return hash;
-}
-
-int getRGBIntFromHSL(double n1, double n2, double hue){
-	if (hue > 1.0)
-		hue -= 1.0;
-	else if (hue < 0)
-		hue += 1.0;
-	
-	double value;
-	double sixth = 1/6.0;
-	if (hue < sixth)
-		value = n1 + (n2 - n1) * 6.0 * hue;
-	else if (hue < 0.5)
-		value = n2;
-	else if (hue < 0.5+sixth)
-		value = n1 + (n2 - n1) * (2/3.0 - hue) * 6.0;
-	else
-		value = n1;
-		
-	return std::min(std::max(int(value * 255.0 + 0.5),0),255);
-}
-
-Uint32 shiftHSL(Uint32 color, double h, double s, double l){
-	Uint32 a = color & 0xFF000000;
-	if (a == 0)
-		return color;
-	int r = color & 0xFF;
-	int g = (color >> 8) & 0xFF;
-	int b = (color >> 16) & 0xFF;
-	double rD = r / 255.0;
-	double gD = g / 255.0;
-	double bD = b / 255.0;
-	
-	// Convert RGB to HSL
-	double max = std::max(std::max(rD,gD),bD);
-	double min = std::min(std::min(rD,gD),bD);
-	
-	double light = (max + min) / 2.0;
-	double sat, hue;
-	if (max == min){
-		sat = 0;
-		hue = 0;
-	} else {
-		double delta = max - min;
-		if (light <= 0.5)
-			sat = delta / (max+min);
-		else
-			sat = delta / (2.0 - max - min);
-		
-		if (rD == max){
-			hue = (gD - bD) / delta;
-			if (gD < bD)
-				hue += 6;
-		}
-		else if (gD == max)
-			hue = 2 + (bD - rD) / delta;
-		else
-			hue = 4 + (rD - gD) / delta;
-	}
-	
-	hue /= 6.0;
-	
-	hue += (h / 360.0);
-	hue -= std::floor(hue);
-	
-	sat = std::max(std::min(sat*s, 1.0), 0.0);
-	
-	if (l < 0.0)
-		light = light * (1.0 + l);
-	else if (l > 0.0)
-		light = light + (1.0 - light) * l;
-	
-	// Convert HSL to RGB
-	if (sat == 0){
-		r = std::min(std::max(int(light*255.0+0.5),0),255);
-		g = r;
-		b = r;
-	} else {
-		double m2;
-		if (light < 0.5)
-			m2 = light * (1.0 + sat);
-		else
-			m2 = light + sat - (light * sat);
-		double m1 = (light / 0.5) - m2;
-		
-		double third = 1/3.0;
-		r = getRGBIntFromHSL(m1, m2, hue + third);
-		g = getRGBIntFromHSL(m1, m2, hue);
-		b = getRGBIntFromHSL(m1, m2, hue - third);
-	}
-	
-	return a | (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16);
 }
 
 RaycastTextureCacheVector::RaycastTextureCacheVector(){

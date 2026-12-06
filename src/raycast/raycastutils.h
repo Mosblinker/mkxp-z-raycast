@@ -12,6 +12,7 @@
 #pragma once
 #include "bitmap.h"
 #include "etc.h"
+#include <vector>
 
 #ifndef M_PI
 # define M_PI 3.14159265358979323846
@@ -84,5 +85,11 @@ struct Vec2D{
 };
 
 Vec2 rotateVector(const Vec2 &vector, double r);
+
+int getRGBIntFromHSL(double n1, double n2, double hue);
+
+Uint32 shiftHSL(Uint32 color, double h, double s, double l);
+
+Uint32 getPixel(int x, int y, int w, int h, const std::vector<Uint32> &pixels);
 
 #endif
