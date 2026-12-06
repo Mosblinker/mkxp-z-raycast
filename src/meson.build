@@ -1289,6 +1289,10 @@ main_source = files(
     'net/LUrlParser.cpp',
     'net/net.cpp',
 
+    'raycast/raycastutils.cpp',
+    'raycast/raycastspritecontrols.cpp',
+    'raycast/raycastobject.cpp',
+
     'raycast/raycast.cpp',
 
     host_system == 'darwin' ? 'system/systemImplApple.mm' : 'system/systemImpl.cpp',

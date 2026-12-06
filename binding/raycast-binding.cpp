@@ -1,5 +1,7 @@
 #include "binding-types.h"
 #include "binding-util.h"
+#include "raycast/raycastutils.h"
+#include "raycast/raycastobject.h"
 #include "raycast/raycast.h"
 #include "disposable-binding.h"
 #include "exception.h"
@@ -68,12 +70,7 @@ RB_METHOD_GUARD(vectorRotate){
 	double x = NUM2DBL(rb_ary_entry(arr, 0));
 	double y = NUM2DBL(rb_ary_entry(arr, 1));
 	
-	double s = sin(rad);
-	double c = cos(rad);
-	
-	double temp = x;
-	x = x*c+y*s;
-	y = temp*-s+y*c;
+	rotateVector(x,y,rad);
 	
 	VALUE out = rb_ary_new_capa(2);
 	rb_ary_push(out,rb_float_new(x));

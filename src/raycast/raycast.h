@@ -11,6 +11,9 @@
 #ifndef RAYCAST_H
 #define RAYCAST_H
 #pragma once
+#include "raycastutils.h"
+#include "raycastspritecontrols.h"
+#include "raycastobject.h"
 #include "bitmap.h"
 #include "etc.h"
 #include <vector>
@@ -22,105 +25,6 @@
 #include <SDL_surface.h>
 #include <string>
 #include <unordered_map>
-
-double floatMod(double a, double b);
-
-double angleToRadians(double a);
-
-double radiansToAngle(double r);
-
-Bitmap* getMissingTexture(int width, int height);
-
-Color changeBrightness(const Color &color, double brightness, bool hasAlpha = false);
-
-struct Vec2D{
-	
-	double x;
-	double y;
-	
-	Vec2D();
-	
-	Vec2D(double x, double y);
-	
-	Vec2D(const Vec2D &value);
-	
-	bool operator==(const Vec2D &value) const;
-	
-	bool operator!=(const Vec2D &value) const;
-	
-	Vec2D &operator+=(const Vec2D &value);
-	
-	Vec2D &operator-=(const Vec2D &value);
-	
-	Vec2D &operator*=(const Vec2D &value);
-	
-	Vec2D &operator/=(const Vec2D &value);
-	
-	Vec2D operator+(const Vec2D &value) const;
-	
-	Vec2D operator-(const Vec2D &value) const;
-	
-	Vec2D operator*(const Vec2D &value) const;
-	
-	Vec2D operator/(const Vec2D &value) const;
-	
-	void rotate(double r);
-};
-
-Vec2 rotateVector(const Vec2 &vector, double r);
-
-class RaycastSpriteControls{
-	public:
-		// Keep track of this object in Ruby.
-		VALUE rubySelf;
-		RaycastSpriteControls();
-		
-		DECL_ATTR(Opacity, double);
-		bool isOpacitySet() const;
-		void clearOpacity();
-		
-		DECL_ATTR(ScaleX, double);
-		bool isScaleXSet() const;
-		void clearScaleX();
-		
-		DECL_ATTR(ScaleY, double);
-		bool isScaleYSet() const;
-		void clearScaleY();
-		
-		void setScale(double x, double y);
-		void setScale(double scale);
-		
-		DECL_ATTR(Z, double);
-		bool isZSet() const;
-		void clearZ();
-		
-		DECL_ATTR(Xor, bool);
-		bool isXorSet() const;
-		void clearXor();
-		
-		DECL_ATTR(Negated, bool);
-		bool isNegatedSet() const;
-		void clearNegated();
-		
-		bool isHorizFlipped() const;
-		bool isVertFlipped() const;
-		
-		DECL_ATTR(Flags, int);
-		bool isFlagSet(int flag) const;
-		void setFlag(int flag, bool value);
-		
-		VALUE toRubyArray();
-		virtual VALUE toRubyArray(VALUE arr) = 0;
-	protected:
-		void initFromArray(const VALUE &arr, const char* type, int minLength = 5);
-		VALUE spriteToArray(VALUE arr = Qnil);
-	private:
-		double opacity = 255;
-		double scaleX = 1.0;
-		double scaleY = 1.0;
-		double z = 0.0;
-		int flags = 0;
-};
 
 class RaycastSpritePath : public RaycastSpriteControls{
 	public:
@@ -149,66 +53,6 @@ class RaycastSpritePath : public RaycastSpriteControls{
 		int frames;
 		std::vector<double> durations;
 };
-
-enum RaycastObjectType{
-	RAYCAST_OBJECT,
-	RAYCAST_ENTITY,
-	RAYCAST_PLAYER
-};
-/**
-	Base class for all objects and entities in a raycasted world.
-*/
-class RaycastObject : public RaycastSpriteControls{
-	public:
-		RaycastObject();
-		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0,int texture = -1);
-		RaycastObject(const RaycastObject &obj);
-		RaycastObject(const VALUE &arr);
-		~RaycastObject();
-		
-		DECL_ATTR(X, double);
-		DECL_ATTR(Y, double);
-		DECL_ATTR(DirX, double);
-		DECL_ATTR(DirY, double);
-		DECL_ATTR(DirRad, double);
-		DECL_ATTR(DirAngle, double);
-		DECL_ATTR(Active, bool);
-		DECL_ATTR(Radius, double);
-		DECL_ATTR(Texture, int);
-		DECL_ATTR(Hue, double);
-		DECL_ATTR(Saturation, double);
-		DECL_ATTR(Lightness, double);
-		void setHSL(double h, double s, double l);
-		
-		DECL_ATTR(Inverted, bool);
-		DECL_ATTR(Rotated, bool);
-		DECL_ATTR(RedChannel, bool);
-		DECL_ATTR(GreenChannel, bool);
-		DECL_ATTR(BlueChannel, bool);
-		
-		void setPosition(double x, double y);
-		int getMapX() const;
-		int getMapY() const;
-		
-		virtual void rotate(double r);
-		
-		virtual RaycastObjectType type();
-		
-		VALUE toRubyArray();
-		VALUE toRubyArray(VALUE arr) override;
-	protected:
-		void initFromArrayObj(const VALUE &arr, const char* type, int minLength = 14);
-		VALUE objToArray(VALUE arr = Qnil);
-	private:	
-		double x;
-		double y;
-		Vec2D dir;
-		double radius;
-		int texture;
-		double hue;
-		double saturation;
-		double lightness;
-};            
 /**
 	Struct for representing a wall or object that was hit by a raycast.
 	This should be treated as read only after being initialized.
