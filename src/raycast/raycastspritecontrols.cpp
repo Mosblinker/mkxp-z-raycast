@@ -1,5 +1,6 @@
 #include "raycastspritecontrols.h"
 #include <ruby.h>
+#include "exception.h"
 
 RaycastSpriteControls::RaycastSpriteControls(){
 	rubySelf = Qnil;

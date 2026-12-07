@@ -11,6 +11,7 @@
 #define RAYCASTSPRITECONTROLS_H
 #pragma once
 #include <ruby.h>
+#include "etc.h"
 
 class RaycastSpriteControls{
 	public:

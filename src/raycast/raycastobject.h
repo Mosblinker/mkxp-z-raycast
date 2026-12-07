@@ -13,6 +13,7 @@
 #include "raycastutils.h"
 #include "raycastspritecontrols.h"
 #include <ruby.h>
+#include "etc.h"
 
 enum RaycastObjectType{
 	RAYCAST_OBJECT,
