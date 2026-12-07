@@ -1117,63 +1117,21 @@ const std::vector<Uint32>* RaycastTextureCacheVector::createTextureVersion(int i
 	return &pixels;
 }
 
-RaycastTextureCache::RaycastTextureCache(Bitmap* defaultTexture, VALUE rubyDefault){
-	if (!defaultTexture)
-		this -> defaultTexture = RaycastCachedTexture(getMissingTexture(64,64), rubyDefault);
-	else
-		this -> defaultTexture = RaycastCachedTexture(defaultTexture, rubyDefault);
-	rubySelf = Qnil;
-}
-
-RaycastTextureCacheVector* RaycastTextureCache::getTextures(){
-	return &textures;
-}
-
-RaycastTextureCacheVector* RaycastTextureCache::getSprites(){
-	return &sprites;
-}
-
-Bitmap* RaycastTextureCache::getDefaultTexture() const{
-	return defaultTexture.bitmap;
-}
-
-void RaycastTextureCache::setDefaultTexture(Bitmap* bmp, VALUE ruby){
-	if (bmp)
-		defaultTexture = RaycastCachedTexture(bmp, ruby);
-	else
-		defaultTexture = RaycastCachedTexture(Color(255,0,255));
-}
-
-VALUE RaycastTextureCache::getDefaultTextureRuby() const{
-	return defaultTexture.bitmapRuby;
-}
-
-void RaycastTextureCache::setDefaultTextureRuby(VALUE ruby){
-	defaultTexture.bitmapRuby = ruby;
-}
-
-RaycastCachedTexture RaycastTextureCache::getDefaultCachedTexture() const{
-	return defaultTexture;
-}
-
-RaycastRenderer::RaycastRenderer(Bitmap *bmp, RaycastPlayer* player, RaycastLevelData* level, RaycastTextureCache* textures, VALUE ruby){
+RaycastRenderer::RaycastRenderer(Bitmap *bmp, RaycastPlayer* player, RaycastLevelData* level, VALUE rubyBuffer){
 	image = bmp;
-	imageRuby = ruby;
+	imageRuby = rubyBuffer;
 	buffer = SDL_CreateRGBSurfaceWithFormat(0,image->width(),image->height(),32,SDL_PIXELFORMAT_ABGR8888);
 	rubySelf = Qnil;
-	if (!textures)
-		this -> textures = new RaycastTextureCache();
-	else
-		this -> textures = textures;
 	if (!player)
 		throw Exception(Exception::ArgumentError, "Player cannot be null");
 	if (!level)
 		throw Exception(Exception::ArgumentError, "Level data cannot be null");
 	this -> player = player;
 	this -> level = level;
+	this -> defaultTexture = RaycastCachedTexture(getMissingTexture(64,64), Qnil);
 }
 
-RaycastRenderer::RaycastRenderer(int width, int height, RaycastPlayer* player, RaycastLevelData* level, RaycastTextureCache* textures) : RaycastRenderer(new Bitmap(width, height), player, level,textures) {
+RaycastRenderer::RaycastRenderer(int width, int height, RaycastPlayer* player, RaycastLevelData* level) : RaycastRenderer(new Bitmap(width, height), player, level) {
 	
 }
 
@@ -1206,10 +1164,6 @@ void RaycastRenderer::setBufferRuby(VALUE ruby){
 	imageRuby = ruby;
 }
 
-RaycastTextureCache* RaycastRenderer::getTextureCache() const{
-	return textures;
-}
-
 RaycastPlayer* RaycastRenderer::getPlayer() const{
 	return player;
 }
@@ -1228,6 +1182,37 @@ void RaycastRenderer::setLevel(RaycastLevelData* level){
 	if (!level)
 		throw Exception(Exception::ArgumentError, "Level data cannot be null");
 	this->level = level;
+}
+
+RaycastTextureCacheVector* RaycastRenderer::getTextures(){
+	return &textures;
+}
+
+RaycastTextureCacheVector* RaycastRenderer::getSprites(){
+	return &sprites;
+}
+
+Bitmap* RaycastRenderer::getDefaultTexture() const{
+	return defaultTexture.bitmap;
+}
+
+void RaycastRenderer::setDefaultTexture(Bitmap* bmp, VALUE ruby){
+	if (bmp)
+		defaultTexture = RaycastCachedTexture(bmp, ruby);
+	else
+		defaultTexture = RaycastCachedTexture(Color(255,0,255));
+}
+
+VALUE RaycastRenderer::getDefaultTextureRuby() const{
+	return defaultTexture.bitmapRuby;
+}
+
+void RaycastRenderer::setDefaultTextureRuby(VALUE ruby){
+	defaultTexture.bitmapRuby = ruby;
+}
+
+RaycastCachedTexture RaycastRenderer::getDefaultCachedTexture() const{
+	return defaultTexture;
 }
 
 int RaycastRenderer::getFlags() const{
@@ -1305,10 +1290,10 @@ void RaycastRenderer::createTextures(){
 	for (int y = 0; y < level->height(); y++){
 		for (int x = 0; x < level->width(); x++){
 			int index = level->get(x,y)-1;
-			if (index >= 0 && index < textures->getTextures()->size() && 
+			if (index >= 0 && index < textures.size() && 
 				isTextureChanged(level->getHue(x,y),level->getSaturation(x,y),
 					level->getLightness(x,y),level->getInverted(x,y)))
-				textures->getTextures()->getPixels(index,level->getHue(x,y),
+				textures.getPixels(index,level->getHue(x,y),
 					level->getSaturation(x,y),level->getLightness(x,y),
 					level->getInverted(x,y));
 		}
@@ -1316,10 +1301,10 @@ void RaycastRenderer::createTextures(){
 	for (int i = 0; i < level->getObjectCount(); i++){
 		RaycastObject *obj = level->getObject(i);
 		int index = obj->getTexture()-1;
-		if (index >= 0 && index < textures->getSprites()->size() && 
+		if (index >= 0 && index < sprites.size() && 
 			isTextureChanged(obj->getHue(),obj->getSaturation(),
 				obj->getLightness(),obj->getInverted()))
-			textures->getSprites()->getPixels(index,obj->getHue(),
+			sprites.getPixels(index,obj->getHue(),
 			obj->getSaturation(),obj->getLightness(),obj->getInverted());
 	}
 }
@@ -1496,7 +1481,6 @@ void RaycastRenderer::renderTest(){
 //	Uint32 floorColor = getSDLColor(level->getFloorColor());
 //	Uint32 ceilingColor = getSDLColor(level->getCeilingColor());
 	Uint32 magenta = getSDLColor(255,0,255);
-	RaycastCachedTexture defaultTexture = textures->getDefaultCachedTexture();
 	
 	Uint32 *pixels = static_cast<Uint32*>(buffer->pixels);
 	int pitch = buffer->pitch / 4;
@@ -1557,12 +1541,12 @@ void RaycastRenderer::renderTest(){
 //			
 //			if (floorIndex >= 0){
 //				RaycastCachedTexture texture;
-//				if (floorIndex < textures->getTextures()->size()){
-//					texture = textures->getTextures()->get(floorIndex);
+//				if (floorIndex < textures.size()){
+//					texture = textures.get(floorIndex);
 //					if (!texture.isColor()&&!texture.isBitmap())
-//						texture = textures->getDefaultCachedTexture();
+//						texture = defaultTexture;
 //				} else {
-//					texture = textures->getDefaultCachedTexture();
+//					texture = defaultTexture;
 //				}
 //				
 //				if (!texture.isBitmap())
@@ -1582,12 +1566,12 @@ void RaycastRenderer::renderTest(){
 //			
 //			if (ceilIndex >= 0){
 //				RaycastCachedTexture texture;
-//				if (ceilIndex < textures->getTextures()->size()){
-//					texture = textures->getTextures()->get(ceilIndex);
+//				if (ceilIndex < textures.size()){
+//					texture = textures.get(ceilIndex);
 //					if (!texture.isColor()&&!texture.isBitmap())
-//						texture = textures->getDefaultCachedTexture();
+//						texture = defaultTexture;
 //				} else {
-//					texture = textures->getDefaultCachedTexture();
+//					texture = defaultTexture;
 //				}
 //				
 //				if (!texture.isBitmap())
@@ -1657,17 +1641,19 @@ void RaycastRenderer::renderTest(){
 			lastMapX = hit->mapX;
 			lastMapY = hit->mapY;
 			texIndex = (level->get(hit->mapX,hit->mapY)) - 1;
-			textured = texIndex >= 0 && texIndex < textures->getTextures()->size();
+			textured = texIndex >= 0 && texIndex < textures.size();
 			if (textured)
-				textured = textures->getTextures()->isColor(texIndex) || textures->getTextures()->isBitmap(texIndex);
+				textured = textures.isColor(texIndex) || textures.isBitmap(texIndex);
 			if (textured){
-				texturePixels = textures->getTextures()->getPixels(texIndex,level->getHue(hit->mapX,hit->mapY),
-					level->getSaturation(hit->mapX,hit->mapY),level->getLightness(hit->mapX,hit->mapY),
+				texturePixels = textures.getPixels(texIndex,
+					level->getHue(hit->mapX,hit->mapY),
+					level->getSaturation(hit->mapX,hit->mapY),
+					level->getLightness(hit->mapX,hit->mapY),
 					level->getInverted(hit->mapX,hit->mapY));
 			}
 			if (textured && texturePixels){
-				texW = textures->getTextures()->getWidth(texIndex);
-				texH = textures->getTextures()->getHeight(texIndex);
+				texW = textures.getWidth(texIndex);
+				texH = textures.getHeight(texIndex);
 			} else {
 				texturePixels = &defaultTexture.pixels;
 				texW = defaultTexture.width;
@@ -1679,7 +1665,7 @@ void RaycastRenderer::renderTest(){
 		bool green = level->getGreenChannel(hit->mapX,hit->mapY) || !textured;
 		bool blue = level->getBlueChannel(hit->mapX,hit->mapY) || !textured;
 		
-		if (textured && (textures->getTextures()->isColor(texIndex) || (texH == 1 && texW == 1))){
+		if (textured && (textures.isColor(texIndex) || (texH == 1 && texW == 1))){
 			vertLine(drawX,drawStart,drawEnd,changeBrightness(texturePixels->at(0),shade,false,red,green,blue,red1,green1,blue1));
 		} else if (!textured && (defaultTexture.isColor() || (texH == 1 && texW == 1))){
 			vertLine(drawX,drawStart,drawEnd,changeBrightness(defaultTexture.getPixel(0,0),shade,false,red,green,blue,red1,green1,blue1));
@@ -1780,14 +1766,15 @@ void RaycastRenderer::renderTest(){
 		double spriteY = obj->getY() - player->getY();
 		
 		texIndex = obj->getTexture();
-		textured = texIndex >= 0 && texIndex < textures->getSprites()->size();
+		textured = texIndex >= 0 && texIndex < sprites.size();
 		if (textured)
-			textured = textures->getSprites()->isColor(texIndex) || textures->getSprites()->isBitmap(texIndex);
+			textured = sprites.isColor(texIndex) || sprites.isBitmap(texIndex);
 		if (textured)
-			texturePixels = textures->getSprites()->getPixels(texIndex,obj->getHue(),obj->getSaturation(),obj->getLightness(),obj->getInverted());
+			texturePixels = sprites.getPixels(texIndex,obj->getHue(),
+				obj->getSaturation(),obj->getLightness(),obj->getInverted());
 		if (textured && texturePixels){
-			texW = textures->getSprites()->getWidth(texIndex);
-			texH = textures->getSprites()->getHeight(texIndex);
+			texW = sprites.getWidth(texIndex);
+			texH = sprites.getHeight(texIndex);
 		} else {
 			texturePixels = &defaultTexture.pixels;
 			texW = defaultTexture.width;
@@ -1879,7 +1866,7 @@ void RaycastRenderer::renderTest(){
 		if (drawEndX >= w)
 			drawEndX = w-1;
 		
-		if (textures->getSprites()->isBitmap(texIndex)){
+		if (sprites.isBitmap(texIndex)){
 			// Loop through every vertical stripe of the sprite on screen
 			for (int stripe = drawStartX; stripe <= drawEndX; stripe++){
 				int drawX = stripe;

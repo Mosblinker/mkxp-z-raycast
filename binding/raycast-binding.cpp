@@ -2570,25 +2570,25 @@ RB_METHOD_GUARD_END
 
 // Add RaycastTextureCacheVector proxy class
 struct RaycastTextureCacheVectorProxy{
-	RaycastTextureCache* cache;
-	VALUE cacheRuby;
+	RaycastRenderer* r;
+	VALUE renderRuby;
 	int type;
 	
 	RaycastTextureCacheVector* getTextures(){
 		switch(type){
 			case 0:
-				return cache->getTextures();
+				return r->getTextures();
 			case 1:
-				return cache->getSprites();
+				return r->getSprites();
 		}
-		return cache->getTextures();
+		return r->getTextures();
 	}
 };
 
 static void raycastTextureCacheVectorMark(void *ptr){
 	RaycastTextureCacheVectorProxy *cache = static_cast<RaycastTextureCacheVectorProxy*>(ptr);
-	if (cache && !NIL_P(cache->cacheRuby)){
-		rb_gc_mark(cache->cacheRuby);
+	if (cache && !NIL_P(cache->renderRuby)){
+		rb_gc_mark(cache->renderRuby);
 	}
 }
 
@@ -2804,398 +2804,7 @@ RB_METHOD_GUARD(RaycastTextureCacheVectorCreateVersion){
 }
 RB_METHOD_GUARD_END
 
-// Add RaycastTextureCache class
-static void raycastTextureCacheMark(void *ptr){
-	RaycastTextureCache *cache = static_cast<RaycastTextureCache*>(ptr);
-	if (cache){
-		for (int i = 0; i < cache->getTextures()->size(); i++){
-			RaycastCachedTexture texture = cache->getTextures()->get(i);
-			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
-				rb_gc_mark(texture.bitmapRuby);
-		}
-		for (int i = 0; i < cache->getSprites()->size(); i++){
-			RaycastCachedTexture texture = cache->getSprites()->get(i);
-			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
-				rb_gc_mark(texture.bitmapRuby);
-		}
-		if (!NIL_P(cache->getTextures()->rubyProxy))
-			rb_gc_mark(cache->getTextures()->rubyProxy);
-		if (!NIL_P(cache->getSprites()->rubyProxy))
-			rb_gc_mark(cache->getSprites()->rubyProxy);
-		if (cache->getDefaultTexture() && !NIL_P(cache->getDefaultTextureRuby()))
-			rb_gc_mark(cache->getDefaultTextureRuby());
-		
-	}
-}
 
-static void raycastTextureCacheFree(void *ptr){
-	delete static_cast<RaycastTextureCache*>(ptr);
-}
-
-const rb_data_type_t RaycastTextureCacheType = {
-	"RaycastTextureCache",
-	{
-		raycastTextureCacheMark,
-		raycastTextureCacheFree,
-		nullptr
-	},
-	nullptr,
-	nullptr,
-	RUBY_TYPED_FREE_IMMEDIATELY
-};
-
-// Add RaycastTextureCache methods
-static VALUE raycastTextureCacheAllocate(VALUE klass){
-	return TypedData_Wrap_Struct(klass, &RaycastTextureCacheType, nullptr);
-}
-
-RB_METHOD_GUARD(raycastTextureCacheInitialize){
-	RaycastTextureCache *o = 0;
-	
-	VALUE bmp = Qnil;
-	rb_get_args(argc, argv, "|o", &bmp RB_ARG_END);
-	
-	
-	if (NIL_P(bmp)){
-		GFX_GUARD_EXC(o = new RaycastTextureCache(););
-		o->setDefaultTextureRuby(wrapObject(o->getDefaultTexture(), BitmapType));
-	} else {
-		Bitmap *bitmap = getPrivateDataCheck<Bitmap>(bmp, BitmapType);
-		if (!bitmap || bitmap->isDisposed())
-			rb_raise(rb_eRuntimeError, "Default texture has been disposed");
-		GFX_GUARD_EXC(o = new RaycastTextureCache(bitmap,bmp););
-	}
-	
-	RTYPEDDATA_DATA(self) = o;
-	o->rubySelf = self;
-	return self;
-}
-RB_METHOD_GUARD_END
-
-VALUE createTextureCacheVectorProxy(RaycastTextureCache *o, int type){
-	RaycastTextureCacheVectorProxy *proxy = new RaycastTextureCacheVectorProxy();
-	proxy->cache = o;
-	proxy->cacheRuby = o->rubySelf;
-	proxy->type = type;
-	return wrapObject(proxy,RaycastTextureCacheVectorType);
-}
-
-RB_METHOD_GUARD(raycastTextureCacheTextures){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	if (NIL_P(o->getTextures()->rubyProxy)){
-		o->getTextures()->rubyProxy = createTextureCacheVectorProxy(o,0);
-	}
-	
-	return o->getTextures()->rubyProxy;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheSprites){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	if (NIL_P(o->getSprites()->rubyProxy)){
-		o->getSprites()->rubyProxy = createTextureCacheVectorProxy(o,1);
-	}
-	
-	return o->getSprites()->rubyProxy;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheGetDefaultTexture){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	Bitmap* bmp = o->getDefaultTexture();
-	
-	if (!bmp)
-		return Qnil;
-	if (bmp && NIL_P(o->getDefaultTextureRuby()))
-		o->setDefaultTextureRuby(wrapObject(bmp,BitmapType));
-	
-	return o->getDefaultTextureRuby();
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheSetDefaultTexture){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	VALUE bmp;
-	rb_get_args(argc, argv, "o", &bmp RB_ARG_END);
-	
-	if (NIL_P(bmp)){
-		GFX_GUARD_EXC(o->setDefaultTexture(nullptr););
-	}
-	else{
-		Bitmap *bitmap = getPrivateDataCheck<Bitmap>(bmp, BitmapType);
-		if (!bitmap || bitmap->isDisposed())
-			rb_raise(rb_eRuntimeError, "Default texture has been disposed");
-		GFX_GUARD_EXC(o->setDefaultTexture(bitmap, bmp););
-	}
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheGetOpacity){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	
-	double opacity = 0;
-//	GFX_GUARD_EXC(opacity = o->getSprite(index).ctrls.getOpacity(););
-	
-	return rb_float_new(opacity);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheSetOpacity){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	double opacity;
-	rb_get_args(argc, argv, "if", &index, &opacity RB_ARG_END);
-	
-//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setOpacity(opacity););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheGetScaleX){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	double value = 0;
-//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleX(););
-	
-	return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheSetScaleX){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	double value;
-	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
-	
-//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScaleX(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheGetScaleY){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	double value = 0;
-//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleY(););
-	
-	return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheSetScaleY){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	double value;
-	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
-	
-//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScaleY(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheSetScale){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	double value;
-	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
-	
-//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setScale(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheGetZ){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	double value = 0;
-//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getZ(););
-	
-	return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheSetZ){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	double value;
-	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
-	
-//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setZ(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheGetBrightness){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	double value = 0;
-//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getBrightness(););
-	
-	return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheSetBrightness){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	double value;
-	rb_get_args(argc, argv, "if", &index, &value RB_ARG_END);
-	
-//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setBrightness(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheGetHorizFlipped){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	bool value = false;
-//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleX() < 0;);
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheGetVertFlipped){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	bool value = false;
-//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getScaleY() < 0;);
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheGetInverted){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	bool value = false;
-//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getInverted(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheSetInverted){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	bool value;
-	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
-	
-//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setInverted(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheGetXor){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	bool value = false;
-//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getXor(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheSetXor){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	bool value;
-	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
-	
-//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setXor(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheGetNegated){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	bool value = false;
-//	GFX_GUARD_EXC(value = o->getSprite(index).ctrls.getNegated(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastTextureCacheSetNegated){
-	RB_UNUSED_PARAM;
-	RaycastTextureCache *o = getPrivateData<RaycastTextureCache>(self);
-	
-	int index;
-	bool value;
-	rb_get_args(argc, argv, "ib", &index, &value RB_ARG_END);
-	
-//	GFX_GUARD_EXC(o->getSprite(index).ctrls.setNegated(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
 
 
 
@@ -3205,12 +2814,27 @@ static void raycastRendererMark(void *ptr){
 	if (r){
 		if (r->getBuffer() && !NIL_P(r->getBufferRuby()))
 			rb_gc_mark(r->getBufferRuby());
-		if (r->getTextureCache() && !NIL_P(r->getTextureCache()->rubySelf))
-			rb_gc_mark(r->getTextureCache()->rubySelf);
+		for (int i = 0; i < r->getTextures()->size(); i++){
+			RaycastCachedTexture texture = r->getTextures()->get(i);
+			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
+				rb_gc_mark(texture.bitmapRuby);
+		}
+		for (int i = 0; i < r->getSprites()->size(); i++){
+			RaycastCachedTexture texture = r->getSprites()->get(i);
+			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
+				rb_gc_mark(texture.bitmapRuby);
+		}
+		if (!NIL_P(r->getTextures()->rubyProxy))
+			rb_gc_mark(r->getTextures()->rubyProxy);
+		if (!NIL_P(r->getSprites()->rubyProxy))
+			rb_gc_mark(r->getSprites()->rubyProxy);
+		if (r->getDefaultTexture() && !NIL_P(r->getDefaultTextureRuby()))
+			rb_gc_mark(r->getDefaultTextureRuby());
 		if (r->getPlayer() && !NIL_P(r->getPlayer()->rubySelf))
 			rb_gc_mark(r->getPlayer()->rubySelf);
 		if (r->getLevel() && !NIL_P(r->getLevel()->rubySelf))
 			rb_gc_mark(r->getLevel()->rubySelf);
+		
 	}
 }
 
@@ -3239,50 +2863,28 @@ RB_METHOD_GUARD(raycastRendererInitialize){
 	RaycastRenderer *o = 0;
 	
 	VALUE plr, lvl;
-	if (argc == 5){
+	if (argc == 4){
 		int w, h;
-		VALUE cache = Qnil;
-		rb_get_args(argc, argv, "iiooo", &w, &h, &plr, &lvl, &cache RB_ARG_END);
-		
-		RaycastTextureCache *textures = nullptr;
-		if (!NIL_P(cache))
-			textures = getPrivateDataCheck<RaycastTextureCache>(cache, RaycastTextureCacheType);
+		rb_get_args(argc, argv, "iioo", &w, &h, &plr, &lvl RB_ARG_END);
 		
 		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
 		RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
 		
-		GFX_GUARD_EXC(o = new RaycastRenderer(w,h,player,level,textures););
+		GFX_GUARD_EXC(o = new RaycastRenderer(w,h,player,level););
 		o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
-		if (!textures)
-			o->getTextureCache()->rubySelf = wrapObject(o->getTextureCache(), RaycastTextureCacheType);
 	} else {
 		VALUE bmp;
-		VALUE cache = Qnil;
-		rb_get_args(argc, argv, "ooo|o", &bmp, &plr, &lvl, &cache RB_ARG_END);
+		rb_get_args(argc, argv, "ooo", &bmp, &plr, &lvl RB_ARG_END);
 		
-		if (FIXNUM_P(bmp) || RB_TYPE_P(bmp, T_BIGNUM)){
-			if (!(FIXNUM_P(plr) || RB_TYPE_P(plr, T_BIGNUM)))
-				rb_raise(rb_eTypeError, "Argument 2 is %s, expected Integer", rb_obj_classname(plr));
-			RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(cache, RaycastLevelDataType);
-			RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(lvl, RaycastPlayerType);
-			GFX_GUARD_EXC(o = new RaycastRenderer(NUM2INT(bmp),NUM2INT(plr),player,level););
-			o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
-			o->getTextureCache()->rubySelf = wrapObject(o->getTextureCache(), RaycastTextureCacheType);
-		} else if (rb_typeddata_is_kind_of(bmp, &BitmapType)){
-			Bitmap *bitmap = getPrivateData<Bitmap>(bmp);
-			if (!bitmap || bitmap->isDisposed())
-				rb_raise(rb_eRuntimeError, "Argument 1 invalid, bitmap has been disposed");
-			RaycastTextureCache *textures = nullptr;
-			if (!NIL_P(cache))
-				textures = getPrivateDataCheck<RaycastTextureCache>(cache, RaycastTextureCacheType);
-			RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
-			RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
-			GFX_GUARD_EXC(o = new RaycastRenderer(bitmap,player,level,textures,bmp););
-			if (!textures)
-				o->getTextureCache()->rubySelf = wrapObject(o->getTextureCache(), RaycastTextureCacheType);
-		} else
-			rb_raise(rb_eTypeError, "Argument 1 is %s, expected Bitmap or Integer", rb_obj_classname(bmp));
+		Bitmap *bitmap = getPrivateData<Bitmap>(bmp);
+		if (!bitmap || bitmap->isDisposed())
+			rb_raise(rb_eRuntimeError, "Argument 1 invalid, bitmap has been disposed");
+		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+		RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
+		GFX_GUARD_EXC(o = new RaycastRenderer(bitmap,player,level,bmp););
 	}
+	
+	o->setDefaultTextureRuby(wrapObject(o->getDefaultTexture(),BitmapType));
 	
 	RTYPEDDATA_DATA(self) = o;
 	o->rubySelf = self;
@@ -3467,21 +3069,6 @@ RB_METHOD_GUARD(raycastRendererGetBuffer){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastRendererGetTextureCache){
-	RB_UNUSED_PARAM;
-	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
-	
-	RaycastTextureCache *cache = 0;
-	GFX_GUARD_EXC(cache = o->getTextureCache(););
-	
-	if (!cache)
-		return Qnil;
-	else if (NIL_P(cache->rubySelf))
-		cache->rubySelf = wrapObject(cache, RaycastTextureCacheType);
-	return cache->rubySelf;
-}
-RB_METHOD_GUARD_END
-
 RB_METHOD_GUARD(raycastRendererGetPlayer){
 	RB_UNUSED_PARAM;
 	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
@@ -3536,7 +3123,75 @@ RB_METHOD_GUARD(raycastRendererSetLevel){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastRendererCreateVersions){
+VALUE createTextureCacheVectorProxy(RaycastRenderer *o, int type){
+	RaycastTextureCacheVectorProxy *proxy = new RaycastTextureCacheVectorProxy();
+	proxy->r = o;
+	proxy->renderRuby = o->rubySelf;
+	proxy->type = type;
+	return wrapObject(proxy,RaycastTextureCacheVectorType);
+}
+
+RB_METHOD_GUARD(RaycastRendererGetTextures){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	if (NIL_P(o->getTextures()->rubyProxy)){
+		o->getTextures()->rubyProxy = createTextureCacheVectorProxy(o,0);
+	}
+	
+	return o->getTextures()->rubyProxy;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastRendererGetSprites){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	if (NIL_P(o->getSprites()->rubyProxy)){
+		o->getSprites()->rubyProxy = createTextureCacheVectorProxy(o,1);
+	}
+	
+	return o->getSprites()->rubyProxy;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastRendererGetDefaultTexture){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	Bitmap* bmp = o->getDefaultTexture();
+	
+	if (!bmp)
+		return Qnil;
+	if (bmp && NIL_P(o->getDefaultTextureRuby()))
+		o->setDefaultTextureRuby(wrapObject(bmp,BitmapType));
+	
+	return o->getDefaultTextureRuby();
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastRendererSetDefaultTexture){
+	RB_UNUSED_PARAM;
+	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
+	
+	VALUE bmp;
+	rb_get_args(argc, argv, "o", &bmp RB_ARG_END);
+	
+	if (NIL_P(bmp)){
+		GFX_GUARD_EXC(o->setDefaultTexture(nullptr););
+	}
+	else{
+		Bitmap *bitmap = getPrivateDataCheck<Bitmap>(bmp, BitmapType);
+		if (!bitmap || bitmap->isDisposed())
+			rb_raise(rb_eRuntimeError, "Default texture has been disposed");
+		GFX_GUARD_EXC(o->setDefaultTexture(bitmap, bmp););
+	}
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastRendererCreateTextures){
 	RB_UNUSED_PARAM;
 	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
 	
@@ -3919,6 +3574,32 @@ void raycastBindingInit(){
 	_rb_define_method(rayEntKlass,"sprint_forward",raycastEntitySprintForward);
 	_rb_define_method(rayEntKlass,"sprint_cardinal",raycastEntitySprintCardinal);
 	
+//	_rb_define_method(rayTextCacheKlass,"get_sprite_opacity",raycastTextureCacheGetOpacity);
+//	_rb_define_method(rayTextCacheKlass,"set_sprite_opacity",raycastTextureCacheSetOpacity);
+//	_rb_define_method(rayTextCacheKlass,"get_sprite_scale_x",raycastTextureCacheGetScaleX);
+//	_rb_define_method(rayTextCacheKlass,"set_sprite_scale_x",raycastTextureCacheSetScaleX);
+//	_rb_define_method(rayTextCacheKlass,"get_sprite_scale_y",raycastTextureCacheGetScaleY);
+//	_rb_define_method(rayTextCacheKlass,"set_sprite_scale_y",raycastTextureCacheSetScaleY);
+//	_rb_define_method(rayTextCacheKlass,"set_sprite_scale",raycastTextureCacheSetScale);
+//	_rb_define_method(rayTextCacheKlass,"get_sprite_z",raycastTextureCacheGetZ);
+//	_rb_define_method(rayTextCacheKlass,"set_sprite_z",raycastTextureCacheSetZ);
+//	_rb_define_method(rayTextCacheKlass,"get_sprite_brightness",raycastTextureCacheGetBrightness);
+//	_rb_define_method(rayTextCacheKlass,"set_sprite_brightness",raycastTextureCacheSetBrightness);
+//	_rb_define_method(rayTextCacheKlass,"is_sprite_flipped_horizontally?",raycastTextureCacheGetHorizFlipped);
+//	_rb_define_method(rayTextCacheKlass,"is_sprite_flipped_vertically?",raycastTextureCacheGetVertFlipped);
+//	_rb_define_method(rayTextCacheKlass,"is_sprite_inverted?",raycastTextureCacheGetInverted);
+//	_rb_define_method(rayTextCacheKlass,"set_sprite_inverted",raycastTextureCacheSetInverted);
+//	_rb_define_method(rayTextCacheKlass,"is_sprite_xor_mode?",raycastTextureCacheGetXor);
+//	_rb_define_method(rayTextCacheKlass,"set_sprite_xor_mode",raycastTextureCacheSetXor);
+//	_rb_define_method(rayTextCacheKlass,"is_sprite_negated?",raycastTextureCacheGetNegated);
+//	_rb_define_method(rayTextCacheKlass,"set_sprite_negated",raycastTextureCacheSetNegated);
+	
+	// Register the RaycastRenderer class and methods
+	VALUE rayRenderKlass = rb_define_class("RaycastRenderer", rb_cObject);
+	rb_define_alloc_func(rayRenderKlass, raycastRendererAllocate);
+	
+	disposableBindingInit<RaycastRenderer>(rayRenderKlass);
+	
 	// Register the RaycastTextureCacheVector class and methods
 	VALUE rayTextCacheVecKlass = rb_define_class("RaycastTextureCacheVector", rb_cObject);
 	rb_define_alloc_func(rayTextCacheVecKlass, raycastTextureCacheVectorAllocate);
@@ -3934,52 +3615,15 @@ void raycastBindingInit(){
 	_rb_define_method(rayTextCacheVecKlass,"size",RaycastTextureCacheVectorSize);
 	_rb_define_method(rayTextCacheVecKlass,"cache_version",RaycastTextureCacheVectorCreateVersion);
 	
-	// Register the RaycastTextureCache class and methods
-	VALUE rayTextCacheKlass = rb_define_class("RaycastTextureCache", rb_cObject);
-	rb_define_alloc_func(rayTextCacheKlass, raycastTextureCacheAllocate);
-
-	_rb_define_method(rayTextCacheKlass,"initialize",raycastTextureCacheInitialize);
-	_rb_define_method(rayTextCacheKlass,"textures",raycastTextureCacheTextures);
-	_rb_define_method(rayTextCacheKlass,"sprites",raycastTextureCacheSprites);
-	_rb_define_method(rayTextCacheKlass,"default_texture",raycastTextureCacheGetDefaultTexture);
-	_rb_define_method(rayTextCacheKlass,"default_texture=",raycastTextureCacheSetDefaultTexture);
-	
-	_rb_define_method(rayTextCacheKlass,"get_sprite_opacity",raycastTextureCacheGetOpacity);
-	_rb_define_method(rayTextCacheKlass,"set_sprite_opacity",raycastTextureCacheSetOpacity);
-	_rb_define_method(rayTextCacheKlass,"get_sprite_scale_x",raycastTextureCacheGetScaleX);
-	_rb_define_method(rayTextCacheKlass,"set_sprite_scale_x",raycastTextureCacheSetScaleX);
-	_rb_define_method(rayTextCacheKlass,"get_sprite_scale_y",raycastTextureCacheGetScaleY);
-	_rb_define_method(rayTextCacheKlass,"set_sprite_scale_y",raycastTextureCacheSetScaleY);
-	_rb_define_method(rayTextCacheKlass,"set_sprite_scale",raycastTextureCacheSetScale);
-	_rb_define_method(rayTextCacheKlass,"get_sprite_z",raycastTextureCacheGetZ);
-	_rb_define_method(rayTextCacheKlass,"set_sprite_z",raycastTextureCacheSetZ);
-	_rb_define_method(rayTextCacheKlass,"get_sprite_brightness",raycastTextureCacheGetBrightness);
-	_rb_define_method(rayTextCacheKlass,"set_sprite_brightness",raycastTextureCacheSetBrightness);
-	_rb_define_method(rayTextCacheKlass,"is_sprite_flipped_horizontally?",raycastTextureCacheGetHorizFlipped);
-	_rb_define_method(rayTextCacheKlass,"is_sprite_flipped_vertically?",raycastTextureCacheGetVertFlipped);
-	_rb_define_method(rayTextCacheKlass,"is_sprite_inverted?",raycastTextureCacheGetInverted);
-	_rb_define_method(rayTextCacheKlass,"set_sprite_inverted",raycastTextureCacheSetInverted);
-	_rb_define_method(rayTextCacheKlass,"is_sprite_xor_mode?",raycastTextureCacheGetXor);
-	_rb_define_method(rayTextCacheKlass,"set_sprite_xor_mode",raycastTextureCacheSetXor);
-	_rb_define_method(rayTextCacheKlass,"is_sprite_negated?",raycastTextureCacheGetNegated);
-	_rb_define_method(rayTextCacheKlass,"set_sprite_negated",raycastTextureCacheSetNegated);
-	
-	// Register the RaycastRenderer class and methods
-	VALUE rayRenderKlass = rb_define_class("RaycastRenderer", rb_cObject);
-	rb_define_alloc_func(rayRenderKlass, raycastRendererAllocate);
-	
-	disposableBindingInit<RaycastRenderer>(rayRenderKlass);
-
 	_rb_define_method(rayRenderKlass,"initialize",raycastRendererInitialize);
 	_rb_define_method(rayRenderKlass,"width",raycastRendererWidth);
 	_rb_define_method(rayRenderKlass,"height",raycastRendererHeight);
 	_rb_define_method(rayRenderKlass,"buffer",raycastRendererGetBuffer);
-	_rb_define_method(rayRenderKlass,"texture_cache",raycastRendererGetTextureCache);
 	_rb_define_method(rayRenderKlass,"player",raycastRendererGetPlayer);
 	_rb_define_method(rayRenderKlass,"player=",raycastRendererSetPlayer);
 	_rb_define_method(rayRenderKlass,"level",raycastRendererGetLevel);
 	_rb_define_method(rayRenderKlass,"level=",raycastRendererSetLevel);
-	_rb_define_method(rayRenderKlass,"cache_texture_versions",raycastRendererCreateVersions);
+	_rb_define_method(rayRenderKlass,"cache_texture_versions",RaycastRendererCreateTextures);
 	_rb_define_method(rayRenderKlass,"flipped_horizontally?",raycastRendererGetHorizFlipped);
 	_rb_define_method(rayRenderKlass,"flipped_horizontally=",raycastRendererGetHorizFlipped);
 	_rb_define_method(rayRenderKlass,"flipped_vertically?",raycastRendererGetVertFlipped);
@@ -3993,6 +3637,11 @@ void raycastBindingInit(){
 	_rb_define_method(rayRenderKlass,"blue_channel?",raycastRendererGetBlueChannel);
 	_rb_define_method(rayRenderKlass,"blue_channel=",raycastRendererSetBlueChannel);
 	_rb_define_method(rayRenderKlass,"render_test",raycastRendererRenderTest);
+	
+	_rb_define_method(rayRenderKlass,"textures",RaycastRendererGetTextures);
+	_rb_define_method(rayRenderKlass,"sprites",RaycastRendererGetSprites);
+	_rb_define_method(rayRenderKlass,"default_texture",RaycastRendererGetDefaultTexture);
+	_rb_define_method(rayRenderKlass,"default_texture=",RaycastRendererSetDefaultTexture);
 	
 	// Save and load methods
 	_rb_define_method(rayObjKlass,"marshal_dump",raycastObjectMarshalDump);

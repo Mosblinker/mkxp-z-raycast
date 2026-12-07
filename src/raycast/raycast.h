@@ -329,14 +329,13 @@ class RaycastTextureCacheVector{
 		const std::vector<Uint32>* createTextureVersion(int index, const RaycastTextureCacheKey &key);
 };
 
-class RaycastTextureCache{
+class RaycastRenderer : public Disposable{
 	public:
-		// Keep track of this object in Ruby.
 		VALUE rubySelf;
-		RaycastTextureCache(Bitmap* defaultTexture = nullptr, VALUE rubyDefault = Qnil);
-		
+		RaycastRenderer(Bitmap *bmp, RaycastPlayer* player, RaycastLevelData* level, VALUE rubyBuffer = Qnil);
+		RaycastRenderer(int width, int height, RaycastPlayer* player, RaycastLevelData* level);
+		~RaycastRenderer();
 		RaycastTextureCacheVector* getTextures();
-		
 		// Sprites should really only be bitmap textures, however to make them 
 		// work, they must also be cached
 		RaycastTextureCacheVector* getSprites();
@@ -346,26 +345,13 @@ class RaycastTextureCache{
 		VALUE getDefaultTextureRuby() const;
 		void setDefaultTextureRuby(VALUE ruby);
 		RaycastCachedTexture getDefaultCachedTexture() const;
-	
-	private:
-		RaycastTextureCacheVector textures;
-		RaycastTextureCacheVector sprites;
-		RaycastCachedTexture defaultTexture;
-};
-
-class RaycastRenderer : public Disposable{
-	public:
-		VALUE rubySelf;
-		RaycastRenderer(Bitmap *bmp, RaycastPlayer* player, RaycastLevelData* level, RaycastTextureCache* textures = nullptr, VALUE ruby = Qnil);
-		RaycastRenderer(int width, int height, RaycastPlayer* player, RaycastLevelData* level, RaycastTextureCache* textures = nullptr);
-		~RaycastRenderer();
 		
 		int width() const;
 		int height() const;
 		SDL_Surface* surface() const;
 		Bitmap* getBuffer() const;
 		DECL_ATTR(BufferRuby, VALUE);
-		RaycastTextureCache* getTextureCache() const;
+		
 		RaycastPlayer* getPlayer() const;
 		void setPlayer(RaycastPlayer* player);
 		RaycastLevelData* getLevel() const;
@@ -407,7 +393,9 @@ class RaycastRenderer : public Disposable{
 		Uint32 applyPixel(Uint32 color, Uint32 baseColor = 0xFF000000, Uint32 opacity = 256, Uint32 shade = 256, bool doXor = false, bool negate = false, bool red = true, bool green = true, bool blue = true, Uint32 red1 = 256, Uint32 green1 = 256, Uint32 blue1 = 256);
 		bool isTextureChanged(double h, double s, double l, bool invert);
 		
-		RaycastTextureCache* textures = 0;
+		RaycastTextureCacheVector textures;
+		RaycastTextureCacheVector sprites;
+		RaycastCachedTexture defaultTexture;
 		RaycastPlayer* player = 0;
 		RaycastLevelData* level = 0;
 };
