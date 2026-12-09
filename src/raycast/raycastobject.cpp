@@ -35,7 +35,7 @@ RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX()
 	setHSL(obj.getHue(),obj.getSaturation(),obj.getLightness());
 }
 
-void RaycastObject::initFromArrayObj(const VALUE &arr, const char* type, int minLength){
+void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLength){
 	Check_Type(arr, T_ARRAY);
 	
 	if (RARRAY_LEN(arr) < minLength)
