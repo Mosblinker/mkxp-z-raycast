@@ -21,7 +21,7 @@ void RaycastHit::setWallHit(int x, int y, int side){
 
 void RaycastHit::setObjectHit(RaycastObject* obj){
 	this -> obj = obj;
-	this -> objRuby = obj.rubySelf;
+	this -> objRuby = obj->rubySelf;
 	mapX = obj->getMapX();
 	mapY = obj->getMapY();
 	side = -1;
