@@ -26,8 +26,10 @@
 #include <string>
 #include <unordered_map>
 
-class RaycastSpritePath : public RaycastSpriteControls{
+class RaycastSpritePath{
 	public:
+		// Keep track of this object in Ruby.
+		VALUE rubySelf;
 		RaycastSpritePath(const std::string &path, int directions = 1, int frames = 1);
 		RaycastSpritePath(const char* path, int directions = 1, int frames = 1);
 		RaycastSpritePath();
@@ -44,7 +46,7 @@ class RaycastSpritePath : public RaycastSpriteControls{
 		void setDuration(int index, double duration);
 		
 		VALUE toRubyArray();
-		VALUE toRubyArray(VALUE arr) override;
+		VALUE toRubyArray(VALUE arr);
 		VALUE durationRuby = Qnil;
 		
 	private:

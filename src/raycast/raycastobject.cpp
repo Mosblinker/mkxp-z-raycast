@@ -1,10 +1,10 @@
 #include "raycastobject.h"
 #include "raycastutils.h"
-#include "raycastspritecontrols.h"
 #include <ruby.h>
 #include <cmath>
 
-RaycastObject::RaycastObject(double x,double y,double dir,double radius,int texture) : RaycastSpriteControls(){
+RaycastObject::RaycastObject(double x,double y,double dir,double radius,int texture){
+	flags = 0x0000000F;
 	this -> x = x;
 	this -> y = y;
 	this -> dir = Vec2D(1.0,0.0);
@@ -15,10 +15,11 @@ RaycastObject::RaycastObject(double x,double y,double dir,double radius,int text
 	hue = 0.0;
 	saturation = 100.0;
 	lightness = 0.0;
-	setActive(true);
-	setRedChannel(true);
-	setGreenChannel(true);
-	setBlueChannel(true);
+	opacity = 255;
+	scaleX = 1.0;
+	scaleY = 1.0;
+	z = 0.0;
+	rubySelf = Qnil;
 }
 
 RaycastObject::RaycastObject() : RaycastObject(0.0,0.0) {}
@@ -26,29 +27,37 @@ RaycastObject::RaycastObject() : RaycastObject(0.0,0.0) {}
 RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX(),obj.getY(),0.0,obj.getRadius(),obj.getTexture()){
 	dir.x = obj.getDirX();
 	dir.y = obj.getDirY();
-	setFlags(obj.getFlags());
-	setOpacity(obj.getOpacity());
-	setScale(obj.getScaleX(),obj.getScaleY());
-	setZ(obj.getZ());
+	flags = obj.getFlags();
+	opacity = obj.getOpacity();
+	scaleX = obj.getScaleX();
+	scaleY = obj.getScaleY();
+	z = obj.getZ();
 	setHSL(obj.getHue(),obj.getSaturation(),obj.getLightness());
 }
 
 void RaycastObject::initFromArrayObj(const VALUE &arr, const char* type, int minLength){
-	initFromArray(arr,type,minLength);
+	Check_Type(arr, T_ARRAY);
 	
-	x = NUM2DBL(rb_ary_entry(arr, 5));
-	y = NUM2DBL(rb_ary_entry(arr, 6));
-	dir.x = NUM2DBL(rb_ary_entry(arr, 7));
-	dir.y = NUM2DBL(rb_ary_entry(arr, 8));
-	radius = NUM2DBL(rb_ary_entry(arr, 9));
-	texture = NUM2INT(rb_ary_entry(arr, 10));
+	if (RARRAY_LEN(arr) < minLength)
+		rb_raise(rb_eArgError, "corrupted %s marshal data", type);
+	x = NUM2DBL(rb_ary_entry(arr, 0));
+	y = NUM2DBL(rb_ary_entry(arr, 1));
+	dir.x = NUM2DBL(rb_ary_entry(arr, 2));
+	dir.y = NUM2DBL(rb_ary_entry(arr, 3));
+	flags = NUM2INT(rb_ary_entry(arr, 4));
+	radius = NUM2DBL(rb_ary_entry(arr, 5));
+	texture = NUM2INT(rb_ary_entry(arr, 6));
+	opacity = NUM2DBL(rb_ary_entry(arr, 7));
+	scaleX = NUM2DBL(rb_ary_entry(arr, 8));
+	scaleY = NUM2DBL(rb_ary_entry(arr, 9));
+	z = NUM2DBL(rb_ary_entry(arr, 10));
 	hue = NUM2DBL(rb_ary_entry(arr, 11));
 	saturation = NUM2DBL(rb_ary_entry(arr, 12));
 	lightness = NUM2DBL(rb_ary_entry(arr, 13));
 }
 
-RaycastObject::RaycastObject(const VALUE &arr) : RaycastSpriteControls(){
-	initFromArrayObj(arr,"RaycastObject");
+RaycastObject::RaycastObject(const VALUE &arr) : RaycastObject(){
+	initFromArray(arr,"RaycastObject",14);
 }
 
 RaycastObject::~RaycastObject(){
@@ -120,14 +129,6 @@ void RaycastObject::rotate(double r){
 	dir.rotate(r);
 }
 
-void RaycastObject::setActive(bool value){
-	setFlag(0x00000100,value);
-}
-
-bool RaycastObject::getActive() const{
-	return isFlagSet(0x00000100);
-}
-
 void RaycastObject::setRadius(double value){
 	radius = value;
 }
@@ -186,44 +187,131 @@ void RaycastObject::setHSL(double h, double s, double l){
 	lightness = l;
 }
 
-void RaycastObject::setInverted(bool value){
-	setFlag(0x00000200,value);
+void RaycastObject::setOpacity(double value){
+	if (value < 0 || value > 255)
+		throw Exception(Exception::ArgumentError, "Opacity must be between 0 and 255");
+	opacity = value;
 }
 
-bool RaycastObject::getInverted() const{
-	return isFlagSet(0x00000200);
+double RaycastObject::getOpacity() const{
+	return opacity;
 }
 
-void RaycastObject::setRotated(bool value){
-	setFlag(0x00000400,value);
+void RaycastObject::setScaleX(double value){
+	scaleX = value;
 }
 
-bool RaycastObject::getRotated() const{
-	return isFlagSet(0x00000400);
+double RaycastObject::getScaleX() const{
+	return scaleX;
+}
+
+void RaycastObject::setScaleY(double value){
+	scaleY = value;
+}
+
+double RaycastObject::getScaleY() const{
+	return scaleY;
+}
+
+void RaycastObject::setScale(double x, double y){
+	setScaleX(x);
+	setScaleY(y);
+}
+
+void RaycastObject::setScale(double scale){
+	setScale(scale,scale);
+}
+
+bool RaycastObject::isHorizFlipped() const{
+	return scaleX < 0;
+}
+
+bool RaycastObject::isVertFlipped() const{
+	return scaleY < 0;
+}
+
+void RaycastObject::setZ(double value){
+	z = value;
+}
+
+double RaycastObject::getZ() const{
+	return z;
+}
+
+int RaycastObject::getFlags() const{
+	return flags;
+}
+
+void RaycastObject::setFlags(int flags){
+	this->flags = flags;
+}
+
+bool RaycastObject::isFlagSet(int flag) const{
+	return (flags & flag) != 0;
+}
+
+void RaycastObject::setActive(bool value){
+	setFlag(0x00000001,value);
+}
+
+bool RaycastObject::getActive() const{
+	return isFlagSet(0x00000001);
 }
 
 void RaycastObject::setRedChannel(bool value){
-	setFlag(0x00000800,value);
+	setFlag(0x00000002,value);
 }
 
 bool RaycastObject::getRedChannel() const{
-	return isFlagSet(0x00000800);
+	return isFlagSet(0x00000002);
 }
 
 void RaycastObject::setGreenChannel(bool value){
-	setFlag(0x00001000,value);
+	setFlag(0x00000004,value);
 }
 
 bool RaycastObject::getGreenChannel() const{
-	return isFlagSet(0x00001000);
+	return isFlagSet(0x00000004);
 }
 
 void RaycastObject::setBlueChannel(bool value){
-	setFlag(0x00002000,value);
+	setFlag(0x00000008,value);
 }
 
 bool RaycastObject::getBlueChannel() const{
-	return isFlagSet(0x00002000);
+	return isFlagSet(0x00000008);
+}
+
+void RaycastObject::setInverted(bool value){
+	setFlag(0x00000010,value);
+}
+
+bool RaycastObject::getInverted() const{
+	return isFlagSet(0x00000010);
+}
+
+void RaycastObject::setRotated(bool value){
+	setFlag(0x00000020,value);
+}
+
+bool RaycastObject::getRotated() const{
+	return isFlagSet(0x00000020);
+}
+
+void RaycastObject::setXorMode(bool value){
+	setFlag(0x00000040,value);
+}
+
+bool RaycastObject::getXorMode() const{
+	return isFlagSet(0x00000040);
+}
+
+void RaycastObject::setNegated(bool value){
+	setFlag(0x00000080,value);
+}
+
+bool RaycastObject::getNegated() const{
+	return isFlagSet(0x00000080);
 }
 
 RaycastObjectType RaycastObject::type(){
@@ -239,13 +327,19 @@ VALUE RaycastObject::toRubyArray(VALUE arr){
 }
 
 VALUE RaycastObject::objToArray(VALUE arr){
-	arr = spriteToArray(arr);
+	if (NIL_P(arr))
+		arr = rb_ary_new();
 	rb_ary_push(arr, rb_float_new(x));
 	rb_ary_push(arr, rb_float_new(y));
 	rb_ary_push(arr, rb_float_new(dir.x));
 	rb_ary_push(arr, rb_float_new(dir.y));
+	rb_ary_push(arr, rb_fix_new(flags));
 	rb_ary_push(arr, rb_float_new(radius));
 	rb_ary_push(arr, rb_fix_new(texture));
+	rb_ary_push(arr, rb_float_new(opacity));
+	rb_ary_push(arr, rb_float_new(scaleX));
+	rb_ary_push(arr, rb_float_new(scaleY));
+	rb_ary_push(arr, rb_float_new(z));
 	rb_ary_push(arr, rb_float_new(hue));
 	rb_ary_push(arr, rb_float_new(saturation));
 	rb_ary_push(arr, rb_float_new(lightness));

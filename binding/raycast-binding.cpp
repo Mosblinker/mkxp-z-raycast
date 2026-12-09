@@ -116,12 +116,14 @@ const rb_data_type_t RaycastPlayerType = {
 	RUBY_TYPED_FREE_IMMEDIATELY
 };
 
+
+
 // Add RaycastObject methods
 static VALUE raycastObjectAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &RaycastObjectType, nullptr);
 }
 
-RB_METHOD_GUARD(raycastObjectInitialize){
+RB_METHOD_GUARD(RaycastObjectInitialize){
 	RaycastObject *obj = 0;
 	
 	if (argc == 0){
@@ -156,28 +158,56 @@ DEF_PROP(RaycastObject, double, DirX, float, rb_float_new);
 DEF_PROP(RaycastObject, double, DirY, float, rb_float_new);
 DEF_PROP(RaycastObject, double, DirRad, float, rb_float_new);
 DEF_PROP(RaycastObject, double, DirAngle, float, rb_float_new);
+DEF_PROP(RaycastObject, bool, Active, bool, rb_bool_new);
 DEF_PROP(RaycastObject, double, Radius, float, rb_float_new);
+DEF_PROP(RaycastObject, double, Hue, float, rb_float_new);
+DEF_PROP(RaycastObject, double, Saturation, float, rb_float_new);
+DEF_PROP(RaycastObject, double, Lightness, float, rb_float_new);
+DEF_PROP(RaycastObject, bool, Inverted, bool, rb_bool_new);
+DEF_PROP(RaycastObject, bool, Rotated, bool, rb_bool_new);
+DEF_PROP(RaycastObject, bool, RedChannel, bool, rb_bool_new);
+DEF_PROP(RaycastObject, bool, GreenChannel, bool, rb_bool_new);
+DEF_PROP(RaycastObject, bool, BlueChannel, bool, rb_bool_new);
+DEF_PROP(RaycastObject, double, Opacity, float, rb_float_new);
+DEF_PROP(RaycastObject, double, ScaleX, float, rb_float_new);
+DEF_PROP(RaycastObject, double, ScaleY, float, rb_float_new);
+DEF_PROP(RaycastObject, double, Z, float, rb_float_new);
+DEF_PROP(RaycastObject, bool, XorMode, bool, rb_bool_new);
+DEF_PROP(RaycastObject, bool, Negated, bool, rb_bool_new);
 
-RB_METHOD_GUARD(RaycastObjectGetActive){
+RB_METHOD(RaycastObjectGetMapX){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool active = false;
-	GFX_GUARD_EXC(active = o->getActive(););
-	
-	return rb_bool_new(active);
+	return rb_fix_new(o->getMapX());
 }
-RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectSetActive){
+RB_METHOD(RaycastObjectGetMapY){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	return rb_fix_new(o->getMapY());
+}
+
+RB_METHOD(RaycastObjectGetDir){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	VALUE out = rb_ary_new_capa(2);
+	
+	rb_ary_push(out,rb_float_new(o->getDirX()));
+	rb_ary_push(out,rb_float_new(o->getDirY()));
+	
+	return out;
+}
+
+RB_METHOD_GUARD(RaycastObjectRotate){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	bool active;
-	rb_get_args(argc, argv, "b", &active RB_ARG_END);
+	double r;
 	
-	GFX_GUARD_EXC(o->setActive(active););
-		
+	rb_get_args(argc, argv, "f", &r RB_ARG_END);
+	
+	o->rotate(r);
+	
 	return *argv;
 }
 RB_METHOD_GUARD_END
@@ -186,8 +216,7 @@ RB_METHOD_GUARD(RaycastObjectGetTexture){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	int texture = 0;
-	GFX_GUARD_EXC(texture = o->getTexture(););
+	int texture = o->getTexture();
 	
 	if (texture < 0)
 		return Qnil;
@@ -209,115 +238,7 @@ RB_METHOD_GUARD(RaycastObjectSetTexture){
 		t = NUM2INT(texture);
 	else
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Integer or nil", rb_obj_classname(texture));
-	GFX_GUARD_EXC(o->setTexture(t););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetOpacity){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool set = false;
-	double opacity = 0;
-	GFX_GUARD_EXC(set = o->isOpacitySet();
-				  opacity = o->getOpacity(););
-	
-	if (set)
-		return Qnil;
-	else
-		return rb_float_new(opacity);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetOpacity){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	VALUE opacity;
-	rb_get_args(argc, argv, "o", &opacity RB_ARG_END);
-	
-	if (NIL_P(opacity)){
-		GFX_GUARD_EXC(o->clearOpacity(););
-	}
-	else if (RB_FLOAT_TYPE_P(opacity) || FIXNUM_P(opacity) || RB_TYPE_P(opacity, T_BIGNUM)){
-		GFX_GUARD_EXC(o->setOpacity(NUM2DBL(opacity)););
-	}
-	else
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(opacity));
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetScaleX){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool set = false;
-	double value = 0;
-	GFX_GUARD_EXC(set = o->isScaleXSet();
-				  value = o->getScaleX(););
-	
-	if (set)
-		return Qnil;
-	else
-		return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetScaleX){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	
-	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->clearScaleX(););
-	}
-	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-		GFX_GUARD_EXC(o->setScaleX(NUM2DBL(value)););
-	}
-	else
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetScaleY){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool set = false;
-	double value = 0;
-	GFX_GUARD_EXC(set = o->isScaleYSet();
-				  value = o->getScaleY(););
-	
-	if (set)
-		return Qnil;
-	else
-		return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetScaleY){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	
-	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->clearScaleY(););
-	}
-	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-		GFX_GUARD_EXC(o->setScaleY(NUM2DBL(value)););
-	}
-	else
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
+	o->setTexture(t);
 		
 	return *argv;
 }
@@ -330,115 +251,7 @@ RB_METHOD_GUARD(RaycastObjectSetScale){
 	double x;
 	rb_get_args(argc, argv, "f", &x RB_ARG_END);
 	
-	GFX_GUARD_EXC(o->setScale(x););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetZ){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool set = false;
-	double value = 0;
-	GFX_GUARD_EXC(set = o->isZSet();
-				  value = o->getZ(););
-	
-	if (set)
-		return Qnil;
-	else
-		return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetZ){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	
-	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->clearZ(););
-	}
-	else if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-		GFX_GUARD_EXC(o->setZ(NUM2DBL(value)););
-	}
-	else
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Float or nil", rb_obj_classname(value));
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetHue){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	double value = 0;
-	GFX_GUARD_EXC(value = o->getHue(););
-	
-	return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetHue){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	double value;
-	rb_get_args(argc, argv, "f", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setHue(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetSaturation){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	double value = 0;
-	GFX_GUARD_EXC(value = o->getSaturation(););
-	
-	return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetSaturation){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	double value;
-	rb_get_args(argc, argv, "f", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setSaturation(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetLightness){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	double value = 0;
-	GFX_GUARD_EXC(value = o->getLightness(););
-	
-	return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetLightness){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	double value;
-	rb_get_args(argc, argv, "f", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setLightness(value););
+	o->setScale(x);
 		
 	return *argv;
 }
@@ -450,7 +263,7 @@ RB_METHOD_GUARD(RaycastObjectSetHSL){
 	
 	double h, s, l;
 	rb_get_args(argc, argv, "fff", &h, &s, &l RB_ARG_END);
-	GFX_GUARD_EXC(o->setHSL(h,s,l););
+	o->setHSL(h,s,l);
 		
 	return *argv;
 }
@@ -467,13 +280,13 @@ RB_METHOD_GUARD(RaycastObjectSetHSLArr){
 	long len = RARRAY_LEN(arr);
 	
 	if (len != 3){
-		throw Exception(Exception::ArgumentError, "HSL array must have only three elements");
+		throw Exception(Exception::ArgumentError, "HSL array has %ld elements, expected only 3", len);
 	}
 	double h = NUM2DBL(rb_ary_entry(arr, 0));
 	double s = NUM2DBL(rb_ary_entry(arr, 1));
 	double l = NUM2DBL(rb_ary_entry(arr, 2));
 	
-	GFX_GUARD_EXC(o->setHSL(h,s,l););
+	o->setHSL(h,s,l);
 		
 	return *argv;
 }
@@ -497,8 +310,7 @@ RB_METHOD_GUARD(RaycastObjectGetHorizFlipped){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	bool value = false;
-	GFX_GUARD_EXC(value = o->isHorizFlipped(););
+	bool value = o->isHorizFlipped();
 	
 	return rb_bool_new(value);
 }
@@ -508,262 +320,20 @@ RB_METHOD_GUARD(RaycastObjectGetVertFlipped){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	bool value = false;
-	GFX_GUARD_EXC(value = o->isVertFlipped(););
+	bool value = o->isVertFlipped();
 	
 	return rb_bool_new(value);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectGetInverted){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool value = false;
-	GFX_GUARD_EXC(value = o->getInverted(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectSetInverted){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool value;
-	rb_get_args(argc, argv, "b", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setInverted(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetRotated){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool value = false;
-	GFX_GUARD_EXC(value = o->getRotated(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetRotated){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool value;
-	rb_get_args(argc, argv, "b", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setRotated(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetRedChannel){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool value = false;
-	GFX_GUARD_EXC(value = o->getRedChannel(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetRedChannel){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool value;
-	rb_get_args(argc, argv, "b", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setRedChannel(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetGreenChannel){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool value = false;
-	GFX_GUARD_EXC(value = o->getGreenChannel(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetGreenChannel){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool value;
-	rb_get_args(argc, argv, "b", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setGreenChannel(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetBlueChannel){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool value = false;
-	GFX_GUARD_EXC(value = o->getBlueChannel(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetBlueChannel){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool value;
-	rb_get_args(argc, argv, "b", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setBlueChannel(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetXor){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool set = false;
-	bool value = false;
-	GFX_GUARD_EXC(set = o->isXorSet();
-				  value = o->getXor(););
-	
-	if (set)
-		return Qnil;
-	else
-		return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetXor){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	
-	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->clearXor(););
-	}
-	else if (value == Qtrue || value == Qfalse){
-		GFX_GUARD_EXC(o->setXor(value == Qtrue););
-	}
-	else
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetNegated){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	bool set = false;
-	bool value = false;
-	GFX_GUARD_EXC(set = o->isNegatedSet();
-				  value = o->getNegated(););
-	
-	if (set)
-		return Qnil;
-	else
-		return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetNegated){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	
-	if (NIL_P(value)){
-		GFX_GUARD_EXC(o->clearNegated(););
-	}
-	else if (value == Qtrue || value == Qfalse){
-		GFX_GUARD_EXC(o->setNegated(value == Qtrue););
-	}
-	else
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either true, false, or nil", rb_obj_classname(value));
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD(raycastObjectGetDir){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	VALUE out = rb_ary_new_capa(2);
-	
-	rb_ary_push(out,rb_float_new(o->getDirX()));
-	rb_ary_push(out,rb_float_new(o->getDirY()));
-	
-	return out;
-}
-
-RB_METHOD(raycastObjectGetMapX){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	return rb_fix_new(o->getMapX());
-}
-
-RB_METHOD(raycastObjectGetMapY){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	return rb_fix_new(o->getMapY());
-}
-
-RB_METHOD_GUARD(raycastObjectSetPosition){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	double x,y;
-	
-	rb_get_args(argc, argv, "ff", &x, &y RB_ARG_END);
-	
-	o->setPosition(x,y);
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastObjectRotate){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	double r;
-	
-	rb_get_args(argc, argv, "f", &r RB_ARG_END);
-	
-	o->rotate(r);
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
 
 // Add RaycastEntity methods
 static VALUE raycastEntityAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &RaycastEntityType, nullptr);
 }
 
-RB_METHOD_GUARD(raycastEntityInitialize){
+RB_METHOD_GUARD(RaycastEntityInitialize){
 	RaycastEntity *e = 0;
 	
 	if (argc == 0){
@@ -805,7 +375,7 @@ DEF_PROP(RaycastEntity, double, MoveSpeed, float, rb_float_new);
 DEF_PROP(RaycastEntity, double, TurnSpeed, float, rb_float_new);
 DEF_PROP(RaycastEntity, double, Reach, float, rb_float_new);
 
-RB_METHOD(raycastEntityIsSprintSpeedSet){
+RB_METHOD(RaycastEntityIsSprintSpeedSet){
 	RB_UNUSED_PARAM;
 	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
 	return rb_bool_new(o->isSprintSpeedSet());
@@ -834,7 +404,7 @@ RB_METHOD_GUARD(RaycastEntitySetSprintSpeed){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastEntityTurn){
+RB_METHOD_GUARD(RaycastEntityTurn){
 	RB_UNUSED_PARAM;
 	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
 	
@@ -854,7 +424,7 @@ static VALUE raycastPlayerAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &RaycastPlayerType, nullptr);
 }
 
-RB_METHOD_GUARD(raycastPlayerInitialize){
+RB_METHOD_GUARD(RaycastPlayerInitialize){
 	RaycastPlayer *e = 0;
 	
 	if (argc == 0){
@@ -897,7 +467,7 @@ RB_METHOD_GUARD_END
 DEF_PROP(RaycastPlayer, double, PlaneX, float, rb_float_new);
 DEF_PROP(RaycastPlayer, double, PlaneY, float, rb_float_new);
 
-RB_METHOD(raycastPlayerGetPlane){
+RB_METHOD(RaycastPlayerGetPlane){
 	RB_UNUSED_PARAM;
 	RaycastPlayer *o = getPrivateData<RaycastPlayer>(self);
 	VALUE out = rb_ary_new_capa(2);
@@ -3366,35 +2936,59 @@ void raycastBindingInit(){
 	VALUE rayObjKlass = rb_define_class("RaycastObject", rb_cObject);
 	rb_define_alloc_func(rayObjKlass, raycastObjectAllocate);
 
-	_rb_define_method(rayObjKlass,"initialize",raycastObjectInitialize);
+	_rb_define_method(rayObjKlass,"initialize",RaycastObjectInitialize);
 	_rb_define_method(rayObjKlass,"x",RaycastObjectGetX);
 	_rb_define_method(rayObjKlass,"x=",RaycastObjectSetX);
 	_rb_define_method(rayObjKlass,"y",RaycastObjectGetY);
 	_rb_define_method(rayObjKlass,"y=",RaycastObjectSetY);
+	_rb_define_method(rayObjKlass,"map_x",RaycastObjectGetMapX);
+	_rb_define_method(rayObjKlass,"map_y",RaycastObjectGetMapY);
+	
 	_rb_define_method(rayObjKlass,"dir_x",RaycastObjectGetDirX);
 	_rb_define_method(rayObjKlass,"dir_x=",RaycastObjectSetDirX);
 	_rb_define_method(rayObjKlass,"dir_y",RaycastObjectGetDirY);
 	_rb_define_method(rayObjKlass,"dir_y=",RaycastObjectSetDirY);
-	_rb_define_method(rayObjKlass,"dir",raycastObjectGetDir);
+	_rb_define_method(rayObjKlass,"dir",RaycastObjectGetDir);
 	_rb_define_method(rayObjKlass,"dir_rad",RaycastObjectGetDirRad);
 	_rb_define_method(rayObjKlass,"dir_rad=",RaycastObjectSetDirRad);
 	_rb_define_method(rayObjKlass,"dir_angle",RaycastObjectGetDirAngle);
 	_rb_define_method(rayObjKlass,"dir_angle=",RaycastObjectSetDirAngle);
-	_rb_define_method(rayObjKlass,"radius",RaycastObjectGetRadius);
-	_rb_define_method(rayObjKlass,"radius=",RaycastObjectSetRadius);
+	_rb_define_method(rayObjKlass,"rotate",RaycastObjectRotate);
+	
 	_rb_define_method(rayObjKlass,"active?",RaycastObjectGetActive);
 	_rb_define_method(rayObjKlass,"active?=",RaycastObjectSetActive);
+	_rb_define_method(rayObjKlass,"red_channel?",RaycastObjectGetRedChannel);
+	_rb_define_method(rayObjKlass,"red_channel=",RaycastObjectSetRedChannel);
+	_rb_define_method(rayObjKlass,"green_channel?",RaycastObjectGetGreenChannel);
+	_rb_define_method(rayObjKlass,"green_channel=",RaycastObjectSetGreenChannel);
+	_rb_define_method(rayObjKlass,"blue_channel?",RaycastObjectGetBlueChannel);
+	_rb_define_method(rayObjKlass,"blue_channel=",RaycastObjectSetBlueChannel);
+	_rb_define_method(rayObjKlass,"inverted?",RaycastObjectGetInverted);
+	_rb_define_method(rayObjKlass,"inverted=",RaycastObjectSetInverted);
+	_rb_define_method(rayObjKlass,"rotated?",RaycastObjectGetRotated);
+	_rb_define_method(rayObjKlass,"rotated=",RaycastObjectSetRotated);
+	_rb_define_method(rayObjKlass,"xor_mode?",RaycastObjectGetXorMode);
+	_rb_define_method(rayObjKlass,"xor_mode=",RaycastObjectSetXorMode);
+	_rb_define_method(rayObjKlass,"negated?",RaycastObjectGetNegated);
+	_rb_define_method(rayObjKlass,"negated=",RaycastObjectSetNegated);
+	
+	_rb_define_method(rayObjKlass,"radius",RaycastObjectGetRadius);
+	_rb_define_method(rayObjKlass,"radius=",RaycastObjectSetRadius);
 	_rb_define_method(rayObjKlass,"texture",RaycastObjectGetTexture);
 	_rb_define_method(rayObjKlass,"texture=",RaycastObjectSetTexture);
 	_rb_define_method(rayObjKlass,"opacity",RaycastObjectGetOpacity);
 	_rb_define_method(rayObjKlass,"opacity=",RaycastObjectSetOpacity);
+	_rb_define_method(rayObjKlass,"z",RaycastObjectGetZ);
+	_rb_define_method(rayObjKlass,"z=",RaycastObjectSetZ);
+	
 	_rb_define_method(rayObjKlass,"scale_x",RaycastObjectGetScaleX);
 	_rb_define_method(rayObjKlass,"scale_x=",RaycastObjectSetScaleX);
 	_rb_define_method(rayObjKlass,"scale_y",RaycastObjectGetScaleY);
 	_rb_define_method(rayObjKlass,"scale_y=",RaycastObjectSetScaleY);
 	_rb_define_method(rayObjKlass,"scale=",RaycastObjectSetScale);
-	_rb_define_method(rayObjKlass,"z",RaycastObjectGetZ);
-	_rb_define_method(rayObjKlass,"z=",RaycastObjectSetZ);
+	_rb_define_method(rayObjKlass,"flipped_horizontally?",RaycastObjectGetHorizFlipped);
+	_rb_define_method(rayObjKlass,"flipped_vertically?",RaycastObjectGetVertFlipped);
+	
 	_rb_define_method(rayObjKlass,"hue",RaycastObjectGetHue);
 	_rb_define_method(rayObjKlass,"hue=",RaycastObjectSetHue);
 	_rb_define_method(rayObjKlass,"saturation",RaycastObjectGetSaturation);
@@ -3404,26 +2998,8 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"hsl",RaycastObjectGetHSL);
 	_rb_define_method(rayObjKlass,"hsl=",RaycastObjectSetHSLArr);
 	_rb_define_method(rayObjKlass,"set_hsl",RaycastObjectSetHSL);
-	_rb_define_method(rayObjKlass,"flipped_horizontally?",RaycastObjectGetHorizFlipped);
-	_rb_define_method(rayObjKlass,"flipped_vertically?",RaycastObjectGetVertFlipped);
-	_rb_define_method(rayObjKlass,"inverted?",RaycastObjectGetInverted);
-	_rb_define_method(rayObjKlass,"inverted=",RaycastObjectSetInverted);
-	_rb_define_method(rayObjKlass,"red_channel?",RaycastObjectGetRedChannel);
-	_rb_define_method(rayObjKlass,"red_channel=",RaycastObjectSetRedChannel);
-	_rb_define_method(rayObjKlass,"green_channel?",RaycastObjectGetGreenChannel);
-	_rb_define_method(rayObjKlass,"green_channel=",RaycastObjectSetGreenChannel);
-	_rb_define_method(rayObjKlass,"blue_channel?",RaycastObjectGetBlueChannel);
-	_rb_define_method(rayObjKlass,"blue_channel=",RaycastObjectSetBlueChannel);
-	_rb_define_method(rayObjKlass,"xor_mode?",RaycastObjectGetXor);
-	_rb_define_method(rayObjKlass,"xor_mode=",RaycastObjectSetXor);
-	_rb_define_method(rayObjKlass,"negated?",RaycastObjectGetNegated);
-	_rb_define_method(rayObjKlass,"negated=",RaycastObjectSetNegated);
-	_rb_define_method(rayObjKlass,"rotated?",RaycastObjectGetRotated);
-	_rb_define_method(rayObjKlass,"rotated=",RaycastObjectSetRotated);
-	_rb_define_method(rayObjKlass,"map_x",raycastObjectGetMapX);
-	_rb_define_method(rayObjKlass,"map_y",raycastObjectGetMapY);
-	_rb_define_method(rayObjKlass,"set_position",raycastObjectSetPosition);
-	_rb_define_method(rayObjKlass,"rotate",raycastObjectRotate);
+	
+	
 	
 	// Register the RaycastSpritePath class and methods
 	VALUE raySptKlass = rb_define_class("RaycastSpritePath", rb_cObject);
@@ -3460,7 +3036,7 @@ void raycastBindingInit(){
 	VALUE rayEntKlass = rb_define_class("RaycastEntity", rayObjKlass);
 	rb_define_alloc_func(rayEntKlass, raycastEntityAllocate);
 
-	_rb_define_method(rayEntKlass,"initialize",raycastEntityInitialize);
+	_rb_define_method(rayEntKlass,"initialize",RaycastEntityInitialize);
 	_rb_define_method(rayEntKlass,"move_speed",RaycastEntityGetMoveSpeed);
 	_rb_define_method(rayEntKlass,"move_speed=",RaycastEntitySetMoveSpeed);
 	_rb_define_method(rayEntKlass,"turn_speed",RaycastEntityGetTurnSpeed);
@@ -3469,19 +3045,19 @@ void raycastBindingInit(){
 	_rb_define_method(rayEntKlass,"reach=",RaycastEntitySetReach);
 	_rb_define_method(rayEntKlass,"sprint_speed",RaycastEntityGetSprintSpeed);
 	_rb_define_method(rayEntKlass,"sprint_speed=",RaycastEntitySetSprintSpeed);
-	_rb_define_method(rayEntKlass,"sprint_speed?",raycastEntityIsSprintSpeedSet);
-	_rb_define_method(rayEntKlass,"turn",raycastEntityTurn);
+	_rb_define_method(rayEntKlass,"sprint_speed?",RaycastEntityIsSprintSpeedSet);
+	_rb_define_method(rayEntKlass,"turn",RaycastEntityTurn);
 	
 	// Register the RaycastPlayer class and methods
 	VALUE rayPlrKlass = rb_define_class("RaycastPlayer", rayEntKlass);
 	rb_define_alloc_func(rayPlrKlass, raycastPlayerAllocate);
 
-	_rb_define_method(rayPlrKlass,"initialize",raycastPlayerInitialize);
+	_rb_define_method(rayPlrKlass,"initialize",RaycastPlayerInitialize);
 	_rb_define_method(rayPlrKlass,"plane_x",RaycastPlayerGetPlaneX);
 	_rb_define_method(rayPlrKlass,"plane_x=",RaycastPlayerSetPlaneX);
 	_rb_define_method(rayPlrKlass,"plane_y",RaycastPlayerGetPlaneY);
 	_rb_define_method(rayPlrKlass,"plane_y=",RaycastPlayerSetPlaneY);
-	_rb_define_method(rayPlrKlass,"plane",raycastPlayerGetPlane);
+	_rb_define_method(rayPlrKlass,"plane",RaycastPlayerGetPlane);
 	
 	// Register the RaycastHit class and methods
 	VALUE rayHitKlass = rb_define_class("RaycastHit", rb_cObject);

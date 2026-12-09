@@ -1,6 +1,5 @@
 #include "raycast.h"
 #include "raycastutils.h"
-#include "raycastspritecontrols.h"
 #include "raycastobject.h"
 #include <cmath>
 #include <cstdlib>
@@ -19,27 +18,32 @@
 #include <unordered_map>
 
 RaycastSpritePath::RaycastSpritePath(const std::string &path, int directions, int frames){
+	rubySelf = Qnil;
 	this -> path = std::string(path);
 	setDirections(directions);
 	setFrameCount(frames);
 }
 
 RaycastSpritePath::RaycastSpritePath(const char* path, int directions, int frames){
+	rubySelf = Qnil;
 	this -> path = std::string(path);
 	setDirections(directions);
 	setFrameCount(frames);
 }
 
 RaycastSpritePath::RaycastSpritePath(const VALUE &arr){
-	initFromArray(arr,"RaycastSpritePath",9);
-	VALUE str = rb_ary_entry(arr, 5);
+	Check_Type(arr, T_ARRAY);
+	
+	if (RARRAY_LEN(arr) < 4)
+		rb_raise(rb_eArgError, "corrupted RaycastSpritePath marshal data");
+	VALUE str = rb_ary_entry(arr, 0);
 	Check_Type(str, T_STRING);
 	this -> path = std::string(RSTRING_PTR(str), RSTRING_LEN(str));
-	this -> frames = NUM2INT(rb_ary_entry(arr, 6));
-	this -> directions = NUM2INT(rb_ary_entry(arr, 7));
+	this -> frames = NUM2INT(rb_ary_entry(arr, 1));
+	this -> directions = NUM2INT(rb_ary_entry(arr, 2));
 	
 	durations.resize(frames, ONE_SIXITH);
-	VALUE dur = rb_ary_entry(arr, 8);
+	VALUE dur = rb_ary_entry(arr, 3);
 	Check_Type(dur, T_ARRAY);
 	long len = RARRAY_LEN(dur);
 	
@@ -48,10 +52,7 @@ RaycastSpritePath::RaycastSpritePath(const VALUE &arr){
 }
 
 RaycastSpritePath::RaycastSpritePath(const RaycastSpritePath &path){
-	setFlags(path.getFlags());
-	setOpacity(path.getOpacity());
-	setScale(path.getScaleX(),path.getScaleY());
-	setZ(path.getZ());
+	rubySelf = Qnil;
 	this -> path = std::string(path.getPath());
 	this -> directions = path.getDirections();
 	setFrameCount(path.getFrameCount());
@@ -123,7 +124,8 @@ VALUE RaycastSpritePath::toRubyArray(){
 }
 
 VALUE RaycastSpritePath::toRubyArray(VALUE arr){
-	arr = spriteToArray(arr);
+	if (NIL_P(arr))
+		arr = rb_ary_new();
 	rb_ary_push(arr, rb_str_new_cstr(path.c_str()));
 	rb_ary_push(arr, rb_fix_new(frames));
 	rb_ary_push(arr, rb_fix_new(directions));
@@ -611,7 +613,7 @@ RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity
 }
 
 void RaycastEntity::initFromArrayEntity(const VALUE &arr, const char* type, int minLength){
-	initFromArrayObj(arr,type,minLength);
+	initFromArray(arr,type,minLength);
 	this -> moveSpeed = NUM2DBL(rb_ary_entry(arr, 14));
 	this -> turnSpeed = NUM2DBL(rb_ary_entry(arr, 15));
 	VALUE sprint = rb_ary_entry(arr, 16);
@@ -1785,50 +1787,28 @@ void RaycastRenderer::renderTest(){
 		if (texW == 0 || texH == 0)
 			continue;
 		
-		double scaleX = 1.0;
-		if (obj->isScaleXSet())
-			scaleX = obj->getScaleX();
+		double scaleX = obj->getScaleX();
+		double scaleY = obj->getScaleY();
+		double op = obj->getOpacity();
 		
-		double scaleY = 1.0;
-		if (obj->isScaleYSet())
-			scaleY = obj->getScaleY();
-		
-		if (scaleX == 0 || scaleY == 0)
+		if (scaleX == 0 || scaleY == 0 || op == 0)
 			continue;
+		
+		Uint32 opacity = getShade(op / 255.0);
 		
 		bool rotated = obj->getRotated();
 		int tw = (rotated) ? texH : texW;
 		int th = (rotated) ? texW : texH;
 		
-		double op = 255.0;
-		if (obj->isOpacitySet())
-			op = obj->getOpacity();
-		Uint32 opacity = getShade(op / 255.0);
-		
 		bool invert = obj->getInverted();
-		
-		bool doXor = false;
-		if (obj->isXorSet())
-			doXor = obj->getXor();
-		doXor &= textured;
-		
-		bool negate = false;
-		if (obj->isNegatedSet())
-			negate = obj->getNegated();
-		negate &= textured;
-		
-		bool hFlipped = scaleX < 0;
-		bool vFlipped = scaleY < 0;
-		
-		double spriteZ = 0.0;
-		if (obj->isZSet())
-			spriteZ = obj->getZ();
-		spriteZ *= th;
-		spriteZ = -spriteZ;
-		
+		bool doXor = obj->getXorMode() && textured;
+		bool negate = obj->getNegated() && textured;
 		bool red = obj->getRedChannel() || !textured;
 		bool green = obj->getGreenChannel() || !textured;
 		bool blue = obj->getBlueChannel() || !textured;
+		
+		double spriteZ = obj->getZ() * th;
+		spriteZ = -spriteZ;
 		
 		Uint32 shade = 256;
 		
@@ -1874,7 +1854,7 @@ void RaycastRenderer::renderTest(){
 					drawX = w - stripe - 1;
 				int texX = int(256 * (stripe - (-spriteWidth / 2 + spriteScreenX)) * tw / spriteWidth) / 256;
 				texX = std::max(std::min(texX,tw-1),0);
-				if (hFlipped)
+				if (obj->isHorizFlipped())
 					texX = tw - texX - 1;
 				// The conditions in the if are:
 	            // 1. It's in front of the camera plane so you don't see things behind you
@@ -1887,7 +1867,7 @@ void RaycastRenderer::renderTest(){
 	            		// 256 and 128 factors to avoid floats
 	            		int d = (y-vMoveScreen) * 256 - h * 128 + spriteHeight * 128;
 	            		int texY = ((d * th) / spriteHeight) / 256;
-	            		if (vFlipped)
+	            		if (obj->isVertFlipped())
 	            			texY = th - texY - 1;
 	            		texY = std::max(std::min(texY,th-1),0);
 	            		int tx = texX;
