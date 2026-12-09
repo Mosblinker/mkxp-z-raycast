@@ -1523,15 +1523,13 @@ RB_METHOD_GUARD(RaycastSpritePathInitialize){
 			Check_Type(obj, T_STRING);
 			path = new RaycastSpritePath(std::string(RSTRING_PTR(obj), RSTRING_LEN(obj)));
 		}
-	} else if (argc < 7){
+	} else{
 		const char* str;
 		int directions;
 		int frames = 1;
 		VALUE arr = Qnil;
-		double opacity = 255;
-		double scale = 1;
 		
-		rb_get_args(argc, argv, "zi|ioff", &str, &directions, &frames, &arr, &opacity, &scale RB_ARG_END);
+		rb_get_args(argc, argv, "zi|io", &str, &directions, &frames, &arr RB_ARG_END);
 		
 		path = new RaycastSpritePath(std::string(str),directions,frames);
 		if (!NIL_P(arr)){
@@ -1547,40 +1545,6 @@ RB_METHOD_GUARD(RaycastSpritePathInitialize){
 					throw Exception(Exception::TypeError, "Argument 4, index %d is %s, expected Float", i, rb_obj_classname(value));
 			}
 		}
-		path->setOpacity(opacity);
-		path->setScale(scale);
-	} else {
-		const char* str;
-		int directions;
-		int frames;
-		VALUE arr;
-		double opacity;
-		double scaleX;
-		double scaleY;
-		double z = 0;
-		bool doXor = false;
-		bool negate = false;
-		rb_get_args(argc, argv, "ziiofff|fbb", &str, &directions, &frames, &arr, &opacity, &scaleX, &scaleY, &z, &doXor, &negate RB_ARG_END);
-		
-		path = new RaycastSpritePath(std::string(str),directions,frames);
-		if (!NIL_P(arr)){
-			Check_Type(arr, T_ARRAY);
-			long len = RARRAY_LEN(arr);
-			if (len > frames)
-				throw Exception(Exception::ArgumentError, "Too many frame durations provided (%ld > %d)", len, frames);
-			for (int i = 0; i < len; i++){
-				VALUE value = rb_ary_entry(arr, i);
-				if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
-					path->setDuration(i,NUM2DBL(value));
-				else
-					throw Exception(Exception::TypeError, "Argument 4, index %d is %s, expected Float", i, rb_obj_classname(value));
-			}
-		}
-		path->setOpacity(opacity);
-		path->setScale(scaleX,scaleY);
-		path->setZ(z);
-		path->setXor(doXor);
-		path->setNegated(negate);
 	}
 	
 	RTYPEDDATA_DATA(self) = path;
@@ -1700,184 +1664,7 @@ RB_METHOD_GUARD(RaycastSpritePathDurationsSet){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastSpritePathGetOpacity){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	double opacity = 0;
-	GFX_GUARD_EXC(opacity = o->getOpacity(););
-	
-	return rb_float_new(opacity);
-}
-RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastSpritePathSetOpacity){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	double opacity;
-	rb_get_args(argc, argv, "f", &opacity RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setOpacity(opacity););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathGetScaleX){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	double value = 0;
-	GFX_GUARD_EXC(value = o->getScaleX(););
-	
-	return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathSetScaleX){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	double value;
-	rb_get_args(argc, argv, "f", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setScaleX(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathGetScaleY){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	double value = 0;
-	GFX_GUARD_EXC(value = o->getScaleY(););
-	
-	return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathSetScaleY){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	double value;
-	rb_get_args(argc, argv, "f", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setScaleY(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathSetScale){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	double x;
-	rb_get_args(argc, argv, "f", &x RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setScale(x););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathGetZ){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	double value = 0;
-	GFX_GUARD_EXC(value = o->getZ(););
-	
-	return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathSetZ){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	double value;
-	rb_get_args(argc, argv, "f", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setZ(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathGetHorizFlipped){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	bool value = false;
-	GFX_GUARD_EXC(value = o->isHorizFlipped(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathGetVertFlipped){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	bool value = false;
-	GFX_GUARD_EXC(value = o->isVertFlipped(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathGetXor){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	bool value = false;
-	GFX_GUARD_EXC(value = o->getXor(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathSetXor){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	bool value;
-	rb_get_args(argc, argv, "b", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setXor(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathGetNegated){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	bool value = false;
-	GFX_GUARD_EXC(value = o->getNegated(););
-	
-	return rb_bool_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathSetNegated){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	bool value;
-	rb_get_args(argc, argv, "f", &value RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->setNegated(value););
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
 
 
 
@@ -3018,19 +2805,6 @@ void raycastBindingInit(){
 	_rb_define_method(raySptKlass,"directions",RaycastSpritePathGetDirections);
 	_rb_define_method(raySptKlass,"directions=",RaycastSpritePathSetDirections);
 	_rb_define_method(raySptKlass,"durations",RaycastSpritePathGetDurations);
-	_rb_define_method(raySptKlass,"opacity",RaycastSpritePathGetOpacity);
-	_rb_define_method(raySptKlass,"opacity=",RaycastSpritePathSetOpacity);
-	_rb_define_method(raySptKlass,"scale_x",RaycastSpritePathGetScaleX);
-	_rb_define_method(raySptKlass,"scale_x=",RaycastSpritePathSetScaleX);
-	_rb_define_method(raySptKlass,"scale_y",RaycastSpritePathGetScaleY);
-	_rb_define_method(raySptKlass,"scale_y=",RaycastSpritePathSetScaleY);
-	_rb_define_method(raySptKlass,"scale=",RaycastSpritePathSetScale);
-	_rb_define_method(raySptKlass,"z",RaycastSpritePathGetZ);
-	_rb_define_method(raySptKlass,"z=",RaycastSpritePathSetZ);
-	_rb_define_method(raySptKlass,"xor_mode?",RaycastSpritePathGetXor);
-	_rb_define_method(raySptKlass,"xor_mode=",RaycastSpritePathSetXor);
-	_rb_define_method(raySptKlass,"negated?",RaycastSpritePathGetNegated);
-	_rb_define_method(raySptKlass,"negated=",RaycastSpritePathSetNegated);
 	
 	// Register the RaycastEntity class and methods
 	VALUE rayEntKlass = rb_define_class("RaycastEntity", rayObjKlass);
