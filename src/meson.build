@@ -1291,6 +1291,7 @@ main_source = files(
 
     'raycast/raycastutils.cpp',
     'raycast/raycastobject.cpp',
+    'raycast/raycasthit.cpp',
 
     'raycast/raycast.cpp',
 
