@@ -2787,26 +2787,6 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"hsl=",RaycastObjectSetHSLArr);
 	_rb_define_method(rayObjKlass,"set_hsl",RaycastObjectSetHSL);
 	
-	
-	
-	// Register the RaycastSpritePath class and methods
-	VALUE raySptKlass = rb_define_class("RaycastSpritePath", rb_cObject);
-	rb_define_alloc_func(raySptKlass, raycastSpritePathAllocate);
-	
-	VALUE raySptDurKlass = rb_define_class("RaycastSpritePathDurations", rb_cObject);
-	rb_define_alloc_func(raySptDurKlass, raycastSpritePathDurationsAllocate);
-	_rb_define_method(raySptDurKlass,"[]",RaycastSpritePathDurationsGet);
-	_rb_define_method(raySptDurKlass,"[]=",RaycastSpritePathDurationsSet);
-	
-	_rb_define_method(raySptKlass,"initialize",RaycastSpritePathInitialize);
-	_rb_define_method(raySptKlass,"path",RaycastSpritePathGetPath);
-	_rb_define_method(raySptKlass,"path=",RaycastSpritePathSetPath);
-	_rb_define_method(raySptKlass,"frame_count",RaycastSpritePathGetFrames);
-	_rb_define_method(raySptKlass,"frame_count=",RaycastSpritePathSetFrames);
-	_rb_define_method(raySptKlass,"directions",RaycastSpritePathGetDirections);
-	_rb_define_method(raySptKlass,"directions=",RaycastSpritePathSetDirections);
-	_rb_define_method(raySptKlass,"durations",RaycastSpritePathGetDurations);
-	
 	// Register the RaycastEntity class and methods
 	VALUE rayEntKlass = rb_define_class("RaycastEntity", rayObjKlass);
 	rb_define_alloc_func(rayEntKlass, raycastEntityAllocate);
@@ -2925,7 +2905,23 @@ void raycastBindingInit(){
 	_rb_define_method(rayEntKlass,"sprint_forward",raycastEntitySprintForward);
 	_rb_define_method(rayEntKlass,"sprint_cardinal",raycastEntitySprintCardinal);
 	
+	// Register the RaycastSpritePath class and methods
+	VALUE raySptKlass = rb_define_class("RaycastSpritePath", rb_cObject);
+	rb_define_alloc_func(raySptKlass, raycastSpritePathAllocate);
 	
+	VALUE raySptDurKlass = rb_define_class("RaycastSpritePathDurations", rb_cObject);
+	rb_define_alloc_func(raySptDurKlass, raycastSpritePathDurationsAllocate);
+	_rb_define_method(raySptDurKlass,"[]",RaycastSpritePathDurationsGet);
+	_rb_define_method(raySptDurKlass,"[]=",RaycastSpritePathDurationsSet);
+	
+	_rb_define_method(raySptKlass,"initialize",RaycastSpritePathInitialize);
+	_rb_define_method(raySptKlass,"path",RaycastSpritePathGetPath);
+	_rb_define_method(raySptKlass,"path=",RaycastSpritePathSetPath);
+	_rb_define_method(raySptKlass,"frame_count",RaycastSpritePathGetFrames);
+	_rb_define_method(raySptKlass,"frame_count=",RaycastSpritePathSetFrames);
+	_rb_define_method(raySptKlass,"directions",RaycastSpritePathGetDirections);
+	_rb_define_method(raySptKlass,"directions=",RaycastSpritePathSetDirections);
+	_rb_define_method(raySptKlass,"durations",RaycastSpritePathGetDurations);
 	
 	// Register the RaycastRenderer class and methods
 	VALUE rayRenderKlass = rb_define_class("RaycastRenderer", rb_cObject);
