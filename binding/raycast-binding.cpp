@@ -2,6 +2,7 @@
 #include "binding-util.h"
 #include "raycast/raycastutils.h"
 #include "raycast/raycastobject.h"
+#include "raycast/raycasthit.h"
 #include "raycast/raycast.h"
 #include "disposable-binding.h"
 #include "exception.h"
@@ -529,7 +530,7 @@ static VALUE raycastHitAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &RaycastHitType, nullptr);
 }
 
-RB_METHOD_GUARD(raycastHitInitialize){
+RB_METHOD_GUARD(RaycastHitInitialize){
 	RaycastHit *hit = 0;
 	
 	if (argc == 6){
@@ -554,79 +555,79 @@ RB_METHOD_GUARD(raycastHitInitialize){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD(raycastHitStartX){
+RB_METHOD(RaycastHitStartX){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_float_new(o->startX);
 }
 
-RB_METHOD(raycastHitStartY){
+RB_METHOD(RaycastHitStartY){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_float_new(o->startY);
 }
 
-RB_METHOD(raycastHitDirX){
+RB_METHOD(RaycastHitDirX){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_float_new(o->dirX);
 }
 
-RB_METHOD(raycastHitDirY){
+RB_METHOD(RaycastHitDirY){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_float_new(o->dirY);
 }
 
-RB_METHOD(raycastHitDirRad){
+RB_METHOD(RaycastHitDirRad){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_float_new(o->getDirRad());
 }
 
-RB_METHOD(raycastHitDirAngle){
+RB_METHOD(RaycastHitDirAngle){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_float_new(o->getDirAngle());
 }
 
-RB_METHOD(raycastHitDistance){
+RB_METHOD(RaycastHitDistance){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_float_new(o->distance);
 }
 
-RB_METHOD(raycastHitMapX){
+RB_METHOD(RaycastHitMapX){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_fix_new(o->mapX);
 }
 
-RB_METHOD(raycastHitMapY){
+RB_METHOD(RaycastHitMapY){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_fix_new(o->mapY);
 }
 
-RB_METHOD(raycastHitSide){
+RB_METHOD(RaycastHitSide){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_fix_new(o->side);
 }
 
-RB_METHOD(raycastHitIsWallHit){
+RB_METHOD(RaycastHitIsWallHit){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_bool_new(o->isWallHit());
 }
 
-RB_METHOD(raycastHitIsObjectHit){
+RB_METHOD(RaycastHitIsObjectHit){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	return rb_bool_new(o->isObjectHit());
 }
 
-RB_METHOD(raycastHitGetObject){
+RB_METHOD(RaycastHitGetObject){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	if (o->isObjectHit())
@@ -2837,20 +2838,20 @@ void raycastBindingInit(){
 	VALUE rayHitKlass = rb_define_class("RaycastHit", rb_cObject);
 	rb_define_alloc_func(rayHitKlass, raycastHitAllocate);
 	
-	_rb_define_method(rayHitKlass,"initialize",raycastHitInitialize);
-	_rb_define_method(rayHitKlass,"start_x",raycastHitStartX);
-	_rb_define_method(rayHitKlass,"start_y",raycastHitStartY);
-	_rb_define_method(rayHitKlass,"dir_x",raycastHitDirX);
-	_rb_define_method(rayHitKlass,"dir_y",raycastHitDirY);
-	_rb_define_method(rayHitKlass,"dir_rad",raycastHitDirRad);
-	_rb_define_method(rayHitKlass,"dir_angle",raycastHitDirAngle);
-	_rb_define_method(rayHitKlass,"map_x",raycastHitMapX);
-	_rb_define_method(rayHitKlass,"map_y",raycastHitMapY);
-	_rb_define_method(rayHitKlass,"side",raycastHitSide);
-	_rb_define_method(rayHitKlass,"wall?",raycastHitIsWallHit);
-	_rb_define_method(rayHitKlass,"object?",raycastHitIsObjectHit);
-	_rb_define_method(rayHitKlass,"object",raycastHitGetObject);
-	_rb_define_method(rayHitKlass,"distance",raycastHitDistance);
+	_rb_define_method(rayHitKlass,"initialize",RaycastHitInitialize);
+	_rb_define_method(rayHitKlass,"start_x",RaycastHitStartX);
+	_rb_define_method(rayHitKlass,"start_y",RaycastHitStartY);
+	_rb_define_method(rayHitKlass,"dir_x",RaycastHitDirX);
+	_rb_define_method(rayHitKlass,"dir_y",RaycastHitDirY);
+	_rb_define_method(rayHitKlass,"dir_rad",RaycastHitDirRad);
+	_rb_define_method(rayHitKlass,"dir_angle",RaycastHitDirAngle);
+	_rb_define_method(rayHitKlass,"map_x",RaycastHitMapX);
+	_rb_define_method(rayHitKlass,"map_y",RaycastHitMapY);
+	_rb_define_method(rayHitKlass,"side",RaycastHitSide);
+	_rb_define_method(rayHitKlass,"wall?",RaycastHitIsWallHit);
+	_rb_define_method(rayHitKlass,"object?",RaycastHitIsObjectHit);
+	_rb_define_method(rayHitKlass,"object",RaycastHitGetObject);
+	_rb_define_method(rayHitKlass,"distance",RaycastHitDistance);
 	
 	// Register the RaycastLevelData class and methods
 	VALUE rayLevelKlass = rb_define_class("RaycastLevelData", rb_cObject);

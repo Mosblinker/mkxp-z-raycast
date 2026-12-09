@@ -1,6 +1,7 @@
 #include "raycast.h"
 #include "raycastutils.h"
 #include "raycastobject.h"
+#include "raycasthit.h"
 #include <cmath>
 #include <cstdlib>
 #include "bitmap.h"
@@ -135,36 +136,6 @@ VALUE RaycastSpritePath::toRubyArray(VALUE arr){
 	}
 	rb_ary_push(arr, dur);
 	return arr;
-}
-
-double RaycastHit::getDirRad() const{
-	return atan2(dirY,dirX);
-}
-
-double RaycastHit::getDirAngle() const{
-	return radiansToAngle(getDirRad());
-}
-
-void RaycastHit::setWallHit(int x, int y, int side){
-	obj = nullptr;
-	mapX = x;
-	mapY = y;
-	this->side = side;
-}
-
-void RaycastHit::setObjectHit(RaycastObject* obj){
-	this-> obj = obj;
-	mapX = obj->getMapX();
-	mapY = obj->getMapY();
-	side = -1;
-}
-
-bool RaycastHit::isWallHit() const{
-	return !obj;
-}
-
-bool RaycastHit::isObjectHit() const{
-	return !isWallHit();
 }
 
 RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb){
