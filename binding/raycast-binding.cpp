@@ -506,8 +506,8 @@ VALUE wrapRaycastObject(RaycastObject* obj){
 // Add RaycastHit class
 static void raycastHitMark(void *ptr){
 	RaycastHit *hit = static_cast<RaycastHit*>(ptr);
-	if (hit && hit->isObjectHit() && !NIL_P(hit->obj->rubySelf))
-		rb_gc_mark(hit->obj->rubySelf);
+	if (hit && hit->isObjectHit() && !NIL_P(hit->objRuby))
+		rb_gc_mark(hit->objRuby);
 }
 
 static void raycastHitFree(void *ptr){

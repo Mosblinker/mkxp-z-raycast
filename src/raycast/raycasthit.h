@@ -11,6 +11,7 @@
 #define RAYCASTHIT_H
 #pragma once
 #include "raycastobject.h"
+#include <ruby.h>
 
 /**
 	Struct for representing a wall or object that was hit by a raycast.
@@ -26,6 +27,7 @@ struct RaycastHit{
 	int mapY;
 	int side;
 	RaycastObject* obj = 0;
+	VALUE objRuby = Qnil;
 	RaycastHit(double x, double y, double dirX, double dirY, double distance) : startX(x),startY(y),dirX(dirX),dirY(dirY),distance(distance) {}
 	RaycastHit() : RaycastHit(0.0,0.0,1.0,0.0,0.0) {}
 	virtual ~RaycastHit() {}
