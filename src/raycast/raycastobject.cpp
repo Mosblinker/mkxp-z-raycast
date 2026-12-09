@@ -246,6 +246,13 @@ void RaycastObject::setFlags(int flags){
 	this->flags = flags;
 }
 
+void RaycastObject::setFlag(int flag, bool value){
+	if (value)
+		flags |= flag;
+	else
+		flags &= ~flag;
+}
+
 bool RaycastObject::isFlagSet(int flag) const{
 	return (flags & flag) != 0;
 }
