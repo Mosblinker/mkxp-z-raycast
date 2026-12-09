@@ -2925,25 +2925,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayEntKlass,"sprint_forward",raycastEntitySprintForward);
 	_rb_define_method(rayEntKlass,"sprint_cardinal",raycastEntitySprintCardinal);
 	
-//	_rb_define_method(rayTextCacheKlass,"get_sprite_opacity",raycastTextureCacheGetOpacity);
-//	_rb_define_method(rayTextCacheKlass,"set_sprite_opacity",raycastTextureCacheSetOpacity);
-//	_rb_define_method(rayTextCacheKlass,"get_sprite_scale_x",raycastTextureCacheGetScaleX);
-//	_rb_define_method(rayTextCacheKlass,"set_sprite_scale_x",raycastTextureCacheSetScaleX);
-//	_rb_define_method(rayTextCacheKlass,"get_sprite_scale_y",raycastTextureCacheGetScaleY);
-//	_rb_define_method(rayTextCacheKlass,"set_sprite_scale_y",raycastTextureCacheSetScaleY);
-//	_rb_define_method(rayTextCacheKlass,"set_sprite_scale",raycastTextureCacheSetScale);
-//	_rb_define_method(rayTextCacheKlass,"get_sprite_z",raycastTextureCacheGetZ);
-//	_rb_define_method(rayTextCacheKlass,"set_sprite_z",raycastTextureCacheSetZ);
-//	_rb_define_method(rayTextCacheKlass,"get_sprite_brightness",raycastTextureCacheGetBrightness);
-//	_rb_define_method(rayTextCacheKlass,"set_sprite_brightness",raycastTextureCacheSetBrightness);
-//	_rb_define_method(rayTextCacheKlass,"is_sprite_flipped_horizontally?",raycastTextureCacheGetHorizFlipped);
-//	_rb_define_method(rayTextCacheKlass,"is_sprite_flipped_vertically?",raycastTextureCacheGetVertFlipped);
-//	_rb_define_method(rayTextCacheKlass,"is_sprite_inverted?",raycastTextureCacheGetInverted);
-//	_rb_define_method(rayTextCacheKlass,"set_sprite_inverted",raycastTextureCacheSetInverted);
-//	_rb_define_method(rayTextCacheKlass,"is_sprite_xor_mode?",raycastTextureCacheGetXor);
-//	_rb_define_method(rayTextCacheKlass,"set_sprite_xor_mode",raycastTextureCacheSetXor);
-//	_rb_define_method(rayTextCacheKlass,"is_sprite_negated?",raycastTextureCacheGetNegated);
-//	_rb_define_method(rayTextCacheKlass,"set_sprite_negated",raycastTextureCacheSetNegated);
+	
 	
 	// Register the RaycastRenderer class and methods
 	VALUE rayRenderKlass = rb_define_class("RaycastRenderer", rb_cObject);
