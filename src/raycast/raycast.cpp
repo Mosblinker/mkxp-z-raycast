@@ -458,7 +458,7 @@ void RaycastLevelData::setRubyLayer(int type, VALUE layer){
 	if (hasRubyLayer(type))
 		layers.at(type) = layer;
 	else
-		layers.insert({type,layer});
+		layers.emplace(type,layer);
 }
 
 bool RaycastLevelData::hasRubyLayer(int type){
@@ -1079,14 +1079,14 @@ const std::vector<Uint32>* RaycastTextureCacheVector::createTextureVersion(int i
 					if (key.invert)
 						rgb = (~color & 0x00FFFFFF) | (color & 0xFF000000);
 					rgb = shiftHSL(rgb,h,s,l);
-					cache.insert({color, rgb});
+					cache.emplace(color, rgb);
 					pixels.at(i) = rgb;
 				}
 			}
 		}
 	}
 	
-	pixelCache.at(index).insert({key,pixels});
+	pixelCache.at(index).emplace(key,pixels);
 	return &pixels;
 }
 
