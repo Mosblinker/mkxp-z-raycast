@@ -342,10 +342,21 @@ RB_METHOD_GUARD(RaycastObjectSetTexture){
 		t = -1;
 	else if (FIXNUM_P(texture) || RB_TYPE_P(texture, T_BIGNUM))
 		t = NUM2INT(texture);
-	else
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Integer or nil", rb_obj_classname(texture));
+	else {
+		std::string key = "";
+		if (SYMBOL_P(texture)){
+			const char* str = rb_id2name(SYM2ID(texture));
+			if (str)
+				key = str;
+		} else if (RB_TYPE_P(texture, T_STRING))
+			key = std::string(RSTRING_PTR(texture), RSTRING_LEN(texture));
+		else
+			throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Integer, Symbol, String, or nil", rb_obj_classname(texture));
+		o->setTexture(key);
+		return *argv;
+	}
 	o->setTexture(t);
-		
+	
 	return *argv;
 }
 RB_METHOD_GUARD_END

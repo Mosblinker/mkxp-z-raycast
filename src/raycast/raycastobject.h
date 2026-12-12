@@ -62,6 +62,7 @@ class RaycastObject{
 		DECL_ATTR(Radius, double);
 		
 		DECL_ATTR(Texture, int);
+		void setTexture(const std::string &key);
 		int getTexture(const std::string &key) const;
 		int putTexture(std::string key, int texture);
 		bool containsTextureKey(const std::string &key) const;

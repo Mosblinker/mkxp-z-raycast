@@ -186,6 +186,10 @@ void RaycastObject::setTexture(int texture){
 	this -> texture = texture;
 }
 
+void RaycastObject::setTexture(const std::string &key){
+	setTexture(getTexture(key));
+}
+
 std::unordered_map<std::string, int>* RaycastObject::getTextures(){
 	return &textures;
 }
