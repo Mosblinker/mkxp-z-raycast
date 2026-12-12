@@ -839,6 +839,7 @@ static VALUE raycastEntityAllocate(VALUE klass){
 RB_METHOD_GUARD(RaycastEntityInitialize){
 	RaycastEntity *e = 0;
 	
+	VALUE hash = Qnil;
 	if (argc == 0){
 		e = new RaycastEntity();
 	} else if (argc == 1){
@@ -849,10 +850,11 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 		
 		obj = getPrivateDataCheck<RaycastEntity>(rayObj, RaycastEntityType);
 		e = new RaycastEntity(*obj);
-	} else if (argc == 9){
+	} else if (argc == 10){
 		double x, y, dir, r, move, turn, reach, sprint;
 		int texture;
-		rb_get_args(argc, argv, "ffffiffff", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &sprint RB_ARG_END);
+		
+		rb_get_args(argc, argv, "ffffiffffo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &sprint, &hash RB_ARG_END);
 		
 		e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach,sprint);
 	} else {
@@ -863,9 +865,25 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 		double turn = 0.0;
 		double reach = 0.0;
 		int texture = -1;
-		rb_get_args(argc, argv, "ff|ffifff", &x, &y, &dir, &r, &texture, &move, &turn, &reach RB_ARG_END);
+		rb_get_args(argc, argv, "ff|ffifffo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &hash RB_ARG_END);
 		
-		e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach);
+		if (RB_FLOAT_TYPE_P(hash) || FIXNUM_P(hash) || RB_TYPE_P(hash, T_BIGNUM)){
+			e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach,NUM2DBL(hash));
+			hash = Qnil;
+		} else if (NIL_P(hash) || RB_TYPE_P(hash, T_HASH)){
+			e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach);
+		} else{
+			throw Exception(Exception::ArgumentError, "Argument 9 is %s, expected either Double, Hash, or nil", rb_obj_classname(hash));
+		}
+	}
+	
+	if (!NIL_P(hash)){
+		Check_Type(hash, T_HASH);
+		long len = RHASH_SIZE(hash);
+		if (len > 0){
+			e->reserveTextures(len);
+			rb_hash_foreach(hash,addTexturesToObject,reinterpret_cast<VALUE>(e));
+		}
 	}
 	
 	RTYPEDDATA_DATA(self) = e;
