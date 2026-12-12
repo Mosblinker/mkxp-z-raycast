@@ -9,12 +9,11 @@
 #include "sharedstate.h"
 #include <cmath>
 #include <string>
+#include <unordered_map>
 
 #if RAPI_FULL > 187
-DEF_TYPE(RaycastObject);
 DEF_TYPE(RaycastSpritePath);
 #else
-DEF_ALLOCFUNC(RaycastObject);
 DEF_ALLOCFUNC(RaycastSpritePath);
 #endif
 
@@ -81,7 +80,60 @@ RB_METHOD_GUARD(vectorRotate){
 }
 RB_METHOD_GUARD_END
 
-// Define the structure for RaycastObject child classes
+// Define the structure for RaycastObject and child classes
+
+// Add RaycastObject
+static void raycastObjectMark(void *ptr){
+	RaycastObject *o = static_cast<RaycastObject*>(ptr);
+	if (o && !NIL_P(o->textureProxy)){
+		rb_gc_mark(o->textureProxy);
+	}
+}
+
+static void raycastObjectFree(void *ptr){
+	delete static_cast<RaycastObject*>(ptr);
+}
+
+const rb_data_type_t RaycastObjectType = {
+	"RaycastObject",
+	{
+		raycastObjectMark,
+		raycastObjectFree,
+		nullptr
+	},
+	nullptr,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
+
+// Add a proxy for the Texture Map
+struct RaycastObjectTextureProxy{
+	RaycastObject* obj;
+	VALUE objRuby;
+};
+
+static void raycastObjectTextureProxyMark(void *ptr){
+	RaycastObjectTextureProxy *o = static_cast<RaycastObjectTextureProxy*>(ptr);
+	if (o && !NIL_P(o->objRuby)){
+		rb_gc_mark(o->objRuby);
+	}
+}
+
+static void raycastObjectTextureProxyFree(void *ptr){
+	delete static_cast<RaycastObjectTextureProxy*>(ptr);
+}
+
+const rb_data_type_t RaycastObjectTextureProxyType = {
+	"RaycastObjectTextureProxy",
+	{
+		raycastObjectTextureProxyMark,
+		raycastObjectTextureProxyFree,
+		nullptr
+	},
+	nullptr,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
 
 // Add RaycastEntity
 static void raycastEntityFree(void *ptr){
@@ -91,7 +143,7 @@ static void raycastEntityFree(void *ptr){
 const rb_data_type_t RaycastEntityType = {
 	"RaycastEntity",
 	{
-		nullptr,
+		raycastObjectMark,
 		raycastEntityFree,
 		nullptr
 	},
@@ -108,7 +160,7 @@ static void raycastPlayerFree(void *ptr){
 const rb_data_type_t RaycastPlayerType = {
 	"RaycastPlayer",
 	{
-		nullptr,
+		raycastObjectMark,
 		raycastPlayerFree,
 		nullptr
 	},
@@ -117,11 +169,54 @@ const rb_data_type_t RaycastPlayerType = {
 	RUBY_TYPED_FREE_IMMEDIATELY
 };
 
+VALUE wrapRaycastObject(RaycastObject* obj){
+	if (!obj)
+		return Qnil;
+	if (!NIL_P(obj->rubySelf))
+		return obj->rubySelf;
+	else{
+		rb_data_type_t type = RaycastObjectType;
+		switch(obj->type()){
+			case(0):
+				type = RaycastObjectType;
+				break;
+			case(1):
+				type = RaycastEntityType;
+				break;
+			case(2):
+				type = RaycastPlayerType;
+				break;
+		}
+		VALUE objRuby = wrapObject(obj, type);
+		obj->rubySelf = objRuby;
+		return objRuby;
+	}
+}
+
 
 
 // Add RaycastObject methods
 static VALUE raycastObjectAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &RaycastObjectType, nullptr);
+}
+
+static int addTexturesToObject(VALUE key, VALUE value, VALUE arg){
+	RaycastObject *obj = reinterpret_cast<RaycastObject*>(arg);
+	
+	// Check the values provided
+	Check_Type(key, T_STRING);
+	int v;
+	if (NIL_P(value))
+		v = -1;
+	else if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
+		v = NUM2INT(value);
+	else
+		throw Exception(Exception::TypeError, "Hash values must by Integers or nil");
+	
+	std::string k = std::string(RSTRING_PTR(key), RSTRING_LEN(key));
+	obj->putTexture(k,v);
+	
+	return ST_CONTINUE;
 }
 
 RB_METHOD_GUARD(RaycastObjectInitialize){
@@ -142,9 +237,18 @@ RB_METHOD_GUARD(RaycastObjectInitialize){
 		double dir = 0.0;
 		double r = 0.0;
 		int texture = -1;
-		rb_get_args(argc, argv, "ff|ffi", &x, &y, &dir, &r, &texture RB_ARG_END);
+		VALUE texHash = Qnil;
+		rb_get_args(argc, argv, "ff|ffio", &x, &y, &dir, &r, &texture, &texHash RB_ARG_END);
 		
 		obj = new RaycastObject(x,y,dir,r,texture);
+		if (!NIL_P(texHash)){
+			Check_Type(texHash, T_HASH);
+			long len = RHASH_SIZE(texHash);
+			if (len > 0){
+				obj->reserveTextures(len);
+				rb_hash_foreach(texHash,addTexturesToObject,reinterpret_cast<VALUE>(obj));
+			}
+		}
 	}
 	
 	RTYPEDDATA_DATA(self) = obj;
@@ -175,6 +279,7 @@ DEF_PROP(RaycastObject, double, ScaleY, float, rb_float_new);
 DEF_PROP(RaycastObject, double, Z, float, rb_float_new);
 DEF_PROP(RaycastObject, bool, XorMode, bool, rb_bool_new);
 DEF_PROP(RaycastObject, bool, Negated, bool, rb_bool_new);
+DEF_PROP_I(RaycastObject, Frame);
 
 RB_METHOD(RaycastObjectGetMapX){
 	RB_UNUSED_PARAM;
@@ -327,7 +432,393 @@ RB_METHOD_GUARD(RaycastObjectGetVertFlipped){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastObjectGetTextures){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	if (NIL_P(o->textureProxy)){
+		RaycastObjectTextureProxy *proxy = new RaycastObjectTextureProxy();
+		proxy->obj = o;
+		proxy->objRuby = wrapRaycastObject(o);
+		o->textureProxy = wrapObject(proxy, RaycastObjectTextureProxyType);
+	}
+	return o->textureProxy;
+}
+RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastObjectSetTextures){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE textures;
+	rb_get_args(argc, argv, "o", &textures RB_ARG_END);
+	
+	if (RB_TYPE_P(textures, T_HASH)){
+		o->removeAllTextures();
+		long len = RHASH_SIZE(textures);
+		if (len > 0){
+			o->reserveTextures(len);
+			rb_hash_foreach(textures,addTexturesToObject,reinterpret_cast<VALUE>(o));
+		}
+	} else if (rb_typeddata_is_kind_of(textures, &RaycastObjectTextureProxyType)){
+		RaycastObjectTextureProxy *texProxy = getPrivateData<RaycastObjectTextureProxy>(textures);
+		if (o != texProxy->obj){
+			o->removeAllTextures();
+			o->putAllTextures(*texProxy->obj->getTextures());
+		}
+	} else {
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
+	}
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+std::string getSymbolOrStringKey(VALUE sym){
+	if (SYMBOL_P(sym)){
+		const char* str = rb_id2name(SYM2ID(sym));
+		if (str)
+			return str;
+	} else if (RB_TYPE_P(sym, T_STRING)){
+		return std::string(RSTRING_PTR(sym), RSTRING_LEN(sym));
+	} else {
+		throw Exception(Exception::ArgumentError, "Key argument is %s, expected either Symbol or String", rb_obj_classname(sym));
+	}
+	return "";
+}
+
+// Add the proxy methods for the textures
+static VALUE raycastObjectTextureProxyAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastObjectTextureProxyType, nullptr);
+}
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyGet){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	VALUE sym;
+	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
+	std::string key = getSymbolOrStringKey(sym);
+	
+	if (o->obj->containsTextureKey(key))
+		return Qnil;
+	int value = o->obj->getTexture(key);
+	if (value < 0)
+		return Qnil;
+	return rb_fix_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxySet){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	VALUE sym;
+	VALUE value;
+	rb_get_args(argc, argv, "oo", &sym, &value RB_ARG_END);
+	std::string key = getSymbolOrStringKey(sym);
+	
+	if (NIL_P(value))
+		o->obj->putTexture(key, -1);
+	else if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
+		int v = NUM2INT(value);
+		if (v < 0)
+			throw Exception(Exception::ArgumentError, "Value argument must be greater than or equal to zero (%d < 0)", v);
+		o->obj->putTexture(key, v);
+	} else
+		throw Exception(Exception::ArgumentError, "Value argument is %s, expected either Integer or nil", rb_obj_classname(value));
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyAny){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	if (argc == 0){
+		return rb_bool_new(!o->obj->isTexturesEmpty());
+	} else {
+		VALUE sym;
+		rb_get_args(argc, argv, "o", &sym RB_ARG_END);
+		return rb_bool_new(o->obj->containsTextureKey(getSymbolOrStringKey(sym)));
+	}
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyHasKey){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	VALUE sym;
+	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
+	return rb_bool_new(o->obj->containsTextureKey(getSymbolOrStringKey(sym)));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyHasValue){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	if (NIL_P(value))
+		return rb_bool_new(o->obj->containsTexture(-1));
+	else if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
+		int v = NUM2INT(value);
+		if (v < 0)
+			return Qfalse;
+		return rb_bool_new(o->obj->containsTexture(value));
+	} else
+		return Qfalse;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyEmpty){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	return rb_bool_new(o->obj->isTexturesEmpty());
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyClear){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	o->obj->removeAllTextures();
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyRemove){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	VALUE sym;
+	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
+	
+	std::string key = getSymbolOrStringKey(sym);
+	if (o->obj->containsTextureKey(key))
+		return Qnil;
+	int value = o->obj->removeTexture(key);
+	return rb_fix_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyToHash){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	VALUE textures = rb_hash_new();
+	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
+		VALUE key = rb_str_new_cstr(it->first.c_str());
+		VALUE val = Qnil;
+		if (it->second >= 0)
+			val = rb_fix_new(it->second);
+		rb_hash_aset(textures,key,val);
+	}
+	return textures;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyToString){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	std::string str = "{";
+	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
+		if (it != o->obj->getTextures()->begin())
+			str += ", ";
+		str += it->first + ": ";
+		if (it->second < 0)
+			str += "nil";
+		else
+			str += it->second;
+	}
+	str += "}";
+	return rb_str_new_cstr(str.c_str());;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyKeys){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	VALUE arr = rb_ary_new();
+	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
+		VALUE key = ID2SYM(rb_intern(it->first.c_str()));
+		rb_ary_push(arr,key);
+	}
+	return arr;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyValues){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	VALUE arr = rb_ary_new();
+	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
+		if (it->second < 0)
+			rb_ary_push(arr,Qnil);
+		else
+			rb_ary_push(arr,rb_fix_new(it->second));
+	}
+	return arr;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxySize){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	return rb_fix_new(o->obj->getTextureCount());
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyKey){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+	bool nil = NIL_P(value);
+	int v;
+	if (!nil){
+		if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
+			v = NUM2INT(value);
+			if (v < 0)
+				return Qnil;
+		} else
+			return Qnil;
+	}
+	
+	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
+		if ((nil && it->second < 0) || (!nil && it->second == v)){
+			return ID2SYM(rb_intern(it->first.c_str()));
+		}
+	}
+	return Qnil;
+}
+RB_METHOD_GUARD_END
+
+static int extractObjectTexturesValuesToMap(VALUE key, VALUE value, VALUE arg){
+	std::unordered_map<std::string, int> *map = reinterpret_cast<std::unordered_map<std::string, int>*>(arg);
+	
+	// Check the values provided
+	Check_Type(key, T_STRING);
+	int v;
+	if (NIL_P(value))
+		v = -1;
+	else if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
+		v = NUM2INT(value);
+	else
+		throw Exception(Exception::TypeError, "Hash values must by Integers or nil");
+	
+	std::string k = std::string(RSTRING_PTR(key), RSTRING_LEN(key));
+	if (map->count(k) != 0)
+		map->at(k) = v;
+	else
+		map->emplace(k, v);
+	
+	return ST_CONTINUE;
+}
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyMerge){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	VALUE textures = Qnil;
+	rb_get_args(argc, argv, "|o", &textures RB_ARG_END);
+	
+	std::unordered_map<std::string, int> *map = new std::unordered_map<std::string, int>();
+	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
+		map->emplace(it->first, it->second);
+	}
+	
+	if (RB_TYPE_P(textures, T_HASH)){
+		rb_hash_foreach(textures,extractObjectTexturesValuesToMap,reinterpret_cast<VALUE>(map));
+	} else if (rb_typeddata_is_kind_of(textures, &RaycastObjectTextureProxyType)){
+		RaycastObjectTextureProxy *texProxy = getPrivateData<RaycastObjectTextureProxy>(textures);
+		for (auto it = texProxy->obj->getTextures()->begin(); it != texProxy->obj->getTextures()->end(); ++it){
+			if (map->count(it->first) != 0)
+				map->at(it->first) = it->second;
+			else
+				map->emplace(it->first, it->second);
+		}
+	} else if (!NIL_P(textures)){
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Hash, RaycastObject Textures, or nil", rb_obj_classname(textures));
+	}
+	
+	VALUE hash = rb_hash_new();
+	for (auto it = map->begin(); it != map->end(); ++it){
+		VALUE key = rb_str_new_cstr(it->first.c_str());
+		VALUE val = Qnil;
+		if (it->second >= 0)
+			val = rb_fix_new(it->second);
+		rb_hash_aset(textures,key,val);
+	}
+	
+	return hash;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectTextureProxyPutAll){
+	RB_UNUSED_PARAM;
+	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+	
+	VALUE textures;
+	rb_get_args(argc, argv, "o", &textures RB_ARG_END);
+	
+	std::unordered_map<std::string, int> *map = new std::unordered_map<std::string, int>();
+	
+	if (RB_TYPE_P(textures, T_HASH)){
+		rb_hash_foreach(textures,extractObjectTexturesValuesToMap,reinterpret_cast<VALUE>(map));
+	} else if (rb_typeddata_is_kind_of(textures, &RaycastObjectTextureProxyType)){
+		RaycastObjectTextureProxy *texProxy = getPrivateData<RaycastObjectTextureProxy>(textures);
+		if (o->obj != texProxy->obj){
+			for (auto it = texProxy->obj->getTextures()->begin(); it != texProxy->obj->getTextures()->end(); ++it){
+				map->emplace(it->first, it->second);
+			}
+		}
+	} else {
+		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
+	}
+	
+	o->obj->putAllTextures(*map);
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+//RB_METHOD_GUARD(RaycastObjectTextureProxyEquals){
+//	RB_UNUSED_PARAM;
+//	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
+//	
+//	VALUE textures;
+//	rb_get_args(argc, argv, "o", &textures RB_ARG_END);
+//	
+//	if (RB_TYPE_P(textures, T_HASH)){
+//		o->removeAllTextures();
+//		long len = RHASH_SIZE(textures);
+//		if (len > 0){
+//			o->reserveTextures(len);
+//			rb_hash_foreach(textures,addTexturesToObject,reinterpret_cast<VALUE>(o));
+//		}
+//	} else if (rb_typeddata_is_kind_of(textures, &RaycastObjectTextureProxyType)){
+//		RaycastObjectTextureProxy *texProxy = getPrivateData<RaycastObjectTextureProxy>(textures);
+//		if (o != texProxy->obj){
+//			o->removeAllTextures();
+//			o->addAllTextures(*texProxy->obj->getTextures());
+//		}
+//	} else {
+//		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
+//	}
+//	
+//	return argv;
+//}
+//RB_METHOD_GUARD_END
 
 // Add RaycastEntity methods
 static VALUE raycastEntityAllocate(VALUE klass){
@@ -477,30 +968,6 @@ RB_METHOD(RaycastPlayerGetPlane){
 	rb_ary_push(out,rb_float_new(o->getPlaneY()));
 	
 	return out;
-}
-
-VALUE wrapRaycastObject(RaycastObject* obj){
-	if (!obj)
-		return Qnil;
-	if (!NIL_P(obj->rubySelf))
-		return obj->rubySelf;
-	else{
-		rb_data_type_t type = RaycastObjectType;
-		switch(obj->type()){
-			case(0):
-				type = RaycastObjectType;
-				break;
-			case(1):
-				type = RaycastEntityType;
-				break;
-			case(2):
-				type = RaycastPlayerType;
-				break;
-		}
-		VALUE objRuby = wrapObject(obj, type);
-		obj->rubySelf = objRuby;
-		return objRuby;
-	}
 }
 
 // Add RaycastHit class
@@ -2723,6 +3190,9 @@ void raycastBindingInit(){
 	// Register the RaycastObject class and methods
 	VALUE rayObjKlass = rb_define_class("RaycastObject", rb_cObject);
 	rb_define_alloc_func(rayObjKlass, raycastObjectAllocate);
+	
+	VALUE rayObjTexKlass = rb_define_class("RaycastObjectTextureProxy", rb_cObject);
+	rb_define_alloc_func(rayObjTexKlass, raycastObjectTextureProxyAllocate);
 
 	_rb_define_method(rayObjKlass,"initialize",RaycastObjectInitialize);
 	_rb_define_method(rayObjKlass,"x",RaycastObjectGetX);
@@ -2764,6 +3234,10 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"radius=",RaycastObjectSetRadius);
 	_rb_define_method(rayObjKlass,"texture",RaycastObjectGetTexture);
 	_rb_define_method(rayObjKlass,"texture=",RaycastObjectSetTexture);
+	_rb_define_method(rayObjKlass,"frame",RaycastObjectGetFrame);
+	_rb_define_method(rayObjKlass,"frame=",RaycastObjectSetFrame);
+	_rb_define_method(rayObjKlass,"textures",RaycastObjectGetTextures);
+	_rb_define_method(rayObjKlass,"textures=",RaycastObjectSetTextures);
 	_rb_define_method(rayObjKlass,"opacity",RaycastObjectGetOpacity);
 	_rb_define_method(rayObjKlass,"opacity=",RaycastObjectSetOpacity);
 	_rb_define_method(rayObjKlass,"z",RaycastObjectGetZ);
@@ -2786,6 +3260,34 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"hsl",RaycastObjectGetHSL);
 	_rb_define_method(rayObjKlass,"hsl=",RaycastObjectSetHSLArr);
 	_rb_define_method(rayObjKlass,"set_hsl",RaycastObjectSetHSL);
+	
+	// Add the RaycastObject texture proxy
+	_rb_define_method(rayObjTexKlass,"[]",RaycastObjectTextureProxyGet);
+	_rb_define_method(rayObjTexKlass,"[]=",RaycastObjectTextureProxySet);
+//	_rb_define_method(rayObjTexKlass,"==",RaycastObjectTextureProxyEquals);
+	_rb_define_method(rayObjTexKlass,"store",RaycastObjectTextureProxySet);
+	_rb_define_method(rayObjTexKlass,"size",RaycastObjectTextureProxySize);
+	_rb_define_method(rayObjTexKlass,"length",RaycastObjectTextureProxySize);
+	_rb_define_method(rayObjTexKlass,"has_value?",RaycastObjectTextureProxyHasValue);
+	_rb_define_method(rayObjTexKlass,"value?",RaycastObjectTextureProxyHasValue);
+	_rb_define_method(rayObjTexKlass,"include?",RaycastObjectTextureProxyHasKey);
+	_rb_define_method(rayObjTexKlass,"key?",RaycastObjectTextureProxyHasKey);
+	_rb_define_method(rayObjTexKlass,"has_key?",RaycastObjectTextureProxyHasKey);
+	_rb_define_method(rayObjTexKlass,"member?",RaycastObjectTextureProxyHasKey);
+	_rb_define_method(rayObjTexKlass,"keys",RaycastObjectTextureProxyKeys);
+	_rb_define_method(rayObjTexKlass,"values",RaycastObjectTextureProxyValues);
+	_rb_define_method(rayObjTexKlass,"inspect",RaycastObjectTextureProxyToString);
+	_rb_define_method(rayObjTexKlass,"to_s",RaycastObjectTextureProxyToString);
+	_rb_define_method(rayObjTexKlass,"remove",RaycastObjectTextureProxyRemove);
+	_rb_define_method(rayObjTexKlass,"delete",RaycastObjectTextureProxyRemove);
+	_rb_define_method(rayObjTexKlass,"to_hash",RaycastObjectTextureProxyToHash);
+	_rb_define_method(rayObjTexKlass,"key",RaycastObjectTextureProxyKey);
+	_rb_define_method(rayObjTexKlass,"merge",RaycastObjectTextureProxyMerge);
+	_rb_define_method(rayObjTexKlass,"merge!",RaycastObjectTextureProxyPutAll);
+	_rb_define_method(rayObjTexKlass,"update",RaycastObjectTextureProxyPutAll);
+	_rb_define_method(rayObjTexKlass,"clear",RaycastObjectTextureProxyClear);
+	_rb_define_method(rayObjTexKlass,"empty?",RaycastObjectTextureProxyEmpty);
+	_rb_define_method(rayObjTexKlass,"any?",RaycastObjectTextureProxyAny);
 	
 	// Register the RaycastEntity class and methods
 	VALUE rayEntKlass = rb_define_class("RaycastEntity", rayObjKlass);

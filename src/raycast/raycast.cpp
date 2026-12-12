@@ -572,31 +572,24 @@ RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int text
 RaycastEntity::RaycastEntity() : RaycastEntity(0.0,0.0) {}
 
 RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity.getX(),entity.getY(),0.0,entity.getRadius(),entity.getTexture(),entity.getMoveSpeed(),entity.getTurnSpeed(),entity.getReach()){
-	setDirX(entity.getDirX());
-	setDirY(entity.getDirY());
 	setSprintSpeed(entity.getSprintSpeed());
-	setReach(entity.getReach());
-	setFlags(entity.getFlags());
-	setOpacity(entity.getOpacity());
-	setScale(entity.getScaleX(),entity.getScaleY());
-	setZ(entity.getZ());
-	setHSL(entity.getHue(),entity.getSaturation(),entity.getLightness());
+	initCopy(entity);
 }
 
 void RaycastEntity::initFromArrayEntity(const VALUE &arr, const char* type, int minLength){
 	initFromArray(arr,type,minLength);
-	this -> moveSpeed = NUM2DBL(rb_ary_entry(arr, 14));
-	this -> turnSpeed = NUM2DBL(rb_ary_entry(arr, 15));
-	VALUE sprint = rb_ary_entry(arr, 16);
+	this -> moveSpeed = NUM2DBL(rb_ary_entry(arr, 16));
+	this -> turnSpeed = NUM2DBL(rb_ary_entry(arr, 17));
+	VALUE sprint = rb_ary_entry(arr, 18);
 	if (!NIL_P(sprint))
 		this -> sprintSpeed = NUM2DBL(sprint);
 	else
 		clearSprintSpeed();
-	this -> reach = NUM2DBL(rb_ary_entry(arr, 17));
+	this -> reach = NUM2DBL(rb_ary_entry(arr, 19));
 }
 
 RaycastEntity::RaycastEntity(const VALUE &arr) : RaycastEntity(){
-	initFromArrayEntity(arr,"RaycastEntity");
+	initFromArrayEntity(arr,"RaycastEntity",20);
 }
 
 RaycastEntity::~RaycastEntity(){
@@ -796,29 +789,21 @@ RaycastPlayer::RaycastPlayer() : RaycastPlayer(0.0,0.0){}
 RaycastPlayer::RaycastPlayer(double fov,bool angle) : RaycastPlayer(0.0,0.0,fov,angle){}
 
 RaycastPlayer::RaycastPlayer(const RaycastPlayer &player) : RaycastPlayer(player.getX(),player.getY()){
-	setDirX(player.getDirX());
-	setDirY(player.getDirY());
 	plane.x = player.getPlaneX();
 	plane.y = player.getPlaneY();
-	setActive(player.getActive());
 	setRadius(player.getRadius());
 	setMoveSpeed(player.getMoveSpeed());
 	setTurnSpeed(player.getTurnSpeed());
 	setTexture(player.getTexture());
-	setFlags(player.getFlags());
-	setOpacity(player.getOpacity());
-	setScale(player.getScaleX(),player.getScaleY());
-	setZ(player.getZ());
-	setHSL(player.getHue(),player.getSaturation(),player.getLightness());
-	if (player.isSprintSpeedSet())
-		setSprintSpeed(player.getSprintSpeed());
+	setSprintSpeed(player.getSprintSpeed());
 	setReach(player.getReach());
+	initCopy(player);
 }
 
 RaycastPlayer::RaycastPlayer(const VALUE &arr) : RaycastPlayer(){
-	initFromArrayEntity(arr, "RaycastPlayer", 20);
-	plane.x = NUM2DBL(rb_ary_entry(arr, 18));
-	plane.y = NUM2DBL(rb_ary_entry(arr, 19));
+	initFromArrayEntity(arr, "RaycastPlayer", 22);
+	plane.x = NUM2DBL(rb_ary_entry(arr, 20));
+	plane.y = NUM2DBL(rb_ary_entry(arr, 21));
 }
 
 RaycastPlayer::~RaycastPlayer(){
@@ -1273,12 +1258,18 @@ void RaycastRenderer::createTextures(){
 	}
 	for (int i = 0; i < level->getObjectCount(); i++){
 		RaycastObject *obj = level->getObject(i);
-		int index = obj->getTexture()-1;
-		if (index >= 0 && index < sprites.size() && 
-			isTextureChanged(obj->getHue(),obj->getSaturation(),
-				obj->getLightness(),obj->getInverted()))
+		int index = obj->getTexture();
+		bool changed = isTextureChanged(obj->getHue(),obj->getSaturation(),
+			obj->getLightness(),obj->getInverted());
+		if (index >= 0 && index < sprites.size() && changed)
 			sprites.getPixels(index,obj->getHue(),
-			obj->getSaturation(),obj->getLightness(),obj->getInverted());
+				obj->getSaturation(),obj->getLightness(),obj->getInverted());
+		for (auto it = obj->getTextures()->begin(); it != obj->getTextures()->end(); ++it){
+			int i = it->second;
+			if (i >= 0 && i < sprites.size() && changed)
+				sprites.getPixels(i,obj->getHue(),obj->getSaturation(),
+					obj->getLightness(),obj->getInverted());
+		}
 	}
 }
 

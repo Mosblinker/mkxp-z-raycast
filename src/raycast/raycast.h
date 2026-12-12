@@ -213,7 +213,7 @@ class RaycastEntity : public RaycastObject{
 		
 		VALUE toRubyArray(VALUE arr) override;
 	protected:
-		void initFromArrayEntity(const VALUE &arr, const char* type, int minLength = 18);
+		void initFromArrayEntity(const VALUE &arr, const char* type, int minLength = 20);
 		VALUE entityToArray(VALUE arr = Qnil);
 	private:
 		double moveSpeed;

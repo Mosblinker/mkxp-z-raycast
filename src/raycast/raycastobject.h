@@ -13,6 +13,8 @@
 #include "raycastutils.h"
 #include <ruby.h>
 #include "etc.h"
+#include <string>
+#include <unordered_map>
 
 enum RaycastObjectType{
 	RAYCAST_OBJECT,
@@ -58,7 +60,22 @@ class RaycastObject{
 		DECL_ATTR(Negated, bool);
 		
 		DECL_ATTR(Radius, double);
+		
 		DECL_ATTR(Texture, int);
+		int getTexture(const std::string &key) const;
+		int putTexture(std::string key, int texture);
+		bool containsTextureKey(const std::string &key) const;
+		bool containsTexture(int texture) const;
+		int removeTexture(const std::string &key);
+		void putAllTextures(const std::unordered_map<std::string, int> &map);
+		void reserveTextures(long size);
+		void removeAllTextures();
+		int getTextureCount() const;
+		bool isTexturesEmpty() const;
+		std::unordered_map<std::string, int>* getTextures();
+		
+		DECL_ATTR(Frame, int);
+		
 		DECL_ATTR(Opacity, double);
 		DECL_ATTR(Z, double);
 		
@@ -78,15 +95,17 @@ class RaycastObject{
 		
 		VALUE toRubyArray();
 		virtual VALUE toRubyArray(VALUE arr);
+		
+		VALUE textureProxy = Qnil;
 	protected:
-		void initFromArray(const VALUE &arr, const char* type, int minLength = 14);
+		void initFromArray(const VALUE &arr, const char* type, int minLength = 16);
 		VALUE objToArray(VALUE arr = Qnil);
+		void initCopy(const RaycastObject &obj);
 	private:
 		double x;
 		double y;
 		Vec2D dir;
 		double radius;
-		int texture;
 		double hue;
 		double saturation;
 		double lightness;
@@ -95,6 +114,11 @@ class RaycastObject{
 		double scaleY;
 		double z;
 		int flags;
+		int frame;
+		int texture;
+		std::unordered_map<std::string, int> textures;
+
+		static int addTextureFromRubyHash(VALUE key, VALUE value, VALUE arg);
 };
 
 #endif

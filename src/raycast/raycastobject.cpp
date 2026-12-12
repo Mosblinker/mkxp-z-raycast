@@ -2,6 +2,9 @@
 #include "raycastutils.h"
 #include <ruby.h>
 #include <cmath>
+#include <unordered_map>
+#include <string>
+#include "exception.h"
 
 RaycastObject::RaycastObject(double x,double y,double dir,double radius,int texture){
 	flags = 0x0000000F;
@@ -11,6 +14,7 @@ RaycastObject::RaycastObject(double x,double y,double dir,double radius,int text
 	if (dir != 0.0 && floatMod(dir, M_2_PI) != 0.0)
 		this->dir.rotate(dir);
 	this -> radius = radius;
+	frame = 0;
 	this->texture = texture;
 	hue = 0.0;
 	saturation = 100.0;
@@ -24,7 +28,7 @@ RaycastObject::RaycastObject(double x,double y,double dir,double radius,int text
 
 RaycastObject::RaycastObject() : RaycastObject(0.0,0.0) {}
 
-RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX(),obj.getY(),0.0,obj.getRadius(),obj.getTexture()){
+void RaycastObject::initCopy(const RaycastObject &obj){
 	dir.x = obj.getDirX();
 	dir.y = obj.getDirY();
 	flags = obj.getFlags();
@@ -33,6 +37,33 @@ RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX()
 	scaleY = obj.getScaleY();
 	z = obj.getZ();
 	setHSL(obj.getHue(),obj.getSaturation(),obj.getLightness());
+	for (auto it = obj.textures.begin(); it != obj.textures.end(); ++it){
+		textures.emplace(std::string(it->first),it->second);
+	}
+	this->frame = obj.getFrame();
+}
+
+RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX(),obj.getY(),0.0,obj.getRadius(),obj.getTexture()){
+	initCopy(obj);
+}
+
+int RaycastObject::addTextureFromRubyHash(VALUE key, VALUE value, VALUE arg){
+	RaycastObject *self = reinterpret_cast<RaycastObject*>(arg);
+	
+	// Check the values provided
+	Check_Type(key, T_STRING);
+	int v;
+	if (NIL_P(value))
+		v = -1;
+	else if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
+		v = NUM2INT(value);
+	else
+		throw Exception(Exception::TypeError, "Hash values must by Integers or nil");
+	
+	std::string k = std::string(RSTRING_PTR(key), RSTRING_LEN(key));
+	self->textures.emplace(k, v);
+	
+	return ST_CONTINUE;
 }
 
 void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLength){
@@ -47,17 +78,27 @@ void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLen
 	flags = NUM2INT(rb_ary_entry(arr, 4));
 	radius = NUM2DBL(rb_ary_entry(arr, 5));
 	texture = NUM2INT(rb_ary_entry(arr, 6));
-	opacity = NUM2DBL(rb_ary_entry(arr, 7));
-	scaleX = NUM2DBL(rb_ary_entry(arr, 8));
-	scaleY = NUM2DBL(rb_ary_entry(arr, 9));
-	z = NUM2DBL(rb_ary_entry(arr, 10));
-	hue = NUM2DBL(rb_ary_entry(arr, 11));
-	saturation = NUM2DBL(rb_ary_entry(arr, 12));
-	lightness = NUM2DBL(rb_ary_entry(arr, 13));
+	
+	VALUE tex = rb_ary_entry(arr, 7);
+	Check_Type(tex, T_HASH);
+	long len = RHASH_SIZE(tex);
+	if (len > 0){
+		textures.reserve(len);
+		rb_hash_foreach(tex,&RaycastObject::addTextureFromRubyHash,reinterpret_cast<VALUE>(this));
+	}
+	
+	frame = NUM2INT(rb_ary_entry(arr, 8));
+	opacity = NUM2DBL(rb_ary_entry(arr, 9));
+	scaleX = NUM2DBL(rb_ary_entry(arr, 10));
+	scaleY = NUM2DBL(rb_ary_entry(arr, 11));
+	z = NUM2DBL(rb_ary_entry(arr, 12));
+	hue = NUM2DBL(rb_ary_entry(arr, 13));
+	saturation = NUM2DBL(rb_ary_entry(arr, 14));
+	lightness = NUM2DBL(rb_ary_entry(arr, 15));
 }
 
 RaycastObject::RaycastObject(const VALUE &arr) : RaycastObject(){
-	initFromArray(arr,"RaycastObject",14);
+	initFromArray(arr,"RaycastObject",16);
 }
 
 RaycastObject::~RaycastObject(){
@@ -143,6 +184,79 @@ int RaycastObject::getTexture() const{
 
 void RaycastObject::setTexture(int texture){
 	this -> texture = texture;
+}
+
+std::unordered_map<std::string, int>* RaycastObject::getTextures(){
+	return &textures;
+}
+
+int RaycastObject::getTexture(const std::string &key) const{
+	if (containsTextureKey(key))
+		return textures.at(key);
+	else
+		return -1;
+}
+
+int RaycastObject::putTexture(std::string key, int texture){
+	if (containsTextureKey(key)){
+		int i = textures.at(key);
+		textures.at(key) = texture;
+		return i;
+	}
+	textures.emplace(key,texture);
+	return -1;
+}
+
+bool RaycastObject::containsTextureKey(const std::string &key) const{
+	return textures.count(key) != 0;
+}
+
+bool RaycastObject::containsTexture(int texture) const{
+	for (auto it = textures.begin(); it != textures.end(); ++it){
+		if (it->second == texture)
+			return true;
+	}
+	return false;
+}
+
+int RaycastObject::removeTexture(const std::string &key){
+	if (containsTextureKey(key)){
+		int value = textures.at(key);
+		textures.erase(key);
+		return value;
+	}
+	return -1;
+}
+
+void RaycastObject::putAllTextures(const std::unordered_map<std::string, int> &map){
+	textures.reserve(textures.size()+map.size());
+	for (auto it = map.begin(); it != map.end(); ++it){
+		textures.emplace(std::string(it->first),it->second);
+	}
+}
+
+void RaycastObject::reserveTextures(long size){
+	textures.reserve(size);
+}
+
+void RaycastObject::removeAllTextures(){
+	textures.clear();
+}
+
+bool RaycastObject::isTexturesEmpty() const{
+	return textures.empty();
+}
+
+int RaycastObject::getTextureCount() const{
+	return textures.size();
+}
+
+int RaycastObject::getFrame() const{
+	return frame;
+}
+
+void RaycastObject::setFrame(int frame){
+	this->frame = frame;
 }
 
 void RaycastObject::setHue(double value){
@@ -343,6 +457,16 @@ VALUE RaycastObject::objToArray(VALUE arr){
 	rb_ary_push(arr, rb_fix_new(flags));
 	rb_ary_push(arr, rb_float_new(radius));
 	rb_ary_push(arr, rb_fix_new(texture));
+	VALUE tex = rb_hash_new();
+	for (auto it = textures.begin(); it != textures.end(); ++it){
+		VALUE key = rb_str_new_cstr(it->first.c_str());
+		VALUE val = Qnil;
+		if (it->second >= 0)
+			val = rb_fix_new(it->second);
+		rb_hash_aset(tex,key,val);
+	}
+	rb_ary_push(arr, tex);
+	rb_ary_push(arr, rb_fix_new(frame));
 	rb_ary_push(arr, rb_float_new(opacity));
 	rb_ary_push(arr, rb_float_new(scaleX));
 	rb_ary_push(arr, rb_float_new(scaleY));
