@@ -623,7 +623,7 @@ RB_METHOD_GUARD(RaycastObjectTextureProxyToHash){
 	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
 	
 	VALUE textures = rb_hash_new();
-	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
+	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
 		VALUE key = rb_str_new_cstr(it->first.c_str());
 		VALUE val = Qnil;
 		if (it->second >= 0)
@@ -639,8 +639,8 @@ RB_METHOD_GUARD(RaycastObjectTextureProxyToString){
 	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
 	
 	std::string str = "{";
-	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
-		if (it != o->obj->getTextures()->begin())
+	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
+		if (it != o->obj->getTextures().begin())
 			str += ", ";
 		str += it->first + ": ";
 		if (it->second < 0)
@@ -658,7 +658,7 @@ RB_METHOD_GUARD(RaycastObjectTextureProxyKeys){
 	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
 	
 	VALUE arr = rb_ary_new();
-	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
+	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
 		VALUE key = ID2SYM(rb_intern(it->first.c_str()));
 		rb_ary_push(arr,key);
 	}
@@ -671,7 +671,7 @@ RB_METHOD_GUARD(RaycastObjectTextureProxyValues){
 	RaycastObjectTextureProxy *o = getPrivateData<RaycastObjectTextureProxy>(self);
 	
 	VALUE arr = rb_ary_new();
-	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
+	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
 		if (it->second < 0)
 			rb_ary_push(arr,Qnil);
 		else
@@ -706,7 +706,7 @@ RB_METHOD_GUARD(RaycastObjectTextureProxyKey){
 			return Qnil;
 	}
 	
-	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
+	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
 		if ((nil && it->second < 0) || (!nil && it->second == v)){
 			return ID2SYM(rb_intern(it->first.c_str()));
 		}
@@ -745,7 +745,7 @@ RB_METHOD_GUARD(RaycastObjectTextureProxyMerge){
 	rb_get_args(argc, argv, "|o", &textures RB_ARG_END);
 	
 	std::unordered_map<std::string, int> *map = new std::unordered_map<std::string, int>();
-	for (auto it = o->obj->getTextures()->begin(); it != o->obj->getTextures()->end(); ++it){
+	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
 		map->emplace(it->first, it->second);
 	}
 	
@@ -753,7 +753,7 @@ RB_METHOD_GUARD(RaycastObjectTextureProxyMerge){
 		rb_hash_foreach(textures,extractObjectTexturesValuesToMap,reinterpret_cast<VALUE>(map));
 	} else if (rb_typeddata_is_kind_of(textures, &RaycastObjectTextureProxyType)){
 		RaycastObjectTextureProxy *texProxy = getPrivateData<RaycastObjectTextureProxy>(textures);
-		for (auto it = texProxy->obj->getTextures()->begin(); it != texProxy->obj->getTextures()->end(); ++it){
+		for (auto it = texProxy->obj->getTextures().begin(); it != texProxy->obj->getTextures().end(); ++it){
 			if (map->count(it->first) != 0)
 				map->at(it->first) = it->second;
 			else
@@ -790,7 +790,7 @@ RB_METHOD_GUARD(RaycastObjectTextureProxyPutAll){
 	} else if (rb_typeddata_is_kind_of(textures, &RaycastObjectTextureProxyType)){
 		RaycastObjectTextureProxy *texProxy = getPrivateData<RaycastObjectTextureProxy>(textures);
 		if (o->obj != texProxy->obj){
-			for (auto it = texProxy->obj->getTextures()->begin(); it != texProxy->obj->getTextures()->end(); ++it){
+			for (auto it = texProxy->obj->getTextures().begin(); it != texProxy->obj->getTextures().end(); ++it){
 				map->emplace(it->first, it->second);
 			}
 		}

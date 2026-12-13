@@ -197,8 +197,8 @@ void RaycastObject::setTexture(const std::string &key){
 	setTexture(getTexture(key));
 }
 
-std::unordered_map<std::string, int>* RaycastObject::getTextures(){
-	return &textures;
+std::unordered_map<std::string, int>& RaycastObject::getTextures(){
+	return textures;
 }
 
 int RaycastObject::getTexture(const std::string &key) const{
