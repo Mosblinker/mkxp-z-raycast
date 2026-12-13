@@ -478,7 +478,7 @@ RB_METHOD_GUARD(RaycastObjectSetTextures){
 		RaycastObjectTextureProxy *texProxy = getPrivateData<RaycastObjectTextureProxy>(textures);
 		if (o != texProxy->obj){
 			o->removeAllTextures();
-			o->putAllTextures(*texProxy->obj->getTextures());
+			o->putAllTextures(texProxy->obj->getTextures());
 		}
 	} else {
 		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
@@ -824,7 +824,7 @@ RB_METHOD_GUARD_END
 //		RaycastObjectTextureProxy *texProxy = getPrivateData<RaycastObjectTextureProxy>(textures);
 //		if (o != texProxy->obj){
 //			o->removeAllTextures();
-//			o->addAllTextures(*texProxy->obj->getTextures());
+//			o->addAllTextures(texProxy->obj->getTextures());
 //		}
 //	} else {
 //		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));

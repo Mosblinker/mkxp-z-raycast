@@ -564,7 +564,7 @@ void RaycastRenderer::createTextures(){
 		if (index >= 0 && index < sprites.size() && changed)
 			sprites.getPixels(index,obj->getHue(),
 				obj->getSaturation(),obj->getLightness(),obj->getInverted());
-		for (auto it = obj->getTextures()->begin(); it != obj->getTextures()->end(); ++it){
+		for (auto it = obj->getTextures().begin(); it != obj->getTextures().end(); ++it){
 			int i = it->second;
 			if (i >= 0 && i < sprites.size() && changed)
 				sprites.getPixels(i,obj->getHue(),obj->getSaturation(),
