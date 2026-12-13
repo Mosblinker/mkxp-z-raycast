@@ -100,6 +100,7 @@ class RaycastObject{
 		const RaycastAudioState& getAudio(int index) const;
 		void addAudio(RaycastAudioState &audio);
 		RaycastAudioState& removeAudio(int index);
+		void removeAllAudio();
 		int getAudioCount() const;
 		std::vector<RaycastAudioState>& getAudioStates();
 		const std::vector<RaycastAudioState>& getAudioStates() const;

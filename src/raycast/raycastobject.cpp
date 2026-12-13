@@ -483,6 +483,10 @@ RaycastAudioState& RaycastObject::removeAudio(int index){
 	return old;
 }
 
+void RaycastObject::removeAllAudio(){
+	audioStates.clear();
+}
+
 int RaycastObject::getAudioCount() const{
 	return audioStates.size();
 }
