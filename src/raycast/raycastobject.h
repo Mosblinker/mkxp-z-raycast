@@ -98,8 +98,6 @@ class RaycastObject{
 		
 		VALUE toRubyArray();
 		virtual VALUE toRubyArray(VALUE arr);
-		
-		VALUE textureProxy = Qnil;
 	protected:
 		void initFromArray(const VALUE &arr, const char* type, int minLength = 1);
 		VALUE objToArray(VALUE arr = Qnil);
