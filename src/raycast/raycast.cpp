@@ -159,18 +159,25 @@ RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity
 
 void RaycastEntity::initFromArrayEntity(const VALUE &arr, const char* type, int minLength){
 	initFromArray(arr,type,minLength);
-	this -> moveSpeed = NUM2DBL(rb_ary_entry(arr, 16));
-	this -> turnSpeed = NUM2DBL(rb_ary_entry(arr, 17));
-	VALUE sprint = rb_ary_entry(arr, 18);
+	
+	VALUE data = rb_ary_entry(arr, 1);
+	Check_Type(data, T_ARRAY);
+	
+	if (RARRAY_LEN(data) < 4)
+		rb_raise(rb_eArgError, "Corrupted %s marshal data", type);
+	
+	this -> moveSpeed = NUM2DBL(rb_ary_entry(data, 0));
+	this -> turnSpeed = NUM2DBL(rb_ary_entry(data, 1));
+	VALUE sprint = rb_ary_entry(data, 2);
 	if (!NIL_P(sprint))
 		this -> sprintSpeed = NUM2DBL(sprint);
 	else
 		clearSprintSpeed();
-	this -> reach = NUM2DBL(rb_ary_entry(arr, 19));
+	this -> reach = NUM2DBL(rb_ary_entry(data, 3));
 }
 
 RaycastEntity::RaycastEntity(const VALUE &arr) : RaycastEntity(){
-	initFromArrayEntity(arr,"RaycastEntity",20);
+	initFromArrayEntity(arr,"RaycastEntity",2);
 }
 
 RaycastEntity::~RaycastEntity(){
@@ -342,13 +349,18 @@ RaycastObjectType RaycastEntity::type(){
 
 VALUE RaycastEntity::entityToArray(VALUE arr){
 	arr = objToArray(arr);
-	rb_ary_push(arr, rb_float_new(moveSpeed));
-	rb_ary_push(arr, rb_float_new(turnSpeed));
+	
+	VALUE data = rb_ary_new();
+	rb_ary_push(data, rb_float_new(moveSpeed));
+	rb_ary_push(data, rb_float_new(turnSpeed));
 	if (isSprintSpeedSet())
-		rb_ary_push(arr, rb_float_new(sprintSpeed));
+		rb_ary_push(data, rb_float_new(sprintSpeed));
 	else
-		rb_ary_push(arr, Qnil);
-	rb_ary_push(arr, rb_float_new(reach));
+		rb_ary_push(data, Qnil);
+	rb_ary_push(data, rb_float_new(reach));
+	
+	rb_ary_push(arr, data);
+	return arr;
 }
 
 VALUE RaycastEntity::toRubyArray(VALUE arr){
@@ -382,9 +394,16 @@ RaycastPlayer::RaycastPlayer(const RaycastPlayer &player) : RaycastPlayer(player
 }
 
 RaycastPlayer::RaycastPlayer(const VALUE &arr) : RaycastPlayer(){
-	initFromArrayEntity(arr, "RaycastPlayer", 22);
-	plane.x = NUM2DBL(rb_ary_entry(arr, 20));
-	plane.y = NUM2DBL(rb_ary_entry(arr, 21));
+	initFromArrayEntity(arr, "RaycastPlayer", 3);
+	
+	VALUE data = rb_ary_entry(arr, 2);
+	Check_Type(data, T_ARRAY);
+	
+	if (RARRAY_LEN(data) < 2)
+		rb_raise(rb_eArgError, "Corrupted RaycastPlayer marshal data");
+		
+	plane.x = NUM2DBL(rb_ary_entry(data, 0));
+	plane.y = NUM2DBL(rb_ary_entry(data, 1));
 }
 
 RaycastPlayer::~RaycastPlayer(){
@@ -418,9 +437,12 @@ RaycastObjectType RaycastPlayer::type(){
 
 VALUE RaycastPlayer::toRubyArray(VALUE arr){
 	arr = entityToArray(arr);
-	rb_ary_push(arr, rb_float_new(plane.x));
-	rb_ary_push(arr, rb_float_new(plane.y));
 	
+	VALUE data = rb_ary_new();
+	rb_ary_push(data, rb_float_new(plane.x));
+	rb_ary_push(data, rb_float_new(plane.y));
+	
+	rb_ary_push(arr, data);
 	return arr;
 }
 

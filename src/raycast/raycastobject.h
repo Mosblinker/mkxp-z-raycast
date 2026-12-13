@@ -7,6 +7,7 @@
 	Based off work by Lode
 	https://lodev.org/cgtutor/raycasting.html
 */
+
 #ifndef RAYCASTOBJECT_H
 #define RAYCASTOBJECT_H
 #pragma once
@@ -74,6 +75,7 @@ class RaycastObject{
 		int getTextureCount() const;
 		bool isTexturesEmpty() const;
 		std::unordered_map<std::string, int>* getTextures();
+		VALUE textureProxy = Qnil;
 		
 		DECL_ATTR(Frame, int);
 		
@@ -99,7 +101,7 @@ class RaycastObject{
 		
 		VALUE textureProxy = Qnil;
 	protected:
-		void initFromArray(const VALUE &arr, const char* type, int minLength = 16);
+		void initFromArray(const VALUE &arr, const char* type, int minLength = 1);
 		VALUE objToArray(VALUE arr = Qnil);
 		void initCopy(const RaycastObject &obj);
 	private:
