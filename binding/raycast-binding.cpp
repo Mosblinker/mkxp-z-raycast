@@ -3,6 +3,7 @@
 #include "raycast/raycastutils.h"
 #include "raycast/raycastobject.h"
 #include "raycast/raycasthit.h"
+#include "raycast/raycastleveldata.h"
 #include "raycast/raycast.h"
 #include "disposable-binding.h"
 #include "exception.h"
