@@ -75,6 +75,7 @@ class RaycastObject{
 		int getTextureCount() const;
 		bool isTexturesEmpty() const;
 		std::unordered_map<std::string, int>& getTextures();
+		const std::unordered_map<std::string, int>& getTextures() const;
 		VALUE textureProxy = Qnil;
 		
 		DECL_ATTR(Frame, int);

@@ -201,6 +201,10 @@ std::unordered_map<std::string, int>& RaycastObject::getTextures(){
 	return textures;
 }
 
+const std::unordered_map<std::string, int>& RaycastObject::getTextures() const{
+	return textures;
+}
+
 int RaycastObject::getTexture(const std::string &key) const{
 	if (containsTextureKey(key))
 		return textures.at(key);
