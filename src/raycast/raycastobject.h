@@ -12,6 +12,7 @@
 #define RAYCASTOBJECT_H
 #pragma once
 #include "raycastutils.h"
+#include "raycastaudiostate.h"
 #include <ruby.h>
 #include "etc.h"
 #include <string>
@@ -95,6 +96,15 @@ class RaycastObject{
 		DECL_ATTR(Lightness, double);
 		void setHSL(double h, double s, double l);
 		
+		RaycastAudioState& getAudio(int index);
+		const RaycastAudioState& getAudio(int index) const;
+		void addAudio(RaycastAudioState &audio);
+		RaycastAudioState& removeAudio(int index);
+		int getAudioCount() const;
+		std::vector<RaycastAudioState>& getAudioStates();
+		const std::vector<RaycastAudioState>& getAudioStates() const;
+//		VALUE audioProxy = Qnil;
+		
 		virtual RaycastObjectType type();
 		
 		VALUE toRubyArray();
@@ -121,6 +131,7 @@ class RaycastObject{
 		std::unordered_map<std::string, int> textures;
 
 		static int addTextureFromRubyHash(VALUE key, VALUE value, VALUE arg);
+		std::vector<RaycastAudioState> audioStates;
 };
 
 #endif

@@ -1,5 +1,6 @@
 #include "raycastobject.h"
 #include "raycastutils.h"
+#include "raycastaudiostate.h"
 #include <ruby.h>
 #include <cmath>
 #include <unordered_map>
@@ -102,6 +103,14 @@ void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLen
 	hue = NUM2DBL(rb_ary_entry(data, 13));
 	saturation = NUM2DBL(rb_ary_entry(data, 14));
 	lightness = NUM2DBL(rb_ary_entry(data, 15));
+	
+	VALUE audio = rb_ary_entry(data, 16);
+	long aLen = RARRAY_LEN(audio);
+	for (long i = 0; i < aLen; i++){
+		VALUE temp = rb_ary_entry(audio, i);
+		if (!NIL_P(temp))
+			audioStates.push_back(getRaycastAudioState(temp));
+	}
 }
 
 RaycastObject::RaycastObject(const VALUE &arr) : RaycastObject(){
@@ -450,6 +459,42 @@ bool RaycastObject::getNegated() const{
 	return isFlagSet(0x00000080);
 }
 
+RaycastAudioState& RaycastObject::getAudio(int index){
+	if (index < 0 || index >= audioStates.size())
+		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
+	return audioStates.at(index);
+}
+
+const RaycastAudioState& RaycastObject::getAudio(int index) const{
+	if (index < 0 || index >= audioStates.size())
+		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
+	return audioStates.at(index);
+}
+
+void RaycastObject::addAudio(RaycastAudioState &audio){
+	audioStates.push_back(audio);
+}
+
+RaycastAudioState& RaycastObject::removeAudio(int index){
+	if (index < 0 || index >= audioStates.size())
+		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
+	RaycastAudioState old = audioStates.at(index);
+	audioStates.erase(audioStates.begin()+index);
+	return old;
+}
+
+int RaycastObject::getAudioCount() const{
+	return audioStates.size();
+}
+
+std::vector<RaycastAudioState>& RaycastObject::getAudioStates(){
+	return audioStates;
+}
+
+const std::vector<RaycastAudioState>& RaycastObject::getAudioStates() const{
+	return audioStates;
+}
+
 RaycastObjectType RaycastObject::type(){
 	return RAYCAST_OBJECT;
 }
@@ -493,6 +538,12 @@ VALUE RaycastObject::objToArray(VALUE arr){
 	rb_ary_push(data, rb_float_new(hue));
 	rb_ary_push(data, rb_float_new(saturation));
 	rb_ary_push(data, rb_float_new(lightness));
+	
+	VALUE audio = rb_ary_new();
+	for (int i = 0; i < audioStates.size(); i++){
+		rb_ary_push(audio, audioStates.at(i).toRubyArray());
+	}
+	rb_ary_push(data, audio);
 	
 	rb_ary_push(arr, data);
 	
