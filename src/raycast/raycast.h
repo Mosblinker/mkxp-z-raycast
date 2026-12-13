@@ -16,6 +16,7 @@
 #include "raycasthit.h"
 #include "raycastleveldata.h"
 #include "raycastentity.h"
+#include "raycastplayer.h"
 #include "bitmap.h"
 #include "etc.h"
 #include <vector>
@@ -58,27 +59,6 @@ class RaycastSpritePath{
 		std::vector<double> durations;
 };
 
-class RaycastPlayer : public RaycastEntity{
-	public:
-		RaycastPlayer();
-		RaycastPlayer(double fov,bool angle = false);
-		RaycastPlayer(double x,double y);
-		RaycastPlayer(double x,double y,double fov,bool angle = false);
-		RaycastPlayer(const RaycastPlayer &player);
-		RaycastPlayer(const VALUE &arr);
-		~RaycastPlayer();
-		
-		DECL_ATTR(PlaneX, double);
-		DECL_ATTR(PlaneY, double);
-		
-		void rotate(double r) override;
-		
-		RaycastObjectType type() override;
-		
-		VALUE toRubyArray(VALUE arr) override;
-	private:
-		Vec2D plane;
-};
 
 struct RaycastCachedTexture{
 	Bitmap* bitmap = nullptr;
