@@ -1290,6 +1290,7 @@ main_source = files(
     'net/net.cpp',
 
     'raycast/raycastutils.cpp',
+    'raycast/raycastaudiostate.cpp',
     'raycast/raycastobject.cpp',
     'raycast/raycasthit.cpp',
     'raycast/raycastleveldata.cpp',
