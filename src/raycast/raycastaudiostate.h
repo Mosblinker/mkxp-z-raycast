@@ -20,16 +20,37 @@ struct RaycastAudioState{
 	bool isPlaying = false;
 	bool isLooping = false;
 	bool isGlobal = false;
-	double volume = 1.0;	// Between 0 and 1
-	double pitch = 1.0;		// Between 0.5 and 2
+	double volume = 100.0;	// Between 0 and 100
+	double pitch = 100.0;	// Between 50 and 200
 	double refDist = 2.0;	// The full volume radius (local sounds only)
 	double maxDist = 20.0;	// The maximum audible radius (local sounds only)
+							// For noises made by the player, this is how far 
+							// entities can "hear" it. Any entity that "hears" 
+							// the sound will be alerted to the player.
 	double timestamp = 0.0;	// The playback offset in seconds (primarily used 
 							// for loading and saving to restore sounds)
+	int type = 0;
 	VALUE toRubyArray(VALUE arr = Qnil);
+	
+	bool getPlaying() const;
+	void setPlaying(bool value);
+	bool getLooping() const;
+	void setLooping(bool value);
+	bool getGlobal() const;
+	void setGlobal(bool value);
+	double getVolume() const;
+	void setVolume(double value);
+	double getPitch() const;
+	void setPitch(double value);
+	double getRefDist() const;
+	void setRefDist(double value);
+	double getMaxDist() const;
+	void setMaxDist(double value);
 	
 };
 
-RaycastAudioState getRaycastAudioState(const VALUE &arr);
+RaycastAudioState* getRaycastAudioState(const VALUE &arr);
+};
+
 
 #endif

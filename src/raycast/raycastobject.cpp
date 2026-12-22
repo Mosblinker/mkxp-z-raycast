@@ -109,7 +109,7 @@ void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLen
 	for (long i = 0; i < aLen; i++){
 		VALUE temp = rb_ary_entry(audio, i);
 		if (!NIL_P(temp))
-			audioStates.push_back(getRaycastAudioState(temp));
+			audioStates.push_back(*getRaycastAudioState(temp));
 	}
 }
 
