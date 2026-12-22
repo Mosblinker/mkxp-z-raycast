@@ -30,7 +30,6 @@ struct RaycastAudioState{
 	double timestamp = 0.0;	// The playback offset in seconds (primarily used 
 							// for loading and saving to restore sounds)
 	int type = 0;
-	VALUE toRubyArray(VALUE arr = Qnil);
 	
 	bool getPlaying() const;
 	void setPlaying(bool value);
@@ -49,8 +48,6 @@ struct RaycastAudioState{
 	
 };
 
-RaycastAudioState* getRaycastAudioState(const VALUE &arr);
-
 struct RaycastPositionalAudioState : RaycastAudioState{
 	
 	RaycastPositionalAudioState() {
@@ -59,7 +56,6 @@ struct RaycastPositionalAudioState : RaycastAudioState{
 	
 	double x = 0.0;
 	double y = 0.0;
-	VALUE toRubyArrayPos(VALUE arr = Qnil);
 	
 	double getX() const;
 	void setX(double value);
@@ -67,6 +63,10 @@ struct RaycastPositionalAudioState : RaycastAudioState{
 	void setY(double value);
 };
 
+RaycastAudioState* getRaycastAudioState(const VALUE &arr, RaycastAudioState* audio = nullptr);
+
 RaycastPositionalAudioState* getRaycastPositionalAudioState(const VALUE &arr);
+
+VALUE getRaycastAudioStateRubyArray(const RaycastAudioState& audio, VALUE arr = Qnil);
 
 #endif

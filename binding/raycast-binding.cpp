@@ -3311,7 +3311,7 @@ RB_METHOD(RaycastAudioMarshalDump){
 	RB_UNUSED_PARAM;
 	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
 	
-	return o->toRubyArray();
+	return getRaycastAudioStateRubyArray(*o);
 }
 
 RB_METHOD_GUARD(RaycastAudioMarshalLoad){
@@ -3326,13 +3326,6 @@ RB_METHOD_GUARD(RaycastAudioMarshalLoad){
 	return self;
 }
 RB_METHOD_GUARD_END
-
-RB_METHOD(PositionalRaycastAudioMarshalDump){
-	RB_UNUSED_PARAM;
-	RaycastPositionalAudioState *o = getPrivateData<RaycastPositionalAudioState>(self);
-	
-	return o->toRubyArrayPos();
-}
 
 RB_METHOD_GUARD(PositionalRaycastAudioMarshalLoad){
 	RB_UNUSED_PARAM;
@@ -3814,7 +3807,6 @@ void raycastBindingInit(){
 	// Save and load methods
 	_rb_define_method(rayAudioKlass,"marshal_dump",RaycastAudioMarshalDump);
 	_rb_define_method(rayAudioKlass,"marshal_load",RaycastAudioMarshalLoad);
-	_rb_define_method(rayPosAudioKlass,"marshal_dump",PositionalRaycastAudioMarshalDump);
 	_rb_define_method(rayPosAudioKlass,"marshal_load",PositionalRaycastAudioMarshalLoad);
 	_rb_define_method(rayObjKlass,"marshal_dump",RaycastObjectMarshalDump);
 	_rb_define_method(rayObjKlass,"marshal_load",RaycastObjectMarshalLoad);

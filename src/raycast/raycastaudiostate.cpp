@@ -3,23 +3,6 @@
 #include <ruby.h>
 #include "exception.h"
 
-VALUE RaycastAudioState::toRubyArray(VALUE arr){
-	if (NIL_P(arr))
-		arr = rb_ary_new();
-	else
-		Check_Type(arr, T_ARRAY);
-	rb_ary_push(arr, rb_str_new_cstr(filePath.c_str()));
-	rb_ary_push(arr, (isPlaying) ? Qtrue : Qfalse);
-	rb_ary_push(arr, (isLooping) ? Qtrue : Qfalse);
-	rb_ary_push(arr, (isGlobal) ? Qtrue : Qfalse);
-	rb_ary_push(arr, rb_float_new(volume));
-	rb_ary_push(arr, rb_float_new(pitch));
-	rb_ary_push(arr, rb_float_new(refDist));
-	rb_ary_push(arr, rb_float_new(maxDist));
-	rb_ary_push(arr, rb_float_new(timestamp));
-	return arr;
-}
-
 bool RaycastAudioState::getPlaying() const{
 	return isPlaying;
 }
@@ -80,46 +63,6 @@ void RaycastAudioState::setMaxDist(double value){
 	maxDist = value;
 }
 
-RaycastAudioState* getRaycastAudioState(const VALUE &arr){
-	RaycastAudioState* audio = new RaycastAudioState();
-	if (!NIL_P(arr))
-		Check_Type(arr, T_ARRAY);
-	else
-		return audio;
-	long len = RARRAY_LEN(arr);
-	if (len >= 1){
-		VALUE path = rb_ary_entry(arr, 0);
-		if (!NIL_P(path)){
-			Check_Type(path, T_STRING);
-			audio->filePath = std::string(RSTRING_PTR(path), RSTRING_LEN(path));
-		}
-	}
-	if (len >= 2)
-		audio->isPlaying = RTEST(rb_ary_entry(arr, 1));
-	if (len >= 3)
-		audio->isLooping = RTEST(rb_ary_entry(arr, 2));
-	if (len >= 4)
-		audio->isGlobal = RTEST(rb_ary_entry(arr, 3));
-	if (len >= 5)
-		audio->volume = NUM2DBL(rb_ary_entry(arr, 4));
-	if (len >= 6)
-		audio->pitch = NUM2DBL(rb_ary_entry(arr, 5));
-	if (len >= 7)
-		audio->refDist = NUM2DBL(rb_ary_entry(arr, 6));
-	if (len >= 8)
-		audio->maxDist = NUM2DBL(rb_ary_entry(arr, 7));
-	if (len >= 9)
-		audio->timestamp = NUM2DBL(rb_ary_entry(arr, 8));
-	return audio;
-}
-
-VALUE RaycastPositionalAudioState::toRubyArrayPos(VALUE arr){
-	arr = RaycastAudioState::toRubyArray(arr);
-	rb_ary_push(arr, rb_float_new(x));
-	rb_ary_push(arr, rb_float_new(y));
-	return arr;
-}
-
 double RaycastPositionalAudioState::getX() const{
 	return x;
 }
@@ -136,40 +79,95 @@ void RaycastPositionalAudioState::setY(double value){
 	y = value;
 }
 
-RaycastPositionalAudioState* getRaycastPositionalAudioState(const VALUE &arr){
-	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState();
+RaycastAudioState* getRaycastAudioState(const VALUE &arr, RaycastAudioState* audio){
 	if (!NIL_P(arr))
 		Check_Type(arr, T_ARRAY);
 	else
 		return audio;
 	long len = RARRAY_LEN(arr);
-	if (len >= 1){
-		VALUE path = rb_ary_entry(arr, 0);
-		if (!NIL_P(path)){
-			Check_Type(path, T_STRING);
-			audio->filePath = std::string(RSTRING_PTR(path), RSTRING_LEN(path));
+	if (RARRAY_LEN(arr) < 1)
+		rb_raise(rb_eArgError, "Corrupted RaycastAudio marshal data");
+	int type = NUM2INT(rb_ary_entry(arr, 0));
+	if (RARRAY_LEN(arr) < 2){
+		const char* typeStr = "RaycastAudio";
+		switch(type){
+			case(0):
+				typeStr = "RaycastAudio";
+				break;
+			case(1):
+				typeStr = "PositionalRaycastAudio";
+		}
+		rb_raise(rb_eArgError, "Corrupted %s marshal data", typeStr);
+	}
+	if (audio == nullptr){
+		switch(type){
+			case(0):
+				audio = new RaycastAudioState();
+				break;
+			case(1):
+				audio = new RaycastPositionalAudioState();
+				break;
+			default:
+				audio = new RaycastAudioState();
 		}
 	}
-	if (len >= 2)
-		audio->isPlaying = RTEST(rb_ary_entry(arr, 1));
+	VALUE path = rb_ary_entry(arr, 1);
+	if (!NIL_P(path)){
+		Check_Type(path, T_STRING);
+		audio->filePath = std::string(RSTRING_PTR(path), RSTRING_LEN(path));
+	}
 	if (len >= 3)
-		audio->isLooping = RTEST(rb_ary_entry(arr, 2));
+		audio->isPlaying = RTEST(rb_ary_entry(arr, 2));
 	if (len >= 4)
-		audio->isGlobal = RTEST(rb_ary_entry(arr, 3));
+		audio->isLooping = RTEST(rb_ary_entry(arr, 3));
 	if (len >= 5)
-		audio->volume = NUM2DBL(rb_ary_entry(arr, 4));
+		audio->isGlobal = RTEST(rb_ary_entry(arr, 4));
 	if (len >= 6)
-		audio->pitch = NUM2DBL(rb_ary_entry(arr, 5));
+		audio->volume = NUM2DBL(rb_ary_entry(arr, 5));
 	if (len >= 7)
-		audio->refDist = NUM2DBL(rb_ary_entry(arr, 6));
+		audio->pitch = NUM2DBL(rb_ary_entry(arr, 6));
 	if (len >= 8)
-		audio->maxDist = NUM2DBL(rb_ary_entry(arr, 7));
+		audio->refDist = NUM2DBL(rb_ary_entry(arr, 7));
 	if (len >= 9)
-		audio->timestamp = NUM2DBL(rb_ary_entry(arr, 8));
+		audio->maxDist = NUM2DBL(rb_ary_entry(arr, 8));
 	if (len >= 10)
-		audio->x = NUM2DBL(rb_ary_entry(arr, 9));
-	if (len >= 11)
-		audio->y = NUM2DBL(rb_ary_entry(arr, 10));
-	
+		audio->timestamp = NUM2DBL(rb_ary_entry(arr, 9));
+	if (len > 10 && type == 1){
+		if (audio->type < 1)
+			throw Exception(Exception::TypeError, "Cannot cast RaycastAudio to PositionalRaycastAudio");
+		RaycastPositionalAudioState* posAudio = static_cast<RaycastPositionalAudioState*>(audio);
+		posAudio->x = NUM2DBL(rb_ary_entry(arr, 10));
+		if (len >= 12)
+			posAudio->y = NUM2DBL(rb_ary_entry(arr, 11));
+	}
 	return audio;
+}
+
+RaycastPositionalAudioState* getRaycastPositionalAudioState(const VALUE &arr){
+	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState();
+	getRaycastAudioState(arr, audio);
+	return audio;
+}
+
+VALUE getRaycastAudioStateRubyArray(const RaycastAudioState& audio, VALUE arr){
+	if (NIL_P(arr))
+		arr = rb_ary_new();
+	else
+		Check_Type(arr, T_ARRAY);
+	rb_ary_push(arr, rb_fix_new(audio->type));
+	rb_ary_push(arr, rb_str_new_cstr(audio->filePath.c_str()));
+	rb_ary_push(arr, (audio->isPlaying) ? Qtrue : Qfalse);
+	rb_ary_push(arr, (audio->isLooping) ? Qtrue : Qfalse);
+	rb_ary_push(arr, (audio->isGlobal) ? Qtrue : Qfalse);
+	rb_ary_push(arr, rb_float_new(audio->volume));
+	rb_ary_push(arr, rb_float_new(audio->pitch));
+	rb_ary_push(arr, rb_float_new(audio->refDist));
+	rb_ary_push(arr, rb_float_new(audio->maxDist));
+	rb_ary_push(arr, rb_float_new(audio->timestamp));
+	if (audio->type == 1){
+		RaycastPositionalAudioState* posAudio = static_cast<RaycastPositionalAudioState*>(audio);
+		rb_ary_push(arr, rb_float_new(posAudio->x));
+		rb_ary_push(arr, rb_float_new(posAudio->y));
+	}
+	return arr;
 }
