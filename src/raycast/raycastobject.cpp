@@ -7,7 +7,7 @@
 #include <string>
 #include "exception.h"
 
-bool raycastObjectInstanceOf(int type, RaycastObjectType castType){
+bool raycastObjectInstanceOf(int type, RaycastObjectClassType castType){
 	return castType <= type;
 }
 
@@ -522,7 +522,6 @@ const std::vector<RaycastAudioState>& RaycastObject::getAudioStates() const{
 	return audioStates;
 }
 
-RaycastObjectType RaycastObject::type(){
 	return RAYCAST_OBJECT;
 }
 
@@ -541,7 +540,6 @@ VALUE RaycastObject::objToArray(VALUE arr){
 		Check_Type(arr, T_ARRAY);
 	
 	rb_ary_push(arr, rb_fix_new(type()));
-	
 	
 	VALUE data = rb_ary_new();
 	rb_ary_push(data, rb_float_new(x));

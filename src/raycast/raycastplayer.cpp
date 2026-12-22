@@ -68,7 +68,7 @@ void RaycastPlayer::rotate(double r){
 	plane.rotate(r);
 }
 
-RaycastObjectType RaycastPlayer::type(){
+RaycastObjectClassType RaycastPlayer::type(){
 	return RAYCAST_PLAYER;
 }
 

@@ -18,13 +18,13 @@
 #include <string>
 #include <unordered_map>
 
-enum RaycastObjectType{
+enum RaycastObjectClassType{
 	RAYCAST_OBJECT,
 	RAYCAST_ENTITY,
 	RAYCAST_PLAYER
 };
 
-bool canCastToRaycastObject(int type, RaycastObjectType castType);
+bool raycastObjectInstanceOf(int type, RaycastObjectClassType castType);
 /**
 	Base class for all objects and entities in a raycasted world.
 */
@@ -108,7 +108,7 @@ class RaycastObject{
 		const std::vector<RaycastAudioState>& getAudioStates() const;
 //		VALUE audioProxy = Qnil;
 		
-		virtual RaycastObjectType type();
+		virtual RaycastObjectClassType type();
 		
 		VALUE toRubyArray();
 		virtual VALUE toRubyArray(VALUE arr);

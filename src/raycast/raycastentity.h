@@ -52,7 +52,7 @@ class RaycastEntity : public RaycastObject{
 		RaycastHit* sprintForward(const RaycastLevelData &level, double delta, double analog = 1.0);
 		RaycastHit* sprintCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog = 1.0);
 		
-		RaycastObjectType type() override;
+		RaycastObjectClassType type() override;
 		
 		VALUE toRubyArray(VALUE arr) override;
 	protected:

@@ -212,7 +212,7 @@ RaycastHit* RaycastEntity::sprintCardinal(const RaycastLevelData &level, int dir
 	return moveCardinal(level,dirX,dirY,delta,analog,getSprintSpeed());
 }
 
-RaycastObjectType RaycastEntity::type(){
+RaycastObjectClassType RaycastEntity::type(){
 	return RAYCAST_ENTITY;
 }
 

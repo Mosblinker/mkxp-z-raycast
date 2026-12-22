@@ -31,7 +31,7 @@ class RaycastPlayer : public RaycastEntity{
 		
 		void rotate(double r) override;
 		
-		RaycastObjectType type() override;
+		RaycastObjectClassType type() override;
 		
 		VALUE toRubyArray(VALUE arr) override;
 	private:
