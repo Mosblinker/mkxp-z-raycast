@@ -53,6 +53,7 @@ class RaycastEntity : public RaycastObject{
 		RaycastHit* sprintCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog = 1.0);
 		
 		RaycastObjectClassType type() override;
+		bool instanceOf(RaycastObjectClassType type) override;
 		
 		VALUE toRubyArray(VALUE arr) override;
 	protected:

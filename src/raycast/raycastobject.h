@@ -109,6 +109,7 @@ class RaycastObject{
 //		VALUE audioProxy = Qnil;
 		
 		virtual RaycastObjectClassType type();
+		virtual bool instanceOf(RaycastObjectClassType type);
 		
 		VALUE toRubyArray();
 		virtual VALUE toRubyArray(VALUE arr);

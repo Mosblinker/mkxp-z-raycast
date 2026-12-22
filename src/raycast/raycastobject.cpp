@@ -522,7 +522,12 @@ const std::vector<RaycastAudioState>& RaycastObject::getAudioStates() const{
 	return audioStates;
 }
 
+RaycastObjectClassType RaycastObject::type(){
 	return RAYCAST_OBJECT;
+}
+
+bool RaycastObject::instanceOf(RaycastObjectClassType type){
+	return type == RAYCAST_OBJECT || type == type();
 }
 
 VALUE RaycastObject::toRubyArray(){

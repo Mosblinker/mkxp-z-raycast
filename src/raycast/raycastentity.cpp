@@ -216,6 +216,10 @@ RaycastObjectClassType RaycastEntity::type(){
 	return RAYCAST_ENTITY;
 }
 
+bool RaycastEntity::instanceOf(RaycastObjectClassType type){
+	return RaycastObject::instanceOf(type) || type == RAYCAST_ENTITY;
+}
+
 VALUE RaycastEntity::entityToArray(VALUE arr){
 	arr = objToArray(arr);
 	
