@@ -324,8 +324,18 @@ DEF_PROP(RaycastPositionalAudioState, double, Y, float, rb_float_new);
 // Add RaycastObject
 static void raycastObjectMark(void *ptr){
 	RaycastObject *o = static_cast<RaycastObject*>(ptr);
-	if (o && !NIL_P(o->textureProxy)){
-		rb_gc_mark(o->textureProxy);
+	if (o){
+		if (!NIL_P(o->textureProxy))
+			rb_gc_mark(o->textureProxy);
+		if (!NIL_P(o->audioProxy))
+			rb_gc_mark(o->audioProxy);
+		if (!NIL_P(o->hslProxy))
+			rb_gc_mark(o->hslProxy);
+		for (int i = 0; i < o->getAudioCount(); i++){
+			RaycastAudioState* audio = o->getAudio(i);
+			if (audio && !NIL_P(audio->rubySelf))
+				rb_gc_mark(audio->rubySelf);
+		}
 	}
 }
 
@@ -373,6 +383,65 @@ const rb_data_type_t RaycastObjectTextureProxyType = {
 	nullptr,
 	RUBY_TYPED_FREE_IMMEDIATELY
 };
+
+// Add a proxy for the HSL array
+struct RaycastObjectHSLProxy{
+	RaycastObject* obj;
+	VALUE objRuby;
+};
+
+static void raycastObjectHSLProxyMark(void *ptr){
+	RaycastObjectHSLProxy *o = static_cast<RaycastObjectHSLProxy*>(ptr);
+	if (o && !NIL_P(o->objRuby)){
+		rb_gc_mark(o->objRuby);
+	}
+}
+
+static void raycastObjectHSLProxyFree(void *ptr){
+	delete static_cast<RaycastObjectHSLProxy*>(ptr);
+}
+
+const rb_data_type_t RaycastObjectHSLProxyType = {
+	"RaycastObjectHSLProxy",
+	{
+		raycastObjectHSLProxyMark,
+		raycastObjectHSLProxyFree,
+		nullptr
+	},
+	nullptr,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
+
+// Add a proxy for the audio states
+struct RaycastObjectAudioProxy{
+	RaycastObject* obj;
+	VALUE objRuby;
+};
+
+static void raycastObjectAudioProxyMark(void *ptr){
+	RaycastObjectAudioProxy *o = static_cast<RaycastObjectAudioProxy*>(ptr);
+	if (o && !NIL_P(o->objRuby)){
+		rb_gc_mark(o->objRuby);
+	}
+}
+
+static void raycastObjectAudioProxyFree(void *ptr){
+	delete static_cast<RaycastObjectAudioProxy*>(ptr);
+}
+
+const rb_data_type_t RaycastObjectAudioProxyType = {
+	"RaycastObjectAudioProxy",
+	{
+		raycastObjectAudioProxyMark,
+		raycastObjectAudioProxyFree,
+		nullptr
+	},
+	nullptr,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
+
 
 // Add RaycastEntity
 static void raycastEntityFree(void *ptr){
@@ -475,15 +544,32 @@ RB_METHOD_GUARD(RaycastObjectInitialize){
 		double r = 0.0;
 		int texture = -1;
 		VALUE texHash = Qnil;
-		rb_get_args(argc, argv, "ff|ffio", &x, &y, &dir, &r, &texture, &texHash RB_ARG_END);
+		VALUE audio = Qnil;
+		rb_get_args(argc, argv, "ff|ffioo", &x, &y, &dir, &r, &texture, &texHash, &audio RB_ARG_END);
 		
 		obj = new RaycastObject(x,y,dir,r,texture);
 		if (!NIL_P(texHash)){
+			if (rb_typeddata_is_kind_of(temp, &RaycastAudioType))
 			Check_Type(texHash, T_HASH);
 			long len = RHASH_SIZE(texHash);
 			if (len > 0){
 				obj->reserveTextures(len);
 				rb_hash_foreach(texHash,addTexturesToObject,reinterpret_cast<VALUE>(obj));
+			}
+		}
+		if (!NIL_P(audio)){
+			Check_Type(audio, T_ARRAY);
+			long len = RARRAY_LEN(audio);
+			for (long i = 0; i < len; i++){
+				VALUE temp = rb_ary_entry(audio, i);
+				RaycastAudioState* audioState = 0;
+				if (NIL_P(temp))
+					audioState = nullptr;
+				else if (rb_typeddata_is_kind_of(temp, &RaycastAudioType))
+					audioState = getPrivateData<RaycastAudioState>(temp);
+				else
+					throw Exception(Exception::ArgumentError, "Argument 7, index %ld is %s, expected either RaycastAudio or nil", i, rb_obj_classname(temp));
+				obj->addAudio(audioState);
 			}
 		}
 	}
@@ -629,6 +715,9 @@ RB_METHOD_GUARD(RaycastObjectSetHSLArr){
 	
 	VALUE arr;
 	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
+	
+	if 
+	
 	Check_Type(arr, T_ARRAY);
 	
 	long len = RARRAY_LEN(arr);
@@ -650,13 +739,36 @@ RB_METHOD_GUARD(RaycastObjectGetHSL){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	VALUE arr = rb_ary_new();
+	if (NIL_P(o->hslProxy)){
+		RaycastObjectHSLProxy *proxy = new RaycastObjectHSLProxy();
+		proxy->obj = o;
+		proxy->objRuby = wrapRaycastObject(o);
+		o->hslProxy = wrapObject(proxy, RaycastObjectHSLProxyType);
+	}
+	return o->hslProxy;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectHSLProxyGet){
+	RB_UNUSED_PARAM;
+	RaycastObjectHSLProxy *o = getPrivateData<RaycastObjectHSLProxy>(self);
 	
-	rb_ary_push(arr, rb_float_new(o->getHue()));
-	rb_ary_push(arr, rb_float_new(o->getSaturation()));
-	rb_ary_push(arr, rb_float_new(o->getLightness()));
+	int index;
+	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	Check_Type(arr, T_ARRAY);
+	
+	long len = RARRAY_LEN(arr);
+	
+	if (len != 3){
+		throw Exception(Exception::ArgumentError, "HSL array has %ld elements, expected only 3", len);
+	}
+	double h = NUM2DBL(rb_ary_entry(arr, 0));
+	double s = NUM2DBL(rb_ary_entry(arr, 1));
+	double l = NUM2DBL(rb_ary_entry(arr, 2));
+	
+	o->setHSL(h,s,l);
 		
-	return arr;
+	return *argv;
 }
 RB_METHOD_GUARD_END
 

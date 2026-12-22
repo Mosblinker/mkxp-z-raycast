@@ -42,10 +42,12 @@ void RaycastObject::initCopy(const RaycastObject &obj){
 	scaleY = obj.getScaleY();
 	z = obj.getZ();
 	setHSL(obj.getHue(),obj.getSaturation(),obj.getLightness());
+	textures.reserve(obj.textures.size());
 	for (auto it = obj.textures.begin(); it != obj.textures.end(); ++it){
 		textures.emplace(std::string(it->first),it->second);
 	}
 	this->frame = obj.getFrame();
+	audioStates.reserve(obj.getAudioCount());
 	for (int i = 0; i < obj.getAudioCount(); i++)
 		audioStates.push_back(obj.getAudio(i));
 }
@@ -131,10 +133,13 @@ void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLen
 	
 	VALUE audio = rb_ary_entry(data, 16);
 	long aLen = RARRAY_LEN(audio);
-	for (long i = 0; i < aLen; i++){
-		VALUE temp = rb_ary_entry(audio, i);
-		if (!NIL_P(temp))
-			audioStates.push_back(getRaycastAudioState(temp));
+	if (aLen > 0){
+		audioStates.reserve(aLen);
+		for (long i = 0; i < aLen; i++){
+			VALUE temp = rb_ary_entry(audio, i);
+			if (!NIL_P(temp))
+				audioStates.push_back(getRaycastAudioState(temp));
+		}
 	}
 }
 
@@ -514,6 +519,33 @@ void RaycastObject::removeAllAudio(){
 
 int RaycastObject::getAudioCount() const{
 	return audioStates.size();
+}
+
+void RaycastObject::addAllAudio(int index, const std::vector<RaycastAudioState*> &vec){
+	if (index < 0 || index > audioStates.size())
+		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
+	audioStates.reserve(audioStates.size()+vec.size());
+	if (index == audioStates.size()){
+		for (int i = 0; i < vec.size(); i++){
+			audioStates.push_back(vec.at(i));
+		}
+	} else {
+		for (int i = 0; i < vec.size(); i++){
+			audioStates.insert(audioStates.begin()+i+index, vec.at(i));
+		}
+	}
+}
+
+void RaycastObject::addAllAudio(const std::vector<RaycastAudioState*> &vec){
+	addAllAudio(audioStates.size(), vec);
+}
+
+void RaycastObject::reserveAudio(long size){
+	audioStates.reserve(size);
+}
+
+bool RaycastObject::isAudioEmpty() const{
+	return audioStates.empty();
 }
 
 std::vector<RaycastAudioState*>& RaycastObject::getAudioStates(){
