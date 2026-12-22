@@ -46,6 +46,8 @@ void RaycastObject::initCopy(const RaycastObject &obj){
 		textures.emplace(std::string(it->first),it->second);
 	}
 	this->frame = obj.getFrame();
+	for (int i = 0; i < obj.getAudioCount(); i++)
+		audioStates.push_back(obj.getAudio(i));
 }
 
 RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX(),obj.getY(),0.0,obj.getRadius(),obj.getTexture()){
