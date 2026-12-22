@@ -50,7 +50,23 @@ struct RaycastAudioState{
 };
 
 RaycastAudioState* getRaycastAudioState(const VALUE &arr);
+
+struct RaycastPositionalAudioState : RaycastAudioState{
+	
+	RaycastPositionalAudioState() {
+		type = 1;
+	};
+	
+	double x = 0.0;
+	double y = 0.0;
+	VALUE toRubyArrayPos(VALUE arr = Qnil);
+	
+	double getX() const;
+	void setX(double value);
+	double getY() const;
+	void setY(double value);
 };
 
+RaycastPositionalAudioState* getRaycastPositionalAudioState(const VALUE &arr);
 
 #endif
