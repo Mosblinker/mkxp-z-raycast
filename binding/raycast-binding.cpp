@@ -129,6 +129,9 @@ VALUE wrapRaycastAudio(RaycastAudioState* obj){
 			case(0):
 				type = RaycastAudioType;
 				break;
+			case(1):
+				type = PositionalRaycastAudioType;
+				break;
 		}
 		VALUE objRuby = wrapObject(obj, type);
 		obj->rubySelf = objRuby;
@@ -226,6 +229,95 @@ DEF_PROP(RaycastAudioState, double, MaxDist, float, rb_float_new);
 DEF_PROP(RaycastAudioState, bool, Playing, bool, rb_bool_new);
 DEF_PROP(RaycastAudioState, bool, Looping, bool, rb_bool_new);
 DEF_PROP(RaycastAudioState, bool, Global, bool, rb_bool_new);
+
+// Add Positional RaycastAudioState methods
+static VALUE positionalRaycastAudioAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &PositionalRaycastAudioType, nullptr);
+}
+
+RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
+	RaycastPositionalAudioState *audio = new RaycastPositionalAudioState();
+	
+	if (argc == 1){
+		VALUE obj;
+		
+		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+		
+		RaycastPositionalAudioState *o = getPrivateDataCheck<RaycastPositionalAudioState>(obj, PositionalRaycastAudioType);
+		
+		audio->filePath = o->filePath;
+		audio->isLooping = o->isLooping;
+		audio->isGlobal = o->isGlobal;
+		audio->volume = o->volume;
+		audio->pitch = o->pitch;
+		audio->refDist = o->refDist;
+		audio->maxDist = o->maxDist;
+		audio->x = o->x;
+		audio->y = o->y;
+	} else if (argc == 3){
+		double x, y;
+		VALUE obj;
+		
+		rb_get_args(argc, argv, "ffo", &x, &y, &obj RB_ARG_END);
+		
+		audio->x = x;
+		audio->y = y;
+		if (rb_typeddata_is_kind_of(obj, &RaycastAudioType)){
+			RaycastAudioState *o = getPrivateData<RaycastAudioState>(obj);
+			audio->filePath = o->filePath;
+			audio->isLooping = o->isLooping;
+			audio->isGlobal = o->isGlobal;
+			audio->volume = o->volume;
+			audio->pitch = o->pitch;
+			audio->refDist = o->refDist;
+			audio->maxDist = o->maxDist;
+		} else {
+			Check_Type(obj, T_STRING);
+			audio->filePath = std::string(RSTRING_PTR(obj), RSTRING_LEN(obj));
+		}
+	} else {
+		double x, y;
+		const char* str;
+		double volume = 100.0;
+		double pitch = 100.0;
+		bool isLooping = false;
+		bool isGlobal = false;
+		double refDist = 2.0;
+		double maxDist = 20.0;
+		
+		if (argc <= 7){
+			VALUE globalOrRef = Qfalse;
+			rb_get_args(argc, argv, "ffzf|fbo", &x, &y, &str, &volume, &pitch, &isLooping, &globalOrRef RB_ARG_END);
+			
+			if (globalOrRef == Qtrue || globalOrRef == Qfalse)
+				isGlobal = globalOrRef == Qtrue;
+			else if (RB_FLOAT_TYPE_P(globalOrRef) || FIXNUM_P(globalOrRef) || RB_TYPE_P(globalOrRef, T_BIGNUM))
+				refDist = NUM2DBL(globalOrRef);
+			else
+				throw Exception(Exception::TypeError, "Argument 5 is %s, expected Float, True, or False", rb_obj_classname(globalOrRef));
+		} else {
+			rb_get_args(argc, argv, "ffzffbff", &x, &y, &str, &volume, &pitch, &isLooping, &refDist, &maxDist RB_ARG_END);
+		}
+		
+		audio->x = x;
+		audio->y = y;
+		audio->filePath = str;
+		audio->isLooping = isLooping;
+		audio->isGlobal = isGlobal;
+		audio->setVolume(volume);
+		audio->setPitch(pitch);
+		audio->refDist = refDist;
+		audio->maxDist = maxDist;
+	}
+	
+	RTYPEDDATA_DATA(self) = audio;
+	audio->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+DEF_PROP(RaycastPositionalAudioState, double, X, float, rb_float_new);
+DEF_PROP(RaycastPositionalAudioState, double, Y, float, rb_float_new);
 
 // Define the structure for RaycastObject and child classes
 
@@ -339,8 +431,6 @@ VALUE wrapRaycastObject(RaycastObject* obj){
 		return objRuby;
 	}
 }
-
-
 
 // Add RaycastObject methods
 static VALUE raycastObjectAllocate(VALUE klass){
@@ -3237,6 +3327,26 @@ RB_METHOD_GUARD(RaycastAudioMarshalLoad){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD(PositionalRaycastAudioMarshalDump){
+	RB_UNUSED_PARAM;
+	RaycastPositionalAudioState *o = getPrivateData<RaycastPositionalAudioState>(self);
+	
+	return o->toRubyArrayPos();
+}
+
+RB_METHOD_GUARD(PositionalRaycastAudioMarshalLoad){
+	RB_UNUSED_PARAM;
+	
+	VALUE arr;
+	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
+	
+	RaycastPositionalAudioState *o = getRaycastPositionalAudioState(arr);
+	RTYPEDDATA_DATA(self) = o;
+	o->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
 RB_METHOD(RaycastObjectMarshalDump){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
@@ -3404,6 +3514,16 @@ void raycastBindingInit(){
 	_rb_define_method(rayAudioKlass,"looping=",RaycastAudioStateSetLooping);
 	_rb_define_method(rayAudioKlass,"global?",RaycastAudioStateSetGlobal);
 	_rb_define_method(rayAudioKlass,"global=",RaycastAudioStateGetGlobal);
+	
+	VALUE rayPosAudioKlass = rb_define_class("PositionalRaycastAudio", rayAudioKlass);
+	rb_define_alloc_func(rayPosAudioKlass, positionalRaycastAudioAllocate);
+	
+	_rb_define_method(rayAudioKlass,"initialize",PositionalRaycastAudioInitialize);
+	_rb_define_method(rayAudioKlass,"x",RaycastPositionalAudioStateGetX);
+	_rb_define_method(rayAudioKlass,"x=",RaycastPositionalAudioStateSetX);
+	_rb_define_method(rayAudioKlass,"y",RaycastPositionalAudioStateGetY);
+	_rb_define_method(rayAudioKlass,"y=",RaycastPositionalAudioStateSetY);
+	
 	// Register the RaycastObject class and methods
 	VALUE rayObjKlass = rb_define_class("RaycastObject", rb_cObject);
 	rb_define_alloc_func(rayObjKlass, raycastObjectAllocate);
@@ -3694,6 +3814,8 @@ void raycastBindingInit(){
 	// Save and load methods
 	_rb_define_method(rayAudioKlass,"marshal_dump",RaycastAudioMarshalDump);
 	_rb_define_method(rayAudioKlass,"marshal_load",RaycastAudioMarshalLoad);
+	_rb_define_method(rayPosAudioKlass,"marshal_dump",PositionalRaycastAudioMarshalDump);
+	_rb_define_method(rayPosAudioKlass,"marshal_load",PositionalRaycastAudioMarshalLoad);
 	_rb_define_method(rayObjKlass,"marshal_dump",RaycastObjectMarshalDump);
 	_rb_define_method(rayObjKlass,"marshal_load",RaycastObjectMarshalLoad);
 	_rb_define_method(rayEntKlass,"marshal_load",RaycastEntityMarshalLoad);
