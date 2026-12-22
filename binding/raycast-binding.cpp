@@ -549,12 +549,16 @@ RB_METHOD_GUARD(RaycastObjectInitialize){
 		
 		obj = new RaycastObject(x,y,dir,r,texture);
 		if (!NIL_P(texHash)){
-			if (rb_typeddata_is_kind_of(temp, &RaycastAudioType))
-			Check_Type(texHash, T_HASH);
-			long len = RHASH_SIZE(texHash);
-			if (len > 0){
-				obj->reserveTextures(len);
-				rb_hash_foreach(texHash,addTexturesToObject,reinterpret_cast<VALUE>(obj));
+			if (rb_typeddata_is_kind_of(texHash, &RaycastObjectTextureProxyType)){
+				RaycastObjectTextureProxy* proxy = getPrivateData<RaycastObjectTextureProxyType>(texHash);
+				obj->putAllTextures(proxy->obj->getTextures());
+			} else {
+				Check_Type(texHash, T_HASH);
+				long len = RHASH_SIZE(texHash);
+				if (len > 0){
+					obj->reserveTextures(len);
+					rb_hash_foreach(texHash,addTexturesToObject,reinterpret_cast<VALUE>(obj));
+				}
 			}
 		}
 		if (!NIL_P(audio)){
@@ -1227,11 +1231,16 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 	}
 	
 	if (!NIL_P(hash)){
-		Check_Type(hash, T_HASH);
-		long len = RHASH_SIZE(hash);
-		if (len > 0){
-			e->reserveTextures(len);
-			rb_hash_foreach(hash,addTexturesToObject,reinterpret_cast<VALUE>(e));
+		if (rb_typeddata_is_kind_of(hash, &RaycastObjectTextureProxyType)){
+			RaycastObjectTextureProxy* proxy = getPrivateData<RaycastObjectTextureProxyType>(hash);
+			obj->putAllTextures(proxy->obj->getTextures());
+		} else {
+			Check_Type(hash, T_HASH);
+			long len = RHASH_SIZE(hash);
+			if (len > 0){
+				obj->reserveTextures(len);
+				rb_hash_foreach(texHash,addTexturesToObject,reinterpret_cast<VALUE>(obj));
+			}
 		}
 	}
 	
