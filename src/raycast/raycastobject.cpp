@@ -132,7 +132,7 @@ void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLen
 	for (long i = 0; i < aLen; i++){
 		VALUE temp = rb_ary_entry(audio, i);
 		if (!NIL_P(temp))
-			audioStates.push_back(*getRaycastAudioState(temp));
+			audioStates.push_back(getRaycastAudioState(temp));
 	}
 }
 
@@ -482,26 +482,26 @@ bool RaycastObject::getNegated() const{
 	return isFlagSet(0x00000080);
 }
 
-RaycastAudioState& RaycastObject::getAudio(int index){
+RaycastAudioState* RaycastObject::getAudio(int index){
 	if (index < 0 || index >= audioStates.size())
 		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
 	return audioStates.at(index);
 }
 
-const RaycastAudioState& RaycastObject::getAudio(int index) const{
+const RaycastAudioState* RaycastObject::getAudio(int index) const{
 	if (index < 0 || index >= audioStates.size())
 		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
 	return audioStates.at(index);
 }
 
-void RaycastObject::addAudio(RaycastAudioState &audio){
+void RaycastObject::addAudio(RaycastAudioState* audio){
 	audioStates.push_back(audio);
 }
 
-RaycastAudioState& RaycastObject::removeAudio(int index){
+RaycastAudioState* RaycastObject::removeAudio(int index){
 	if (index < 0 || index >= audioStates.size())
 		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
-	RaycastAudioState old = audioStates.at(index);
+	RaycastAudioState* old = audioStates.at(index);
 	audioStates.erase(audioStates.begin()+index);
 	return old;
 }
@@ -514,11 +514,11 @@ int RaycastObject::getAudioCount() const{
 	return audioStates.size();
 }
 
-std::vector<RaycastAudioState>& RaycastObject::getAudioStates(){
+std::vector<RaycastAudioState*>& RaycastObject::getAudioStates(){
 	return audioStates;
 }
 
-const std::vector<RaycastAudioState>& RaycastObject::getAudioStates() const{
+const std::vector<RaycastAudioState*>& RaycastObject::getAudioStates() const{
 	return audioStates;
 }
 
@@ -574,7 +574,7 @@ VALUE RaycastObject::objToArray(VALUE arr){
 	
 	VALUE audio = rb_ary_new();
 	for (int i = 0; i < audioStates.size(); i++){
-		rb_ary_push(audio, audioStates.at(i).toRubyArray());
+		rb_ary_push(audio, getRaycastAudioStateRubyArray(*audioStates.at(i)));
 	}
 	rb_ary_push(data, audio);
 	
