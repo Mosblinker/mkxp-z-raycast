@@ -23,6 +23,8 @@ enum RaycastObjectType{
 	RAYCAST_ENTITY,
 	RAYCAST_PLAYER
 };
+
+bool canCastToRaycastObject(int type, RaycastObjectType castType);
 /**
 	Base class for all objects and entities in a raycasted world.
 */
@@ -111,7 +113,7 @@ class RaycastObject{
 		VALUE toRubyArray();
 		virtual VALUE toRubyArray(VALUE arr);
 	protected:
-		void initFromArray(const VALUE &arr, const char* type, int minLength = 1);
+		void initFromArray(const VALUE &arr, const char* type, int minLength = 2);
 		VALUE objToArray(VALUE arr = Qnil);
 		void initCopy(const RaycastObject &obj);
 	private:

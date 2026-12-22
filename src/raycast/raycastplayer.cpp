@@ -31,9 +31,9 @@ RaycastPlayer::RaycastPlayer(const RaycastPlayer &player) : RaycastPlayer(player
 }
 
 RaycastPlayer::RaycastPlayer(const VALUE &arr) : RaycastPlayer(){
-	initFromArrayEntity(arr, "RaycastPlayer", 3);
+	initFromArrayEntity(arr, "RaycastPlayer", 4);
 	
-	VALUE data = rb_ary_entry(arr, 2);
+	VALUE data = rb_ary_entry(arr, 3);
 	Check_Type(data, T_ARRAY);
 	
 	if (RARRAY_LEN(data) < 2)

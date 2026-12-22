@@ -7,6 +7,10 @@
 #include <string>
 #include "exception.h"
 
+bool raycastObjectInstanceOf(int type, RaycastObjectType castType){
+	return castType <= type;
+}
+
 RaycastObject::RaycastObject(double x,double y,double dir,double radius,int texture){
 	flags = 0x0000000F;
 	this -> x = x;
@@ -73,7 +77,26 @@ void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLen
 	if (RARRAY_LEN(arr) < minLength)
 		rb_raise(rb_eArgError, "Corrupted %s marshal data", type);
 	
-	VALUE data = rb_ary_entry(arr, 0);
+	int t = NUM2INT(rb_ary_entry(arr, 0));
+	if (raycastObjectInstanceOf(t,type())){
+		const char* actualType;
+		switch(t){
+			case(0):
+				actualType = "RaycastObject";
+				break;
+			case(1):
+				actualType = "RaycastEntity";
+				break;
+			case(2):
+				actualType = "RaycastPlayer";
+				break;
+			default:
+				actualType = "Unknown";
+		}
+		rb_raise(rb_eArgError, "Corrupted %s marshal data, cannot cast %s to %s", type, actualType, type);
+	}
+	
+	VALUE data = rb_ary_entry(arr, 1);
 	Check_Type(data, T_ARRAY);
 	
 	if (RARRAY_LEN(data) < 16)
@@ -516,6 +539,9 @@ VALUE RaycastObject::objToArray(VALUE arr){
 		arr = rb_ary_new();
 	else
 		Check_Type(arr, T_ARRAY);
+	
+	rb_ary_push(arr, rb_fix_new(type()));
+	
 	
 	VALUE data = rb_ary_new();
 	rb_ary_push(data, rb_float_new(x));

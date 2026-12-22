@@ -21,6 +21,23 @@
 #include <string>
 #include <unordered_map>
 
+RaycastObject* getRaycastObject(const VALUE &arr){
+	Check_Type(arr, T_ARRAY);
+	
+	int type = NUM2INT(rb_ary_entry(arr, 0));
+	
+	switch(type){
+		case(0):
+			return new RaycastObject(arr);
+		case(1):
+			return new RaycastEntity(arr);
+		case(2):
+			return new RaycastPlayer(arr);
+		default:
+			return nullptr;
+	}
+}
+
 RaycastSpritePath::RaycastSpritePath(const std::string &path, int directions, int frames){
 	rubySelf = Qnil;
 	this -> path = std::string(path);

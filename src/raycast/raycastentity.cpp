@@ -29,7 +29,7 @@ RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity
 void RaycastEntity::initFromArrayEntity(const VALUE &arr, const char* type, int minLength){
 	initFromArray(arr,type,minLength);
 	
-	VALUE data = rb_ary_entry(arr, 1);
+	VALUE data = rb_ary_entry(arr, 2);
 	Check_Type(data, T_ARRAY);
 	
 	if (RARRAY_LEN(data) < 4)
