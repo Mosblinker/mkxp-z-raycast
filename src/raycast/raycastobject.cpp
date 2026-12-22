@@ -78,7 +78,7 @@ void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLen
 		rb_raise(rb_eArgError, "Corrupted %s marshal data", type);
 	
 	int t = NUM2INT(rb_ary_entry(arr, 0));
-	if (!raycastObjectInstanceOf(t,type())){
+	if (!raycastObjectInstanceOf(t,this->type())){
 		const char* actualType;
 		switch(t){
 			case(0):
@@ -527,7 +527,7 @@ RaycastObjectClassType RaycastObject::type(){
 }
 
 bool RaycastObject::instanceOf(RaycastObjectClassType type){
-	return type == RAYCAST_OBJECT || type == type();
+	return type == RAYCAST_OBJECT || type == this->type();
 }
 
 VALUE RaycastObject::toRubyArray(){

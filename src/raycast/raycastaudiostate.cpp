@@ -154,20 +154,20 @@ VALUE getRaycastAudioStateRubyArray(const RaycastAudioState& audio, VALUE arr){
 		arr = rb_ary_new();
 	else
 		Check_Type(arr, T_ARRAY);
-	rb_ary_push(arr, rb_fix_new(audio->type));
-	rb_ary_push(arr, rb_str_new_cstr(audio->filePath.c_str()));
-	rb_ary_push(arr, (audio->isPlaying) ? Qtrue : Qfalse);
-	rb_ary_push(arr, (audio->isLooping) ? Qtrue : Qfalse);
-	rb_ary_push(arr, (audio->isGlobal) ? Qtrue : Qfalse);
-	rb_ary_push(arr, rb_float_new(audio->volume));
-	rb_ary_push(arr, rb_float_new(audio->pitch));
-	rb_ary_push(arr, rb_float_new(audio->refDist));
-	rb_ary_push(arr, rb_float_new(audio->maxDist));
-	rb_ary_push(arr, rb_float_new(audio->timestamp));
-	if (audio->type == 1){
-		RaycastPositionalAudioState* posAudio = static_cast<RaycastPositionalAudioState*>(audio);
-		rb_ary_push(arr, rb_float_new(posAudio->x));
-		rb_ary_push(arr, rb_float_new(posAudio->y));
+	rb_ary_push(arr, rb_fix_new(audio.type));
+	rb_ary_push(arr, rb_str_new_cstr(audio.filePath.c_str()));
+	rb_ary_push(arr, (audio.isPlaying) ? Qtrue : Qfalse);
+	rb_ary_push(arr, (audio.isLooping) ? Qtrue : Qfalse);
+	rb_ary_push(arr, (audio.isGlobal) ? Qtrue : Qfalse);
+	rb_ary_push(arr, rb_float_new(audio.volume));
+	rb_ary_push(arr, rb_float_new(audio.pitch));
+	rb_ary_push(arr, rb_float_new(audio.refDist));
+	rb_ary_push(arr, rb_float_new(audio.maxDist));
+	rb_ary_push(arr, rb_float_new(audio.timestamp));
+	if (audio.type == 1){
+		const RaycastPositionalAudioState posAudio = static_cast<const RaycastPositionalAudioState&>(audio);
+		rb_ary_push(arr, rb_float_new(posAudio.x));
+		rb_ary_push(arr, rb_float_new(posAudio.y));
 	}
 	return arr;
 }
