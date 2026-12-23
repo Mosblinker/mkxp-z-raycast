@@ -48,6 +48,7 @@ struct RaycastAudioState{
 	double getMaxDist() const;
 	void setMaxDist(double value);
 	
+	void restart();
 };
 
 struct RaycastPositionalAudioState : RaycastAudioState{

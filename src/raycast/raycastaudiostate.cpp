@@ -76,6 +76,11 @@ void RaycastAudioState::setMaxDist(double value){
 	maxDist = value;
 }
 
+void RaycastAudioState::restart(){
+	isPlaying = true;
+	timestamp = 0.0;
+}
+
 RaycastPositionalAudioState::RaycastPositionalAudioState(const RaycastAudioState &state) : RaycastAudioState(state){
 	type = 1;
 	if (state.type == 1){

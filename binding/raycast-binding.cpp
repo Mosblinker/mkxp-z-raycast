@@ -233,6 +233,30 @@ RB_METHOD(RaycastAudioGetTimestamp){
 	return rb_float_new(o->timestamp);
 }
 
+RB_METHOD(RaycastAudioRestart){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	
+	o->restart();
+	return *argv;
+}
+
+RB_METHOD(RaycastAudioStart){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	
+	o->isPlaying = true;
+	return *argv;
+}
+
+RB_METHOD(RaycastAudioStop){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	
+	o->isPlaying = false;
+	return *argv;
+}
+
 // Add Positional RaycastAudioState methods
 static VALUE positionalRaycastAudioAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &PositionalRaycastAudioType, nullptr);
@@ -3540,13 +3564,16 @@ void raycastBindingInit(){
 	_rb_define_method(rayAudioKlass,"reference_distance=",RaycastAudioStateGetRefDist);
 	_rb_define_method(rayAudioKlass,"maximum_distance",RaycastAudioStateGetMaxDist);
 	_rb_define_method(rayAudioKlass,"maximum_distance=",RaycastAudioStateSetMaxDist);
-	_rb_define_method(rayAudioKlass,"timestamp",RaycastAudioStateGetTimestamp);
+	_rb_define_method(rayAudioKlass,"timestamp",RaycastAudioGetTimestamp);
 	_rb_define_method(rayAudioKlass,"playing?",RaycastAudioStateGetPlaying);
 	_rb_define_method(rayAudioKlass,"playing=",RaycastAudioStateSetPlaying);
 	_rb_define_method(rayAudioKlass,"looping?",RaycastAudioStateGetLooping);
 	_rb_define_method(rayAudioKlass,"looping=",RaycastAudioStateSetLooping);
 	_rb_define_method(rayAudioKlass,"global?",RaycastAudioStateSetGlobal);
 	_rb_define_method(rayAudioKlass,"global=",RaycastAudioStateGetGlobal);
+	_rb_define_method(rayAudioKlass,"start",RaycastAudioStart);
+	_rb_define_method(rayAudioKlass,"restart",RaycastAudioRestart);
+	_rb_define_method(rayAudioKlass,"stop",RaycastAudioStop);
 	
 	VALUE rayPosAudioKlass = rb_define_class("PositionalRaycastAudio", rayAudioKlass);
 	rb_define_alloc_func(rayPosAudioKlass, positionalRaycastAudioAllocate);
