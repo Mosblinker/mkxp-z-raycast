@@ -55,6 +55,8 @@ struct RaycastAudioState{
 	void restart();
 	
 	virtual VALUE toRubyArray(VALUE arr = Qnil);
+	virtual VALUE toRubyString() const;
+	std::string toString() const;
 };
 
 struct RaycastPositionalAudioState : public RaycastAudioState{
@@ -74,12 +76,12 @@ struct RaycastPositionalAudioState : public RaycastAudioState{
 	void setY(double value);
 	
 	VALUE toRubyArray(VALUE arr = Qnil) override;
+	VALUE toRubyString() const override;
 };
 
 RaycastAudioState* getRaycastAudioState(const VALUE &arr, RaycastAudioState* audio = nullptr);
 
 RaycastPositionalAudioState* getRaycastPositionalAudioState(const VALUE &arr);
 
-std::string getRaycastAudioStateString(const RaycastAudioState& audio);
 
 #endif

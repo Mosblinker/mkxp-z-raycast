@@ -2,6 +2,7 @@
 #include <string>
 #include <ruby.h>
 #include "exception.h"
+#include <cstdio>
 
 RaycastAudioState::RaycastAudioState(const RaycastAudioState &state){
 	filePath = std::string(state.filePath);
@@ -112,6 +113,31 @@ VALUE RaycastAudioState::toRubyArray(VALUE arr){
 	return arr;
 }
 
+std::string RaycastAudioState::toString() const{
+	std::string str = "path="+filePath+
+		", playing="+((isPlaying)?"True":"False")+
+		", looping="+((isLooping)?"True":"False")+
+		", global="+((isGlobal)?"True":"False");
+	char buf[128];
+	snprintf(buf, sizeof(buf), "%.6g", volume);
+	str += ", volume="+std::string(buf);
+	snprintf(buf, sizeof(buf), "%.6g", pitch);
+	str += ", pitch="+std::string(buf);
+	snprintf(buf, sizeof(buf), "%.6g", refDist);
+	str += ", reference_distance="+std::string(buf);
+	snprintf(buf, sizeof(buf), "%.6g", maxDist);
+	str += ", maximum_distance="+std::string(buf);
+	snprintf(buf, sizeof(buf), "%.6g", rolloff);
+	str += ", rolloff_factor="+std::string(buf);
+	snprintf(buf, sizeof(buf), "%.6g", timestamp);
+	str += ", timestamp="+std::string(buf);
+	return str;
+}
+
+VALUE RaycastAudioState::toRubyString() const{
+	return rb_sprintf("#<RaycastAudio %s>", toString());
+}
+
 RaycastPositionalAudioState::RaycastPositionalAudioState(const RaycastAudioState &state) : RaycastAudioState(state){
 	if (state.type() == 1){
 		const RaycastPositionalAudioState posAudio = static_cast<const RaycastPositionalAudioState&>(state);
@@ -153,6 +179,10 @@ VALUE RaycastPositionalAudioState::toRubyArray(VALUE arr){
 	rb_ary_push(arr, rb_float_new(x));
 	rb_ary_push(arr, rb_float_new(y));
 	return arr;
+}
+
+VALUE RaycastPositionalAudioState::toRubyString() const{
+	return rb_sprintf("#<PositionalRaycastAudio x=%.6g, y=%.6g, %s>", x, y, toString());
 }
 
 RaycastAudioState* getRaycastAudioState(const VALUE &arr, RaycastAudioState* audio){
@@ -227,20 +257,4 @@ RaycastPositionalAudioState* getRaycastPositionalAudioState(const VALUE &arr){
 	return audio;
 }
 
-std::string getRaycastAudioStateString(const RaycastAudioState& audio){
-	std::string str = "";
-	if (audio.type == 1){
-		const RaycastPositionalAudioState posAudio = static_cast<const RaycastPositionalAudioState&>(audio);
-		str = "x=" + posAudio.x + ", y=" + posAudio.y + ", ";
-	}
-	return "("+str+
-		"file_path="+audio.filePath+
-		", playing="+audio.isPlaying+
-		", looping="+audio.isLooping+
-		", global="+audio.isGlobal+
-		", volume="+audio.volume+
-		", pitch="+audio.pitch+
-		", reference_distance="+audio.refDist+
-		", maximum_distance="+audio.maxDist+
-		", timestamp="+audio.timestamp;
 }
