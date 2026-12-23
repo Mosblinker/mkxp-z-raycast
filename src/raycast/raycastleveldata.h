@@ -20,20 +20,15 @@
 
 // Add a proxy class for level data
 enum RaycastLevelDataLayerTypeEnum{
-	RAYCAST_LEVEL_DATA_COLLISION_LAYER,
 	RAYCAST_LEVEL_DATA_HORIZ_FLIPPED_LAYER,
 	RAYCAST_LEVEL_DATA_VERT_FLIPPED_LAYER,
 	RAYCAST_LEVEL_DATA_INVERTED_LAYER,
 	RAYCAST_LEVEL_DATA_ROTATED_LAYER,
-	RAYCAST_LEVEL_DATA_HUE_LAYER,
-	RAYCAST_LEVEL_DATA_SATURATION_LAYER,
-	RAYCAST_LEVEL_DATA_LIGHTNESS_LAYER,
-	RAYCAST_LEVEL_DATA_HSL_LAYER,
 	RAYCAST_LEVEL_DATA_RED_CHANNEL_LAYER,
 	RAYCAST_LEVEL_DATA_GREEN_CHANNEL_LAYER,
-	RAYCAST_LEVEL_DATA_BLUE_CHANNEL_LAYER
-	
-	
+	RAYCAST_LEVEL_DATA_BLUE_CHANNEL_LAYER,
+	RAYCAST_LEVEL_DATA_HSL_LAYER,
+	RAYCAST_LEVEL_DATA_COLLISION_LAYER
 	
 //	RAYCAST_LEVEL_DATA_FLOOR_LAYER,
 //	RAYCAST_LEVEL_DATA_CEILING_LAYER,
@@ -79,13 +74,13 @@ class RaycastLevelData{
 		void setInverted(int x, int y, bool value);
 		bool getRotated(int x, int y) const;
 		void setRotated(int x, int y, bool value);
-		double getHue(int x, int y) const;
-		void setHue(int x, int y, double value);
-		double getSaturation(int x, int y) const;
-		void setSaturation(int x, int y, double value);
-		double getLightness(int x, int y) const;
-		void setLightness(int x, int y, double value);
+		ShiftHSL& getHSL(int x, int y);
+		const ShiftHSL& getHSL(int x, int y) const;
+		void setHSL(int x, int y, const ShiftHSL& hsl);
 		void setHSL(int x, int y, double h, double s, double l);
+		VALUE& getHSLRuby(int x, int y);
+		const VALUE& getHSLRuby(int x, int y) const;
+		void setHSLRuby(int x, int y, VALUE& hsl);
 		bool getRedChannel(int x, int y) const;
 		void setRedChannel(int x, int y, bool value);
 		bool getGreenChannel(int x, int y) const;
@@ -123,9 +118,8 @@ class RaycastLevelData{
 		std::vector<RaycastObject*> objects;
 		std::vector<int> mapFlags;
 		std::vector<int> mapCollision;
-		std::vector<double> hue;
-		std::vector<double> saturation;
-		std::vector<double> lightness;
+		std::vector<ShiftHSL> hsl;
+		std::vector<VALUE> hslRuby;
 //		std::vector<int> floor;
 //		std::vector<int> ceiling;
 

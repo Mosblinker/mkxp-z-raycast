@@ -578,11 +578,8 @@ void RaycastRenderer::createTextures(){
 		for (int x = 0; x < level->width(); x++){
 			int index = level->get(x,y)-1;
 			if (index >= 0 && index < textures.size() && 
-				isTextureChanged(level->getHue(x,y),level->getSaturation(x,y),
-					level->getLightness(x,y),level->getInverted(x,y)))
-				textures.getPixels(index,level->getHue(x,y),
-					level->getSaturation(x,y),level->getLightness(x,y),
-					level->getInverted(x,y));
+				isTextureChanged(level->getHSL(x,y),level->getInverted(x,y)))
+				textures.getPixels(index,level->getHSL(x,y),level->getInverted(x,y));
 		}
 	}
 	for (int i = 0; i < level->getObjectCount(); i++){
@@ -936,9 +933,7 @@ void RaycastRenderer::renderTest(){
 				textured = textures.isColor(texIndex) || textures.isBitmap(texIndex);
 			if (textured){
 				texturePixels = textures.getPixels(texIndex,
-					level->getHue(hit->mapX,hit->mapY),
-					level->getSaturation(hit->mapX,hit->mapY),
-					level->getLightness(hit->mapX,hit->mapY),
+					level->getHSL(hit->mapX,hit->mapY),
 					level->getInverted(hit->mapX,hit->mapY));
 			}
 			if (textured && texturePixels){

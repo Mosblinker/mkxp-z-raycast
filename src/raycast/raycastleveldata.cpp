@@ -17,9 +17,8 @@ RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, 
 	map.resize(size, 0);
 	mapFlags.resize(size, 0x00000070);
 	mapCollision.resize(size, 0);
-	hue.resize(size, 0.0);
-	saturation.resize(size, 100.0);
-	lightness.resize(size, 0.0);
+	hsl.resize(size);
+	hslRuby.resize(size, Qnil);
 //	floor.resize(size, 0);
 //	ceiling.resize(size, 0);
 	rubySelf = Qnil;
@@ -185,59 +184,38 @@ void RaycastLevelData::setBlueChannel(int x, int y, bool value){
 	setFlag(x,y,0x00000040,value);
 }
 
-void RaycastLevelData::setHue(int x, int y, double value){
-	if (!contains(x,y))
-		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map %d x %d", x, y, w, h);
-	if (value < 0 || value > 360)
-		throw Exception(Exception::ArgumentError, "Hue must be between 0 and 360");
-	hue.at(getIndex(x,y)) = value;
+ShiftHSL& RaycastLevelData::getHSL(int x, int y){
+	return hsl.at(getIndex(x,y,true));
 }
 
-double RaycastLevelData::getHue(int x, int y) const{
-	if (!contains(x,y))
-		return 0.0;
-	return hue.at(getIndex(x,y));
+const ShiftHSL& RaycastLevelData::getHSL(int x, int y) const{
+	return hsl.at(getIndex(x,y,true));
 }
 
-void RaycastLevelData::setSaturation(int x, int y, double value){
-	if (!contains(x,y))
-		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map %d x %d", x, y, w, h);
-	if (value < 0 || value > 200)
-		throw Exception(Exception::ArgumentError, "Saturation must be between 0 and 200");
-	saturation.at(getIndex(x,y)) = value;
-}
-
-double RaycastLevelData::getSaturation(int x, int y) const{
-	if (!contains(x,y))
-		return 100.0;
-	return saturation.at(getIndex(x,y));
-}
-
-void RaycastLevelData::setLightness(int x, int y, double value){
-	if (!contains(x,y))
-		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map %d x %d", x, y, w, h);
-	if (value < -255 || value > 255)
-		throw Exception(Exception::ArgumentError, "Lightness must be between -255 and 255");
-	lightness.at(getIndex(x,y)) = value;
-}
-
-double RaycastLevelData::getLightness(int x, int y) const{
-	if (!contains(x,y))
-		return 0.0;
-	return lightness.at(getIndex(x,y));
+void RaycastLevelData::setHSL(int x, int y, const ShiftHSL& hsl){
+	setHSL(x,y,hsl.hue,hsl.saturation,hsl.lightness);
 }
 
 void RaycastLevelData::setHSL(int x, int y, double h, double s, double l){
 	int index = getIndex(x,y,true);
-	if (h < 0 || h > 360)
-		throw Exception(Exception::ArgumentError, "Hue must be between 0 and 360");
-	if (s < 0 || s > 200)
-		throw Exception(Exception::ArgumentError, "Saturation must be between 0 and 200");
-	if (l < -255 || l > 255)
-		throw Exception(Exception::ArgumentError, "Lightness must be between -255 and 255");
-	hue.at(index) = h;
-	saturation.at(index) = s;
-	lightness.at(index) = l;
+	hsl.at(index).set(h,s,l);
+}
+
+VALUE& RaycastLevelData::getHSLRuby(int x, int y){
+	if (!contains(x,y))
+		return Qnil;
+	return hslRuby.at(getIndex(x,y));
+}
+
+const VALUE& RaycastLevelData::getHSLRuby(int x, int y) const{
+	if (!contains(x,y))
+		return Qnil;
+	return hslRuby.at(getIndex(x,y));
+}
+
+void RaycastLevelData::setHSLRuby(int x, int y, VALUE& hsl){
+	if (contains(x,y))
+		hslRuby.at(getIndex(x,y)) = hsl;
 }
 
 int RaycastLevelData::getCollision(int x, int y) const{

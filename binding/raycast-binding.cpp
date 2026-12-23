@@ -1912,79 +1912,51 @@ struct RaycastLevelDataLayer{
 	RaycastLevelDataLayerTypeEnum type;
 	VALUE levelRuby;
 	
-	VALUE getHSL(int x, int y){
-		VALUE arr = rb_ary_new();
-		rb_ary_push(arr, rb_float_new(level->getHue(x,y)));
-		rb_ary_push(arr, rb_float_new(level->getSaturation(x,y)));
-		rb_ary_push(arr, rb_float_new(level->getLightness(x,y)));
-		return arr;
-	}
-	
-	void setHSL(int x, int y, VALUE arr){
-		Check_Type(arr, T_ARRAY);
-	
-		long len = RARRAY_LEN(arr);
-		
-		if (len != 3){
-			throw Exception(Exception::ArgumentError, "HSL array must have only three elements");
-		}
-		double h = NUM2DBL(rb_ary_entry(arr, 0));
-		double s = NUM2DBL(rb_ary_entry(arr, 1));
-		double l = NUM2DBL(rb_ary_entry(arr, 2));
-		
-		level->setHSL(x,y,h,s,l);
-	}
-	
 	VALUE get(int x, int y){
+		if (!level->contains(x,y))
+			return Qnil;
 		switch(type){
 			case 0:
-				return rb_fix_new(level->getCollision(x,y));
-			case 1:
 				return rb_bool_new(level->getHorizFlipped(x,y));
-			case 2:
+			case 1:
 				return rb_bool_new(level->getVertFlipped(x,y));
-			case 3:
+			case 2:
 				return rb_bool_new(level->getInverted(x,y));
-			case 4:
+			case 3:
 				return rb_bool_new(level->getRotated(x,y));
-			case 5:
-				return rb_float_new(level->getHue(x,y));
-			case 6:
-				return rb_float_new(level->getSaturation(x,y));
-			case 7:
-				return rb_float_new(level->getLightness(x,y));
-			case 8:
-				return getHSL(x,y);
-			case 9:
+			case 4:
 				return rb_bool_new(level->getRedChannel(x,y));
-			case 10:
+			case 5:
 				return rb_bool_new(level->getGreenChannel(x,y));
-			case 11:
+			case 6:
 				return rb_bool_new(level->getBlueChannel(x,y));
+			case 7:
+				if (NIL_P(level->getHSLRuby(x,y))){
+					level->setHSLRuby(x,y,wraoObject(&level->getHSL(), ShiftHSLType));
+				}
+				return level->getHSLRuby(x,y);
+			case 8:
+				return rb_fix_new(level->getCollision(x,y));
 			default:
-				return level->get(x,y);
+				return rb_fix_new(level->get(x,y));
 		}
 	}
 	
 	void set(int x, int y, VALUE value){
 		int vInt = 0;
-		double vDouble = 0;
+//		double vDouble = 0;
 		bool vBool = false;
-		if ((type > 0 && type < 5) || (type >= 9 && type < 12)){
+		if (type >= 0 && type < 7){
 			if (value == Qtrue || value == Qfalse)
 				vBool = value == Qtrue;
 			else
 				throw Exception(Exception::TypeError, "Argument 1 is %s, expected either true or false", rb_obj_classname(value));
-		}
-		else if (type >= 5 && type < 8){
-			if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
-				vDouble = NUM2DBL(value);
-			else
-				throw Exception(Exception::TypeError, "Argument 1 is %s, expected Float", rb_obj_classname(value));
-		} else if (type == 8){
-			setHSL(x,y,value);
-			return;
-		} else {
+//		} else if (type >= 5 && type < 8){
+//			if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
+//				vDouble = NUM2DBL(value);
+//			else
+//				throw Exception(Exception::TypeError, "Argument 1 is %s, expected Float", rb_obj_classname(value));
+		} else if (type != 7){
 			if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
 				vInt = NUM2INT(value);
 			else
@@ -1992,37 +1964,32 @@ struct RaycastLevelDataLayer{
 		}
 		switch(type){
 			case 0:
-				level->setCollision(x,y,vInt);
-				break;
-			case 1:
 				level->setHorizFlipped(x,y,vBool);
 				break;
-			case 2:
+			case 1:
 				level->setVertFlipped(x,y,vBool);
 				break;
-			case 3:
+			case 2:
 				level->setInverted(x,y,vBool);
 				break;
-			case 4:
+			case 3:
 				level->setRotated(x,y,vBool);
 				break;
-			case 5:
-				level->setHue(x,y,vDouble);
-				break;
-			case 6:
-				level->setSaturation(x,y,vDouble);
-				break;
-			case 7:
-				level->setLightness(x,y,vDouble);
-				break;
-			case 9:
+			case 4:
 				level->setRedChannel(x,y,vBool);
 				break;
-			case 10:
+			case 5:
 				level->setGreenChannel(x,y,vBool);
 				break;
-			case 11:
+			case 6:
 				level->setBlueChannel(x,y,vBool);
+				break;
+			case 7:
+				ShiftHSL *hsl = getPrivateDataCheck<ShiftHSL>(value, ShiftHSLType);
+				level->setHSL(x,y,*hsl);
+				break;
+			case 8:
+				level->setCollision(x,y,vInt);
 				break;
 			default:
 				level->set(x,y,vInt);
@@ -2610,33 +2577,6 @@ RB_METHOD_GUARD(raycastLevelDataRotated){
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
 	
 	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_ROTATED_LAYER);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataHue){
-	RB_UNUSED_PARAM;
-	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_HUE_LAYER);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataSaturation){
-	RB_UNUSED_PARAM;
-	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_SATURATION_LAYER);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataLightness){
-	RB_UNUSED_PARAM;
-	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_LIGHTNESS_LAYER);
 }
 RB_METHOD_GUARD_END
 
@@ -4249,9 +4189,6 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"flipped_vertically",raycastLevelDataVertFlipped);
 	_rb_define_method(rayLevelKlass,"rotated",raycastLevelDataRotated);
 	_rb_define_method(rayLevelKlass,"inverted",raycastLevelDataInverted);
-	_rb_define_method(rayLevelKlass,"hue",raycastLevelDataHue);
-	_rb_define_method(rayLevelKlass,"saturation",raycastLevelDataSaturation);
-	_rb_define_method(rayLevelKlass,"lightness",raycastLevelDataLightness);
 	_rb_define_method(rayLevelKlass,"hsl",raycastLevelDataHSL);
 	_rb_define_method(rayLevelKlass,"set_hsl",raycastLevelDataSetHSL);
 	_rb_define_method(rayLevelKlass,"red_channel",raycastLevelDataRedChannel);
