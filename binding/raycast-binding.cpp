@@ -431,27 +431,27 @@ const rb_data_type_t RaycastObjectTextureMapType = {
 };
 
 // Add a proxy for the audio states
-struct RaycastObjectAudioProxy{
+struct RaycastObjectAudioList{
 	RaycastObject* obj;
 	VALUE objRuby;
 };
 
-static void raycastObjectAudioProxyMark(void *ptr){
-	RaycastObjectAudioProxy *o = static_cast<RaycastObjectAudioProxy*>(ptr);
+static void RaycastObjectAudioListMark(void *ptr){
+	RaycastObjectAudioList *o = static_cast<RaycastObjectAudioList*>(ptr);
 	if (o && !NIL_P(o->objRuby)){
 		rb_gc_mark(o->objRuby);
 	}
 }
 
-static void raycastObjectAudioProxyFree(void *ptr){
-	delete static_cast<RaycastObjectAudioProxy*>(ptr);
+static void RaycastObjectAudioListFree(void *ptr){
+	delete static_cast<RaycastObjectAudioList*>(ptr);
 }
 
-const rb_data_type_t RaycastObjectAudioProxyType = {
-	"RaycastObjectAudioProxy",
+const rb_data_type_t RaycastObjectAudioListType = {
+	"RaycastObjectAudioList",
 	{
-		raycastObjectAudioProxyMark,
-		raycastObjectAudioProxyFree,
+		RaycastObjectAudioListMark,
+		RaycastObjectAudioListFree,
 		nullptr
 	},
 	nullptr,
@@ -1163,23 +1163,23 @@ RB_METHOD_GUARD(RaycastObjectGetAudio){
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
 	if (NIL_P(o->audioProxy)){
-		RaycastObjectAudioProxy *proxy = new RaycastObjectAudioProxy();
+		RaycastObjectAudioList *proxy = new RaycastObjectAudioList();
 		proxy->obj = o;
 		proxy->objRuby = wrapRaycastObject(o);
-		o->audioProxy = wrapObject(proxy, RaycastObjectAudioProxyType);
+		o->audioProxy = wrapObject(proxy, RaycastObjectAudioListType);
 	}
 	return o->audioProxy;
 }
 RB_METHOD_GUARD_END
 
 // Add the proxy methods for the audio list
-static VALUE raycastObjectAudioProxyAllocate(VALUE klass){
-	return TypedData_Wrap_Struct(klass, &RaycastObjectAudioProxyType, nullptr);
+static VALUE RaycastObjectAudioListAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastObjectAudioListType, nullptr);
 }
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyGet){
+RB_METHOD_GUARD(RaycastObjectAudioListGet){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
@@ -1191,9 +1191,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyGet){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyFirst){
+RB_METHOD_GUARD(RaycastObjectAudioListFirst){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	if (o->obj->isAudioEmpty())
 		return Qnil;
@@ -1201,9 +1201,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyFirst){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyLast){
+RB_METHOD_GUARD(RaycastObjectAudioListLast){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	if (o->obj->isAudioEmpty())
 		return Qnil;
@@ -1211,9 +1211,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyLast){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxySet){
+RB_METHOD_GUARD(RaycastObjectAudioListSet){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	int index;
 	VALUE value;
@@ -1236,9 +1236,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxySet){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyAny){
+RB_METHOD_GUARD(RaycastObjectAudioListAny){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	if (argc == 0){
 		return rb_bool_new(!o->obj->isAudioEmpty());
@@ -1256,9 +1256,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyAny){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyIndexOf){
+RB_METHOD_GUARD(RaycastObjectAudioListIndexOf){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -1276,9 +1276,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyIndexOf){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyLastIndexOf){
+RB_METHOD_GUARD(RaycastObjectAudioListLastIndexOf){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -1296,26 +1296,26 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyLastIndexOf){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyEmpty){
+RB_METHOD_GUARD(RaycastObjectAudioListEmpty){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	return rb_bool_new(o->obj->isAudioEmpty());
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyClear){
+RB_METHOD_GUARD(RaycastObjectAudioListClear){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	o->obj->removeAllAudio();
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyRemoveAt){
+RB_METHOD_GUARD(RaycastObjectAudioListRemoveAt){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
@@ -1327,9 +1327,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyRemoveAt){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyRemove){
+RB_METHOD_GUARD(RaycastObjectAudioListRemove){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -1353,9 +1353,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyRemove){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyDelete){
+RB_METHOD_GUARD(RaycastObjectAudioListDelete){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -1377,9 +1377,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyDelete){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyPop){
+RB_METHOD_GUARD(RaycastObjectAudioListPop){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	if (o->obj->isAudioEmpty())
 		return Qnil;
@@ -1388,9 +1388,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyPop){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyInsert){
+RB_METHOD_GUARD(RaycastObjectAudioListInsert){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	int index;
 	VALUE obj;
@@ -1413,9 +1413,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyInsert){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyAppend){
+RB_METHOD_GUARD(RaycastObjectAudioListAppend){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	VALUE obj;
 	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
@@ -1431,9 +1431,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyAppend){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyAdd){
+RB_METHOD_GUARD(RaycastObjectAudioListAdd){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	int index = o->obj->getAudioCount();
 	VALUE obj;
@@ -1460,9 +1460,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyAdd){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyToArray){
+RB_METHOD_GUARD(RaycastObjectAudioListToArray){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	VALUE arr = rb_ary_new();
 	for (int i = 0; i < o->obj->getAudioCount(); i++){
@@ -1472,9 +1472,9 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyToArray){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyToString){
+RB_METHOD_GUARD(RaycastObjectAudioListToString){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	std::string str = "[";
 	for (int i = 0; i < o->obj->getAudioCount(); i++){
@@ -1487,17 +1487,17 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyToString){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxySize){
+RB_METHOD_GUARD(RaycastObjectAudioListSize){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	return rb_fix_new(o->obj->getAudioCount());
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectAudioProxyAddAll){
+RB_METHOD_GUARD(RaycastObjectAudioListAddAll){
 	RB_UNUSED_PARAM;
-	RaycastObjectAudioProxy *o = getPrivateData<RaycastObjectAudioProxy>(self);
+	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
 	
 	int index = o->obj->getAudioCount();
 	VALUE arr;
@@ -1531,7 +1531,7 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyAddAll){
 }
 RB_METHOD_GUARD_END
 
-//RB_METHOD_GUARD(RaycastObjectAudioProxyEquals){
+//RB_METHOD_GUARD(RaycastObjectAudioListEquals){
 //	RB_UNUSED_PARAM;
 //	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
 //	
@@ -4030,8 +4030,8 @@ void raycastBindingInit(){
 	VALUE rayObjTexKlass = rb_define_class("RaycastObjectTextureMap", rb_cObject);
 	rb_define_alloc_func(rayObjTexKlass, RaycastObjectTextureMapAllocate);
 	
-	VALUE rayObjAudioKlass = rb_define_class("RaycastObjectAudioProxy", rb_cObject);
-	rb_define_alloc_func(rayObjTexKlass, rayObjAudioKlass);
+	VALUE rayObjAudioKlass = rb_define_class("RaycastObjectAudioList", rb_cObject);
+	rb_define_alloc_func(rayObjAudioKlass, RaycastObjectAudioListAllocate);
 
 	_rb_define_method(rayObjKlass,"initialize",RaycastObjectInitialize);
 	_rb_define_method(rayObjKlass,"x",RaycastObjectGetX);
@@ -4126,35 +4126,35 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjTexKlass,"any?",RaycastObjectTextureMapAny);
 	
 	// Add the RaycastObject audio proxy
-	_rb_define_method(rayObjAudioKlass,"[]",RaycastObjectAudioProxyGet);
-	_rb_define_method(rayObjAudioKlass,"at",RaycastObjectAudioProxyGet);
-	_rb_define_method(rayObjAudioKlass,"[]=",RaycastObjectAudioProxySet);
-//	_rb_define_method(rayObjAudioKlass,"==",RaycastObjectAudioProxyEquals);
-	_rb_define_method(rayObjAudioKlass,"size",RaycastObjectAudioProxySize);
-	_rb_define_method(rayObjAudioKlass,"length",RaycastObjectAudioProxySize);
-	_rb_define_method(rayObjAudioKlass,"first",RaycastObjectAudioProxyFirst);
-	_rb_define_method(rayObjAudioKlass,"last",RaycastObjectAudioProxyLast);
-	_rb_define_method(rayObjAudioKlass,"to_a",RaycastObjectAudioProxyToArray);
-	_rb_define_method(rayObjAudioKlass,"to_ary",RaycastObjectAudioProxyToArray);
-	_rb_define_method(rayObjAudioKlass,"to_s",RaycastObjectAudioProxyToString);
-	_rb_define_method(rayObjAudioKlass,"inspect",RaycastObjectAudioProxyToString);
-	_rb_define_method(rayObjAudioKlass,"pop",RaycastObjectAudioProxyPop);
-	_rb_define_method(rayObjAudioKlass,"any",RaycastObjectAudioProxyAny);
-	_rb_define_method(rayObjAudioKlass,"empty?",RaycastObjectAudioProxyEmpty);
-	_rb_define_method(rayObjAudioKlass,"clear",RaycastObjectAudioProxyClear);
-	_rb_define_method(rayObjAudioKlass,"delete_at",RaycastObjectAudioProxyRemoveAt);
-	_rb_define_method(rayObjAudioKlass,"delete",RaycastObjectAudioProxyDelete);
-	_rb_define_method(rayObjAudioKlass,"remove",RaycastObjectAudioProxyRemove);
-	_rb_define_method(rayObjAudioKlass,"find_index",RaycastObjectAudioProxyIndexOf);
-	_rb_define_method(rayObjAudioKlass,"index",RaycastObjectAudioProxyIndexOf);
-	_rb_define_method(rayObjAudioKlass,"index_of",RaycastObjectAudioProxyIndexOf);
-	_rb_define_method(rayObjAudioKlass,"last_index_of",RaycastObjectAudioProxyLastIndexOf);
-	_rb_define_method(rayObjAudioKlass,"rindex",RaycastObjectAudioProxyLastIndexOf);
-	_rb_define_method(rayObjAudioKlass,"add",RaycastObjectAudioProxyAdd);
-	_rb_define_method(rayObjAudioKlass,"push",RaycastObjectAudioProxyAppend);
-	_rb_define_method(rayObjAudioKlass,"append",RaycastObjectAudioProxyAppend);
-	_rb_define_method(rayObjAudioKlass,"insert",RaycastObjectAudioProxyInsert);
-	_rb_define_method(rayObjAudioKlass,"add_all",RaycastObjectAudioProxyAddAll);
+	_rb_define_method(rayObjAudioKlass,"[]",RaycastObjectAudioListGet);
+	_rb_define_method(rayObjAudioKlass,"at",RaycastObjectAudioListGet);
+	_rb_define_method(rayObjAudioKlass,"[]=",RaycastObjectAudioListSet);
+//	_rb_define_method(rayObjAudioKlass,"==",RaycastObjectAudioListEquals);
+	_rb_define_method(rayObjAudioKlass,"size",RaycastObjectAudioListSize);
+	_rb_define_method(rayObjAudioKlass,"length",RaycastObjectAudioListSize);
+	_rb_define_method(rayObjAudioKlass,"first",RaycastObjectAudioListFirst);
+	_rb_define_method(rayObjAudioKlass,"last",RaycastObjectAudioListLast);
+	_rb_define_method(rayObjAudioKlass,"to_a",RaycastObjectAudioListToArray);
+	_rb_define_method(rayObjAudioKlass,"to_ary",RaycastObjectAudioListToArray);
+	_rb_define_method(rayObjAudioKlass,"to_s",RaycastObjectAudioListToString);
+	_rb_define_method(rayObjAudioKlass,"inspect",RaycastObjectAudioListToString);
+	_rb_define_method(rayObjAudioKlass,"pop",RaycastObjectAudioListPop);
+	_rb_define_method(rayObjAudioKlass,"any",RaycastObjectAudioListAny);
+	_rb_define_method(rayObjAudioKlass,"empty?",RaycastObjectAudioListEmpty);
+	_rb_define_method(rayObjAudioKlass,"clear",RaycastObjectAudioListClear);
+	_rb_define_method(rayObjAudioKlass,"delete_at",RaycastObjectAudioListRemoveAt);
+	_rb_define_method(rayObjAudioKlass,"delete",RaycastObjectAudioListDelete);
+	_rb_define_method(rayObjAudioKlass,"remove",RaycastObjectAudioListRemove);
+	_rb_define_method(rayObjAudioKlass,"find_index",RaycastObjectAudioListIndexOf);
+	_rb_define_method(rayObjAudioKlass,"index",RaycastObjectAudioListIndexOf);
+	_rb_define_method(rayObjAudioKlass,"index_of",RaycastObjectAudioListIndexOf);
+	_rb_define_method(rayObjAudioKlass,"last_index_of",RaycastObjectAudioListLastIndexOf);
+	_rb_define_method(rayObjAudioKlass,"rindex",RaycastObjectAudioListLastIndexOf);
+	_rb_define_method(rayObjAudioKlass,"add",RaycastObjectAudioListAdd);
+	_rb_define_method(rayObjAudioKlass,"push",RaycastObjectAudioListAppend);
+	_rb_define_method(rayObjAudioKlass,"append",RaycastObjectAudioListAppend);
+	_rb_define_method(rayObjAudioKlass,"insert",RaycastObjectAudioListInsert);
+	_rb_define_method(rayObjAudioKlass,"add_all",RaycastObjectAudioListAddAll);
 	
 	// Register the RaycastEntity class and methods
 	VALUE rayEntKlass = rb_define_class("RaycastEntity", rayObjKlass);
