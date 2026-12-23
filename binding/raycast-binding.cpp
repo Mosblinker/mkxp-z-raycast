@@ -226,6 +226,13 @@ DEF_PROP(RaycastAudioState, bool, Playing, bool, rb_bool_new);
 DEF_PROP(RaycastAudioState, bool, Looping, bool, rb_bool_new);
 DEF_PROP(RaycastAudioState, bool, Global, bool, rb_bool_new);
 
+RB_METHOD(RaycastAudioGetTimestamp){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	
+	return rb_float_new(o->timestamp);
+}
+
 // Add Positional RaycastAudioState methods
 static VALUE positionalRaycastAudioAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &PositionalRaycastAudioType, nullptr);
@@ -3533,6 +3540,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayAudioKlass,"reference_distance=",RaycastAudioStateGetRefDist);
 	_rb_define_method(rayAudioKlass,"maximum_distance",RaycastAudioStateGetMaxDist);
 	_rb_define_method(rayAudioKlass,"maximum_distance=",RaycastAudioStateSetMaxDist);
+	_rb_define_method(rayAudioKlass,"timestamp",RaycastAudioStateGetTimestamp);
 	_rb_define_method(rayAudioKlass,"playing?",RaycastAudioStateGetPlaying);
 	_rb_define_method(rayAudioKlass,"playing=",RaycastAudioStateSetPlaying);
 	_rb_define_method(rayAudioKlass,"looping?",RaycastAudioStateGetLooping);
