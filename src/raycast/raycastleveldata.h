@@ -49,14 +49,18 @@ class RaycastLevelData{
 		int size() const;
 		
 		// Floor and ceiling colors
-		Color getFloorColor() const;
+		Color& getFloorColor();
+		const Color& getFloorColor() const;
 		void setFloorColor(const Color &color);
 		void setFloorColor(int color);
 		void setFloorColor(unsigned char r, unsigned char g, unsigned char b);
-		Color getCeilingColor() const;
+		VALUE floorColorRuby = Qnil;
+		Color& getCeilingColor();
+		const Color& getCeilingColor() const;
 		void setCeilingColor(const Color &color);
 		void setCeilingColor(int color);
 		void setCeilingColor(unsigned char r, unsigned char g, unsigned char b);
+		VALUE ceilingColorRuby = Qnil;
 		
 		// Map data
 		bool contains(int x, int y) const;

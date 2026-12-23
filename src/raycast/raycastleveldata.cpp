@@ -51,12 +51,18 @@ int RaycastLevelData::size() const{
 	return w * h;
 }
 
-Color RaycastLevelData::getFloorColor() const{
+Color& RaycastLevelData::getFloorColor(){
+	return floorC;
+}
+
+const Color& RaycastLevelData::getFloorColor() const{
 	return floorC;
 }
 
 void RaycastLevelData::setFloorColor(const Color &color){
-	floorC = Color(color.red,color.green,color.blue);
+	floorC.red = color.red;
+	floorC.green = color.green;
+	floorC.blue = color.blue;
 }
 
 void RaycastLevelData::setFloorColor(int color){
@@ -67,12 +73,18 @@ void RaycastLevelData::setFloorColor(unsigned char r, unsigned char g, unsigned 
 	floorC = Color(r, g, b);
 }
 
-Color RaycastLevelData::getCeilingColor() const{
+Color& RaycastLevelData::getCeilingColor(){
+	return ceilingC;
+}
+
+const Color& RaycastLevelData::getCeilingColor() const{
 	return ceilingC;
 }
 
 void RaycastLevelData::setCeilingColor(const Color &color){
-	ceilingC = Color(color.red,color.green,color.blue);
+	ceilingC.red = color.red;
+	ceilingC.green = color.green;
+	ceilingC.blue = color.blue;
 }
 
 void RaycastLevelData::setCeilingColor(int color){

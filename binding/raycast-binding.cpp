@@ -2338,8 +2338,9 @@ RB_METHOD(raycastLevelDataSize){
 RB_METHOD(raycastLevelDataGetFloorColor){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	Color *color = new Color(o->getFloorColor());
-	return wrapObject(color,ColorType);
+	if (NIL_P(o->floorColorRuby))
+		o->floorColorRuby = wrapObject(&o->getFloorColor(),ColorType);
+	return o->floorColorRuby;
 }
 
 RB_METHOD_GUARD(raycastLevelDataSetFloorColor){
@@ -2358,44 +2359,12 @@ RB_METHOD_GUARD(raycastLevelDataSetFloorColor){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetFloorColorInt){
-	RB_UNUSED_PARAM;
-	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	if (argc == 3){
-		int r,g,b;
-		rb_get_args(argc, argv, "iii", &r, &g, &b RB_ARG_END);
-		
-		if (r < 0 || r > 255)
-			throw Exception(Exception::ArgumentError, "Red is out of range 0..255");
-		if (g < 0 || g > 255)
-			throw Exception(Exception::ArgumentError, "Green is out of range 0..255");
-		if (b < 0 || b > 255)
-			throw Exception(Exception::ArgumentError, "Blue is out of range 0..255");
-		o->setFloorColor(r,g,b);
-	} else {
-		VALUE color;
-		rb_get_args(argc, argv, "o", &color RB_ARG_END);
-		
-		if (FIXNUM_P(color) || RB_TYPE_P(color, T_BIGNUM)){
-			int rgb = NUM2INT(color);
-			o->setFloorColor(rgb);
-		} else {
-			Color *c = getPrivateDataCheck<Color>(color, ColorType);
-			o->setFloorColor(*c);
-		}
-	}
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
 RB_METHOD(raycastLevelDataGetCeilingColor){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	Color *color = new Color(o->getCeilingColor());
-	return wrapObject(color,ColorType);
+	if (NIL_P(o->ceilingColorRuby))
+		o->ceilingColorRuby = wrapObject(&o->getCeilingColor(),ColorType);
+	return o->ceilingColorRuby;
 }
 
 RB_METHOD_GUARD(raycastLevelDataSetCeilingColor){
@@ -2409,39 +2378,6 @@ RB_METHOD_GUARD(raycastLevelDataSetCeilingColor){
 	
 	Color *c = getPrivateDataCheck<Color>(color, ColorType);
 	o->setCeilingColor(*c);
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastLevelDataSetCeilingColorInt){
-	RB_UNUSED_PARAM;
-	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	
-	if (argc == 3){
-		int r,g,b;
-		rb_get_args(argc, argv, "iii", &r, &g, &b RB_ARG_END);
-		
-		if (r < 0 || r > 255)
-			throw Exception(Exception::ArgumentError, "Red is out of range 0..255");
-		if (g < 0 || g > 255)
-			throw Exception(Exception::ArgumentError, "Green is out of range 0..255");
-		if (b < 0 || b > 255)
-			throw Exception(Exception::ArgumentError, "Blue is out of range 0..255");
-		o->setCeilingColor(r,g,b);
-	} else {
-		VALUE color;
-		rb_get_args(argc, argv, "o", &color RB_ARG_END);
-		
-		if (FIXNUM_P(color) || RB_TYPE_P(color, T_BIGNUM)){
-			int rgb = NUM2INT(color);
-			o->setCeilingColor(rgb);
-		} else {
-			Color *c = getPrivateDataCheck<Color>(color, ColorType);
-			o->setCeilingColor(*c);
-		}
-	}
 	
 	return *argv;
 }
@@ -4175,10 +4111,8 @@ void raycastBindingInit(){
 	_rb_define_method(rayLevelKlass,"size",raycastLevelDataSize);
 	_rb_define_method(rayLevelKlass,"floor_color",raycastLevelDataGetFloorColor);
 	_rb_define_method(rayLevelKlass,"floor_color=",raycastLevelDataSetFloorColor);
-	_rb_define_method(rayLevelKlass,"set_floor_color",raycastLevelDataSetFloorColorInt);
 	_rb_define_method(rayLevelKlass,"ceiling_color",raycastLevelDataGetCeilingColor);
 	_rb_define_method(rayLevelKlass,"ceiling_color=",raycastLevelDataSetCeilingColor);
-	_rb_define_method(rayLevelKlass,"set_ceiling_color",raycastLevelDataSetCeilingColorInt);
 	_rb_define_method(rayLevelKlass,"contains?",raycastLevelDataContains);
 	_rb_define_method(rayLevelKlass,"[]",raycastLevelDataGetMap);
 	_rb_define_method(rayLevelKlass,"[]=",raycastLevelDataSetMap);
