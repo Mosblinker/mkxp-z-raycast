@@ -341,6 +341,10 @@ const std::vector<Uint32>* RaycastTextureCacheVector::getPixels(int index, doubl
 	return &pixelCache.at(index).at(key);
 }
 
+const std::vector<Uint32>* RaycastTextureCacheVector::getPixels(int index, const ShiftHSL &hsl, bool invert){
+	return getPixels(index, hsl.hue, hsl.saturation, hsl.lightness, invert);
+}
+
 Uint32 RaycastTextureCacheVector::getPixel(int index, int x, int y, double h, double s, double l, bool invert){
 	const std::vector<Uint32> *pixels = getPixels(index, h, s, l, invert);
 	int width = getWidth(index);
@@ -353,6 +357,10 @@ Uint32 RaycastTextureCacheVector::getPixel(int index, int x, int y, double h, do
 	else if (i >= pixels->size())
 		throw Exception(Exception::RuntimeError, "Size Mismatch (%d x %d != %d) in RaycastTextureCacheVector::getPixel(), cache may be outdated",width,height,pixels->size());
 	return pixels->at(i);
+}
+
+Uint32 RaycastTextureCacheVector::getPixel(int index, int x, int y, const ShiftHSL &hsl, bool invert){
+	return getPixel(index, x, y, hsl.hue, hsl.saturation, hsl.lightness, invert);
 }
 
 const std::vector<Uint32>* RaycastTextureCacheVector::createTextureVersion(int index, const RaycastTextureCacheKey &key){
@@ -561,6 +569,10 @@ bool RaycastRenderer::isTextureChanged(double h, double s, double l, bool invert
 	return h != 0 || s != 100.0 || l != 0.0 || invert;
 }
 
+bool RaycastRenderer::isTextureChanged(const ShiftHSL &hsl, bool invert){
+	return isTextureChanged(hsl.hue,hsl.saturation,hsl.lightness,invert);
+}
+
 void RaycastRenderer::createTextures(){
 	for (int y = 0; y < level->height(); y++){
 		for (int x = 0; x < level->width(); x++){
@@ -576,16 +588,13 @@ void RaycastRenderer::createTextures(){
 	for (int i = 0; i < level->getObjectCount(); i++){
 		RaycastObject *obj = level->getObject(i);
 		int index = obj->getTexture();
-		bool changed = isTextureChanged(obj->getHue(),obj->getSaturation(),
-			obj->getLightness(),obj->getInverted());
+		bool changed = isTextureChanged(obj->getHSL(),obj->getInverted());
 		if (index >= 0 && index < sprites.size() && changed)
-			sprites.getPixels(index,obj->getHue(),
-				obj->getSaturation(),obj->getLightness(),obj->getInverted());
+			sprites.getPixels(index,obj->getHSL(),obj->getInverted());
 		for (auto it = obj->getTextures().begin(); it != obj->getTextures().end(); ++it){
 			int i = it->second;
 			if (i >= 0 && i < sprites.size() && changed)
-				sprites.getPixels(i,obj->getHue(),obj->getSaturation(),
-					obj->getLightness(),obj->getInverted());
+				sprites.getPixels(i,obj->getHSL(),obj->getInverted());
 		}
 	}
 }
@@ -1051,8 +1060,7 @@ void RaycastRenderer::renderTest(){
 		if (textured)
 			textured = sprites.isColor(texIndex) || sprites.isBitmap(texIndex);
 		if (textured)
-			texturePixels = sprites.getPixels(texIndex,obj->getHue(),
-				obj->getSaturation(),obj->getLightness(),obj->getInverted());
+			texturePixels = sprites.getPixels(texIndex,obj->getHSL(),obj->getInverted());
 		if (textured && texturePixels){
 			texW = sprites.getWidth(texIndex);
 			texH = sprites.getHeight(texIndex);

@@ -118,7 +118,9 @@ class RaycastTextureCacheVector{
 		bool isColor(int index) const;
 		bool isBitmap(int index) const;
 		const std::vector<Uint32>* getPixels(int index, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
+		const std::vector<Uint32>* getPixels(int index, const ShiftHSL &hsl, bool invert = false);
 		Uint32 getPixel(int index, int x, int y, double h = 0.0, double s = 100.0, double l = 0.0, bool invert = false);
+		Uint32 getPixel(int index, int x, int y, const ShiftHSL &hsl, bool invert = false);
 	private:
 		std::vector<RaycastCachedTexture> textures;
 		std::vector<std::unordered_map<RaycastTextureCacheKey, std::vector<Uint32>, RaycastTextureCacheKeyHash>> pixelCache;
@@ -188,6 +190,7 @@ class RaycastRenderer : public Disposable{
 		Uint32 getShade(double brightness = 1.0);
 		Uint32 applyPixel(Uint32 color, Uint32 baseColor = 0xFF000000, Uint32 opacity = 256, Uint32 shade = 256, bool doXor = false, bool negate = false, bool red = true, bool green = true, bool blue = true, Uint32 red1 = 256, Uint32 green1 = 256, Uint32 blue1 = 256);
 		bool isTextureChanged(double h, double s, double l, bool invert);
+		bool isTextureChanged(const ShiftHSL &hsl, bool invert);
 		
 		RaycastTextureCacheVector textures;
 		RaycastTextureCacheVector sprites;
