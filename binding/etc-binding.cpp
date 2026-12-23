@@ -382,5 +382,8 @@ void etcBindingInit() {
   RB_ATTR_RW(ShiftHSL, Hue, hue);
   RB_ATTR_RW(ShiftHSL, Saturation, saturation);
   RB_ATTR_RW(ShiftHSL, Lightness, lightness);
+  RB_ATTR_RW(ShiftHSL, Hue, h);
+  RB_ATTR_RW(ShiftHSL, Saturation, s);
+  RB_ATTR_RW(ShiftHSL, Lightness, l);
   _rb_define_method(klass, "reset", ShiftHSLReset);
 }
