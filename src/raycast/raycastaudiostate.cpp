@@ -3,6 +3,19 @@
 #include <ruby.h>
 #include "exception.h"
 
+RaycastAudioState::RaycastAudioState(const RaycastAudioState &state){
+	type = 0;
+	filePath = std::string(state.filePath);
+	isPlaying = false;
+	isLooping = state.isLooping;
+	isGlobal = state.isGlobal;
+	volume = state.volume;
+	pitch = state.pitch;
+	refDist = state.refDist;
+	maxDist = state.maxDist;
+	timestamp = 0.0;
+}
+
 bool RaycastAudioState::getPlaying() const{
 	return isPlaying;
 }
@@ -61,6 +74,24 @@ double RaycastAudioState::getMaxDist() const{
 
 void RaycastAudioState::setMaxDist(double value){
 	maxDist = value;
+}
+
+RaycastPositionalAudioState::RaycastPositionalAudioState(const RaycastAudioState &state) : RaycastAudioState(state){
+	type = 1;
+	if (state.type == 1){
+		const RaycastPositionalAudioState posAudio = static_cast<const RaycastPositionalAudioState&>(state);
+		x = posAudio.x;
+		y = posAudio.y;
+	} else {
+		x = 0.0;
+		y = 0.0;
+	}
+}
+
+RaycastPositionalAudioState::RaycastPositionalAudioState(double x, double y, const RaycastAudioState &state) : RaycastAudioState(state){
+	type = 1;
+	this->x = x;
+	this->y = y;
 }
 
 double RaycastPositionalAudioState::getX() const{

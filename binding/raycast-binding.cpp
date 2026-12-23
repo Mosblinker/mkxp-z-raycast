@@ -145,7 +145,7 @@ static VALUE raycastAudioAllocate(VALUE klass){
 }
 
 RB_METHOD_GUARD(RaycastAudioInitialize){
-	RaycastAudioState *audio = new RaycastAudioState();
+	RaycastAudioState *audio = 0;
 	
 	if (argc == 1){
 		VALUE obj;
@@ -154,18 +154,14 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		
 		if (rb_typeddata_is_kind_of(obj, &RaycastAudioType)){
 			RaycastAudioState *o = getPrivateData<RaycastAudioState>(obj);
-			audio->filePath = o->filePath;
-			audio->isLooping = o->isLooping;
-			audio->isGlobal = o->isGlobal;
-			audio->volume = o->volume;
-			audio->pitch = o->pitch;
-			audio->refDist = o->refDist;
-			audio->maxDist = o->maxDist;
+			audio = new RaycastAudioState(*o);
 		} else {
 			Check_Type(obj, T_STRING);
+			audio = new RaycastAudioState();
 			audio->filePath = std::string(RSTRING_PTR(obj), RSTRING_LEN(obj));
 		}
 	} else {
+		audio = new RaycastAudioState();
 		const char* str;
 		double volume = 100.0;
 		double pitch = 100.0;
@@ -236,7 +232,7 @@ static VALUE positionalRaycastAudioAllocate(VALUE klass){
 }
 
 RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
-	RaycastPositionalAudioState *audio = new RaycastPositionalAudioState();
+	RaycastPositionalAudioState *audio = 0;
 	
 	if (argc == 1){
 		VALUE obj;
@@ -244,38 +240,25 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
 		
 		RaycastPositionalAudioState *o = getPrivateDataCheck<RaycastPositionalAudioState>(obj, PositionalRaycastAudioType);
-		
-		audio->filePath = o->filePath;
-		audio->isLooping = o->isLooping;
-		audio->isGlobal = o->isGlobal;
-		audio->volume = o->volume;
-		audio->pitch = o->pitch;
-		audio->refDist = o->refDist;
-		audio->maxDist = o->maxDist;
-		audio->x = o->x;
-		audio->y = o->y;
+		audio = new RaycastPositionalAudioState(*o);
 	} else if (argc == 3){
 		double x, y;
 		VALUE obj;
 		
 		rb_get_args(argc, argv, "ffo", &x, &y, &obj RB_ARG_END);
 		
-		audio->x = x;
-		audio->y = y;
 		if (rb_typeddata_is_kind_of(obj, &RaycastAudioType)){
 			RaycastAudioState *o = getPrivateData<RaycastAudioState>(obj);
-			audio->filePath = o->filePath;
-			audio->isLooping = o->isLooping;
-			audio->isGlobal = o->isGlobal;
-			audio->volume = o->volume;
-			audio->pitch = o->pitch;
-			audio->refDist = o->refDist;
-			audio->maxDist = o->maxDist;
+			audio = new RaycastPositionalAudioState(x,y,*o);
 		} else {
+			audio = new RaycastPositionalAudioState();
+			audio->x = x;
+			audio->y = y;
 			Check_Type(obj, T_STRING);
 			audio->filePath = std::string(RSTRING_PTR(obj), RSTRING_LEN(obj));
 		}
 	} else {
+		audio = new RaycastPositionalAudioState();
 		double x, y;
 		const char* str;
 		double volume = 100.0;
@@ -521,7 +504,7 @@ RB_METHOD_GUARD(RaycastObjectInitialize){
 		obj = new RaycastObject(x,y,dir,r,texture);
 		if (!NIL_P(texHash)){
 			if (rb_typeddata_is_kind_of(texHash, &RaycastObjectTextureProxyType)){
-				RaycastObjectTextureProxy* proxy = getPrivateData<RaycastObjectTextureProxyType>(texHash);
+				RaycastObjectTextureProxy* proxy = getPrivateData<RaycastObjectTextureProxy>(texHash);
 				obj->putAllTextures(proxy->obj->getTextures());
 			} else {
 				Check_Type(texHash, T_HASH);

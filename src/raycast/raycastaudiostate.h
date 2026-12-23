@@ -16,6 +16,8 @@
 
 struct RaycastAudioState{
 	VALUE rubySelf = Qnil;
+	RaycastAudioState() {};
+	RaycastAudioState(const RaycastAudioState &state);
 	std::string filePath;
 	bool isPlaying = false;
 	bool isLooping = false;
@@ -53,6 +55,9 @@ struct RaycastPositionalAudioState : RaycastAudioState{
 	RaycastPositionalAudioState() {
 		type = 1;
 	};
+	
+	RaycastPositionalAudioState(const RaycastAudioState &state);
+	RaycastPositionalAudioState(double x, double y, const RaycastAudioState &state);
 	
 	double x = 0.0;
 	double y = 0.0;
