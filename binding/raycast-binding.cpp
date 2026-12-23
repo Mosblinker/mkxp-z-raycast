@@ -692,7 +692,7 @@ RB_METHOD_GUARD(RaycastObjectSetTexture){
 		} else if (RB_TYPE_P(texture, T_STRING))
 			key = std::string(RSTRING_PTR(texture), RSTRING_LEN(texture));
 		else
-			throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Integer, Symbol, String, or nil", rb_obj_classname(texture));
+			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Integer, Symbol, String, or nil", rb_obj_classname(texture));
 		o->setTexture(key);
 		return *argv;
 	}
@@ -805,7 +805,7 @@ RB_METHOD_GUARD(RaycastObjectSetTextures){
 			o->putAllTextures(texProxy->obj->getTextures());
 		}
 	} else {
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
+		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
 	}
 	
 	return *argv;
@@ -820,7 +820,7 @@ std::string getSymbolOrStringKey(VALUE sym){
 	} else if (RB_TYPE_P(sym, T_STRING)){
 		return std::string(RSTRING_PTR(sym), RSTRING_LEN(sym));
 	} else {
-		throw Exception(Exception::ArgumentError, "Key argument is %s, expected either Symbol or String", rb_obj_classname(sym));
+		throw Exception(Exception::TypeError, "Key argument is %s, expected either Symbol or String", rb_obj_classname(sym));
 	}
 	return "";
 }
@@ -864,7 +864,7 @@ RB_METHOD_GUARD(RaycastObjectTextureProxySet){
 			throw Exception(Exception::ArgumentError, "Value argument must be greater than or equal to zero (%d < 0)", v);
 		o->obj->putTexture(key, v);
 	} else
-		throw Exception(Exception::ArgumentError, "Value argument is %s, expected either Integer or nil", rb_obj_classname(value));
+		throw Exception(Exception::TypeError, "Value argument is %s, expected either Integer or nil", rb_obj_classname(value));
 	
 	return *argv;
 }
@@ -1086,7 +1086,7 @@ RB_METHOD_GUARD(RaycastObjectTextureProxyMerge){
 				map->emplace(it->first, it->second);
 		}
 	} else if (!NIL_P(textures)){
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Hash, RaycastObject Textures, or nil", rb_obj_classname(textures));
+		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash, RaycastObject Textures, or nil", rb_obj_classname(textures));
 	}
 	
 	VALUE hash = rb_hash_new();
@@ -1121,7 +1121,7 @@ RB_METHOD_GUARD(RaycastObjectTextureProxyPutAll){
 			}
 		}
 	} else {
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
+		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
 	}
 	
 	o->obj->putAllTextures(*map);
@@ -1343,7 +1343,7 @@ RB_METHOD_GUARD(RaycastObjectAudioProxyRemove){
 		RaycastAudioState *audio = getPrivateData<RaycastAudioState>(value);
 		index = o->obj->indexOfAudio(audio);
 	} else {
-		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Integer, RaycastAudio, or nil", rb_obj_classname(value));
+		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Integer, RaycastAudio, or nil", rb_obj_classname(value));
 	}
 	
 	if (index < 0 || index >= o->obj->getAudioSize())
@@ -1552,7 +1552,7 @@ RB_METHOD_GUARD_END
 //			o->addAllTextures(texProxy->obj->getTextures());
 //		}
 //	} else {
-//		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
+//		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
 //	}
 //	
 //	return argv;
@@ -1603,7 +1603,7 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 		} else if (NIL_P(hash) || RB_TYPE_P(hash, T_HASH)){
 			e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach);
 		} else{
-			throw Exception(Exception::ArgumentError, "Argument 9 is %s, expected either Double, Hash, or nil", rb_obj_classname(hash));
+			throw Exception(Exception::TypeError, "Argument 9 is %s, expected either Double, Hash, or nil", rb_obj_classname(hash));
 		}
 	}
 	
@@ -3048,7 +3048,7 @@ RB_METHOD_GUARD(raycastEntityMove){
 	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
 		hit = o->move(*level,dir,delta,analog,NUM2DBL(speed));
 	else
-		throw Exception(Exception::ArgumentError, "Argument 5 is %s, expected either Float or nil", rb_obj_classname(speed));
+		throw Exception(Exception::TypeError, "Argument 5 is %s, expected either Float or nil", rb_obj_classname(speed));
 	if (hit)
 		return wrapObject(hit,RaycastHitType);
 	else
@@ -3072,7 +3072,7 @@ RB_METHOD_GUARD(raycastEntityMoveForward){
 	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
 		hit = o->moveForward(*level,delta,analog,NUM2DBL(speed));
 	else
-		throw Exception(Exception::ArgumentError, "Argument 4 is %s, expected either Float or nil", rb_obj_classname(speed));
+		throw Exception(Exception::TypeError, "Argument 4 is %s, expected either Float or nil", rb_obj_classname(speed));
 	if (hit)
 		return wrapObject(hit,RaycastHitType);
 	else
@@ -3097,7 +3097,7 @@ RB_METHOD_GUARD(raycastEntityMoveCardinal){
 	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
 		hit = o->moveCardinal(*level,dirX,dirY,delta,analog,NUM2DBL(speed));
 	else
-		throw Exception(Exception::ArgumentError, "Argument 6 is %s, expected either Float or nil", rb_obj_classname(speed));
+		throw Exception(Exception::TypeError, "Argument 6 is %s, expected either Float or nil", rb_obj_classname(speed));
 	if (hit)
 		return wrapObject(hit,RaycastHitType);
 	else
