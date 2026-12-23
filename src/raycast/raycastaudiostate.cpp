@@ -14,6 +14,7 @@ RaycastAudioState::RaycastAudioState(const RaycastAudioState &state){
 	refDist = state.refDist;
 	maxDist = state.maxDist;
 	timestamp = 0.0;
+	rolloff = state.rolloff;
 }
 
 bool RaycastAudioState::getPlaying() const{
@@ -74,6 +75,14 @@ double RaycastAudioState::getMaxDist() const{
 
 void RaycastAudioState::setMaxDist(double value){
 	maxDist = value;
+}
+
+double RaycastAudioState::getRolloff() const{
+	return rolloff;
+}
+
+void RaycastAudioState::setRolloff(double value){
+	rolloff = value;
 }
 
 void RaycastAudioState::restart(){

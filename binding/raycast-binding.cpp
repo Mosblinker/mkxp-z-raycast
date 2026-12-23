@@ -169,6 +169,7 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		bool isGlobal = false;
 		double refDist = 2.0;
 		double maxDist = 20.0;
+		double rolloff = 1.0;
 		
 		if (argc <= 5){
 			VALUE globalOrRef = Qfalse;
@@ -181,7 +182,7 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 			else
 				throw Exception(Exception::TypeError, "Argument 5 is %s, expected Float, True, or False", rb_obj_classname(globalOrRef));
 		} else {
-			rb_get_args(argc, argv, "zffbff", &str, &volume, &pitch, &isLooping, &refDist, &maxDist RB_ARG_END);
+			rb_get_args(argc, argv, "zffbff|f", &str, &volume, &pitch, &isLooping, &refDist, &maxDist, &rolloff RB_ARG_END);
 		}
 		
 		audio->filePath = str;
@@ -191,6 +192,7 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		audio->setPitch(pitch);
 		audio->refDist = refDist;
 		audio->maxDist = maxDist;
+		audio->rolloff = rolloff;
 	}
 	
 	RTYPEDDATA_DATA(self) = audio;
@@ -222,6 +224,7 @@ DEF_PROP(RaycastAudioState, double, Volume, float, rb_float_new);
 DEF_PROP(RaycastAudioState, double, Pitch, float, rb_float_new);
 DEF_PROP(RaycastAudioState, double, RefDist, float, rb_float_new);
 DEF_PROP(RaycastAudioState, double, MaxDist, float, rb_float_new);
+DEF_PROP(RaycastAudioState, double, Rolloff, float, rb_float_new);
 DEF_PROP(RaycastAudioState, bool, Playing, bool, rb_bool_new);
 DEF_PROP(RaycastAudioState, bool, Looping, bool, rb_bool_new);
 DEF_PROP(RaycastAudioState, bool, Global, bool, rb_bool_new);
@@ -307,6 +310,7 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 		bool isGlobal = false;
 		double refDist = 2.0;
 		double maxDist = 20.0;
+		double rolloff = 1.0;
 		
 		if (argc <= 7){
 			VALUE globalOrRef = Qfalse;
@@ -319,7 +323,7 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 			else
 				throw Exception(Exception::TypeError, "Argument 5 is %s, expected Float, True, or False", rb_obj_classname(globalOrRef));
 		} else {
-			rb_get_args(argc, argv, "ffzffbff", &x, &y, &str, &volume, &pitch, &isLooping, &refDist, &maxDist RB_ARG_END);
+			rb_get_args(argc, argv, "ffzffbff|f", &x, &y, &str, &volume, &pitch, &isLooping, &refDist, &maxDist, &rolloff RB_ARG_END);
 		}
 		
 		audio->x = x;
@@ -331,6 +335,7 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 		audio->setPitch(pitch);
 		audio->refDist = refDist;
 		audio->maxDist = maxDist;
+		audio->rolloff = rolloff;
 	}
 	
 	RTYPEDDATA_DATA(self) = audio;
@@ -3573,6 +3578,8 @@ void raycastBindingInit(){
 	_rb_define_method(rayAudioKlass,"reference_distance=",RaycastAudioStateGetRefDist);
 	_rb_define_method(rayAudioKlass,"maximum_distance",RaycastAudioStateGetMaxDist);
 	_rb_define_method(rayAudioKlass,"maximum_distance=",RaycastAudioStateSetMaxDist);
+	_rb_define_method(rayAudioKlass,"rolloff_factor",RaycastAudioStateGetRolloff);
+	_rb_define_method(rayAudioKlass,"rolloff_factor=",RaycastAudioStateSetRolloff);
 	_rb_define_method(rayAudioKlass,"timestamp",RaycastAudioGetTimestamp);
 	_rb_define_method(rayAudioKlass,"playing?",RaycastAudioStateGetPlaying);
 	_rb_define_method(rayAudioKlass,"playing=",RaycastAudioStateSetPlaying);
