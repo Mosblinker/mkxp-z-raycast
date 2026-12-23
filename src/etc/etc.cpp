@@ -516,9 +516,15 @@ void ShiftHSL::setLightness(double value){
 }
 	
 void ShiftHSL::set(double h, double s, double l){
-	setHue(h);
-	setSaturation(s);
-	setLightness(l);
+	if (h < 0 || h > 360)
+		throw Exception(Exception::ArgumentError, "Hue must be between 0 and 360");
+	if (s < 0 || s > 200)
+		throw Exception(Exception::ArgumentError, "Saturation must be between 0 and 200");
+	if (l < -255 || l > 255)
+		throw Exception(Exception::ArgumentError, "Lightness must be between -255 and 255");
+	hue = h;
+	saturation = s;
+	lightness = l;
 }
 
 double ShiftHSL::getHue() const{
