@@ -14,6 +14,7 @@
 #include "etc.h"
 #include <vector>
 
+
 #ifndef M_PI
 # define M_PI 3.14159265358979323846
 #endif
@@ -82,6 +83,7 @@ struct Vec2D{
 	Vec2D operator/(const Vec2D &value) const;
 	
 	void rotate(double r);
+	
 };
 
 Vec2 rotateVector(const Vec2 &vector, double r);

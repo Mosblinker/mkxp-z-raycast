@@ -3388,7 +3388,7 @@ RB_METHOD(RaycastAudioMarshalDump){
 	RB_UNUSED_PARAM;
 	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
 	
-	return getRaycastAudioStateRubyArray(*o);
+	return o->toRubyArray();
 }
 
 RB_METHOD_GUARD(RaycastAudioMarshalLoad){

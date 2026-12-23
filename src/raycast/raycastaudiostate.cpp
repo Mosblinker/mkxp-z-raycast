@@ -93,6 +93,25 @@ void RaycastAudioState::restart(){
 	timestamp = 0.0;
 }
 
+VALUE RaycastAudioState::toRubyArray(VALUE arr){
+	if (NIL_P(arr))
+		arr = rb_ary_new();
+	else
+		Check_Type(arr, T_ARRAY);
+	rb_ary_push(arr, rb_fix_new(type()));
+	rb_ary_push(arr, rb_str_new_cstr(filePath.c_str()));
+	rb_ary_push(arr, (isPlaying) ? Qtrue : Qfalse);
+	rb_ary_push(arr, (isLooping) ? Qtrue : Qfalse);
+	rb_ary_push(arr, (isGlobal) ? Qtrue : Qfalse);
+	rb_ary_push(arr, rb_float_new(volume));
+	rb_ary_push(arr, rb_float_new(pitch));
+	rb_ary_push(arr, rb_float_new(refDist));
+	rb_ary_push(arr, rb_float_new(maxDist));
+	rb_ary_push(arr, rb_float_new(rolloff));
+	rb_ary_push(arr, rb_float_new(timestamp));
+	return arr;
+}
+
 RaycastPositionalAudioState::RaycastPositionalAudioState(const RaycastAudioState &state) : RaycastAudioState(state){
 	if (state.type() == 1){
 		const RaycastPositionalAudioState posAudio = static_cast<const RaycastPositionalAudioState&>(state);
@@ -127,6 +146,13 @@ double RaycastPositionalAudioState::getY() const{
 
 void RaycastPositionalAudioState::setY(double value){
 	y = value;
+}
+
+VALUE RaycastPositionalAudioState::toRubyArray(VALUE arr){
+	arr = RaycastAudioState::toRubyArray(arr);
+	rb_ary_push(arr, rb_float_new(x));
+	rb_ary_push(arr, rb_float_new(y));
+	return arr;
 }
 
 RaycastAudioState* getRaycastAudioState(const VALUE &arr, RaycastAudioState* audio){
@@ -181,14 +207,16 @@ RaycastAudioState* getRaycastAudioState(const VALUE &arr, RaycastAudioState* aud
 	if (len >= 9)
 		audio->maxDist = NUM2DBL(rb_ary_entry(arr, 8));
 	if (len >= 10)
-		audio->timestamp = NUM2DBL(rb_ary_entry(arr, 9));
-	if (len > 10 && type == 1){
+		audio->rolloff = NUM2DBL(rb_ary_entry(arr, 9));
+	if (len >= 11)
+		audio->timestamp = NUM2DBL(rb_ary_entry(arr, 10));
+	if (len >= 12 && type == 1){
 		if (audio->type() < 1)
 			throw Exception(Exception::TypeError, "Cannot cast RaycastAudio to PositionalRaycastAudio");
 		RaycastPositionalAudioState* posAudio = static_cast<RaycastPositionalAudioState*>(audio);
-		posAudio->x = NUM2DBL(rb_ary_entry(arr, 10));
-		if (len >= 12)
-			posAudio->y = NUM2DBL(rb_ary_entry(arr, 11));
+		posAudio->x = NUM2DBL(rb_ary_entry(arr, 11));
+		if (len >= 13)
+			posAudio->y = NUM2DBL(rb_ary_entry(arr, 12));
 	}
 	return audio;
 }
@@ -197,29 +225,6 @@ RaycastPositionalAudioState* getRaycastPositionalAudioState(const VALUE &arr){
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState();
 	getRaycastAudioState(arr, audio);
 	return audio;
-}
-
-VALUE getRaycastAudioStateRubyArray(const RaycastAudioState& audio, VALUE arr){
-	if (NIL_P(arr))
-		arr = rb_ary_new();
-	else
-		Check_Type(arr, T_ARRAY);
-	rb_ary_push(arr, rb_fix_new(audio.type));
-	rb_ary_push(arr, rb_str_new_cstr(audio.filePath.c_str()));
-	rb_ary_push(arr, (audio.isPlaying) ? Qtrue : Qfalse);
-	rb_ary_push(arr, (audio.isLooping) ? Qtrue : Qfalse);
-	rb_ary_push(arr, (audio.isGlobal) ? Qtrue : Qfalse);
-	rb_ary_push(arr, rb_float_new(audio.volume));
-	rb_ary_push(arr, rb_float_new(audio.pitch));
-	rb_ary_push(arr, rb_float_new(audio.refDist));
-	rb_ary_push(arr, rb_float_new(audio.maxDist));
-	rb_ary_push(arr, rb_float_new(audio.timestamp));
-	if (audio.type == 1){
-		const RaycastPositionalAudioState posAudio = static_cast<const RaycastPositionalAudioState&>(audio);
-		rb_ary_push(arr, rb_float_new(posAudio.x));
-		rb_ary_push(arr, rb_float_new(posAudio.y));
-	}
-	return arr;
 }
 
 std::string getRaycastAudioStateString(const RaycastAudioState& audio){
