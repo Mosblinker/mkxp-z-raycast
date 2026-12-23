@@ -277,4 +277,38 @@ struct Line2D : public Serializable{
 	static Line2D *deserialize(const char *data, int len);
 };
 
+struct ShiftHSL : public Serializable{
+	double hue = 0.0;
+	double saturation = 100.0;
+	double lightness = 0.0;
+	
+	ShiftHSL(){};
+	
+	ShiftHSL(double h, double s, double l);
+	
+	ShiftHSL(const ShiftHSL &hsl);
+	
+	virtual ~ShiftHSL() {}
+	
+	void setHue(double value);
+	void setSaturation(double value);
+	void setLightness(double value);
+	
+	void set(double h, double s, double l);
+	
+	double getHue() const;
+	double getSaturation() const;
+	double getLightness() const;
+	
+	void reset();
+	
+	bool operator==(const ShiftHSL &o) const;
+	const ShiftHSL &operator=(const ShiftHSL &o);
+	
+	/* Serializable */
+	int serialSize() const;
+	void serialize(char *buffer) const;
+	static ShiftHSL *deserialize(const char *data, int len);
+};
+
 #endif // ETC_H

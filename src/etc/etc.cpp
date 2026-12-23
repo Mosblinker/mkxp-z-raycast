@@ -488,3 +488,87 @@ Line2D *Line2D::deserialize(const char *data, int len)
 
 	return l;
 }
+
+ShiftHSL::ShiftHSL(double h, double s, double l){
+	set(h,s,l);
+}
+
+ShiftHSL::ShiftHSL(const ShiftHSL &hsl){
+	set(hsl.hue,hsl.saturation,hsl.lightness);
+}
+
+void ShiftHSL::setHue(double value){
+	if (value < 0 || value > 360)
+		throw Exception(Exception::ArgumentError, "Hue must be between 0 and 360");
+	hue = value;
+}
+
+void ShiftHSL::setSaturation(double value){
+	if (value < 0 || value > 200)
+		throw Exception(Exception::ArgumentError, "Saturation must be between 0 and 200");
+	saturation = value;
+}
+
+void ShiftHSL::setLightness(double value){
+	if (value < -255 || value > 255)
+		throw Exception(Exception::ArgumentError, "Lightness must be between -255 and 255");
+	lightness = value;
+}
+	
+void ShiftHSL::set(double h, double s, double l){
+	setHue(h);
+	setSaturation(s);
+	setLightness(l);
+}
+
+double ShiftHSL::getHue() const{
+	return hue;
+}
+
+double ShiftHSL::getSaturation() const{
+	return saturation;
+}
+
+double ShiftHSL::getLightness() const{
+	return lightness;
+}
+
+void ShiftHSL::reset(){
+	hue = 0.0;
+	saturation = 100.0;
+	lightness = 0.0;
+}
+
+bool ShiftHSL::operator==(const ShiftHSL &o) const{
+	return hue == o.hue && saturation == o.saturation && lightness == o.lightness;
+}
+
+const ShiftHSL &ShiftHSL::operator=(const ShiftHSL &o){
+	hue = o.hue;
+	saturation = o.saturation;
+	lightness = o.lightness;
+}
+
+/* Serializable */
+int ShiftHSL::serialSize() const{
+	return 3 * 8;
+}
+
+void ShiftHSL::serialize(char *buffer) const{
+	writeDouble(&buffer, hue);
+	writeDouble(&buffer, saturation);
+	writeDouble(&buffer, lightness);
+}
+
+ShiftHSL *ShiftHSL::deserialize(const char *data, int len){
+	if (len != 24)
+		throw Exception(Exception::ArgumentError, "ShiftHSL: Serialized data invalid");
+
+	ShiftHSL *hsl = new ShiftHSL();
+
+	hsl->hue = readDouble(&data);
+	hsl->saturation = readDouble(&data);
+	hsl->lightness = readDouble(&data);
+
+	return hsl;
+}

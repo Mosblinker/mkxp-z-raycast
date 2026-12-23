@@ -29,11 +29,13 @@ DEF_TYPE(Color);
 DEF_TYPE(Tone);
 DEF_TYPE(Rect);
 DEF_TYPE(Line2D);
+DEF_TYPE(ShiftHSL);
 #else
 DEF_ALLOCFUNC(Color);
 DEF_ALLOCFUNC(Tone);
 DEF_ALLOCFUNC(Rect);
 DEF_ALLOCFUNC(Line2D);
+DEF_ALLOCFUNC(ShiftHSL);
 #endif
 
 #define ATTR_RW(Klass, Attr, arg_type, arg_t_s, value_fun)                     \
@@ -74,6 +76,10 @@ ATTR_DOUBLE_RW(Line2D, Y1)
 ATTR_DOUBLE_RW(Line2D, X2)
 ATTR_DOUBLE_RW(Line2D, Y2)
 
+ATTR_DOUBLE_RW(ShiftHSL, Hue)
+ATTR_DOUBLE_RW(ShiftHSL, Saturation)
+ATTR_DOUBLE_RW(ShiftHSL, Lightness)
+
 #if RAPI_FULL > 187
 #define EQUAL_FUN(Klass)                                                       \
   RB_METHOD(Klass##Equal) {                                                    \
@@ -104,6 +110,7 @@ EQUAL_FUN(Color)
 EQUAL_FUN(Tone)
 EQUAL_FUN(Rect)
 EQUAL_FUN(Line2D)
+EQUAL_FUN(ShiftHSL)
 
 #define INIT_FUN(Klass, param_type, param_t_s, last_param_def)                 \
   RB_METHOD(Klass##Initialize) {                                               \
@@ -129,6 +136,27 @@ INIT_FUN(Color, double, "fff|f", 255)
 INIT_FUN(Tone, double, "fff|f", 0)
 INIT_FUN(Rect, int, "iiii", 0)
 INIT_FUN(Line2D, double, "ffff", 0)
+
+RB_METHOD(ShiftHSLInitialize) {  
+	ShiftHSL *hsl;
+	if (argc == 0){
+		hsl = new ShiftHSL();
+	} else {
+		double h;
+		double s = 100.0;
+		double l = 0.0;
+		rb_get_args(argc, argv, "f|ff", &h, &s, &l RB_ARG_END);
+		hsl = new ShiftHSL(h,s,l);
+	}
+	ShiftHSL *orig = getPrivateDataNoRaise<ShiftHSL>(self);
+    if (orig) {
+      	*orig = *hsl;
+      	delete hsl;
+    } else {
+    	setPrivateData(self, hsl);
+    }
+    return self;
+}
 
 #if RAPI_FULL > 187
 #define SET_FUN(Klass, param_type, param_t_s, last_param_def)                  \
@@ -167,10 +195,31 @@ SET_FUN(Tone, double, "fff|f", 0)
 SET_FUN(Rect, int, "iiii", 0)
 SET_FUN(Line2D, double, "ffff", 0)
 
+RB_METHOD(ShiftHSLSet) {
+    ShiftHSL *hsl = getPrivateData<ShiftHSL>(self);
+    if (argc == 1) {
+		VALUE otherObj = argv[0];
+		ShiftHSL *other = getPrivateDataCheck<ShiftHSL>(otherObj, ShiftHSLType);
+	    *hsl = *other;
+    } else {
+      	double h,s,l;
+      	rb_get_args(argc, argv, "fff", &h, &s, &l RB_ARG_END);
+      	hsl->set(h, s, l);
+    }
+    return self;
+  }
+
 RB_METHOD(rectEmpty) {
   RB_UNUSED_PARAM;
   Rect *r = getPrivateData<Rect>(self);
   r->empty();
+  return self;
+}
+
+RB_METHOD(ShiftHSLReset) {
+  RB_UNUSED_PARAM;
+  ShiftHSL *hsl = getPrivateData<ShiftHSL>(self);
+  hsl->reset();
   return self;
 }
 
@@ -229,20 +278,36 @@ RB_METHOD(Line2DStringify) {
 #endif
 }
 
+RB_METHOD(ShiftHSLStringify) {
+  RB_UNUSED_PARAM;
+
+  ShiftHSL *hsl = getPrivateData<ShiftHSL>(self);
+#if RAPI_FULL > 187
+  return rb_sprintf("(hue=%f, saturation=%f, lightness=%f)", hsl->hue, hsl->saturation, hsl->lightness);
+#else
+  char buf[50] = {0};
+  sprintf((char *)&buf, "(hue=%f, saturation=%f, lightness=%f)", hsl->hue, hsl->saturation, hsl->lightness);
+  return rb_str_new2(buf);
+#endif
+}
+
 MARSH_LOAD_FUN(Color)
 MARSH_LOAD_FUN(Tone)
 MARSH_LOAD_FUN(Rect)
 MARSH_LOAD_FUN(Line2D)
+MARSH_LOAD_FUN(ShiftHSL)
 
 INITCOPY_FUN(Tone)
 INITCOPY_FUN(Color)
 INITCOPY_FUN(Rect)
 INITCOPY_FUN(Line2D)
+INITCOPY_FUN(ShiftHSL)
 
 CLASS_ALLOCATE_PRE_INIT(Tone, ToneInitialize);
 CLASS_ALLOCATE_PRE_INIT(Color, ColorInitialize);
 CLASS_ALLOCATE_PRE_INIT(Rect, RectInitialize);
-CLASS_ALLOCATE_PRE_INIT(Line2D, RectInitialize);
+CLASS_ALLOCATE_PRE_INIT(Line2D, Line2DInitialize);
+CLASS_ALLOCATE_PRE_INIT(ShiftHSL, ShiftHSLInitialize);
 
 #define INIT_BIND(Klass)                                                       \
   {                                                                            \
@@ -311,4 +376,11 @@ void etcBindingInit() {
   RB_ATTR_RW(Line2D, Y1, y1);
   RB_ATTR_RW(Line2D, X2, x2);
   RB_ATTR_RW(Line2D, Y2, y2);
+  
+  INIT_BIND(ShiftHSL);
+  
+  RB_ATTR_RW(ShiftHSL, Hue, hue);
+  RB_ATTR_RW(ShiftHSL, Saturation, saturation);
+  RB_ATTR_RW(ShiftHSL, Lightness, lightness);
+  _rb_define_method(klass, "reset", ShiftHSLReset);
 }
