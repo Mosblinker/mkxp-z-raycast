@@ -117,7 +117,7 @@ class RaycastObject{
 		int getAudioCount() const;
 		std::vector<RaycastAudioState*>& getAudioStates();
 		const std::vector<RaycastAudioState*>& getAudioStates() const;
-//		VALUE audioProxy = Qnil;
+		VALUE audioProxy = Qnil;
 		
 		virtual RaycastObjectClassType type();
 		virtual bool instanceOf(RaycastObjectClassType type);
