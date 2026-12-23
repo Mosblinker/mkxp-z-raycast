@@ -29,6 +29,8 @@
 #include <string>
 #include <unordered_map>
 
+RaycastObject* getRaycastObject(const VALUE &arr);
+
 class RaycastSpritePath{
 	public:
 		// Keep track of this object in Ruby.
