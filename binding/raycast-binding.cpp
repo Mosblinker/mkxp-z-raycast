@@ -329,8 +329,8 @@ static void raycastObjectMark(void *ptr){
 			rb_gc_mark(o->textureProxy);
 		if (!NIL_P(o->audioProxy))
 			rb_gc_mark(o->audioProxy);
-		if (!NIL_P(o->hslProxy))
-			rb_gc_mark(o->hslProxy);
+		if (!NIL_P(o->hslRuby))
+			rb_gc_mark(o->hslRuby);
 		for (int i = 0; i < o->getAudioCount(); i++){
 			RaycastAudioState* audio = o->getAudio(i);
 			if (audio && !NIL_P(audio->rubySelf))
@@ -377,35 +377,6 @@ const rb_data_type_t RaycastObjectTextureProxyType = {
 	{
 		raycastObjectTextureProxyMark,
 		raycastObjectTextureProxyFree,
-		nullptr
-	},
-	nullptr,
-	nullptr,
-	RUBY_TYPED_FREE_IMMEDIATELY
-};
-
-// Add a proxy for the HSL array
-struct RaycastObjectHSLProxy{
-	RaycastObject* obj;
-	VALUE objRuby;
-};
-
-static void raycastObjectHSLProxyMark(void *ptr){
-	RaycastObjectHSLProxy *o = static_cast<RaycastObjectHSLProxy*>(ptr);
-	if (o && !NIL_P(o->objRuby)){
-		rb_gc_mark(o->objRuby);
-	}
-}
-
-static void raycastObjectHSLProxyFree(void *ptr){
-	delete static_cast<RaycastObjectHSLProxy*>(ptr);
-}
-
-const rb_data_type_t RaycastObjectHSLProxyType = {
-	"RaycastObjectHSLProxy",
-	{
-		raycastObjectHSLProxyMark,
-		raycastObjectHSLProxyFree,
 		nullptr
 	},
 	nullptr,
@@ -592,9 +563,6 @@ DEF_PROP(RaycastObject, double, DirRad, float, rb_float_new);
 DEF_PROP(RaycastObject, double, DirAngle, float, rb_float_new);
 DEF_PROP(RaycastObject, bool, Active, bool, rb_bool_new);
 DEF_PROP(RaycastObject, double, Radius, float, rb_float_new);
-DEF_PROP(RaycastObject, double, Hue, float, rb_float_new);
-DEF_PROP(RaycastObject, double, Saturation, float, rb_float_new);
-DEF_PROP(RaycastObject, double, Lightness, float, rb_float_new);
 DEF_PROP(RaycastObject, bool, Inverted, bool, rb_bool_new);
 DEF_PROP(RaycastObject, bool, Rotated, bool, rb_bool_new);
 DEF_PROP(RaycastObject, bool, RedChannel, bool, rb_bool_new);
@@ -701,75 +669,35 @@ RB_METHOD_GUARD(RaycastObjectSetScale){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD(RaycastObjectGetHSL){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	if (NIL_P(o->hslRuby)){
+		o->hslRuby = wrapObject(o->getHSL(), ShiftHSLType);
+	}
+	return o->hslRuby;
+}
+
 RB_METHOD_GUARD(RaycastObjectSetHSL){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE hslObj;
+	rb_get_args(argc, argv, "o", &hslObj RB_ARG_END);
+	
+	ShiftHSL *hsl = getPrivateDataCheck<ShiftHSL>(hslObj, ShiftHSLType);
+	o->setHSL(hsl);
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectSetHSL2){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
 	double h, s, l;
 	rb_get_args(argc, argv, "fff", &h, &s, &l RB_ARG_END);
-	o->setHSL(h,s,l);
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectSetHSLArr){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	VALUE arr;
-	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
-	
-	if 
-	
-	Check_Type(arr, T_ARRAY);
-	
-	long len = RARRAY_LEN(arr);
-	
-	if (len != 3){
-		throw Exception(Exception::ArgumentError, "HSL array has %ld elements, expected only 3", len);
-	}
-	double h = NUM2DBL(rb_ary_entry(arr, 0));
-	double s = NUM2DBL(rb_ary_entry(arr, 1));
-	double l = NUM2DBL(rb_ary_entry(arr, 2));
-	
-	o->setHSL(h,s,l);
-		
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectGetHSL){
-	RB_UNUSED_PARAM;
-	RaycastObject *o = getPrivateData<RaycastObject>(self);
-	
-	if (NIL_P(o->hslProxy)){
-		RaycastObjectHSLProxy *proxy = new RaycastObjectHSLProxy();
-		proxy->obj = o;
-		proxy->objRuby = wrapRaycastObject(o);
-		o->hslProxy = wrapObject(proxy, RaycastObjectHSLProxyType);
-	}
-	return o->hslProxy;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectHSLProxyGet){
-	RB_UNUSED_PARAM;
-	RaycastObjectHSLProxy *o = getPrivateData<RaycastObjectHSLProxy>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	Check_Type(arr, T_ARRAY);
-	
-	long len = RARRAY_LEN(arr);
-	
-	if (len != 3){
-		throw Exception(Exception::ArgumentError, "HSL array has %ld elements, expected only 3", len);
-	}
-	double h = NUM2DBL(rb_ary_entry(arr, 0));
-	double s = NUM2DBL(rb_ary_entry(arr, 1));
-	double l = NUM2DBL(rb_ary_entry(arr, 2));
-	
 	o->setHSL(h,s,l);
 		
 	return *argv;
@@ -3702,15 +3630,9 @@ void raycastBindingInit(){
 	_rb_define_method(rayObjKlass,"flipped_horizontally?",RaycastObjectGetHorizFlipped);
 	_rb_define_method(rayObjKlass,"flipped_vertically?",RaycastObjectGetVertFlipped);
 	
-	_rb_define_method(rayObjKlass,"hue",RaycastObjectGetHue);
-	_rb_define_method(rayObjKlass,"hue=",RaycastObjectSetHue);
-	_rb_define_method(rayObjKlass,"saturation",RaycastObjectGetSaturation);
-	_rb_define_method(rayObjKlass,"saturation=",RaycastObjectSetSaturation);
-	_rb_define_method(rayObjKlass,"lightness",RaycastObjectGetLightness);
-	_rb_define_method(rayObjKlass,"lightness=",RaycastObjectSetLightness);
 	_rb_define_method(rayObjKlass,"hsl",RaycastObjectGetHSL);
-	_rb_define_method(rayObjKlass,"hsl=",RaycastObjectSetHSLArr);
-	_rb_define_method(rayObjKlass,"set_hsl",RaycastObjectSetHSL);
+	_rb_define_method(rayObjKlass,"hsl=",RaycastObjectSetHSL);
+	_rb_define_method(rayObjKlass,"set_hsl",RaycastObjectSetHSL2);
 	
 	// Add the RaycastObject texture proxy
 	_rb_define_method(rayObjTexKlass,"[]",RaycastObjectTextureProxyGet);

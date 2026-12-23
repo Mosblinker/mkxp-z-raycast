@@ -93,10 +93,11 @@ class RaycastObject{
 		bool isHorizFlipped() const;
 		bool isVertFlipped() const;
 		
-		DECL_ATTR(Hue, double);
-		DECL_ATTR(Saturation, double);
-		DECL_ATTR(Lightness, double);
+		ShiftHSL& getHSL();
+		const ShiftHSL& getHSL() const;
+		void setHSL(const ShiftHSL& hsl);
 		void setHSL(double h, double s, double l);
+		VALUE hslRuby = Qnil;
 		
 		RaycastAudioState* getAudio(int index);
 		const RaycastAudioState* getAudio(int index) const;
@@ -126,9 +127,7 @@ class RaycastObject{
 		double y;
 		Vec2D dir;
 		double radius;
-		double hue;
-		double saturation;
-		double lightness;
+		ShiftHSL hsl;
 		double opacity;
 		double scaleX;
 		double scaleY;

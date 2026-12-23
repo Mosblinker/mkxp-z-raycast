@@ -21,9 +21,6 @@ RaycastObject::RaycastObject(double x,double y,double dir,double radius,int text
 	this -> radius = radius;
 	frame = 0;
 	this->texture = texture;
-	hue = 0.0;
-	saturation = 100.0;
-	lightness = 0.0;
 	opacity = 255;
 	scaleX = 1.0;
 	scaleY = 1.0;
@@ -41,7 +38,7 @@ void RaycastObject::initCopy(const RaycastObject &obj){
 	scaleX = obj.getScaleX();
 	scaleY = obj.getScaleY();
 	z = obj.getZ();
-	setHSL(obj.getHue(),obj.getSaturation(),obj.getLightness());
+	setHSL(obj.getHSL());
 	textures.reserve(obj.textures.size());
 	for (auto it = obj.textures.begin(); it != obj.textures.end(); ++it){
 		textures.emplace(std::string(it->first),it->second);
@@ -127,9 +124,9 @@ void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLen
 	scaleX = NUM2DBL(rb_ary_entry(data, 10));
 	scaleY = NUM2DBL(rb_ary_entry(data, 11));
 	z = NUM2DBL(rb_ary_entry(data, 12));
-	hue = NUM2DBL(rb_ary_entry(data, 13));
-	saturation = NUM2DBL(rb_ary_entry(data, 14));
-	lightness = NUM2DBL(rb_ary_entry(data, 15));
+	hsl.hue = NUM2DBL(rb_ary_entry(data, 13));
+	hsl.saturation = NUM2DBL(rb_ary_entry(data, 14));
+	hsl.lightness = NUM2DBL(rb_ary_entry(data, 15));
 	
 	VALUE audio = rb_ary_entry(data, 16);
 	long aLen = RARRAY_LEN(audio);
@@ -313,46 +310,20 @@ void RaycastObject::setFrame(int frame){
 	this->frame = frame;
 }
 
-void RaycastObject::setHue(double value){
-	if (value < 0 || value > 360)
-		throw Exception(Exception::ArgumentError, "Hue must be between 0 and 360");
-	hue = value;
+ShiftHSL& RaycastObject::getHSL(){
+	return hsl;
 }
 
-double RaycastObject::getHue() const{
-	return hue;
+const ShiftHSL& RaycastObject::getHSL() const{
+	return hsl;
 }
 
-void RaycastObject::setSaturation(double value){
-	if (value < 0 || value > 200)
-		throw Exception(Exception::ArgumentError, "Saturation must be between 0 and 200");
-	saturation = value;
-}
-
-double RaycastObject::getSaturation() const{
-	return saturation;
-}
-
-void RaycastObject::setLightness(double value){
-	if (value < -255 || value > 255)
-		throw Exception(Exception::ArgumentError, "Lightness must be between -255 and 255");
-	lightness = value;
-}
-
-double RaycastObject::getLightness() const{
-	return lightness;
+void RaycastObject::setHSL(const ShiftHSL& hsl){
+	setHSL(hsl.hue,hsl.saturation,hsl.lightness);
 }
 
 void RaycastObject::setHSL(double h, double s, double l){
-	if (h < 0 || h > 360)
-		throw Exception(Exception::ArgumentError, "Hue must be between 0 and 360");
-	if (s < 0 || s > 200)
-		throw Exception(Exception::ArgumentError, "Saturation must be between 0 and 200");
-	if (l < -255 || l > 255)
-		throw Exception(Exception::ArgumentError, "Lightness must be between -255 and 255");
-	hue = h;
-	saturation = s;
-	lightness = l;
+	hsl.set(h,s,l);
 }
 
 void RaycastObject::setOpacity(double value){
@@ -602,9 +573,9 @@ VALUE RaycastObject::objToArray(VALUE arr){
 	rb_ary_push(data, rb_float_new(scaleX));
 	rb_ary_push(data, rb_float_new(scaleY));
 	rb_ary_push(data, rb_float_new(z));
-	rb_ary_push(data, rb_float_new(hue));
-	rb_ary_push(data, rb_float_new(saturation));
-	rb_ary_push(data, rb_float_new(lightness));
+	rb_ary_push(data, rb_float_new(hsl.hue));
+	rb_ary_push(data, rb_float_new(hsl.saturation));
+	rb_ary_push(data, rb_float_new(hsl.lightness));
 	
 	VALUE audio = rb_ary_new();
 	for (int i = 0; i < audioStates.size(); i++){
