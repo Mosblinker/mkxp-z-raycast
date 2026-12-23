@@ -542,6 +542,48 @@ static int addTexturesToObject(VALUE key, VALUE value, VALUE arg){
 	return ST_CONTINUE;
 }
 
+void raycastObjectInitTexturesAndAudio(RaycastObject* obj, int argTex, int argAudio, VALUE texHash = Qnil, VALUE audioArr = Qnil, const char* additionalTypes = ""){
+	if (rb_typeddata_is_kind_of(texHash, &RaycastObjectTextureMapType)){
+		RaycastObjectTextureMap* proxy = getPrivateData<RaycastObjectTextureMap>(texHash);
+		obj->putAllTextures(proxy->obj->getTextures());
+	} else if (RB_TYPE_P(texHash, T_HASH)){
+		long len = RHASH_SIZE(texHash);
+		if (len > 0){
+			obj->reserveTextures(len);
+			rb_hash_foreach(texHash,addTexturesToObject,reinterpret_cast<VALUE>(obj));
+		}
+	// An array of audio was provided in the texture position
+	} else if (RB_TYPE_P(texHash, T_ARRAY) || rb_typeddata_is_kind_of(texHash, &RaycastObjectAudioListType)){
+		// Two audio arrays were provided
+		if (!NIL_P(audioArr))
+			throw Exception(Exception::ArgumentError, "Two audio arrays provided, expected one");
+		// Treat the texture hash as the audio array
+		audioArr = texHash;
+	} else if (!NIL_P(texHash)){
+		throw Exception(Exception::TypeError, "Argument %d is %s, expected either %sHash, RaycastObjectTextureMap, Array, RaycastObjectAudioList, or nil", argTex, rb_obj_classname(texHash), additionalTypes);
+	}
+	if (rb_typeddata_is_kind_of(audioArr, &RaycastObjectAudioListType)){
+		RaycastObjectAudioList* proxy = getPrivateData<RaycastObjectAudioList>(audioArr);
+		obj->addAllAudio(proxy->obj->getAudioStates());
+	} else if (RB_TYPE_P(audioArr, T_ARRAY)){
+		Check_Type(audioArr, T_ARRAY);
+		long len = RARRAY_LEN(audioArr);
+		for (long i = 0; i < len; i++){
+			VALUE temp = rb_ary_entry(audioArr, i);
+			RaycastAudioState* audioState = 0;
+			if (NIL_P(temp))
+				audioState = nullptr;
+			else if (rb_typeddata_is_kind_of(temp, &RaycastAudioType))
+				audioState = getPrivateData<RaycastAudioState>(temp);
+			else
+				throw Exception(Exception::TypeError, "Argument %d, index %ld is %s, expected either RaycastAudio or nil", argAudio, i, rb_obj_classname(temp));
+			obj->addAudio(audioState);
+		}
+	} else {
+		throw Exception(Exception::TypeError, "Argument %d is %s, expected either Array, RaycastObjectAudioList, or nil", argAudio, rb_obj_classname(audioArr));
+	}
+}
+
 RB_METHOD_GUARD(RaycastObjectInitialize){
 	RaycastObject *obj = 0;
 	
@@ -561,38 +603,13 @@ RB_METHOD_GUARD(RaycastObjectInitialize){
 		double r = 0.0;
 		int texture = -1;
 		VALUE texHash = Qnil;
-		VALUE audio = Qnil;
-		rb_get_args(argc, argv, "ff|ffioo", &x, &y, &dir, &r, &texture, &texHash, &audio RB_ARG_END);
+		VALUE audioArr = Qnil;
+		
+		rb_get_args(argc, argv, "ff|ffioo", &x, &y, &dir, &r, &texture, &texHash, &audioArr RB_ARG_END);
 		
 		obj = new RaycastObject(x,y,dir,r,texture);
-		if (!NIL_P(texHash)){
-			if (rb_typeddata_is_kind_of(texHash, &RaycastObjectTextureMapType)){
-				RaycastObjectTextureMap* proxy = getPrivateData<RaycastObjectTextureMap>(texHash);
-				obj->putAllTextures(proxy->obj->getTextures());
-			} else {
-				Check_Type(texHash, T_HASH);
-				long len = RHASH_SIZE(texHash);
-				if (len > 0){
-					obj->reserveTextures(len);
-					rb_hash_foreach(texHash,addTexturesToObject,reinterpret_cast<VALUE>(obj));
-				}
-			}
-		}
-		if (!NIL_P(audio)){
-			Check_Type(audio, T_ARRAY);
-			long len = RARRAY_LEN(audio);
-			for (long i = 0; i < len; i++){
-				VALUE temp = rb_ary_entry(audio, i);
-				RaycastAudioState* audioState = 0;
-				if (NIL_P(temp))
-					audioState = nullptr;
-				else if (rb_typeddata_is_kind_of(temp, &RaycastAudioType))
-					audioState = getPrivateData<RaycastAudioState>(temp);
-				else
-					throw Exception(Exception::ArgumentError, "Argument 7, index %ld is %s, expected either RaycastAudio or nil", i, rb_obj_classname(temp));
-				obj->addAudio(audioState);
-			}
-		}
+		
+		raycastObjectInitTexturesAndAudio(obj, 6, 7, texHash, audioArr);
 	}
 	
 	RTYPEDDATA_DATA(self) = obj;
@@ -1569,7 +1586,8 @@ static VALUE raycastEntityAllocate(VALUE klass){
 RB_METHOD_GUARD(RaycastEntityInitialize){
 	RaycastEntity *e = 0;
 	
-	VALUE hash = Qnil;
+	VALUE texHash = Qnil;
+	VALUE audioArr = Qnil;
 	if (argc == 0){
 		e = new RaycastEntity();
 	} else if (argc == 1){
@@ -1580,13 +1598,14 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 		
 		obj = getPrivateDataCheck<RaycastEntity>(rayObj, RaycastEntityType);
 		e = new RaycastEntity(*obj);
-	} else if (argc == 10){
+	} else if (argc == 11){
 		double x, y, dir, r, move, turn, reach, sprint;
 		int texture;
 		
-		rb_get_args(argc, argv, "ffffiffffo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &sprint, &hash RB_ARG_END);
+		rb_get_args(argc, argv, "ffffiffffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &sprint, &texHash, &audioArr RB_ARG_END);
 		
 		e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach,sprint);
+		raycastObjectInitTexturesAndAudio(e, 10, 11, texHash, audioArr);
 	} else {
 		double x, y;
 		double dir = 0.0;
@@ -1595,29 +1614,14 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 		double turn = 0.0;
 		double reach = 0.0;
 		int texture = -1;
-		rb_get_args(argc, argv, "ff|ffifffo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &hash RB_ARG_END);
+		rb_get_args(argc, argv, "ff|ffifffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &texHash, &audioArr RB_ARG_END);
 		
-		if (RB_FLOAT_TYPE_P(hash) || FIXNUM_P(hash) || RB_TYPE_P(hash, T_BIGNUM)){
+		if (RB_FLOAT_TYPE_P(texHash) || FIXNUM_P(texHash) || RB_TYPE_P(texHash, T_BIGNUM)){
 			e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach,NUM2DBL(hash));
-			hash = Qnil;
-		} else if (NIL_P(hash) || RB_TYPE_P(hash, T_HASH)){
+			raycastObjectInitTexturesAndAudio(e, 10, 11, audioArr, Qnil);
+		else {
 			e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach);
-		} else{
-			throw Exception(Exception::TypeError, "Argument 9 is %s, expected either Double, Hash, or nil", rb_obj_classname(hash));
-		}
-	}
-	
-	if (!NIL_P(hash)){
-		if (rb_typeddata_is_kind_of(hash, &RaycastObjectTextureMapType)){
-			RaycastObjectTextureMap* proxy = getPrivateData<RaycastObjectTextureMap>(hash);
-			e->putAllTextures(proxy->obj->getTextures());
-		} else {
-			Check_Type(hash, T_HASH);
-			long len = RHASH_SIZE(hash);
-			if (len > 0){
-				e->reserveTextures(len);
-				rb_hash_foreach(hash,addTexturesToObject,reinterpret_cast<VALUE>(e));
-			}
+			raycastObjectInitTexturesAndAudio(e, 9, 10, texHash, audioArr, "Double, ");
 		}
 	}
 	
