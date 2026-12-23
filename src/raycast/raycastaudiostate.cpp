@@ -4,7 +4,6 @@
 #include "exception.h"
 
 RaycastAudioState::RaycastAudioState(const RaycastAudioState &state){
-	type = 0;
 	filePath = std::string(state.filePath);
 	isPlaying = false;
 	isLooping = state.isLooping;
@@ -15,6 +14,10 @@ RaycastAudioState::RaycastAudioState(const RaycastAudioState &state){
 	maxDist = state.maxDist;
 	timestamp = 0.0;
 	rolloff = state.rolloff;
+}
+
+int RaycastAudioState::type() const{
+	return 0;
 }
 
 bool RaycastAudioState::getPlaying() const{
@@ -91,8 +94,7 @@ void RaycastAudioState::restart(){
 }
 
 RaycastPositionalAudioState::RaycastPositionalAudioState(const RaycastAudioState &state) : RaycastAudioState(state){
-	type = 1;
-	if (state.type == 1){
+	if (state.type() == 1){
 		const RaycastPositionalAudioState posAudio = static_cast<const RaycastPositionalAudioState&>(state);
 		x = posAudio.x;
 		y = posAudio.y;
@@ -102,8 +104,11 @@ RaycastPositionalAudioState::RaycastPositionalAudioState(const RaycastAudioState
 	}
 }
 
+int RaycastPositionalAudioState::type() const{
+	return 1;
+}
+
 RaycastPositionalAudioState::RaycastPositionalAudioState(double x, double y, const RaycastAudioState &state) : RaycastAudioState(state){
-	type = 1;
 	this->x = x;
 	this->y = y;
 }
@@ -178,7 +183,7 @@ RaycastAudioState* getRaycastAudioState(const VALUE &arr, RaycastAudioState* aud
 	if (len >= 10)
 		audio->timestamp = NUM2DBL(rb_ary_entry(arr, 9));
 	if (len > 10 && type == 1){
-		if (audio->type < 1)
+		if (audio->type() < 1)
 			throw Exception(Exception::TypeError, "Cannot cast RaycastAudio to PositionalRaycastAudio");
 		RaycastPositionalAudioState* posAudio = static_cast<RaycastPositionalAudioState*>(audio);
 		posAudio->x = NUM2DBL(rb_ary_entry(arr, 10));

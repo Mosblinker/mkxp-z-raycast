@@ -125,7 +125,7 @@ VALUE wrapRaycastAudio(RaycastAudioState* obj){
 		return obj->rubySelf;
 	else{
 		rb_data_type_t type = RaycastAudioType;
-		switch(obj->type){
+		switch(obj->type()){
 			case(0):
 				type = RaycastAudioType;
 				break;

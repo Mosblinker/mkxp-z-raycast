@@ -33,7 +33,7 @@ struct RaycastAudioState{
 							// moves away
 	double timestamp = 0.0;	// The playback offset in seconds (primarily used 
 							// for loading and saving to restore sounds)
-	int type = 0;
+	virtual int type() const;
 	
 	bool getPlaying() const;
 	void setPlaying(bool value);
@@ -55,11 +55,9 @@ struct RaycastAudioState{
 	void restart();
 };
 
-struct RaycastPositionalAudioState : RaycastAudioState{
+struct RaycastPositionalAudioState : public RaycastAudioState{
 	
-	RaycastPositionalAudioState() {
-		type = 1;
-	};
+	RaycastPositionalAudioState() {};
 	
 	RaycastPositionalAudioState(const RaycastAudioState &state);
 	RaycastPositionalAudioState(double x, double y, const RaycastAudioState &state);
@@ -67,6 +65,7 @@ struct RaycastPositionalAudioState : RaycastAudioState{
 	double x = 0.0;
 	double y = 0.0;
 	
+	int type() const override;
 	double getX() const;
 	void setX(double value);
 	double getY() const;
