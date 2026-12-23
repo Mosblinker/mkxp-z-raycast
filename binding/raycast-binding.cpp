@@ -257,6 +257,15 @@ RB_METHOD(RaycastAudioStop){
 	return *argv;
 }
 
+RB_METHOD_GUARD(RaycastAudioToString){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	
+	std::string str = getRaycastAudioStateString(*o);
+	return rb_str_new_cstr(str.c_str());
+}
+RB_METHOD_GUARD_END
+
 // Add Positional RaycastAudioState methods
 static VALUE positionalRaycastAudioAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &PositionalRaycastAudioType, nullptr);
@@ -3574,6 +3583,7 @@ void raycastBindingInit(){
 	_rb_define_method(rayAudioKlass,"start",RaycastAudioStart);
 	_rb_define_method(rayAudioKlass,"restart",RaycastAudioRestart);
 	_rb_define_method(rayAudioKlass,"stop",RaycastAudioStop);
+	_rb_define_method(rayObjTexKlass,"to_s",RaycastAudioToString);
 	
 	VALUE rayPosAudioKlass = rb_define_class("PositionalRaycastAudio", rayAudioKlass);
 	rb_define_alloc_func(rayPosAudioKlass, positionalRaycastAudioAllocate);

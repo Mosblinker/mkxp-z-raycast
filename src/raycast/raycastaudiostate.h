@@ -75,4 +75,6 @@ RaycastPositionalAudioState* getRaycastPositionalAudioState(const VALUE &arr);
 
 VALUE getRaycastAudioStateRubyArray(const RaycastAudioState& audio, VALUE arr = Qnil);
 
+std::string getRaycastAudioStateString(const RaycastAudioState& audio);
+
 #endif

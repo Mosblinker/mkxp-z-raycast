@@ -207,3 +207,21 @@ VALUE getRaycastAudioStateRubyArray(const RaycastAudioState& audio, VALUE arr){
 	}
 	return arr;
 }
+
+std::string getRaycastAudioStateString(const RaycastAudioState& audio){
+	std::string str = "";
+	if (audio.type == 1){
+		const RaycastPositionalAudioState posAudio = static_cast<const RaycastPositionalAudioState&>(audio);
+		str = "x=" + posAudio.x + ", y=" + posAudio.y + ", ";
+	}
+	return "("+str+
+		"file_path="+audio.filePath+
+		", playing="+audio.isPlaying+
+		", looping="+audio.isLooping+
+		", global="+audio.isGlobal+
+		", volume="+audio.volume+
+		", pitch="+audio.pitch+
+		", reference_distance="+audio.refDist+
+		", maximum_distance="+audio.maxDist+
+		", timestamp="+audio.timestamp;
+}
