@@ -268,6 +268,25 @@ RB_METHOD_GUARD(RaycastAudioToString){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastAudioEquals){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	
+	VALUE obj;
+		
+	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+	
+	RaycastAudioState* value = 0;
+	
+	if (NIL_P(obj))
+		value = nullptr;
+	else
+		value = getPrivateDataCheck<RaycastAudioState>(obj, RaycastAudioType);
+	
+	return rb_bool_new(areEquivalent(o,value));
+}
+RB_METHOD_GUARD_END
+
 // Add Positional RaycastAudioState methods
 static VALUE positionalRaycastAudioAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &PositionalRaycastAudioType, nullptr);
@@ -3589,7 +3608,8 @@ void raycastBindingInit(){
 	_rb_define_method(rayAudioKlass,"start",RaycastAudioStart);
 	_rb_define_method(rayAudioKlass,"restart",RaycastAudioRestart);
 	_rb_define_method(rayAudioKlass,"stop",RaycastAudioStop);
-	_rb_define_method(rayObjTexKlass,"to_s",RaycastAudioToString);
+	_rb_define_method(rayAudioKlass,"to_s",RaycastAudioToString);
+	_rb_define_method(rayAudioKlass,"==",RaycastAudioEquals);
 	
 	VALUE rayPosAudioKlass = rb_define_class("PositionalRaycastAudio", rayAudioKlass);
 	rb_define_alloc_func(rayPosAudioKlass, positionalRaycastAudioAllocate);

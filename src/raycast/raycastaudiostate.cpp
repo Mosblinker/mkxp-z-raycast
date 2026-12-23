@@ -113,6 +113,17 @@ VALUE RaycastAudioState::toRubyArray(VALUE arr){
 	return arr;
 }
 
+bool RaycastAudioState::equals(const RaycastAudioState &o) const{
+	return type() == o.type() && filePath == o.filePath && isPlaying == o.isPlaying &&
+		isLooping == o.isLooping && isGlobal == o.isGlobal && volume == o.volume && 
+		pitch == o.pitch && refDist == o.refDist && maxDist == o.maxDist && 
+		timestamp == o.timestamp && rolloff == o.rolloff;
+}
+
+bool RaycastAudioState::operator==(const RaycastAudioState &o) const{
+	return equals(o);
+}
+
 std::string RaycastAudioState::toString() const{
 	std::string str = "path="+filePath+
 		", playing="+((isPlaying)?"True":"False")+
@@ -179,6 +190,13 @@ VALUE RaycastPositionalAudioState::toRubyArray(VALUE arr){
 	rb_ary_push(arr, rb_float_new(x));
 	rb_ary_push(arr, rb_float_new(y));
 	return arr;
+}
+
+bool RaycastPositionalAudioState::equals(const RaycastAudioState &o) const{
+	if (o.type() < 1 || !RaycastAudioState::equals(o))
+		return false;
+	const RaycastPositionalAudioState pos = static_cast<const RaycastPositionalAudioState&>(o);
+	return x == pos.x && y == pos.y;
 }
 
 VALUE RaycastPositionalAudioState::toRubyString() const{
@@ -257,4 +275,10 @@ RaycastPositionalAudioState* getRaycastPositionalAudioState(const VALUE &arr){
 	return audio;
 }
 
+bool areEquivalent(RaycastAudioState* a, RaycastAudioState* b){
+	if (a == b)
+		return true;
+	if (!a || !b)
+		return false;
+	return *a == *b;
 }
