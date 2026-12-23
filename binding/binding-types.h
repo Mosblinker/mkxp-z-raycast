@@ -31,6 +31,7 @@ DECL_TYPE(Color);
 DECL_TYPE(Tone);
 DECL_TYPE(Font);
 DECL_TYPE(Line2D);
+DECL_TYPE(ShiftHSL);
 
 DECL_TYPE(Bitmap);
 DECL_TYPE(Sprite);
@@ -48,6 +49,7 @@ DECL_TYPE(MiniFFI);
 #define ToneType "Tone"
 #define FontType "Font"
 #define Line2DType "Line2D"
+#define ShiftHSLType "ShiftHSL2D"
 
 #define BitmapType "Bitmap"
 #define SpriteType "Sprite"

@@ -656,7 +656,7 @@ RB_METHOD(RaycastObjectGetHSL){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	if (NIL_P(o->hslRuby)){
-		o->hslRuby = wrapObject(o->getHSL(), ShiftHSLType);
+		o->hslRuby = wrapObject(&o->getHSL(), ShiftHSLType);
 	}
 	return o->hslRuby;
 }
@@ -669,7 +669,7 @@ RB_METHOD_GUARD(RaycastObjectSetHSL){
 	rb_get_args(argc, argv, "o", &hslObj RB_ARG_END);
 	
 	ShiftHSL *hsl = getPrivateDataCheck<ShiftHSL>(hslObj, ShiftHSLType);
-	o->setHSL(hsl);
+	o->setHSL(*hsl);
 		
 	return *argv;
 }
@@ -1143,14 +1143,14 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 	
 	if (!NIL_P(hash)){
 		if (rb_typeddata_is_kind_of(hash, &RaycastObjectTextureProxyType)){
-			RaycastObjectTextureProxy* proxy = getPrivateData<RaycastObjectTextureProxyType>(hash);
-			obj->putAllTextures(proxy->obj->getTextures());
+			RaycastObjectTextureProxy* proxy = getPrivateData<RaycastObjectTextureProxy>(hash);
+			e->putAllTextures(proxy->obj->getTextures());
 		} else {
 			Check_Type(hash, T_HASH);
 			long len = RHASH_SIZE(hash);
 			if (len > 0){
-				obj->reserveTextures(len);
-				rb_hash_foreach(texHash,addTexturesToObject,reinterpret_cast<VALUE>(obj));
+				e->reserveTextures(len);
+				rb_hash_foreach(hash,addTexturesToObject,reinterpret_cast<VALUE>(e));
 			}
 		}
 	}
