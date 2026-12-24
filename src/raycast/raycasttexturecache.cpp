@@ -64,6 +64,11 @@ Uint32 RaycastCachedTexture::getPixel(int x, int y) const{
 	return pixels.at(x + y*width);
 }
 
+bool RaycastCachedTexture::operator==(const RaycastCachedTexture& o) const{
+	return width == o.width && height == o.height && isColor() == o.isColor() && 
+		((isColor() && color == o.color) || (isBitmap() && bitmap == o.bitmap));
+}
+
 bool RaycastTextureCacheKey::operator==(const RaycastTextureCacheKey &other) const{
 	return h == other.h && s == other.s && l == other.l && invert == other.invert;
 }

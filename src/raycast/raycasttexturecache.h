@@ -22,6 +22,8 @@ struct RaycastCachedTexture{
 	bool isBitmap() const;
 	bool isColor() const;
 	Uint32 getPixel(int x, int y) const;
+
+	bool operator==(const RaycastCachedTexture& o) const;
 };
 
 struct RaycastTextureCacheKey{
