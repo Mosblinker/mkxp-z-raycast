@@ -4,6 +4,7 @@
 #include "binding-util.h"
 #include "binding-types.h"
 #include "raycast/raycastaudiostate.h"
+#include "raycast/raycastpointerlist.h"
 #include "raycast/raycastobject.h"
 #include "raycast/raycastutils.h"
 #include "raycast/raycasthit.h"
