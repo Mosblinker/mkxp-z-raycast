@@ -1467,7 +1467,7 @@ void raycastLevelDataBindingsInit(){
 
 	_rb_define_method(rb_cRaycastLevelData,"objects",raycastLevelDataObjects);
 	_rb_define_method(rb_cRaycastLevelData,"audio",raycastLevelDataAudio);
-	_rb_define_method(rb_cRaycastLevelData,"one_shots",raycastLevelDataAudioOneShot);
+	_rb_define_method(rb_cRaycastLevelData,"one_shot_audio",raycastLevelDataAudioOneShot);
 
     // Save and load methods
     _rb_define_method(rb_cRaycastLevelData,"marshal_dump",RaycastLevelDataMarshalDump);
