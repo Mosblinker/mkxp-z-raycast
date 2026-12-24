@@ -30,6 +30,10 @@ class RaycastPointerList{
 
         RaycastPointerList(const RaycastPointerList<E> &vec) : RaycastPointerList(vec.getVector()) {};
 
+        ~RaycastPointerList(){
+            items.clear();
+        }
+
         E* get(size_t index) const{
             if (index < 0 || index >= items.size())
                 throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,items.size());
