@@ -306,6 +306,25 @@ RB_METHOD_GUARD(raycastEntitySprintCardinal){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastEntityEquals){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+
+	RaycastEntity *obj;
+	if (NIL_P(value))
+		obj = nullptr;
+	else if (rb_typeddata_is_kind_of(value, &RaycastEntityType))
+		obj = getPrivateData<RaycastEntity>(value);
+	else
+		return Qnil;
+	
+	return rb_bool_new(areEquivalent(o,obj));
+}
+RB_METHOD_GUARD_END
+
 // Save and load methods
 RB_METHOD_GUARD(RaycastEntityMarshalLoad){
 	RB_UNUSED_PARAM;
@@ -343,6 +362,8 @@ void raycastEntityBindingsInit(){
 	_rb_define_method(rb_cRaycastEntity,"raycast_reach",raycastEntityRaycastReach);
 	_rb_define_method(rb_cRaycastEntity,"raycast_reach_rad",raycastEntityRaycastReachRadians);
 	_rb_define_method(rb_cRaycastEntity,"raycast_reach_forward",raycastEntityRaycastReachForward);
+
+	_rb_define_method(rb_cRaycastEntity,"==",RaycastEntityEquals);
 	
 	// Entity movement methods
 	_rb_define_method(rb_cRaycastEntity,"move",raycastEntityMove);

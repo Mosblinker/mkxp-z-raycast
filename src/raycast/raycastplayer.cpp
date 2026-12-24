@@ -82,3 +82,12 @@ VALUE RaycastPlayer::toRubyArray(VALUE arr) const{
 	rb_ary_push(arr, data);
 	return arr;
 }
+
+std::string RaycastPlayer::toString() const{
+	return "#<RaycastPlayer "+toStringCommon(formatString("plane=(%.6g, %.6g), ",plane.x, plane.y))+">";
+}
+
+bool RaycastPlayer::operator==(const RaycastObject &o) const{
+	return RaycastEntity::operator==(o) && 
+		plane == o.plane;
+}

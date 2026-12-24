@@ -78,6 +78,25 @@ RB_METHOD(RaycastPlayerGetPlane){
 	return out;
 }
 
+RB_METHOD_GUARD(RaycastPlayerEquals){
+	RB_UNUSED_PARAM;
+	RaycastPlayer *o = getPrivateData<RaycastPlayer>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+
+	RaycastPlayer *obj;
+	if (NIL_P(value))
+		obj = nullptr;
+	else if (rb_typeddata_is_kind_of(value, &RaycastPlayerType))
+		obj = getPrivateData<RaycastPlayer>(value);
+	else
+		return Qnil;
+	
+	return rb_bool_new(areEquivalent(o,obj));
+}
+RB_METHOD_GUARD_END
+
 // Save and load methods
 RB_METHOD_GUARD(RaycastPlayerMarshalLoad){
 	RB_UNUSED_PARAM;
@@ -103,6 +122,7 @@ void raycastPlayerBindingsInit(){
 	_rb_define_method(rb_cRaycastPlayer,"plane_y",RaycastPlayerGetPlaneY);
 	_rb_define_method(rb_cRaycastPlayer,"plane_y=",RaycastPlayerSetPlaneY);
 	_rb_define_method(rb_cRaycastPlayer,"plane",RaycastPlayerGetPlane);
+	_rb_define_method(rb_cRaycastPlayer,"==",RaycastPlayerEquals);
 
     // Save and load methods
     _rb_define_method(rb_cRaycastPlayer,"marshal_load",RaycastPlayerMarshalLoad);

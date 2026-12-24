@@ -239,3 +239,15 @@ VALUE RaycastEntity::entityToArray(VALUE arr) const{
 VALUE RaycastEntity::toRubyArray(VALUE arr) const{
 	return entityToArray(arr);
 }
+
+std::string RaycastEntity::toString() const{
+	return "#<RaycastEntity "+toStringCommon()+">";
+}
+
+bool RaycastEntity::operator==(const RaycastObject &o) const{
+	return RaycastObject::operator==(o) && 
+		moveSpeed == o.moveSpeed && 
+		turnSpeed == o.turnSpeed &&
+		reach == o.reach && 
+		(!isSprintSpeedSet() || sprintSpeed == o.sprintSpeed);
+}

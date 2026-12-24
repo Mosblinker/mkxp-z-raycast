@@ -369,6 +369,33 @@ RB_METHOD_GUARD(RaycastObjectSetScale){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastObjectToString){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+		
+	return rb_str_new_cstr(o->toString().c_str());
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectEquals){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+
+	RaycastObject *obj;
+	if (NIL_P(value))
+		obj = nullptr;
+	else if (rb_typeddata_is_kind_of(value, &RaycastObjectType))
+		obj = getPrivateData<RaycastObject>(value);
+	else
+		return Qnil;
+	
+	return rb_bool_new(areEquivalent(o,obj));
+}
+RB_METHOD_GUARD_END
+
 RB_METHOD(RaycastObjectGetHSL){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
@@ -878,7 +905,7 @@ RB_METHOD_GUARD(RaycastObjectAudioListSet){
 	else
 		audio = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
 	
-	o->obj->getAudioStates().set(index, audio);
+	o->obj->getAudioStates().setRuby(index, audio);
 	
 	return *argv;
 }
@@ -980,7 +1007,6 @@ RB_METHOD_GUARD(RaycastObjectAudioListRemove){
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
-	int index;
 	RaycastAudioState *audio = 0;
 	if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
 		return wrapRaycastAudio(o->obj->getAudioStates().removeRuby(NUM2INT(value)));
@@ -1264,6 +1290,10 @@ void raycastObjectBindingsInit(){
 	
 	_rb_define_method(rb_cRaycastObject,"audio",RaycastObjectGetAudio);
     _rb_define_method(rb_cRaycastObject,"audio=",RaycastObjectSetAudio);
+
+	_rb_define_method(rb_cRaycastObject,"inspect",RaycastObjectToString);
+	_rb_define_method(rb_cRaycastObject,"to_s",RaycastObjectToString);
+	_rb_define_method(rb_cRaycastObject,"==",RaycastObjectEquals);
 
     // Save and load methods
     _rb_define_method(rb_cRaycastObject,"marshal_dump",RaycastObjectMarshalDump);

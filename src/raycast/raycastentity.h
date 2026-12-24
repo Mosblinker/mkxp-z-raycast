@@ -56,6 +56,9 @@ class RaycastEntity : public RaycastObject{
 		bool instanceOf(RaycastObjectClassType type) const override;
 		
 		VALUE toRubyArray(VALUE arr) const override;
+
+		std::string toString() const override;
+		bool operator==(const RaycastObject &o) const override;
 	protected:
 		void initFromArrayEntity(VALUE arr, const char* type, int minLength = 3);
 		VALUE entityToArray(VALUE arr = Qnil) const ;

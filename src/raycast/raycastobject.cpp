@@ -529,3 +529,42 @@ RaycastPointerList<RaycastAudioState>& RaycastObject::getAudioStates(){
 const RaycastPointerList<RaycastAudioState>& RaycastObject::getAudioStates() const{
 	return audioStates;
 }
+
+std::string RaycastObject::toStringCommon(const char* str) const{
+	return formatString("x=%.6g, y=%.6g, dir=(%.6g, %.6g, rad=%.6g), %sactive=%s", x, y, dir.x, dir.y, getDirRad(), str, getActive());
+}
+
+std::string RaycastObject::toString() const{
+	return "#<RaycastObject "+toStringCommon()+">";
+}
+
+bool RaycastObject::operator==(const RaycastObject &o) const{
+	if (textures.size() != o.textures.size())
+		return false;
+	for (auto it = textures.begin(); it != textures.end(); ++it){
+		if (o.textures.count(it.first) < 1 || it->second != o.textures.at(it.first))
+			return false;
+	}
+	return type() == o.type() && 
+		x == o.x && 
+		y == o.y &&
+		dir == o.dir && 
+		radius == o.radius && 
+		hsl == o.hsl && 
+		opacity == o.opacity && 
+		scaleX == o.scaleX && 
+		scaleY == o.scaleY && 
+		z == o.z && 
+		flags == o.flags &&
+		frame == o.frame && 
+		texture == o.texture && 
+		audioState == o.audioState;
+}
+
+bool areEquivalent(RaycastObject* a, RaycastObject* b){
+	if (a == b)
+		return true;
+	if (!a || !b)
+		return false;
+	return *a == *b;
+}

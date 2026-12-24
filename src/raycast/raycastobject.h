@@ -108,10 +108,14 @@ class RaycastObject{
 		
 		VALUE toRubyArray() const;
 		virtual VALUE toRubyArray(VALUE arr) const;
+		virtual std::string toString() const;
+
+		virtual bool operator==(const RaycastObject &o) const;
 	protected:
 		void initFromArray(VALUE arr, const char* type, int minLength = 2);
 		VALUE objToArray(VALUE arr = Qnil) const;
 		void initCopy(const RaycastObject &obj);
+		std::string toStringCommon(const char* str = "") const;
 	private:
 		double x;
 		double y;
@@ -130,5 +134,7 @@ class RaycastObject{
 		static int addTextureFromRubyHash(VALUE key, VALUE value, VALUE arg);
 		RaycastPointerList<RaycastAudioState> audioStates;
 };
+
+bool areEquivalent(RaycastObject* a, RaycastObject* b);
 
 #endif
