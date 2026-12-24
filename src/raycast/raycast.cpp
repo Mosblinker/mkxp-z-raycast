@@ -30,28 +30,10 @@
 	
 
 
-
-
-
 	
 
 
 
-bool RaycastTextureCacheKey::operator==(const RaycastTextureCacheKey &other) const{
-	return h == other.h && s == other.s && l == other.l && invert == other.invert;
-}
-
-inline void combineHash(std::size_t &hash, std::size_t value) noexcept{
-	hash ^= value + 0x9e3779b97f4a7c15ULL + (hash << 6) + (hash >> 2);
-}
-
-std::size_t RaycastTextureCacheKeyHash::operator()(const RaycastTextureCacheKey& key) const noexcept{
-	std::size_t hash = std::hash<int>{}(key.h);
-	combineHash(hash,std::hash<int>{}(key.s));
-	combineHash(hash,std::hash<int>{}(key.l));
-	combineHash(hash,std::hash<bool>{}(key.invert));
-	return hash;
-}
 
 RaycastTextureCacheVector::RaycastTextureCacheVector(){
 	rubyProxy = Qnil;

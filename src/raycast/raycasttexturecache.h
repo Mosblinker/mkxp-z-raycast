@@ -24,4 +24,20 @@ struct RaycastCachedTexture{
 	Uint32 getPixel(int x, int y) const;
 };
 
+struct RaycastTextureCacheKey{
+	// Fixed point h, s, l. These are expected to be in the style XXX.XXXXXX
+	int h;
+	int s;
+	int l;
+	bool invert;
+	RaycastTextureCacheKey(int h = 0, int s = 100000000, int l = 0, bool invert = false) : h(h),s(s),l(l),invert(invert) {}
+	bool operator==(const RaycastTextureCacheKey &other) const;
+};
+
+struct RaycastTextureCacheKeyHash{
+	std::size_t operator()(const RaycastTextureCacheKey& s) const noexcept;
+};
+
+
+
 #endif
