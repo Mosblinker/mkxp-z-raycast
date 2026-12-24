@@ -13,6 +13,7 @@
 #pragma once
 #include "raycastutils.h"
 #include "raycastaudiostate.h"
+#include "raycastpointerlist.h"
 #include <ruby.h>
 #include "etc.h"
 #include <string>
@@ -99,25 +100,8 @@ class RaycastObject{
 		void setHSL(double h, double s, double l);
 		VALUE hslRuby = Qnil;
 		
-		RaycastAudioState* getAudio(int index);
-		const RaycastAudioState* getAudio(int index) const;
-		RaycastAudioState* setAudio(int index, RaycastAudioState* audio);
-		void addAudio(int index, RaycastAudioState* audio);
-		void addAudio(RaycastAudioState* audio);
-		RaycastAudioState* removeAudio(int index);
-		bool removeAudio(RaycastAudioState* audio);
-		void removeAllAudio();
-		void addAllAudio(int index, const std::vector<RaycastAudioState*> &vec);
-		void addAllAudio(const std::vector<RaycastAudioState*> &vec);
-		int indexOfAudio(RaycastAudioState* audio) const;
-		int lastIndexOfAudio(RaycastAudioState* audio) const;
-		void reserveAudio(long size);
-		bool isAudioEmpty() const;
-		bool containsAudio(RaycastAudioState* audio) const;
-		int getAudioCount() const;
-		std::vector<RaycastAudioState*>& getAudioStates();
-		const std::vector<RaycastAudioState*>& getAudioStates() const;
-		VALUE audioProxy = Qnil;
+		RaycastPointerList<RaycastAudioState>& getAudioStates();
+		const RaycastPointerList<RaycastAudioState>& getAudioStates() const;
 		
 		virtual RaycastObjectClassType type() const;
 		virtual bool instanceOf(RaycastObjectClassType type) const;
@@ -144,7 +128,7 @@ class RaycastObject{
 		std::unordered_map<std::string, int> textures;
 
 		static int addTextureFromRubyHash(VALUE key, VALUE value, VALUE arg);
-		std::vector<RaycastAudioState*> audioStates;
+		RaycastPointerList<RaycastAudioState> audioStates;
 };
 
 #endif

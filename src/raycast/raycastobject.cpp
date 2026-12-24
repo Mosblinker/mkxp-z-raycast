@@ -1,6 +1,7 @@
 #include "raycastobject.h"
 #include "raycastutils.h"
 #include "raycastaudiostate.h"
+#include "raycastpointerlist.h"
 #include <ruby.h>
 #include <cmath>
 #include <unordered_map>
@@ -44,9 +45,9 @@ void RaycastObject::initCopy(const RaycastObject &obj){
 		textures.emplace(std::string(it->first),it->second);
 	}
 	this->frame = obj.getFrame();
-	audioStates.reserve(obj.getAudioCount());
-	for (int i = 0; i < obj.getAudioCount(); i++)
-		audioStates.push_back(new RaycastAudioState(*obj.getAudio(i)));
+	audioStates.reserve(obj.getAudioStates().size());
+	for (int i = 0; i < obj.getAudioStates().size(); i++)
+		audioStates.add(new RaycastAudioState(*obj.getAudioStates().get(i)));
 }
 
 RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX(),obj.getY(),0.0,obj.getRadius(),obj.getTexture()){
@@ -135,7 +136,7 @@ void RaycastObject::initFromArray(VALUE arr, const char* type, int minLength){
 		for (long i = 0; i < aLen; i++){
 			VALUE temp = rb_ary_entry(audio, i);
 			if (!NIL_P(temp))
-				audioStates.push_back(getRaycastAudioState(temp));
+				audioStates.add(getRaycastAudioState(temp));
 		}
 	}
 }
@@ -443,7 +444,7 @@ VALUE RaycastObject::objToArray(VALUE arr) const{
 	
 	VALUE audio = rb_ary_new();
 	for (int i = 0; i < audioStates.size(); i++){
-		rb_ary_push(audio, audioStates.at(i)->toRubyArray());
+		rb_ary_push(audio, audioStates.get(i)->toRubyArray());
 	}
 	rb_ary_push(data, audio);
 	
@@ -521,113 +522,10 @@ int RaycastObject::getTextureCount() const{
 	return textures.size();
 }
 
-RaycastAudioState* RaycastObject::getAudio(int index){
-	if (index < 0 || index >= audioStates.size())
-		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
-	return audioStates.at(index);
-}
-
-const RaycastAudioState* RaycastObject::getAudio(int index) const{
-	if (index < 0 || index >= audioStates.size())
-		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
-	return audioStates.at(index);
-}
-
-RaycastAudioState* RaycastObject::setAudio(int index, RaycastAudioState* audio){
-	RaycastAudioState* old = getAudio(index);
-	audioStates.at(index) = audio;
-	return old;
-}
-
-void RaycastObject::addAudio(int index, RaycastAudioState* audio){
-	if (index < 0 || index > audioStates.size())
-		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
-	if (index == audioStates.size())
-		audioStates.push_back(audio);
-	else
-		audioStates.insert(audioStates.begin()+index, audio);
-}
-
-void RaycastObject::addAudio(RaycastAudioState* audio){
-	addAudio(audioStates.size(), audio);
-}
-
-RaycastAudioState* RaycastObject::removeAudio(int index){
-	if (index < 0 || index >= audioStates.size())
-		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
-	RaycastAudioState* old = audioStates.at(index);
-	audioStates.erase(audioStates.begin()+index);
-	return old;
-}
-
-bool RaycastObject::removeAudio(RaycastAudioState* audio){
-	int index = indexOfAudio(audio);
-	if (index >= 0){
-		removeAudio(index);
-		return true;
-	}
-	return false;
-}
-
-void RaycastObject::removeAllAudio(){
-	audioStates.clear();
-}
-
-int RaycastObject::getAudioCount() const{
-	return audioStates.size();
-}
-
-void RaycastObject::addAllAudio(int index, const std::vector<RaycastAudioState*> &vec){
-	if (index < 0 || index > audioStates.size())
-		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
-	audioStates.reserve(audioStates.size()+vec.size());
-	if (index == audioStates.size()){
-		for (int i = 0; i < vec.size(); i++){
-			audioStates.push_back(vec.at(i));
-		}
-	} else {
-		for (int i = 0; i < vec.size(); i++){
-			audioStates.insert(audioStates.begin()+i+index, vec.at(i));
-		}
-	}
-}
-
-void RaycastObject::addAllAudio(const std::vector<RaycastAudioState*> &vec){
-	addAllAudio(audioStates.size(), vec);
-}
-
-void RaycastObject::reserveAudio(long size){
-	audioStates.reserve(size);
-}
-
-bool RaycastObject::isAudioEmpty() const{
-	return audioStates.empty();
-}
-
-int RaycastObject::indexOfAudio(RaycastAudioState* audio) const{
-	for (int i = 0; i < audioStates.size(); i++){
-		if (areEquivalent(audioStates.at(i),audio))
-			return i;
-	}
-	return -1;
-}
-
-int RaycastObject::lastIndexOfAudio(RaycastAudioState* audio) const{
-	for (int i = audioStates.size()-1; i >= 0; i--){
-		if (areEquivalent(audioStates.at(i),audio))
-			return i;
-	}
-	return -1;
-}
-
-bool RaycastObject::containsAudio(RaycastAudioState* audio) const{
-	return indexOfAudio(audio) >= 0;
-}
-
-std::vector<RaycastAudioState*>& RaycastObject::getAudioStates(){
+RaycastPointerList<RaycastAudioState>& RaycastObject::getAudioStates(){
 	return audioStates;
 }
 
-const std::vector<RaycastAudioState*>& RaycastObject::getAudioStates() const{
+const RaycastPointerList<RaycastAudioState>& RaycastObject::getAudioStates() const{
 	return audioStates;
 }
