@@ -43,11 +43,12 @@ struct RaycastLevelDataLayer{
 	void set(int x, int y, VALUE value);
 };
 
-// Add proxy class for objects in level data
-struct RaycastLevelDataObjects{
-	RaycastLevelData *level;
-	VALUE levelRuby;
-};
+// RaycastLevelData list proxy
+struct RaycastLevelDataList{
+    RaycastLevelData *level;
+    VALUE levelRuby;
+    int type;
+}
 
 // TypedData definitions
 extern const rb_data_type_t RaycastAudioType;
@@ -60,7 +61,7 @@ extern const rb_data_type_t RaycastPlayerType;
 extern const rb_data_type_t RaycastHitType;
 extern const rb_data_type_t RaycastLevelDataType;
 extern const rb_data_type_t RaycastLevelDataLayerType;
-extern const rb_data_type_t RaycastLevelDataObjectsType;
+extern const rb_data_type_t RaycastLevelDataListType;
 
 
 // Ruby Class VALUEs (needed for subclasses and factory/marshal instantiation)
@@ -74,7 +75,7 @@ extern VALUE rb_cRaycastPlayer;
 extern VALUE rb_cRaycastHit;
 extern VALUE rb_cRaycastLevelData;
 extern VALUE rb_cRaycastLevelDataLayer;
-extern VALUE rb_cRaycastLevelDataObjects;
+extern VALUE rb_cRaycastLevelDataList;
 
 
 

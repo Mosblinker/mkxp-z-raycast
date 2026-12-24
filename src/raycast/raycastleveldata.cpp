@@ -1,4 +1,6 @@
 #include "raycastleveldata.h"
+#include "raycastaudiostate.h"
+#include "raycastpointerlist.h"
 #include "raycastobject.h"
 #include "raycasthit.h"
 #include "etc.h"
@@ -36,7 +38,7 @@ RaycastLevelData::RaycastLevelData(int width, int height, int floor, int ceiling
 }
 
 RaycastLevelData::~RaycastLevelData(){
-	objects.clear();
+	
 }
 
 int RaycastLevelData::width() const{
@@ -263,46 +265,7 @@ void RaycastLevelData::setCollision(int x, int y, int collision){
 //		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
 //}
 
-RaycastObject* RaycastLevelData::getObject(int index) const{
-	if (index < 0 || index >= objects.size())
-		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,objects.size());
-	return objects.at(index);
-}
-
-RaycastObject* RaycastLevelData::setObject(int index, RaycastObject* object){
-	RaycastObject* old = getObject(index);
-	objects.at(index) = object;
-	return old;
-}
-
-void RaycastLevelData::addObject(int index, RaycastObject* object){
-	if (index < 0 || index > objects.size())
-		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,objects.size());
-	if (index == objects.size())
-		objects.push_back(object);
-	else
-		objects.insert(objects.begin()+index, object);
-}
-
-void RaycastLevelData::addObject(RaycastObject* object){
-	addObject(objects.size(),object);
-}
-
-RaycastObject* RaycastLevelData::removeObject(int index){
-	RaycastObject* old = getObject(index);
-	objects.erase(objects.begin()+index);
-	return old;
-}
-
-void RaycastLevelData::removeAllObjects(){
-	objects.clear();
-}
-
-int RaycastLevelData::getObjectCount() const{
-	return objects.size();
-}
-
-VALUE RaycastLevelData::getRubyLayer(int type){
+VALUE RaycastLevelData::getRubyLayer(int type) const{
 	if (hasRubyLayer(type))
 		return layers.at(type);
 	return Qnil;
@@ -315,12 +278,36 @@ void RaycastLevelData::setRubyLayer(int type, VALUE layer){
 		layers.emplace(type,layer);
 }
 
-bool RaycastLevelData::hasRubyLayer(int type){
+bool RaycastLevelData::hasRubyLayer(int type) const{
 	return layers.count(type);
 }
 
-const std::unordered_map<int, VALUE>* RaycastLevelData::getRubyLayers(){
+const std::unordered_map<int, VALUE>* RaycastLevelData::getRubyLayers() const{
 	return &layers;
+}
+
+RaycastPointerList<RaycastPositionalAudioState>& RaycastLevelData::getAudioStates(){
+	return audioStates;
+}
+
+const RaycastPointerList<RaycastPositionalAudioState>& RaycastLevelData::getAudioStates() const{
+	return audioStates;
+}
+
+RaycastPointerList<RaycastPositionalAudioState>& RaycastLevelData::getOneShotAudioStates(){
+	return oneShotAudio;
+}
+
+const RaycastPointerList<RaycastPositionalAudioState>& RaycastLevelData::getOneShotAudioStates() const{
+	return oneShotAudio;
+}
+
+RaycastPointerList<RaycastObject>& RaycastLevelData::getObjects(){
+	return objects;
+}
+
+const RaycastPointerList<RaycastObject>& RaycastLevelData::getObjects() const{
+	return objects;
 }
 
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){

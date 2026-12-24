@@ -11,7 +11,9 @@
 #ifndef RAYCASTLEVELDATA_H
 #define RAYCASTLEVELDATA_H
 #pragma once
+#include "raycastaudiostate.h"
 #include "raycastobject.h"
+#include "raycastpointerlist.h"
 #include "raycasthit.h"
 #include "etc.h"
 #include <vector>
@@ -20,6 +22,8 @@
 
 // Add a proxy class for level data
 enum RaycastLevelDataLayerTypeEnum{
+	RAYCAST_LEVEL_DATA_MAP_LAYER,
+	RAYCAST_LEVEL_DATA_COLLISION_LAYER,
 	RAYCAST_LEVEL_DATA_HORIZ_FLIPPED_LAYER,
 	RAYCAST_LEVEL_DATA_VERT_FLIPPED_LAYER,
 	RAYCAST_LEVEL_DATA_INVERTED_LAYER,
@@ -27,8 +31,8 @@ enum RaycastLevelDataLayerTypeEnum{
 	RAYCAST_LEVEL_DATA_RED_CHANNEL_LAYER,
 	RAYCAST_LEVEL_DATA_GREEN_CHANNEL_LAYER,
 	RAYCAST_LEVEL_DATA_BLUE_CHANNEL_LAYER,
-	RAYCAST_LEVEL_DATA_HSL_LAYER,
-	RAYCAST_LEVEL_DATA_COLLISION_LAYER
+	RAYCAST_LEVEL_DATA_HSL_LAYER
+	
 	
 //	RAYCAST_LEVEL_DATA_FLOOR_LAYER,
 //	RAYCAST_LEVEL_DATA_CEILING_LAYER,
@@ -96,19 +100,19 @@ class RaycastLevelData{
 //		void setFloor(int x, int y, int value);
 //		int getCeiling(int x, int y) const;
 //		void setCeiling(int x, int y, int value);
-		RaycastObject* getObject(int index) const;
-		RaycastObject* setObject(int index, RaycastObject* object);
-		void addObject(int index, RaycastObject* object);
-		void addObject(RaycastObject* object);
-		RaycastObject* removeObject(int index);
-		void removeAllObjects();
-		int getObjectCount() const;
-		VALUE objArrRuby;
 		
-		VALUE getRubyLayer(int type);
+		RaycastPointerList<RaycastPositionalAudioState>& getAudioStates();
+		const RaycastPointerList<RaycastPositionalAudioState>& getAudioStates() const;
+		RaycastPointerList<RaycastPositionalAudioState>& getOneShotAudioStates();
+		const RaycastPointerList<RaycastPositionalAudioState>& getOneShotAudioStates() const;
+		
+		RaycastPointerList<RaycastObject>& getObjects();
+		const RaycastPointerList<RaycastObject>& getObjects() const;
+		
+		VALUE getRubyLayer(int type) const;
 		void setRubyLayer(int type, VALUE layer);
-		bool hasRubyLayer(int type);
-		const std::unordered_map<int, VALUE>* getRubyLayers();
+		bool hasRubyLayer(int type) const;
+		const std::unordered_map<int, VALUE>* getRubyLayers() const;
 		
 	private:
 		RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb);
@@ -117,8 +121,12 @@ class RaycastLevelData{
 		int h;
 		Color floorC;
 		Color ceilingC;
+
+		RaycastPointerList<RaycastObject> objects;
+		RaycastPointerList<RaycastPositionalAudioState> audioStates;
+		RaycastPointerList<RaycastPositionalAudioState> oneShotAudio;
+
 		std::vector<int> map;
-		std::vector<RaycastObject*> objects;
 		std::vector<int> mapFlags;
 		std::vector<int> mapCollision;
 		std::vector<ShiftHSL> hsl;
@@ -127,6 +135,7 @@ class RaycastLevelData{
 //		std::vector<int> ceiling;
 
 		int getIndex(int x, int y, bool check = false) const;
+
 		std::unordered_map<int, VALUE> layers;
 };
 
