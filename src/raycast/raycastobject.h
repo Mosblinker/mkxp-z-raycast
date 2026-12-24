@@ -119,14 +119,14 @@ class RaycastObject{
 		const std::vector<RaycastAudioState*>& getAudioStates() const;
 		VALUE audioProxy = Qnil;
 		
-		virtual RaycastObjectClassType type();
-		virtual bool instanceOf(RaycastObjectClassType type);
+		virtual RaycastObjectClassType type() const;
+		virtual bool instanceOf(RaycastObjectClassType type) const;
 		
-		VALUE toRubyArray();
-		virtual VALUE toRubyArray(VALUE arr);
+		VALUE toRubyArray() const;
+		virtual VALUE toRubyArray(VALUE arr) const;
 	protected:
 		void initFromArray(VALUE arr, const char* type, int minLength = 2);
-		VALUE objToArray(VALUE arr = Qnil);
+		VALUE objToArray(VALUE arr = Qnil) const;
 		void initCopy(const RaycastObject &obj);
 	private:
 		double x;

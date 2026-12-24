@@ -391,23 +391,23 @@ bool RaycastObject::getNegated() const{
 	return isFlagSet(0x00000080);
 }
 
-RaycastObjectClassType RaycastObject::type(){
+RaycastObjectClassType RaycastObject::type() const{
 	return RAYCAST_OBJECT;
 }
 
-bool RaycastObject::instanceOf(RaycastObjectClassType type){
+bool RaycastObject::instanceOf(RaycastObjectClassType type) const{
 	return type == RAYCAST_OBJECT || type == this->type();
 }
 
-VALUE RaycastObject::toRubyArray(){
+VALUE RaycastObject::toRubyArray() const{
 	return toRubyArray(rb_ary_new());
 }
 
-VALUE RaycastObject::toRubyArray(VALUE arr){
+VALUE RaycastObject::toRubyArray(VALUE arr) const{
 	return objToArray(arr);
 }
 
-VALUE RaycastObject::objToArray(VALUE arr){
+VALUE RaycastObject::objToArray(VALUE arr) const{
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	else

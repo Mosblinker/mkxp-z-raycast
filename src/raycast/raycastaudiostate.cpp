@@ -97,7 +97,7 @@ void RaycastAudioState::restart(){
 	timestamp = 0.0;
 }
 
-VALUE RaycastAudioState::toRubyArray(VALUE arr){
+VALUE RaycastAudioState::toRubyArray(VALUE arr) const{
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	else
@@ -172,7 +172,7 @@ void RaycastPositionalAudioState::setY(double value){
 	y = value;
 }
 
-VALUE RaycastPositionalAudioState::toRubyArray(VALUE arr){
+VALUE RaycastPositionalAudioState::toRubyArray(VALUE arr) const{
 	arr = RaycastAudioState::toRubyArray(arr);
 	rb_ary_push(arr, rb_float_new(x));
 	rb_ary_push(arr, rb_float_new(y));

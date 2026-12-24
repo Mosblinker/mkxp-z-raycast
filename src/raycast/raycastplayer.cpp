@@ -68,11 +68,11 @@ void RaycastPlayer::rotate(double r){
 	plane.rotate(r);
 }
 
-RaycastObjectClassType RaycastPlayer::type(){
+RaycastObjectClassType RaycastPlayer::type() const{
 	return RAYCAST_PLAYER;
 }
 
-VALUE RaycastPlayer::toRubyArray(VALUE arr){
+VALUE RaycastPlayer::toRubyArray(VALUE arr) const{
 	arr = entityToArray(arr);
 	
 	VALUE data = rb_ary_new();

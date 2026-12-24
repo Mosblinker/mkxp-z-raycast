@@ -52,13 +52,13 @@ class RaycastEntity : public RaycastObject{
 		RaycastHit* sprintForward(const RaycastLevelData &level, double delta, double analog = 1.0);
 		RaycastHit* sprintCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog = 1.0);
 		
-		RaycastObjectClassType type() override;
-		bool instanceOf(RaycastObjectClassType type) override;
+		RaycastObjectClassType type() const override;
+		bool instanceOf(RaycastObjectClassType type) const override;
 		
-		VALUE toRubyArray(VALUE arr) override;
+		VALUE toRubyArray(VALUE arr) const override;
 	protected:
 		void initFromArrayEntity(VALUE arr, const char* type, int minLength = 3);
-		VALUE entityToArray(VALUE arr = Qnil);
+		VALUE entityToArray(VALUE arr = Qnil) const ;
 	private:
 		double moveSpeed;
 		double turnSpeed;

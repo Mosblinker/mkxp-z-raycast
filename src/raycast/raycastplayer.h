@@ -31,9 +31,9 @@ class RaycastPlayer : public RaycastEntity{
 		
 		void rotate(double r) override;
 		
-		RaycastObjectClassType type() override;
+		RaycastObjectClassType type() const override;
 		
-		VALUE toRubyArray(VALUE arr) override;
+		VALUE toRubyArray(VALUE arr) const override;
 	private:
 		Vec2D plane;
 };

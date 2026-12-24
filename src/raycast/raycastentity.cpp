@@ -212,15 +212,15 @@ RaycastHit* RaycastEntity::sprintCardinal(const RaycastLevelData &level, int dir
 	return moveCardinal(level,dirX,dirY,delta,analog,getSprintSpeed());
 }
 
-RaycastObjectClassType RaycastEntity::type(){
+RaycastObjectClassType RaycastEntity::type() const{
 	return RAYCAST_ENTITY;
 }
 
-bool RaycastEntity::instanceOf(RaycastObjectClassType type){
+bool RaycastEntity::instanceOf(RaycastObjectClassType type) const{
 	return RaycastObject::instanceOf(type) || type == RAYCAST_ENTITY;
 }
 
-VALUE RaycastEntity::entityToArray(VALUE arr){
+VALUE RaycastEntity::entityToArray(VALUE arr) const{
 	arr = objToArray(arr);
 	
 	VALUE data = rb_ary_new();
@@ -236,6 +236,6 @@ VALUE RaycastEntity::entityToArray(VALUE arr){
 	return arr;
 }
 
-VALUE RaycastEntity::toRubyArray(VALUE arr){
+VALUE RaycastEntity::toRubyArray(VALUE arr) const{
 	return entityToArray(arr);
 }
