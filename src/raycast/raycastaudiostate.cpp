@@ -87,6 +87,8 @@ double RaycastAudioState::getRolloff() const{
 }
 
 void RaycastAudioState::setRolloff(double value){
+	if (value < 0.0)
+		throw Exception(Exception::ArgumentError, "Rolloff Factor must be greater than or equal to zero");
 	rolloff = value;
 }
 
