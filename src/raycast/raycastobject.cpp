@@ -146,7 +146,7 @@ RaycastObject::RaycastObject(VALUE arr) : RaycastObject(){
 }
 
 RaycastObject::~RaycastObject(){
-	audioStates.clear();
+	
 }
 
 void RaycastObject::setX(double x){
