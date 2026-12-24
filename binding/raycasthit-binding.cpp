@@ -59,6 +59,7 @@ RB_METHOD_GUARD(RaycastHitInitialize){
 	}
 	
 	RTYPEDDATA_DATA(self) = hit;
+	hit->rubySelf = self;
 	return self;
 }
 RB_METHOD_GUARD_END
