@@ -52,13 +52,13 @@ class RaycastPointerList{
             return get(items.size()-1);
         };
 
-		E* set(size_t index, E* value){
+		virtual E* set(size_t index, E* value){
             E* old = get(index);
             items.at(index) = value;
             return old;
         };
 
-		void add(size_t index, E* value){
+		virtual void add(size_t index, E* value){
             if (index < 0 || index > items.size())
                 throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,items.size());
             if (index == items.size())
@@ -67,7 +67,7 @@ class RaycastPointerList{
                 items.insert(items.begin()+index, value);
         };
 
-		void add(E* value){
+		virtual void add(E* value){
             add(items.size(),value);
         };
 
@@ -124,7 +124,7 @@ class RaycastPointerList{
         };
 
 		size_t lastIndexOf(E* value) const{
-            for (int i = items.size()-1; i >= 0; i--){
+            for (size_t i = items.size()-1; i >= 0; i--){
                 if (areEquivalent(items.at(i),value))
                     return i;
             }
