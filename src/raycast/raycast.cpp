@@ -582,8 +582,8 @@ void RaycastRenderer::createTextures(){
 				textures.getPixels(index,level->getHSL(x,y),level->getInverted(x,y));
 		}
 	}
-	for (int i = 0; i < level->getObjectCount(); i++){
-		RaycastObject *obj = level->getObject(i);
+	for (int i = 0; i < level->getObjects().size(); i++){
+		RaycastObject *obj = level->getObjects().get(i);
 		int index = obj->getTexture();
 		bool changed = isTextureChanged(obj->getHSL(),obj->getInverted());
 		if (index >= 0 && index < sprites.size() && changed)
@@ -777,11 +777,8 @@ void RaycastRenderer::renderTest(){
 	zBuffer.resize(w);
 	
 	// Arrays used to sort the sprites
-//	std::vector<int> spriteOrder;
-//	spriteOrder.reserve(level->getObjectCount());
-//	std::vector
 	std::vector<std::pair<double, int>>spriteOrder;
-	spriteOrder.reserve(level->getObjectCount());
+	spriteOrder.reserve(level->getObjects().size());
 	
 //	// Vertical position of the camera
 //	double posZ = 0.5 * h;
@@ -1024,8 +1021,8 @@ void RaycastRenderer::renderTest(){
 	// Sprite casting
 	
 	// Sort the sprites from far to close
-	for (int i = 0; i < level->getObjectCount(); i++){
-		RaycastObject* obj = level->getObject(i);
+	for (int i = 0; i < level->getObjects().size(); i++){
+		RaycastObject* obj = level->getObjects().get(i);
 		// If the current object either doesn't have a texture or is the player
 		if (obj && obj->getTexture() >= 0 && obj != player && obj->getActive()){
 			double distanceX = (player->getX() - obj->getX());
@@ -1045,7 +1042,7 @@ void RaycastRenderer::renderTest(){
 	
 	// After sorting the sprites, do the projection and draw them
 	for (int i = 0; i < spriteOrder.size(); i++){
-		RaycastObject *obj = level->getObject(spriteOrder.at(i).second);
+		RaycastObject *obj = level->getObjects().get(spriteOrder.at(i).second);
 		// Translate the sprite position relative to the camera
 		double spriteX = obj->getX() - player->getX();
 		double spriteY = obj->getY() - player->getY();
@@ -1082,7 +1079,6 @@ void RaycastRenderer::renderTest(){
 		int tw = (rotated) ? texH : texW;
 		int th = (rotated) ? texW : texH;
 		
-		bool invert = obj->getInverted();
 		bool doXor = obj->getXorMode() && textured;
 		bool negate = obj->getNegated() && textured;
 		bool red = obj->getRedChannel() || !textured;
