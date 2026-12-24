@@ -19,6 +19,36 @@
 #include "exception.h"
 #include "sharedstate.h"
 
+// Proxy Structs
+
+// Proxy for the texture map
+struct RaycastObjectTextureMap{
+	RaycastObject* obj;
+	VALUE objRuby;
+};
+
+// Proxy for the audio list
+struct RaycastObjectAudioList{
+	RaycastObject* obj;
+	VALUE objRuby;
+};
+
+// RaycastLevelData layer proxy
+struct RaycastLevelDataLayer{
+	RaycastLevelData *level;
+	RaycastLevelDataLayerTypeEnum type;
+	VALUE levelRuby;
+	
+	VALUE get(int x, int y);
+	void set(int x, int y, VALUE value);
+};
+
+// Add proxy class for objects in level data
+struct RaycastLevelDataObjects{
+	RaycastLevelData *level;
+	VALUE levelRuby;
+};
+
 // TypedData definitions
 extern const rb_data_type_t RaycastAudioType;
 extern const rb_data_type_t PositionalRaycastAudioType;

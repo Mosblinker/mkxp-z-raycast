@@ -4,18 +4,6 @@ VALUE rb_cRaycastObject = Qnil;
 VALUE rb_cRaycastObjectTextureMap = Qnil;
 VALUE rb_cRaycastObjectAudioList = Qnil;
 
-// Proxy for the texture map
-struct RaycastObjectTextureMap{
-	RaycastObject* obj;
-	VALUE objRuby;
-};
-
-// Proxy for the audio list
-struct RaycastObjectAudioList{
-	RaycastObject* obj;
-	VALUE objRuby;
-};
-
 VALUE wrapRaycastObject(RaycastObject* obj){
 	if (!obj)
 		return Qnil;

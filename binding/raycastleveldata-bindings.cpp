@@ -4,104 +4,91 @@ VALUE rb_cRaycastLevelData = Qnil;
 VALUE rb_cRaycastLevelDataLayer = Qnil;
 VALUE rb_cRaycastLevelDataObjects = Qnil;
 
-// RaycastLevelData layer proxy
-struct RaycastLevelDataLayer{
-	RaycastLevelData *level;
-	RaycastLevelDataLayerTypeEnum type;
-	VALUE levelRuby;
-	
-	VALUE get(int x, int y){
-		if (!level->contains(x,y))
-			return Qnil;
-		switch(type){
-			case 0:
-				return rb_bool_new(level->getHorizFlipped(x,y));
-			case 1:
-				return rb_bool_new(level->getVertFlipped(x,y));
-			case 2:
-				return rb_bool_new(level->getInverted(x,y));
-			case 3:
-				return rb_bool_new(level->getRotated(x,y));
-			case 4:
-				return rb_bool_new(level->getRedChannel(x,y));
-			case 5:
-				return rb_bool_new(level->getGreenChannel(x,y));
-			case 6:
-				return rb_bool_new(level->getBlueChannel(x,y));
-			case 7:
-				if (NIL_P(level->getHSLRuby(x,y))){
-					level->setHSLRuby(x,y,wrapObject(&level->getHSL(x,y), ShiftHSLType));
-				}
-				return level->getHSLRuby(x,y);
-			case 8:
-				return rb_fix_new(level->getCollision(x,y));
-			default:
-				return rb_fix_new(level->get(x,y));
-		}
+VALUE RaycastLevelDataLayer::get(int x, int y){
+	if (!level->contains(x,y))
+		return Qnil;
+	switch(type){
+		case 0:
+			return rb_bool_new(level->getHorizFlipped(x,y));
+		case 1:
+			return rb_bool_new(level->getVertFlipped(x,y));
+		case 2:
+			return rb_bool_new(level->getInverted(x,y));
+		case 3:
+			return rb_bool_new(level->getRotated(x,y));
+		case 4:
+			return rb_bool_new(level->getRedChannel(x,y));
+		case 5:
+			return rb_bool_new(level->getGreenChannel(x,y));
+		case 6:
+			return rb_bool_new(level->getBlueChannel(x,y));
+		case 7:
+			if (NIL_P(level->getHSLRuby(x,y))){
+				level->setHSLRuby(x,y,wrapObject(&level->getHSL(x,y), ShiftHSLType));
+			}
+			return level->getHSLRuby(x,y);
+		case 8:
+			return rb_fix_new(level->getCollision(x,y));
+		default:
+			return rb_fix_new(level->get(x,y));
 	}
-	
-	void set(int x, int y, VALUE value){
-		int vInt = 0;
-//		double vDouble = 0;
-		bool vBool = false;
-		if (type >= 0 && type < 7){
-			if (value == Qtrue || value == Qfalse)
-				vBool = value == Qtrue;
-			else
-				throw Exception(Exception::TypeError, "Argument 1 is %s, expected either true or false", rb_obj_classname(value));
-//		} else if (type >= 5 && type < 8){
-//			if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
-//				vDouble = NUM2DBL(value);
-//			else
-//				throw Exception(Exception::TypeError, "Argument 1 is %s, expected Float", rb_obj_classname(value));
-		} else if (type != 7){
-			if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
-				vInt = NUM2INT(value);
-			else
-				throw Exception(Exception::TypeError, "Argument 1 is %s, expected Integer", rb_obj_classname(value));
-		}
-		switch(type){
-			case 0:
-				level->setHorizFlipped(x,y,vBool);
-				break;
-			case 1:
-				level->setVertFlipped(x,y,vBool);
-				break;
-			case 2:
-				level->setInverted(x,y,vBool);
-				break;
-			case 3:
-				level->setRotated(x,y,vBool);
-				break;
-			case 4:
-				level->setRedChannel(x,y,vBool);
-				break;
-			case 5:
-				level->setGreenChannel(x,y,vBool);
-				break;
-			case 6:
-				level->setBlueChannel(x,y,vBool);
-				break;
-			case 7:
-				{
-					ShiftHSL *hsl = getPrivateDataCheck<ShiftHSL>(value, ShiftHSLType);
-					level->setHSL(x,y,*hsl);
-				}
-				break;
-			case 8:
-				level->setCollision(x,y,vInt);
-				break;
-			default:
-				level->set(x,y,vInt);
-		}
-	}
-};
+}
 
-// Add proxy class for objects in level data
-struct RaycastLevelDataObjects{
-	RaycastLevelData *level;
-	VALUE levelRuby;
-};
+void RaycastLevelDataLayer::set(int x, int y, VALUE value){
+	int vInt = 0;
+//	double vDouble = 0;
+	bool vBool = false;
+	if (type >= 0 && type < 7){
+		if (value == Qtrue || value == Qfalse)
+			vBool = value == Qtrue;
+		else
+			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either true or false", rb_obj_classname(value));
+//	} else if (type >= 5 && type < 8){
+//		if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
+//			vDouble = NUM2DBL(value);
+//		else
+//			throw Exception(Exception::TypeError, "Argument 1 is %s, expected Float", rb_obj_classname(value));
+	} else if (type != 7){
+		if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
+			vInt = NUM2INT(value);
+		else
+			throw Exception(Exception::TypeError, "Argument 1 is %s, expected Integer", rb_obj_classname(value));
+	}
+	switch(type){
+		case 0:
+			level->setHorizFlipped(x,y,vBool);
+			break;
+		case 1:
+			level->setVertFlipped(x,y,vBool);
+			break;
+		case 2:
+			level->setInverted(x,y,vBool);
+			break;
+		case 3:
+			level->setRotated(x,y,vBool);
+			break;
+		case 4:
+			level->setRedChannel(x,y,vBool);
+			break;
+		case 5:
+			level->setGreenChannel(x,y,vBool);
+			break;
+		case 6:
+			level->setBlueChannel(x,y,vBool);
+			break;
+		case 7:
+			{
+				ShiftHSL *hsl = getPrivateDataCheck<ShiftHSL>(value, ShiftHSLType);
+				level->setHSL(x,y,*hsl);
+			}
+			break;
+		case 8:
+			level->setCollision(x,y,vInt);
+			break;
+		default:
+			level->set(x,y,vInt);
+	}
+}
 
 // Add RaycastLevelData class
 static void raycastLevelDataMark(void *ptr){
