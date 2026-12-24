@@ -73,6 +73,10 @@ bool RaycastTextureCacheKey::operator==(const RaycastTextureCacheKey &other) con
 	return h == other.h && s == other.s && l == other.l && invert == other.invert;
 }
 
+bool RaycastTextureCacheKey::isNormal() const{
+	return h == 0 && s == 100000000 && l == 0 && !invert;
+}
+
 inline void combineHash(std::size_t &hash, std::size_t value) noexcept{
 	hash ^= value + 0x9e3779b97f4a7c15ULL + (hash << 6) + (hash >> 2);
 }

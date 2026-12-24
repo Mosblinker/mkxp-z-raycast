@@ -33,6 +33,7 @@ struct RaycastTextureCacheKey{
 	int l;
 	bool invert;
 	RaycastTextureCacheKey(int h = 0, int s = 100000000, int l = 0, bool invert = false) : h(h),s(s),l(l),invert(invert) {}
+	bool isNormal() const;
 	bool operator==(const RaycastTextureCacheKey &other) const;
 };
 
