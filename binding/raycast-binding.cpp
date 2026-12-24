@@ -1,11 +1,5 @@
 #include "raycast-binding-types.h"
 
-#if RAPI_FULL > 187
-DEF_TYPE(RaycastSpritePath);
-#else
-DEF_ALLOCFUNC(RaycastSpritePath);
-#endif
-
 RB_METHOD(angleToRads){
 	RB_UNUSED_PARAM;
 	
@@ -99,205 +93,12 @@ RB_METHOD_GUARD_END
 
 
 
-// Sprite Texture Path class methods
 
-// Add RaycastSpritePathDuration proxy class
-struct RaycastSpritePathDurations{
-	RaycastSpritePath* path;
-	VALUE pathRuby;
-};
 
-static void raycastSpritePathDurationsMark(void *ptr){
-	RaycastSpritePathDurations *path = static_cast<RaycastSpritePathDurations*>(ptr);
-	if (path && !NIL_P(path->pathRuby)){
-		rb_gc_mark(path->pathRuby);
-	}
-}
-
-static void raycastSpritePathDurationsFree(void *ptr){
-	delete static_cast<RaycastSpritePathDurations*>(ptr);
-}
-
-const rb_data_type_t RaycastSpritePathDurationsType = {
-	"RaycastSpritePathDurations",
-	{
-		raycastSpritePathDurationsMark,
-		raycastSpritePathDurationsFree,
-		nullptr
-	},
-	nullptr,
-	nullptr,
-	RUBY_TYPED_FREE_IMMEDIATELY
-};
 
 static VALUE raycastSpritePathDurationsAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &RaycastSpritePathDurationsType, nullptr);
 }
-
-static VALUE raycastSpritePathAllocate(VALUE klass){
-	return TypedData_Wrap_Struct(klass, &RaycastSpritePathType, nullptr);
-}
-
-RB_METHOD_GUARD(RaycastSpritePathInitialize){
-	RaycastSpritePath *path = 0;
-	
-	if (argc == 1){
-		VALUE obj;
-		
-		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
-		
-		if (rb_typeddata_is_kind_of(obj, &RaycastSpritePathType)){
-			RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(obj);
-			path = new RaycastSpritePath(*o);
-		} else {
-			Check_Type(obj, T_STRING);
-			path = new RaycastSpritePath(std::string(RSTRING_PTR(obj), RSTRING_LEN(obj)));
-		}
-	} else{
-		const char* str;
-		int directions;
-		int frames = 1;
-		VALUE arr = Qnil;
-		
-		rb_get_args(argc, argv, "zi|io", &str, &directions, &frames, &arr RB_ARG_END);
-		
-		path = new RaycastSpritePath(std::string(str),directions,frames);
-		if (!NIL_P(arr)){
-			Check_Type(arr, T_ARRAY);
-			long len = RARRAY_LEN(arr);
-			if (len > frames)
-				throw Exception(Exception::ArgumentError, "Too many frame durations provided (%ld > %d)", len, frames);
-			for (int i = 0; i < len; i++){
-				VALUE value = rb_ary_entry(arr, i);
-				if (RB_FLOAT_TYPE_P(value) || FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
-					path->setDuration(i,NUM2DBL(value));
-				else
-					throw Exception(Exception::TypeError, "Argument 4, index %d is %s, expected Float", i, rb_obj_classname(value));
-			}
-		}
-	}
-	
-	RTYPEDDATA_DATA(self) = path;
-	path->rubySelf = self;
-	return self;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathGetPath){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	std::string path = 0;
-	GFX_GUARD_EXC(path = o->getPath(););
-	
-	return rb_str_new_cstr(path.c_str());
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathSetPath){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	const char* path;
-	rb_get_args(argc, argv, "z", &path RB_ARG_END);
-	GFX_GUARD_EXC(o->setPath(path););
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathGetFrames){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	int frames = 0;
-	GFX_GUARD_EXC(frames = o->getFrameCount(););
-	
-	return rb_fix_new(frames);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathSetFrames){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	int frames;
-	rb_get_args(argc, argv, "i", &frames RB_ARG_END);
-	GFX_GUARD_EXC(o->setFrameCount(frames););
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathGetDirections){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	int dir = 0;
-	GFX_GUARD_EXC(dir = o->getDirections(););
-	
-	return rb_fix_new(dir);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathSetDirections){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	int dir;
-	rb_get_args(argc, argv, "i", &dir RB_ARG_END);
-	GFX_GUARD_EXC(o->setDirections(dir););
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathGetDurations){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	if (NIL_P(o->durationRuby)){
-		RaycastSpritePathDurations *dur = new RaycastSpritePathDurations();
-		dur->path = o;
-		dur->pathRuby = o->rubySelf;
-		o->durationRuby = wrapObject(dur, RaycastSpritePathDurationsType);
-	}
-	
-	return o->durationRuby;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathDurationsGet){
-	RB_UNUSED_PARAM;
-	RaycastSpritePathDurations *o = getPrivateData<RaycastSpritePathDurations>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	
-	double value = 0;
-	GFX_GUARD_EXC(value = o->path->getDuration(index););
-	
-	return rb_float_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastSpritePathDurationsSet){
-	RB_UNUSED_PARAM;
-	RaycastSpritePathDurations *o = getPrivateData<RaycastSpritePathDurations>(self);
-	
-	int index;
-	double dur;
-	rb_get_args(argc, argv, "if", &index, &dur RB_ARG_END);
-	GFX_GUARD_EXC(o->path->setDuration(index,dur););
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-
-
-
-
 
 
 // Add RaycastTextureCacheVector proxy class
@@ -947,26 +748,7 @@ RB_METHOD_GUARD_END
 
 
 
-// Save and load methods
-RB_METHOD(RaycastSpritePathMarshalDump){
-	RB_UNUSED_PARAM;
-	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
-	
-	return o->toRubyArray();
-}
 
-RB_METHOD_GUARD(RaycastSpritePathMarshalLoad){
-	RB_UNUSED_PARAM;
-	
-	VALUE arr;
-	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
-	
-	RaycastSpritePath *o = new RaycastSpritePath(arr);
-	RTYPEDDATA_DATA(self) = o;
-	o->rubySelf = self;
-	return self;
-}
-RB_METHOD_GUARD_END
 
 
 void raycastBindingInit(){
@@ -976,6 +758,7 @@ void raycastBindingInit(){
 	rb_define_global_function("rotate_vector", RUBY_METHOD_FUNC(vectorRotate), -1);
 	
 	raycastAudioBindingsInit();
+	raycastSpriteBindingsInit();
 	raycastObjectBindingsInit();
 	raycastEntityBindingsInit();
 	raycastPlayerBindingsInit();
@@ -987,24 +770,6 @@ void raycastBindingInit(){
 	// Raycast Methods
 	rb_define_global_function("raycast", RUBY_METHOD_FUNC(raycastGlobalRaycast), -1);
 	rb_define_global_function("raycast_rad", RUBY_METHOD_FUNC(raycastGlobalRaycastRadians), -1);
-	
-	// Register the RaycastSpritePath class and methods
-	VALUE raySptKlass = rb_define_class("RaycastSpritePath", rb_cObject);
-	rb_define_alloc_func(raySptKlass, raycastSpritePathAllocate);
-	
-	VALUE raySptDurKlass = rb_define_class("RaycastSpritePathDurations", rb_cObject);
-	rb_define_alloc_func(raySptDurKlass, raycastSpritePathDurationsAllocate);
-	_rb_define_method(raySptDurKlass,"[]",RaycastSpritePathDurationsGet);
-	_rb_define_method(raySptDurKlass,"[]=",RaycastSpritePathDurationsSet);
-	
-	_rb_define_method(raySptKlass,"initialize",RaycastSpritePathInitialize);
-	_rb_define_method(raySptKlass,"path",RaycastSpritePathGetPath);
-	_rb_define_method(raySptKlass,"path=",RaycastSpritePathSetPath);
-	_rb_define_method(raySptKlass,"frame_count",RaycastSpritePathGetFrames);
-	_rb_define_method(raySptKlass,"frame_count=",RaycastSpritePathSetFrames);
-	_rb_define_method(raySptKlass,"directions",RaycastSpritePathGetDirections);
-	_rb_define_method(raySptKlass,"directions=",RaycastSpritePathSetDirections);
-	_rb_define_method(raySptKlass,"durations",RaycastSpritePathGetDurations);
 	
 	// Register the RaycastRenderer class and methods
 	VALUE rayRenderKlass = rb_define_class("RaycastRenderer", rb_cObject);

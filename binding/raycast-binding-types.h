@@ -4,6 +4,7 @@
 #include "binding-util.h"
 #include "binding-types.h"
 #include "raycast/raycastaudiostate.h"
+#include "raycast/raycastsprite.h"
 #include "raycast/raycastpointerlist.h"
 #include "raycast/raycastobject.h"
 #include "raycast/raycastutils.h"
@@ -50,9 +51,17 @@ struct RaycastLevelDataList{
     int type;
 };
 
+// Add RaycastSpritePathDuration proxy class
+struct RaycastSpritePathDurations{
+	RaycastSpritePath* path;
+	VALUE pathRuby;
+};
+
 // TypedData definitions
 extern const rb_data_type_t RaycastAudioType;
 extern const rb_data_type_t PositionalRaycastAudioType;
+extern const rb_data_type_t RaycastSpriteType;
+extern const rb_data_type_t RaycastSpriteDurationsType;
 extern const rb_data_type_t RaycastObjectType;
 extern const rb_data_type_t RaycastObjectTextureMapType;
 extern const rb_data_type_t RaycastObjectAudioListType;
@@ -67,6 +76,8 @@ extern const rb_data_type_t RaycastLevelDataListType;
 // Ruby Class VALUEs (needed for subclasses and factory/marshal instantiation)
 extern VALUE rb_cRaycastAudio;
 extern VALUE rb_cPositionalRaycastAudio;
+extern VALUE rb_cRaycastSprite;
+extern VALUE rb_cRaycastSpriteDurations;
 extern VALUE rb_cRaycastObject;
 extern VALUE rb_cRaycastObjectTextureMap;
 extern VALUE rb_cRaycastObjectAudioList;
@@ -99,6 +110,7 @@ std::string getSymbolOrStringKey(VALUE sym);
 
 // Sub-module initialization functions
 void raycastAudioBindingsInit();
+void raycastSpriteBindingsInit();
 void raycastObjectBindingsInit();
 void raycastEntityBindingsInit();
 void raycastPlayerBindingsInit();
