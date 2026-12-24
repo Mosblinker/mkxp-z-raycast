@@ -17,7 +17,7 @@
 #include "raycastleveldata.h"
 #include "raycastentity.h"
 #include "raycastplayer.h"
-#include "raycastcachedtexture.h"
+#include "raycasttexturecache.h"
 #include "bitmap.h"
 #include "etc.h"
 #include <vector>

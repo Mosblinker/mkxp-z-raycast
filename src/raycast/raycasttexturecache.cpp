@@ -1,4 +1,4 @@
-#include "raycastcachedtexture.h"
+#include "raycasttexturecache.h"
 #include "bitmap.h"
 #include <ruby.h>
 #include <vector>
@@ -63,3 +63,4 @@ Uint32 RaycastCachedTexture::getPixel(int x, int y) const{
 		throw Exception(Exception::ArgumentError, "Pixel (%d, %d) out of bounds for size %d x %d",x,y,width,height);
 	return pixels.at(x + y*width);
 }
+

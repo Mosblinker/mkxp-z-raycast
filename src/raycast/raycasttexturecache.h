@@ -1,5 +1,5 @@
-#ifndef RAYCASTCACHEDTEXTURE_H
-#define RAYCASTCACHEDTEXTURE_H
+#ifndef RAYCASTTEXTURECACHE_H
+#define RAYCASTTEXTURECACHE_H
 #pragma once
 #include "bitmap.h"
 #include <ruby.h>

@@ -1297,8 +1297,7 @@ main_source = files(
     'raycast/raycastleveldata.cpp',
     'raycast/raycastentity.cpp',
     'raycast/raycastplayer.cpp',
-    'raycast/raycastcachedtexture.cpp',
-    'raycast/raycasttexturekey.cpp',
+    'raycast/raycasttexturecache.cpp',
     'raycast/raycast.cpp',
 
     host_system == 'darwin' ? 'system/systemImplApple.mm' : 'system/systemImpl.cpp',
