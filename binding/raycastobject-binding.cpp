@@ -1270,7 +1270,7 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"frame",RaycastObjectGetFrame);
 	_rb_define_method(rb_cRaycastObject,"frame=",RaycastObjectSetFrame);
 	_rb_define_method(rb_cRaycastObject,"textures",RaycastObjectGetTextures);
-	_rb_define_method(rb_cRaycastObject,"textures=",RaycastObjectSetTextures);
+	// _rb_define_method(rb_cRaycastObject,"textures=",RaycastObjectSetTextures);
 	_rb_define_method(rb_cRaycastObject,"opacity",RaycastObjectGetOpacity);
 	_rb_define_method(rb_cRaycastObject,"opacity=",RaycastObjectSetOpacity);
 	_rb_define_method(rb_cRaycastObject,"z",RaycastObjectGetZ);
@@ -1289,7 +1289,7 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"set_hsl",RaycastObjectSetHSL2);
 	
 	_rb_define_method(rb_cRaycastObject,"audio",RaycastObjectGetAudio);
-    _rb_define_method(rb_cRaycastObject,"audio=",RaycastObjectSetAudio);
+    // _rb_define_method(rb_cRaycastObject,"audio=",RaycastObjectSetAudio);
 
 	_rb_define_method(rb_cRaycastObject,"inspect",RaycastObjectToString);
 	_rb_define_method(rb_cRaycastObject,"to_s",RaycastObjectToString);
