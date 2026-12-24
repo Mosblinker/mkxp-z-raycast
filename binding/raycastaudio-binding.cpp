@@ -202,8 +202,10 @@ RB_METHOD_GUARD(RaycastAudioEquals){
 	
 	if (NIL_P(obj))
 		value = nullptr;
+	else if (rb_typeddata_is_kind_of(value, &RaycastAudioType))
+		value = getPrivateData<RaycastAudioState>(obj);
 	else
-		value = getPrivateDataCheck<RaycastAudioState>(obj, RaycastAudioType);
+		return Qfalse;
 	
 	return rb_bool_new(areEquivalent(o,value));
 }
@@ -287,6 +289,27 @@ RB_METHOD_GUARD_END
 DEF_PROP(RaycastPositionalAudioState, double, X, float, rb_float_new);
 DEF_PROP(RaycastPositionalAudioState, double, Y, float, rb_float_new);
 
+RB_METHOD_GUARD(RaycastPositionalAudioEquals){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	
+	VALUE obj;
+		
+	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+	
+	RaycastAudioState* value = 0;
+	
+	if (NIL_P(obj))
+		value = nullptr;
+	else if (rb_typeddata_is_kind_of(value, &PositionalRaycastAudioType))
+		value = getPrivateData<RaycastPositionalAudioState>(obj);
+	else
+		return Qfalse;
+	
+	return rb_bool_new(areEquivalent(o,value));
+}
+RB_METHOD_GUARD_END
+
 // Save and load methods
 RB_METHOD(RaycastAudioMarshalDump){
 	RB_UNUSED_PARAM;
@@ -364,6 +387,7 @@ void raycastAudioBindingsInit(){
 	_rb_define_method(rb_cPositionalRaycastAudio,"x=",RaycastPositionalAudioStateSetX);
 	_rb_define_method(rb_cPositionalRaycastAudio,"y",RaycastPositionalAudioStateGetY);
 	_rb_define_method(rb_cPositionalRaycastAudio,"y=",RaycastPositionalAudioStateSetY);
+	_rb_define_method(rb_cPositionalRaycastAudio,"==",RaycastPositionalAudioEquals);
 	
 	_rb_define_method(rb_cPositionalRaycastAudio,"marshal_load",PositionalRaycastAudioMarshalLoad);
 }
