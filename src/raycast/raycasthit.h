@@ -18,6 +18,7 @@
 	This should be treated as read only after being initialized.
 */
 struct RaycastHit{
+	VALUE rubySelf = Qnil;
 	double startX;
 	double startY;
 	double dirX;
