@@ -821,7 +821,7 @@ RB_METHOD_GUARD(RaycastLevelDataListSet){
 		
 		o->level->getObjects().setRuby(index, obj);
 	} else {
-		PositionalRaycastAudioState *audio = 0;
+		RaycastPositionalAudioState *audio = 0;
 		if (NIL_P(value))
 			audio = nullptr;
 		else
@@ -1134,8 +1134,8 @@ RB_METHOD_GUARD(RaycastLevelDataListInsert){
 	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
 	
 	int index;
-	VALUE obj;
-	rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
+	VALUE value;
+	rb_get_args(argc, argv, "io", &index, &value RB_ARG_END);
 
 	if (o->type == 0){
 		RaycastObject *obj = 0;
@@ -1149,7 +1149,7 @@ RB_METHOD_GUARD(RaycastLevelDataListInsert){
 		if (NIL_P(value))
 			audio = nullptr;
 		else
-			audio = getPrivateData<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
+			audio = getPrivateDataCheck<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
 		switch(o->type){
 			case 1:
 				o->level->getAudioStates().addRuby(index, audio);
@@ -1167,8 +1167,8 @@ RB_METHOD_GUARD(RaycastLevelDataListAppend){
 	RB_UNUSED_PARAM;
 	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
 	
-	VALUE obj;
-	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	if (o->type == 0){
 		RaycastObject *obj = 0;
@@ -1182,7 +1182,7 @@ RB_METHOD_GUARD(RaycastLevelDataListAppend){
 		if (NIL_P(value))
 			audio = nullptr;
 		else
-			audio = getPrivateData<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
+			audio = getPrivateDataCheck<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
 		switch(o->type){
 			case 1:
 				o->level->getAudioStates().addRuby(audio);
@@ -1200,12 +1200,12 @@ RB_METHOD_GUARD(RaycastLevelDataListAdd){
 	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
 	
 	int index = o->level->getAudioStates().size();
-	VALUE obj;
+	VALUE value;
 	
 	if (argc == 1)
-		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+		rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	else
-		rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
+		rb_get_args(argc, argv, "io", &index, &value RB_ARG_END);
 	
 	if (o->type == 0){
 		RaycastObject *obj = 0;
@@ -1219,7 +1219,7 @@ RB_METHOD_GUARD(RaycastLevelDataListAdd){
 		if (NIL_P(value))
 			audio = nullptr;
 		else
-			audio = getPrivateData<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
+			audio = getPrivateDataCheck<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
 		switch(o->type){
 			case 1:
 				o->level->getAudioStates().addRuby(index, audio);
@@ -1242,7 +1242,7 @@ RB_METHOD_GUARD(RaycastLevelDataListToArray){
 		VALUE value = Qnil;
 		switch(o->type){
 			case 0:
-				value = wrapRaycastObject(o->level.getObjects().get(i));
+				value = wrapRaycastObject(o->level->getObjects().get(i));
 				break;
 			case 1:
 				value = wrapRaycastAudio(o->level->getAudioStates().get(i));
@@ -1266,7 +1266,7 @@ RB_METHOD_GUARD(RaycastLevelDataListToString){
 			str += ", ";
 		switch(o->type){
 			case 0:
-				str += o->level.getObjects().get(i)->toString();
+				str += o->level->getObjects().get(i)->toString();
 				break;
 			case 1:
 				str += o->level->getAudioStates().get(i)->toString();
@@ -1287,7 +1287,7 @@ RB_METHOD_GUARD(RaycastLevelDataListSize){
 	size_t size = 0;
 	switch(o->type){
 		case 0:
-			size = o->level.getObjects().size();
+			size = o->level->getObjects().size();
 			break;
 		case 1:
 			size = o->level->getAudioStates().size();
@@ -1330,7 +1330,7 @@ RB_METHOD_GUARD(RaycastLevelDataListAddAll){
 				if (NIL_P(value))
 					audio = nullptr;
 				else
-					audio = getPrivateData<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
+					audio = getPrivateDataCheck<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
 				switch(o->type){
 					case 1:
 						o->level->getAudioStates().addRuby(index, audio);
@@ -1373,7 +1373,7 @@ RB_METHOD_GUARD(RaycastLevelDataListAddAll){
 		} else {
 			switch(o->type){
 				case 0:
-					o->level.getObjects().addAllRuby(proxy->level->getObjects());
+					o->level->getObjects().addAllRuby(proxy->level->getObjects());
 					break;
 				case 1:
 					o->level->getAudioStates().addAllRuby(proxy->level->getAudioStates());
