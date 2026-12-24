@@ -29,8 +29,9 @@ struct RaycastAudioState{
 							// For noises made by the player, this is how far 
 							// entities can "hear" it. Any entity that "hears" 
 							// the sound will be alerted to the player.
-	double rolloff = 1.0;	// How fast the sound drops off as the player 
-							// moves away
+	double rolloff = 100.0;	// How fast the sound drops off as the player 
+							// moves away. Less than 100 for a slower, gentler fade-out.
+							// Greater than 100 for a faster, steeper fade-out
 	double timestamp = 0.0;	// The playback offset in seconds (primarily used 
 							// for loading and saving to restore sounds)
 	virtual int type() const;
