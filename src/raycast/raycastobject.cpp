@@ -72,7 +72,7 @@ int RaycastObject::addTextureFromRubyHash(VALUE key, VALUE value, VALUE arg){
 	return ST_CONTINUE;
 }
 
-void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLength){
+void RaycastObject::initFromArray(VALUE arr, const char* type, int minLength){
 	Check_Type(arr, T_ARRAY);
 	
 	if (RARRAY_LEN(arr) < minLength)
@@ -140,7 +140,7 @@ void RaycastObject::initFromArray(const VALUE &arr, const char* type, int minLen
 	}
 }
 
-RaycastObject::RaycastObject(const VALUE &arr) : RaycastObject(){
+RaycastObject::RaycastObject(VALUE arr) : RaycastObject(){
 	initFromArray(arr,"RaycastObject",1);
 }
 
@@ -231,75 +231,6 @@ void RaycastObject::setTexture(int texture){
 
 void RaycastObject::setTexture(const std::string &key){
 	setTexture(getTexture(key));
-}
-
-std::unordered_map<std::string, int>& RaycastObject::getTextures(){
-	return textures;
-}
-
-const std::unordered_map<std::string, int>& RaycastObject::getTextures() const{
-	return textures;
-}
-
-int RaycastObject::getTexture(const std::string &key) const{
-	if (containsTextureKey(key))
-		return textures.at(key);
-	else
-		return -1;
-}
-
-int RaycastObject::putTexture(std::string key, int texture){
-	if (containsTextureKey(key)){
-		int i = textures.at(key);
-		textures.at(key) = texture;
-		return i;
-	}
-	textures.emplace(key,texture);
-	return -1;
-}
-
-bool RaycastObject::containsTextureKey(const std::string &key) const{
-	return textures.count(key) != 0;
-}
-
-bool RaycastObject::containsTexture(int texture) const{
-	for (auto it = textures.begin(); it != textures.end(); ++it){
-		if (it->second == texture)
-			return true;
-	}
-	return false;
-}
-
-int RaycastObject::removeTexture(const std::string &key){
-	if (containsTextureKey(key)){
-		int value = textures.at(key);
-		textures.erase(key);
-		return value;
-	}
-	return -1;
-}
-
-void RaycastObject::putAllTextures(const std::unordered_map<std::string, int> &map){
-	textures.reserve(textures.size()+map.size());
-	for (auto it = map.begin(); it != map.end(); ++it){
-		textures.emplace(std::string(it->first),it->second);
-	}
-}
-
-void RaycastObject::reserveTextures(long size){
-	textures.reserve(size);
-}
-
-void RaycastObject::removeAllTextures(){
-	textures.clear();
-}
-
-bool RaycastObject::isTexturesEmpty() const{
-	return textures.empty();
-}
-
-int RaycastObject::getTextureCount() const{
-	return textures.size();
 }
 
 int RaycastObject::getFrame() const{
@@ -460,6 +391,136 @@ bool RaycastObject::getNegated() const{
 	return isFlagSet(0x00000080);
 }
 
+RaycastObjectClassType RaycastObject::type(){
+	return RAYCAST_OBJECT;
+}
+
+bool RaycastObject::instanceOf(RaycastObjectClassType type){
+	return type == RAYCAST_OBJECT || type == this->type();
+}
+
+VALUE RaycastObject::toRubyArray(){
+	return toRubyArray(rb_ary_new());
+}
+
+VALUE RaycastObject::toRubyArray(VALUE arr){
+	return objToArray(arr);
+}
+
+VALUE RaycastObject::objToArray(VALUE arr){
+	if (NIL_P(arr))
+		arr = rb_ary_new();
+	else
+		Check_Type(arr, T_ARRAY);
+	
+	rb_ary_push(arr, rb_fix_new(type()));
+	
+	VALUE data = rb_ary_new();
+	rb_ary_push(data, rb_float_new(x));
+	rb_ary_push(data, rb_float_new(y));
+	rb_ary_push(data, rb_float_new(dir.x));
+	rb_ary_push(data, rb_float_new(dir.y));
+	rb_ary_push(data, rb_fix_new(flags));
+	rb_ary_push(data, rb_float_new(radius));
+	rb_ary_push(data, rb_fix_new(texture));
+	VALUE tex = rb_hash_new();
+	for (auto it = textures.begin(); it != textures.end(); ++it){
+		VALUE key = rb_str_new_cstr(it->first.c_str());
+		VALUE val = Qnil;
+		if (it->second >= 0)
+			val = rb_fix_new(it->second);
+		rb_hash_aset(tex,key,val);
+	}
+	rb_ary_push(data, tex);
+	rb_ary_push(data, rb_fix_new(frame));
+	rb_ary_push(data, rb_float_new(opacity));
+	rb_ary_push(data, rb_float_new(scaleX));
+	rb_ary_push(data, rb_float_new(scaleY));
+	rb_ary_push(data, rb_float_new(z));
+	rb_ary_push(data, rb_float_new(hsl.hue));
+	rb_ary_push(data, rb_float_new(hsl.saturation));
+	rb_ary_push(data, rb_float_new(hsl.lightness));
+	
+	VALUE audio = rb_ary_new();
+	for (int i = 0; i < audioStates.size(); i++){
+		rb_ary_push(audio, audioStates.at(i)->toRubyArray());
+	}
+	rb_ary_push(data, audio);
+	
+	rb_ary_push(arr, data);
+	
+	return arr;
+}
+
+std::unordered_map<std::string, int>& RaycastObject::getTextures(){
+	return textures;
+}
+
+const std::unordered_map<std::string, int>& RaycastObject::getTextures() const{
+	return textures;
+}
+
+int RaycastObject::getTexture(const std::string &key) const{
+	if (containsTextureKey(key))
+		return textures.at(key);
+	else
+		return -1;
+}
+
+int RaycastObject::putTexture(std::string key, int texture){
+	if (containsTextureKey(key)){
+		int i = textures.at(key);
+		textures.at(key) = texture;
+		return i;
+	}
+	textures.emplace(key,texture);
+	return -1;
+}
+
+bool RaycastObject::containsTextureKey(const std::string &key) const{
+	return textures.count(key) != 0;
+}
+
+bool RaycastObject::containsTexture(int texture) const{
+	for (auto it = textures.begin(); it != textures.end(); ++it){
+		if (it->second == texture)
+			return true;
+	}
+	return false;
+}
+
+int RaycastObject::removeTexture(const std::string &key){
+	if (containsTextureKey(key)){
+		int value = textures.at(key);
+		textures.erase(key);
+		return value;
+	}
+	return -1;
+}
+
+void RaycastObject::putAllTextures(const std::unordered_map<std::string, int> &map){
+	textures.reserve(textures.size()+map.size());
+	for (auto it = map.begin(); it != map.end(); ++it){
+		textures.emplace(std::string(it->first),it->second);
+	}
+}
+
+void RaycastObject::reserveTextures(long size){
+	textures.reserve(size);
+}
+
+void RaycastObject::removeAllTextures(){
+	textures.clear();
+}
+
+bool RaycastObject::isTexturesEmpty() const{
+	return textures.empty();
+}
+
+int RaycastObject::getTextureCount() const{
+	return textures.size();
+}
+
 RaycastAudioState* RaycastObject::getAudio(int index){
 	if (index < 0 || index >= audioStates.size())
 		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,audioStates.size());
@@ -569,65 +630,4 @@ std::vector<RaycastAudioState*>& RaycastObject::getAudioStates(){
 
 const std::vector<RaycastAudioState*>& RaycastObject::getAudioStates() const{
 	return audioStates;
-}
-
-RaycastObjectClassType RaycastObject::type(){
-	return RAYCAST_OBJECT;
-}
-
-bool RaycastObject::instanceOf(RaycastObjectClassType type){
-	return type == RAYCAST_OBJECT || type == this->type();
-}
-
-VALUE RaycastObject::toRubyArray(){
-	return toRubyArray(rb_ary_new());
-}
-
-VALUE RaycastObject::toRubyArray(VALUE arr){
-	return objToArray(arr);
-}
-
-VALUE RaycastObject::objToArray(VALUE arr){
-	if (NIL_P(arr))
-		arr = rb_ary_new();
-	else
-		Check_Type(arr, T_ARRAY);
-	
-	rb_ary_push(arr, rb_fix_new(type()));
-	
-	VALUE data = rb_ary_new();
-	rb_ary_push(data, rb_float_new(x));
-	rb_ary_push(data, rb_float_new(y));
-	rb_ary_push(data, rb_float_new(dir.x));
-	rb_ary_push(data, rb_float_new(dir.y));
-	rb_ary_push(data, rb_fix_new(flags));
-	rb_ary_push(data, rb_float_new(radius));
-	rb_ary_push(data, rb_fix_new(texture));
-	VALUE tex = rb_hash_new();
-	for (auto it = textures.begin(); it != textures.end(); ++it){
-		VALUE key = rb_str_new_cstr(it->first.c_str());
-		VALUE val = Qnil;
-		if (it->second >= 0)
-			val = rb_fix_new(it->second);
-		rb_hash_aset(tex,key,val);
-	}
-	rb_ary_push(data, tex);
-	rb_ary_push(data, rb_fix_new(frame));
-	rb_ary_push(data, rb_float_new(opacity));
-	rb_ary_push(data, rb_float_new(scaleX));
-	rb_ary_push(data, rb_float_new(scaleY));
-	rb_ary_push(data, rb_float_new(z));
-	rb_ary_push(data, rb_float_new(hsl.hue));
-	rb_ary_push(data, rb_float_new(hsl.saturation));
-	rb_ary_push(data, rb_float_new(hsl.lightness));
-	
-	VALUE audio = rb_ary_new();
-	for (int i = 0; i < audioStates.size(); i++){
-		rb_ary_push(audio, audioStates.at(i)->toRubyArray());
-	}
-	rb_ary_push(data, audio);
-	
-	rb_ary_push(arr, data);
-	
-	return arr;
 }

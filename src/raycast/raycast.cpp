@@ -21,7 +21,7 @@
 #include <string>
 #include <unordered_map>
 
-RaycastObject* getRaycastObject(const VALUE &arr){
+RaycastObject* getRaycastObject(VALUE arr){
 	Check_Type(arr, T_ARRAY);
 	
 	int type = NUM2INT(rb_ary_entry(arr, 0));
@@ -52,7 +52,7 @@ RaycastSpritePath::RaycastSpritePath(const char* path, int directions, int frame
 	setFrameCount(frames);
 }
 
-RaycastSpritePath::RaycastSpritePath(const VALUE &arr){
+RaycastSpritePath::RaycastSpritePath(VALUE arr){
 	Check_Type(arr, T_ARRAY);
 	
 	if (RARRAY_LEN(arr) < 4)

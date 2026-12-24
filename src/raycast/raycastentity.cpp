@@ -26,7 +26,7 @@ RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity
 	initCopy(entity);
 }
 
-void RaycastEntity::initFromArrayEntity(const VALUE &arr, const char* type, int minLength){
+void RaycastEntity::initFromArrayEntity(VALUE arr, const char* type, int minLength){
 	initFromArray(arr,type,minLength);
 	
 	VALUE data = rb_ary_entry(arr, 2);
@@ -45,7 +45,7 @@ void RaycastEntity::initFromArrayEntity(const VALUE &arr, const char* type, int 
 	this -> reach = NUM2DBL(rb_ary_entry(data, 3));
 }
 
-RaycastEntity::RaycastEntity(const VALUE &arr) : RaycastEntity(){
+RaycastEntity::RaycastEntity(VALUE arr) : RaycastEntity(){
 	initFromArrayEntity(arr,"RaycastEntity",2);
 }
 

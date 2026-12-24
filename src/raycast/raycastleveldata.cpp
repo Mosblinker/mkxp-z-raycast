@@ -213,19 +213,13 @@ void RaycastLevelData::setHSL(int x, int y, double h, double s, double l){
 	hsl.at(index).set(h,s,l);
 }
 
-VALUE& RaycastLevelData::getHSLRuby(int x, int y){
+VALUE RaycastLevelData::getHSLRuby(int x, int y) const{
 	if (!contains(x,y))
 		return Qnil;
 	return hslRuby.at(getIndex(x,y));
 }
 
-const VALUE& RaycastLevelData::getHSLRuby(int x, int y) const{
-	if (!contains(x,y))
-		return Qnil;
-	return hslRuby.at(getIndex(x,y));
-}
-
-void RaycastLevelData::setHSLRuby(int x, int y, VALUE& hsl){
+void RaycastLevelData::setHSLRuby(int x, int y, VALUE hsl){
 	if (contains(x,y))
 		hslRuby.at(getIndex(x,y)) = hsl;
 }

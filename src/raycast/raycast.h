@@ -29,7 +29,7 @@
 #include <string>
 #include <unordered_map>
 
-RaycastObject* getRaycastObject(const VALUE &arr);
+RaycastObject* getRaycastObject(VALUE arr);
 
 class RaycastSpritePath{
 	public:
@@ -39,7 +39,7 @@ class RaycastSpritePath{
 		RaycastSpritePath(const char* path, int directions = 1, int frames = 1);
 		RaycastSpritePath();
 		RaycastSpritePath(const RaycastSpritePath &path);
-		RaycastSpritePath(const VALUE &arr);
+		RaycastSpritePath(VALUE arr);
 		
 		std::string getPath() const;
 		void setPath(const std::string &path);

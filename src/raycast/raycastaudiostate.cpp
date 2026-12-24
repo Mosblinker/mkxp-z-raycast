@@ -203,7 +203,7 @@ VALUE RaycastPositionalAudioState::toRubyString() const{
 	return rb_sprintf("#<PositionalRaycastAudio x=%.6g, y=%.6g, %s>", x, y, toString());
 }
 
-RaycastAudioState* getRaycastAudioState(const VALUE &arr, RaycastAudioState* audio){
+RaycastAudioState* getRaycastAudioState(VALUE arr, RaycastAudioState* audio){
 	if (!NIL_P(arr))
 		Check_Type(arr, T_ARRAY);
 	else
@@ -269,7 +269,7 @@ RaycastAudioState* getRaycastAudioState(const VALUE &arr, RaycastAudioState* aud
 	return audio;
 }
 
-RaycastPositionalAudioState* getRaycastPositionalAudioState(const VALUE &arr){
+RaycastPositionalAudioState* getRaycastPositionalAudioState(VALUE arr){
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState();
 	getRaycastAudioState(arr, audio);
 	return audio;

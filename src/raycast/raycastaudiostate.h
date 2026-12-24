@@ -83,9 +83,9 @@ struct RaycastPositionalAudioState : public RaycastAudioState{
 	VALUE toRubyString() const override;
 };
 
-RaycastAudioState* getRaycastAudioState(const VALUE &arr, RaycastAudioState* audio = nullptr);
+RaycastAudioState* getRaycastAudioState(VALUE arr, RaycastAudioState* audio = nullptr);
 
-RaycastPositionalAudioState* getRaycastPositionalAudioState(const VALUE &arr);
+RaycastPositionalAudioState* getRaycastPositionalAudioState(VALUE arr);
 
 bool areEquivalent(RaycastAudioState* a, RaycastAudioState* b);
 

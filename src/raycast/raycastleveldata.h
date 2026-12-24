@@ -82,9 +82,8 @@ class RaycastLevelData{
 		const ShiftHSL& getHSL(int x, int y) const;
 		void setHSL(int x, int y, const ShiftHSL& hsl);
 		void setHSL(int x, int y, double h, double s, double l);
-		VALUE& getHSLRuby(int x, int y);
-		const VALUE& getHSLRuby(int x, int y) const;
-		void setHSLRuby(int x, int y, VALUE& hsl);
+		VALUE getHSLRuby(int x, int y) const;
+		void setHSLRuby(int x, int y, VALUE hsl);
 		bool getRedChannel(int x, int y) const;
 		void setRedChannel(int x, int y, bool value);
 		bool getGreenChannel(int x, int y) const;

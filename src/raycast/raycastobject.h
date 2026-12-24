@@ -35,7 +35,7 @@ class RaycastObject{
 		RaycastObject();
 		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0,int texture = -1);
 		RaycastObject(const RaycastObject &obj);
-		RaycastObject(const VALUE &arr);
+		RaycastObject(VALUE arr);
 		~RaycastObject();
 		
 		DECL_ATTR(X, double);
@@ -125,7 +125,7 @@ class RaycastObject{
 		VALUE toRubyArray();
 		virtual VALUE toRubyArray(VALUE arr);
 	protected:
-		void initFromArray(const VALUE &arr, const char* type, int minLength = 2);
+		void initFromArray(VALUE arr, const char* type, int minLength = 2);
 		VALUE objToArray(VALUE arr = Qnil);
 		void initCopy(const RaycastObject &obj);
 	private:

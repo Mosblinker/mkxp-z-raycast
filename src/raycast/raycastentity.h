@@ -23,7 +23,7 @@ class RaycastEntity : public RaycastObject{
 		RaycastEntity(double x,double y,double dir = 0.0,double radius = 0.0,int texture=-1,double moveSpeed = 0.0, double turnSpeed = 0.0, double reach = 0.0);
 		RaycastEntity(double x,double y,double dir,double radius,int texture,double moveSpeed, double turnSpeed, double reach, double sprintSpeed);
 		RaycastEntity(const RaycastEntity &entity);
-		RaycastEntity(const VALUE &arr);
+		RaycastEntity(VALUE arr);
 		~RaycastEntity();
 		
 		DECL_ATTR(MoveSpeed, double);
@@ -57,7 +57,7 @@ class RaycastEntity : public RaycastObject{
 		
 		VALUE toRubyArray(VALUE arr) override;
 	protected:
-		void initFromArrayEntity(const VALUE &arr, const char* type, int minLength = 3);
+		void initFromArrayEntity(VALUE arr, const char* type, int minLength = 3);
 		VALUE entityToArray(VALUE arr = Qnil);
 	private:
 		double moveSpeed;

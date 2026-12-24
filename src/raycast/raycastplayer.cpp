@@ -30,7 +30,7 @@ RaycastPlayer::RaycastPlayer(const RaycastPlayer &player) : RaycastPlayer(player
 	initCopy(player);
 }
 
-RaycastPlayer::RaycastPlayer(const VALUE &arr) : RaycastPlayer(){
+RaycastPlayer::RaycastPlayer(VALUE arr) : RaycastPlayer(){
 	initFromArrayEntity(arr, "RaycastPlayer", 4);
 	
 	VALUE data = rb_ary_entry(arr, 3);
