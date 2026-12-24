@@ -168,7 +168,7 @@ const rb_data_type_t RaycastLevelDataLayerType = {
 
 // Add proxy class for lists in level data
 static void raycastLevelDataListMark(void *ptr){
-	RaycastLevelDataObjects *o = static_cast<RaycastLevelDataList*>(ptr);
+	RaycastLevelDataList *o = static_cast<RaycastLevelDataList*>(ptr);
 	if (o && !NIL_P(o->levelRuby)){
 		rb_gc_mark(o->levelRuby);
 	}
@@ -584,13 +584,13 @@ VALUE getRaycastLevelDataList(RaycastLevelData *o, int type){
 	VALUE proxy = Qnil;
 	switch(type){
 		case 0:
-			proxy = o->getObjects()->rubyProxy;
+			proxy = o->getObjects().rubyProxy;
 			break;
 		case 1:
-			proxy = o->getAudioStates()->rubyProxy;
+			proxy = o->getAudioStates().rubyProxy;
 			break;
 		case 2:
-			proxy = o->getOneShotAudioStates()->rubyProxy;
+			proxy = o->getOneShotAudioStates().rubyProxy;
 			break;
 		default:
 			return Qnil;
@@ -603,13 +603,13 @@ VALUE getRaycastLevelDataList(RaycastLevelData *o, int type){
 		proxy = TypedData_Wrap_Struct(rb_cRaycastLevelDataList, &RaycastLevelDataListType, l);
 		switch(type){
 			case 0:
-				o->getObjects()->rubyProxy = proxy;
+				o->getObjects().rubyProxy = proxy;
 				break;
 			case 1:
-				o->getAudioStates()->rubyProxy = proxy;
+				o->getAudioStates().rubyProxy = proxy;
 				break;
 			case 2:
-				o->getOneShotAudioStates()->rubyProxy = proxy;
+				o->getOneShotAudioStates().rubyProxy = proxy;
 				break;
 		}
 	}

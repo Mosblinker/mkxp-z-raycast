@@ -202,7 +202,7 @@ RB_METHOD_GUARD(RaycastAudioEquals){
 	
 	if (NIL_P(obj))
 		value = nullptr;
-	else if (rb_typeddata_is_kind_of(value, &RaycastAudioType))
+	else if (rb_typeddata_is_kind_of(obj, &RaycastAudioType))
 		value = getPrivateData<RaycastAudioState>(obj);
 	else
 		return Qfalse;
@@ -301,7 +301,7 @@ RB_METHOD_GUARD(RaycastPositionalAudioEquals){
 	
 	if (NIL_P(obj))
 		value = nullptr;
-	else if (rb_typeddata_is_kind_of(value, &PositionalRaycastAudioType))
+	else if (rb_typeddata_is_kind_of(obj, &PositionalRaycastAudioType))
 		value = getPrivateData<RaycastPositionalAudioState>(obj);
 	else
 		return Qfalse;

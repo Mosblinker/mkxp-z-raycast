@@ -48,7 +48,7 @@ struct RaycastLevelDataList{
     RaycastLevelData *level;
     VALUE levelRuby;
     int type;
-}
+};
 
 // TypedData definitions
 extern const rb_data_type_t RaycastAudioType;

@@ -115,7 +115,7 @@ class RaycastObject{
 		void initFromArray(VALUE arr, const char* type, int minLength = 2);
 		VALUE objToArray(VALUE arr = Qnil) const;
 		void initCopy(const RaycastObject &obj);
-		std::string toStringCommon(const char* str = "") const;
+		std::string toStringCommon(std::string str = "") const;
 	private:
 		double x;
 		double y;

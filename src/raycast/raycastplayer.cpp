@@ -88,6 +88,8 @@ std::string RaycastPlayer::toString() const{
 }
 
 bool RaycastPlayer::operator==(const RaycastObject &o) const{
-	return RaycastEntity::operator==(o) && 
-		plane == o.plane;
+	if (!RaycastEntity::operator==(o))
+		return false;
+	const RaycastPlayer p = static_cast<const RaycastPlayer&>(o);
+	return plane == p.plane;
 }

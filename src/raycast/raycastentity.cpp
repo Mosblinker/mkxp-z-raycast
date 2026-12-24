@@ -245,9 +245,11 @@ std::string RaycastEntity::toString() const{
 }
 
 bool RaycastEntity::operator==(const RaycastObject &o) const{
-	return RaycastObject::operator==(o) && 
-		moveSpeed == o.moveSpeed && 
-		turnSpeed == o.turnSpeed &&
-		reach == o.reach && 
-		(!isSprintSpeedSet() || sprintSpeed == o.sprintSpeed);
+	if (!RaycastObject::operator==(o))
+		return false;
+	const RaycastEntity e = static_cast<const RaycastEntity&>(o);
+	return moveSpeed == e.moveSpeed && 
+		turnSpeed == e.turnSpeed &&
+		reach == e.reach && 
+		(!isSprintSpeedSet() || sprintSpeed == e.sprintSpeed);
 }
