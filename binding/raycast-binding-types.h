@@ -1,0 +1,79 @@
+#ifndef RAYCASTBINDINGTYPES_H
+#define RAYCASTBINDINGTYPES_H
+#pragma once
+#include "binding-util.h"
+#include "binding-types.h"
+#include "raycast/raycastaudiostate.h"
+#include "raycast/raycastobject.h"
+#include "raycast/raycastutils.h"
+#include "raycast/raycasthit.h"
+#include "raycast/raycastleveldata.h"
+#include "raycast/raycastentity.h"
+#include "raycast/raycastplayer.h"
+#include "raycast/raycast.h"
+#include "disposable-binding.h"
+#include <cmath>
+#include <unordered_map>
+#include <string>
+#include "exception.h"
+#include "sharedstate.h"
+
+// TypedData definitions
+extern const rb_data_type_t RaycastAudioType;
+extern const rb_data_type_t PositionalRaycastAudioType;
+extern const rb_data_type_t RaycastObjectType;
+extern const rb_data_type_t RaycastObjectTextureMapType;
+extern const rb_data_type_t RaycastObjectAudioListType;
+extern const rb_data_type_t RaycastEntityType;
+extern const rb_data_type_t RaycastPlayerType;
+extern const rb_data_type_t RaycastHitType;
+extern const rb_data_type_t RaycastLevelDataType;
+extern const rb_data_type_t RaycastLevelDataLayerType;
+extern const rb_data_type_t RaycastLevelDataObjectsType;
+
+
+// Ruby Class VALUEs (needed for subclasses and factory/marshal instantiation)
+extern VALUE rb_cRaycastAudio;
+extern VALUE rb_cPositionalRaycastAudio;
+extern VALUE rb_cRaycastObject;
+extern VALUE rb_cRaycastObjectTextureMap;
+extern VALUE rb_cRaycastObjectAudioList;
+extern VALUE rb_cRaycastEntity;
+extern VALUE rb_cRaycastPlayer;
+extern VALUE rb_cRaycastHit;
+extern VALUE rb_cRaycastLevelData;
+extern VALUE rb_cRaycastLevelDataLayer;
+extern VALUE rb_cRaycastLevelDataObjects;
+
+
+
+// Shared GC mark callbacks
+static void raycastObjectMark(void *ptr);
+
+
+// Wrapper methods
+VALUE wrapRaycastAudio(RaycastAudioState* obj);
+VALUE wrapRaycastObject(RaycastObject* obj);
+VALUE wrapRaycastHit(RaycastHit* hit);
+
+
+
+
+// Common methods
+void raycastObjectInitTexturesAndAudio(RaycastObject* obj, int argTex, int argAudio, VALUE texHash = Qnil, VALUE audioArr = Qnil, const char* additionalTypes = "");
+std::string getSymbolOrStringKey(VALUE sym);
+
+
+
+// Sub-module initialization functions
+void raycastAudioBindingsInit();
+void raycastObjectBindingsInit();
+void raycastEntityBindingsInit();
+void raycastPlayerBindingsInit();
+void raycastHitBindingsInit();
+void raycastLevelDataBindingsInit();
+
+
+
+
+#endif

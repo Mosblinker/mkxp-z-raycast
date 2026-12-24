@@ -1,0 +1,357 @@
+#include "raycast-binding-types.h"
+
+VALUE rb_cRaycastEntity = Qnil;
+
+// Add RaycastEntity
+static void raycastEntityFree(void *ptr){
+	delete static_cast<RaycastEntity*>(ptr);
+}
+
+const rb_data_type_t RaycastEntityType = {
+	"RaycastEntity",
+	{
+		raycastObjectMark,
+		raycastEntityFree,
+		nullptr
+	},
+	&RaycastObjectType,
+	nullptr,
+	RUBY_TYPED_FREE_IMMEDIATELY
+};
+
+// Add RaycastEntity methods
+static VALUE raycastEntityAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastEntityType, nullptr);
+}
+
+RB_METHOD_GUARD(RaycastEntityInitialize){
+	RaycastEntity *e = 0;
+	
+	VALUE texHash = Qnil;
+	VALUE audioArr = Qnil;
+	if (argc == 0){
+		e = new RaycastEntity();
+	} else if (argc == 1){
+		VALUE rayObj;
+		RaycastEntity *obj;
+		
+		rb_get_args(argc, argv, "o", &rayObj RB_ARG_END);
+		
+		obj = getPrivateDataCheck<RaycastEntity>(rayObj, RaycastEntityType);
+		e = new RaycastEntity(*obj);
+	} else if (argc == 11){
+		double x, y, dir, r, move, turn, reach, sprint;
+		int texture;
+		
+		rb_get_args(argc, argv, "ffffiffffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &sprint, &texHash, &audioArr RB_ARG_END);
+		
+		e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach,sprint);
+		raycastObjectInitTexturesAndAudio(e, 10, 11, texHash, audioArr);
+	} else {
+		double x, y;
+		double dir = 0.0;
+		double r = 0.0;
+		double move = 0.0;
+		double turn = 0.0;
+		double reach = 0.0;
+		int texture = -1;
+		rb_get_args(argc, argv, "ff|ffifffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &texHash, &audioArr RB_ARG_END);
+		
+		if (RB_FLOAT_TYPE_P(texHash) || FIXNUM_P(texHash) || RB_TYPE_P(texHash, T_BIGNUM)){
+			e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach,NUM2DBL(texHash));
+			raycastObjectInitTexturesAndAudio(e, 10, 11, audioArr, Qnil);
+		} else {
+			e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach);
+			raycastObjectInitTexturesAndAudio(e, 9, 10, texHash, audioArr, "Double, ");
+		}
+	}
+	
+	RTYPEDDATA_DATA(self) = e;
+	e->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+DEF_PROP(RaycastEntity, double, MoveSpeed, float, rb_float_new);
+DEF_PROP(RaycastEntity, double, TurnSpeed, float, rb_float_new);
+DEF_PROP(RaycastEntity, double, Reach, float, rb_float_new);
+
+RB_METHOD(RaycastEntityIsSprintSpeedSet){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	return rb_bool_new(o->isSprintSpeedSet());
+}
+
+RB_METHOD(RaycastEntityGetSprintSpeed){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	return rb_float_new(o->getSprintSpeed());
+}
+
+RB_METHOD_GUARD(RaycastEntitySetSprintSpeed){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE speed;
+	
+	rb_get_args(argc, argv, "o", &speed RB_ARG_END);
+	
+	if (NIL_P(speed))
+		o->clearSprintSpeed();
+	else
+		o->setSprintSpeed(NUM2DBL(speed));
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastEntityTurn){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	double r, delta;
+	double analog = 1.0;
+	
+	rb_get_args(argc, argv, "ff|f", &r, &delta, &analog RB_ARG_END);
+	
+	o->turn(r,delta,analog);
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityRaycast){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	double dirX, dirY;
+	double limit = -1;
+	rb_get_args(argc, argv, "off|f", &levelObj, &dirX, &dirY, &limit RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->raycast(*level,dirX,dirY,limit);
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityRaycastRadians){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	double dir;
+	double limit = -1;
+	rb_get_args(argc, argv, "of|f", &levelObj, &dir, &limit RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->raycast(*level,cos(dir),sin(dir),limit);
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityRaycastForward){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	double limit = -1;
+	rb_get_args(argc, argv, "o|f", &levelObj, &limit RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->raycastForward(*level,limit);
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityRaycastReach){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	double dirX, dirY;
+	rb_get_args(argc, argv, "off", &levelObj, &dirX, &dirY RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->raycastReach(*level,dirX,dirY);
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityRaycastReachRadians){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	double dir;
+	rb_get_args(argc, argv, "of", &levelObj, &dir RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->raycastReach(*level,cos(dir),sin(dir));
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityRaycastReachForward){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	rb_get_args(argc, argv, "o", &levelObj RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->raycastReachForward(*level);
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityMove){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	RaycastHit* hit = 0;
+	
+	VALUE levelObj;
+	double dir, delta;
+	double analog = 1.0;
+	VALUE speed = Qnil;
+	rb_get_args(argc, argv, "off|fo", &levelObj, &dir, &delta, &analog, &speed RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	if (NIL_P(speed))
+		hit = o->move(*level,dir,delta,analog);
+	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+		hit = o->move(*level,dir,delta,analog,NUM2DBL(speed));
+	else
+		throw Exception(Exception::TypeError, "Argument 5 is %s, expected either Float or nil", rb_obj_classname(speed));
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityMoveForward){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	RaycastHit* hit = 0;
+	
+	VALUE levelObj;
+	double delta;
+	double analog = 1.0;
+	VALUE speed = Qnil;
+	rb_get_args(argc, argv, "of|fo", &levelObj, &delta, &analog, &speed RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	if (NIL_P(speed))
+		hit = o->moveForward(*level,delta,analog);
+	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+		hit = o->moveForward(*level,delta,analog,NUM2DBL(speed));
+	else
+		throw Exception(Exception::TypeError, "Argument 4 is %s, expected either Float or nil", rb_obj_classname(speed));
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntityMoveCardinal){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	RaycastHit* hit = 0;
+	
+	VALUE levelObj;
+	int dirX, dirY;
+	double delta;
+	double analog = 1.0;
+	VALUE speed = Qnil;
+	rb_get_args(argc, argv, "oiif|fo", &levelObj, &dirX, &dirY, &delta, &analog, &speed RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	if (NIL_P(speed))
+		hit = o->moveCardinal(*level,dirX,dirY,delta,analog);
+	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+		hit = o->moveCardinal(*level,dirX,dirY,delta,analog,NUM2DBL(speed));
+	else
+		throw Exception(Exception::TypeError, "Argument 6 is %s, expected either Float or nil", rb_obj_classname(speed));
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntitySprint){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	double dir, delta;
+	double analog = 1.0;
+	rb_get_args(argc, argv, "off|f", &levelObj, &dir, &delta, &analog RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->sprint(*level,dir,delta,analog);
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntitySprintForward){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	double delta;
+	double analog = 1.0;
+	rb_get_args(argc, argv, "of|f", &levelObj, &delta, &analog RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->sprintForward(*level,delta,analog);
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastEntitySprintCardinal){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	VALUE levelObj;
+	int dirX, dirY;
+	double delta;
+	double analog = 1.0;
+	rb_get_args(argc, argv, "oiif|f", &levelObj, &dirX, &dirY, &delta, &analog RB_ARG_END);
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastHit* hit = o->sprintCardinal(*level,dirX,dirY,delta,analog);
+	return wrapRaycastHit(hit);
+}
+RB_METHOD_GUARD_END
+
+// Save and load methods
+RB_METHOD_GUARD(RaycastEntityMarshalLoad){
+	RB_UNUSED_PARAM;
+	
+	VALUE arr;
+	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
+	
+	RaycastEntity *o = new RaycastEntity(arr);
+	RTYPEDDATA_DATA(self) = o;
+	o->rubySelf = self;
+	return self;
+}
+RB_METHOD_GUARD_END
+
+void raycastEntityBindingsInit(){
+    // Register the RaycastEntity class and methods
+	rb_cRaycastEntity = rb_define_class("RaycastEntity", rb_cRaycastObject);
+	rb_define_alloc_func(rb_cRaycastEntity, raycastEntityAllocate);
+
+	_rb_define_method(rb_cRaycastEntity,"initialize",RaycastEntityInitialize);
+	_rb_define_method(rb_cRaycastEntity,"move_speed",RaycastEntityGetMoveSpeed);
+	_rb_define_method(rb_cRaycastEntity,"move_speed=",RaycastEntitySetMoveSpeed);
+	_rb_define_method(rb_cRaycastEntity,"turn_speed",RaycastEntityGetTurnSpeed);
+	_rb_define_method(rb_cRaycastEntity,"turn_speed=",RaycastEntitySetTurnSpeed);
+	_rb_define_method(rb_cRaycastEntity,"reach",RaycastEntityGetReach);
+	_rb_define_method(rb_cRaycastEntity,"reach=",RaycastEntitySetReach);
+	_rb_define_method(rb_cRaycastEntity,"sprint_speed",RaycastEntityGetSprintSpeed);
+	_rb_define_method(rb_cRaycastEntity,"sprint_speed=",RaycastEntitySetSprintSpeed);
+	_rb_define_method(rb_cRaycastEntity,"sprint_speed?",RaycastEntityIsSprintSpeedSet);
+	_rb_define_method(rb_cRaycastEntity,"turn",RaycastEntityTurn);
+
+    _rb_define_method(rb_cRaycastEntity,"raycast",raycastEntityRaycast);
+	_rb_define_method(rb_cRaycastEntity,"raycast_rad",raycastEntityRaycastRadians);
+	_rb_define_method(rb_cRaycastEntity,"raycast_forward",raycastEntityRaycastForward);
+	_rb_define_method(rb_cRaycastEntity,"raycast_reach",raycastEntityRaycastReach);
+	_rb_define_method(rb_cRaycastEntity,"raycast_reach_rad",raycastEntityRaycastReachRadians);
+	_rb_define_method(rb_cRaycastEntity,"raycast_reach_forward",raycastEntityRaycastReachForward);
+	
+	// Entity movement methods
+	_rb_define_method(rb_cRaycastEntity,"move",raycastEntityMove);
+	_rb_define_method(rb_cRaycastEntity,"move_forward",raycastEntityMoveForward);
+	_rb_define_method(rb_cRaycastEntity,"move_cardinal",raycastEntityMoveCardinal);
+	_rb_define_method(rb_cRaycastEntity,"sprint",raycastEntitySprint);
+	_rb_define_method(rb_cRaycastEntity,"sprint_forward",raycastEntitySprintForward);
+	_rb_define_method(rb_cRaycastEntity,"sprint_cardinal",raycastEntitySprintCardinal);
+
+    // Save and load methods
+    _rb_define_method(rb_cRaycastEntity,"marshal_load",RaycastEntityMarshalLoad);
+}

@@ -27,6 +27,12 @@ binding_source = [files(
     'windowvx-binding.cpp',
     'tilemapvx-binding.cpp',
     'http-binding.cpp',
+    'raycastaudio-binding.cpp',
+    'raycastobject-binding.cpp',
+    'raycastentity-binding.cpp',
+    'raycastplayer-binding.cpp',
+    'raycasthit-binding.cpp',
+    'raycastleveldata-bindings.cpp',
     'raycast-binding.cpp'
 )]
 
