@@ -5,6 +5,9 @@
 #include "etc.h"
 #include <vector>
 #include "exception.h"
+#include <cstdio>
+#include <cstdarg>
+#include <string>
 
 double floatMod(double a, double b){
 	int q = floor(a / b);
@@ -116,6 +119,28 @@ Vec2 rotateVector(const Vec2 &vector, double r){
 	double s = sin(r);
 	double c = cos(r);
 	return Vec2(float(vector.x*c+vector.y*s),float(vector.x*-s+vector.y*c));
+}
+
+std::string formatString(const char *format, ...){
+	va_list args1;
+    va_start(args1, format);
+    va_list args2;
+    va_copy(args2, args1);
+
+	// Get the exact length needed
+	int length = vsnprintf(nullptr, 0, format, args1);
+	va_end(args1);
+
+	if (length <= 0){
+		va_end(args2);
+		return "";
+	}
+
+	// Allocate the exact length
+	std::string str (static_cast<std::size_t>(length), '\0');
+	vsnprintf(&str[0], static_cast<std::size_t>(length)+1, format, args2);
+	va_end(args2);
+	return str;
 }
 
 int getRGBIntFromHSL(double n1, double n2, double hue){

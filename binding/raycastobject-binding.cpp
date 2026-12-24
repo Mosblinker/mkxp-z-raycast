@@ -1152,7 +1152,7 @@ RB_METHOD_GUARD(RaycastObjectAudioListToString){
 	for (int i = 0; i < o->obj->getAudioCount(); i++){
 		if (i != 0)
 			str += ", ";
-		str += o->obj->getAudio(i).toRubyString();
+		str += o->obj->getAudio(i)->toString();
 	}
 	str += "]";
 	return rb_str_new_cstr(str.c_str());

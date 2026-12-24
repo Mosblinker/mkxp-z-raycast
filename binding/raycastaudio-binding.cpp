@@ -186,7 +186,7 @@ RB_METHOD_GUARD(RaycastAudioToString){
 	RB_UNUSED_PARAM;
 	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
 	
-	return rb_str_new_cstr(o->toRubyString().c_str());
+	return rb_str_new_cstr(o->toString().c_str());
 }
 RB_METHOD_GUARD_END
 

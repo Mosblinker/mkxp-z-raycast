@@ -1,4 +1,5 @@
 #include "raycastaudiostate.h"
+#include "raycastutils.h"
 #include <string>
 #include <ruby.h>
 #include "exception.h"
@@ -124,29 +125,13 @@ bool RaycastAudioState::operator==(const RaycastAudioState &o) const{
 	return equals(o);
 }
 
-std::string RaycastAudioState::toString() const{
-	std::string str = "path="+filePath+
-		", playing="+((isPlaying)?"True":"False")+
-		", looping="+((isLooping)?"True":"False")+
-		", global="+((isGlobal)?"True":"False");
-	char buf[128];
-	snprintf(buf, sizeof(buf), "%.6g", volume);
-	str += ", volume="+std::string(buf);
-	snprintf(buf, sizeof(buf), "%.6g", pitch);
-	str += ", pitch="+std::string(buf);
-	snprintf(buf, sizeof(buf), "%.6g", refDist);
-	str += ", reference_distance="+std::string(buf);
-	snprintf(buf, sizeof(buf), "%.6g", maxDist);
-	str += ", maximum_distance="+std::string(buf);
-	snprintf(buf, sizeof(buf), "%.6g", rolloff);
-	str += ", rolloff_factor="+std::string(buf);
-	snprintf(buf, sizeof(buf), "%.6g", timestamp);
-	str += ", timestamp="+std::string(buf);
-	return str;
+std::string RaycastAudioState::toStringCommon() const{
+	return formatString("path=%s, playing=%s, looping=%s, global=%s, volume=%.6g, pitch=%.6g, reference_distance=%.6g, maximum_distance=%.6g, rolloff_factor=%.6g, timestamp=%.6g",
+		filePath,boolToString(isPlaying),boolToString(isLooping),boolToString(isGlobal),volume,pitch,refDist,maxDist,rolloff,timestamp);
 }
 
-VALUE RaycastAudioState::toRubyString() const{
-	return rb_sprintf("#<RaycastAudio %s>", toString());
+std::string RaycastAudioState::toString() const{
+	return "#<RaycastAudio "+toStringCommon()+">";
 }
 
 RaycastPositionalAudioState::RaycastPositionalAudioState(const RaycastAudioState &state) : RaycastAudioState(state){
@@ -199,8 +184,8 @@ bool RaycastPositionalAudioState::equals(const RaycastAudioState &o) const{
 	return x == pos.x && y == pos.y;
 }
 
-VALUE RaycastPositionalAudioState::toRubyString() const{
-	return rb_sprintf("#<PositionalRaycastAudio x=%.6g, y=%.6g, %s>", x, y, toString());
+std::string RaycastPositionalAudioState::toString() const{
+	return formatString("#<PositionalRaycastAudio x=%.6g, y=%.6g, %s>", x, y, toStringCommon());
 }
 
 RaycastAudioState* getRaycastAudioState(VALUE arr, RaycastAudioState* audio){

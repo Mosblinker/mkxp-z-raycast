@@ -13,6 +13,7 @@
 #include "bitmap.h"
 #include "etc.h"
 #include <vector>
+#include <string>
 
 
 #ifndef M_PI
@@ -87,6 +88,12 @@ struct Vec2D{
 };
 
 Vec2 rotateVector(const Vec2 &vector, double r);
+
+std::string formatString(const char *format, ...);
+
+inline std::string boolToString(bool value){
+	return (value) ? "true" : "false";
+}
 
 int getRGBIntFromHSL(double n1, double n2, double hue);
 

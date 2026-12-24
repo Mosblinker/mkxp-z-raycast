@@ -56,8 +56,8 @@ struct RaycastAudioState{
 	
 	virtual VALUE toRubyArray(VALUE arr = Qnil);
 	virtual bool equals(const RaycastAudioState &o) const;
-	virtual VALUE toRubyString() const;
-	std::string toString() const;
+	virtual std::string toString() const;
+	std::string toStringCommon() const;
 	
 	bool operator==(const RaycastAudioState &o) const;
 };
@@ -80,7 +80,7 @@ struct RaycastPositionalAudioState : public RaycastAudioState{
 	
 	VALUE toRubyArray(VALUE arr = Qnil) override;
 	bool equals(const RaycastAudioState &o) const override;
-	VALUE toRubyString() const override;
+	std::string toString() const override;
 };
 
 RaycastAudioState* getRaycastAudioState(VALUE arr, RaycastAudioState* audio = nullptr);
