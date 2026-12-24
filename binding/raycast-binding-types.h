@@ -48,7 +48,7 @@ extern VALUE rb_cRaycastLevelDataObjects;
 
 
 // Shared GC mark callbacks
-static void raycastObjectMark(void *ptr);
+void raycastObjectMark(void *ptr);
 
 
 // Wrapper methods
