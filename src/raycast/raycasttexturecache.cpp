@@ -11,7 +11,7 @@
 #include <cstring>
 #include "exception.h"
 
-RaycastCachedTexture::RaycastCachedTexture(Bitmap* bmp, VALUE ruby) : bitmap(bmp),bitmapRuby(ruby) {
+RaycastCachedTexture::RaycastCachedTexture(Bitmap* bmp, VALUE ruby) : bitmap(bmp),rubySelf(ruby) {
 	if (bmp){
 		width = bmp->width();
 		height = bmp->height();
@@ -43,7 +43,7 @@ RaycastCachedTexture::RaycastCachedTexture(Bitmap* bmp, VALUE ruby) : bitmap(bmp
 	}
 }
 
-RaycastCachedTexture::RaycastCachedTexture(const Color &c){
+RaycastCachedTexture::RaycastCachedTexture(const Color &c, VALUE ruby) : rubySelf(ruby){
 	color = Color(c.red,c.green,c.blue,c.alpha);
 	pixels.push_back(((int(color.alpha + 0.5) & 0xFF) << 24) | (int(color.red + 0.5) & 0xFF) | ((int(color.green + 0.5) & 0xFF) << 8) | ((int(color.blue + 0.5) & 0xFF) << 16));
 }

@@ -1,6 +1,7 @@
 #ifndef RAYCASTTEXTURECACHE_H
 #define RAYCASTTEXTURECACHE_H
 #pragma once
+#include "raycastpointerlist.h"
 #include "bitmap.h"
 #include <ruby.h>
 #include <vector>
@@ -8,7 +9,7 @@
 
 struct RaycastCachedTexture{
 	Bitmap* bitmap = nullptr;
-	VALUE bitmapRuby = Qnil;
+	VALUE rubySelf = Qnil;
 	Color color;
 	std::vector<Uint32> pixels;
 	int width = 1;
@@ -17,7 +18,7 @@ struct RaycastCachedTexture{
 	// Do not use unless needing to temporarilly create a texture
 	RaycastCachedTexture(){};
 	RaycastCachedTexture(Bitmap* bmp, VALUE ruby = Qnil);
-	RaycastCachedTexture(const Color &c);
+	RaycastCachedTexture(const Color &c, VALUE ruby = Qnil);
 	
 	bool isBitmap() const;
 	bool isColor() const;

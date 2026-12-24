@@ -156,9 +156,9 @@ RB_METHOD_GUARD(RaycastTextureCacheVectorGet){
 	RaycastCachedTexture texture;
 	GFX_GUARD_EXC(texture = cache->get(index););
 	if (texture.isBitmap()){
-		if (NIL_P(texture.bitmapRuby))
-			texture.bitmapRuby = wrapObject(texture.bitmap,BitmapType);
-		return texture.bitmapRuby;
+		if (NIL_P(texture.rubySelf))
+			texture.rubySelf = wrapObject(texture.bitmap,BitmapType);
+		return texture.rubySelf;
 	} else if (texture.isColor()) {
 		Color *color = new Color(texture.color);
 		return wrapObject(color, ColorType);
@@ -349,13 +349,13 @@ static void raycastRendererMark(void *ptr){
 			rb_gc_mark(r->getBufferRuby());
 		for (int i = 0; i < r->getTextures()->size(); i++){
 			RaycastCachedTexture texture = r->getTextures()->get(i);
-			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
-				rb_gc_mark(texture.bitmapRuby);
+			if (texture.isBitmap() && !NIL_P(texture.rubySelf))
+				rb_gc_mark(texture.rubySelf);
 		}
 		for (int i = 0; i < r->getSprites()->size(); i++){
 			RaycastCachedTexture texture = r->getSprites()->get(i);
-			if (texture.isBitmap() && !NIL_P(texture.bitmapRuby))
-				rb_gc_mark(texture.bitmapRuby);
+			if (texture.isBitmap() && !NIL_P(texture.rubySelf))
+				rb_gc_mark(texture.rubySelf);
 		}
 		if (!NIL_P(r->getTextures()->rubyProxy))
 			rb_gc_mark(r->getTextures()->rubyProxy);
