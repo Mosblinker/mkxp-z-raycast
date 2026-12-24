@@ -32,6 +32,23 @@ VALUE wrapRaycastObject(RaycastObject* obj){
 	}
 }
 
+RaycastObject* getRaycastObject(VALUE arr){
+	Check_Type(arr, T_ARRAY);
+	
+	int type = NUM2INT(rb_ary_entry(arr, 0));
+	
+	switch(type){
+		case(0):
+			return new RaycastObject(arr);
+		case(1):
+			return new RaycastEntity(arr);
+		case(2):
+			return new RaycastPlayer(arr);
+		default:
+			return nullptr;
+	}
+}
+
 std::string getSymbolOrStringKey(VALUE sym){
 	if (SYMBOL_P(sym)){
 		const char* str = rb_id2name(SYM2ID(sym));

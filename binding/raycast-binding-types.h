@@ -105,7 +105,7 @@ VALUE wrapRaycastHit(RaycastHit* hit);
 // Common methods
 void raycastObjectInitTexturesAndAudio(RaycastObject* obj, int argTex, int argAudio, VALUE texHash = Qnil, VALUE audioArr = Qnil, const char* additionalTypes = "");
 std::string getSymbolOrStringKey(VALUE sym);
-
+RaycastObject* getRaycastObject(VALUE arr);
 
 
 // Sub-module initialization functions
