@@ -55,10 +55,10 @@ RaycastCachedTexture* getTextureFromRuby(VALUE texture, int argIndex, bool canBe
 		Bitmap *bmp = getPrivateData<Bitmap>(texture);
 		if (!bmp || bmp->isDisposed())
 			rb_raise(rb_eRuntimeError, "Argument %d invalid, bitmap has been disposed", argIndex);
-		return RaycastCachedTexture(bmp, texture);
+		return new RaycastCachedTexture(bmp, texture);
 	} else if (rb_typeddata_is_kind_of(texture, &ColorType)){
 		Color *color = getPrivateData<Color>(texture);
-		return RaycastCachedTexture(*color);
+		return new RaycastCachedTexture(*color);
     } else if (canBeNil && NIL_P(texture)){
         return nullptr;
     } else if (canBeNil)
@@ -151,7 +151,7 @@ RB_METHOD_GUARD(RaycastTextureCacheAny){
 	} else {
 		VALUE value;
 		rb_get_args(argc, argv, "o", &value RB_ARG_END);
-		RaycastCachedTexture* t = getTextureFromRuby(texture, 1);
+		RaycastCachedTexture* t = getTextureFromRuby(value, 1);
         return rb_bool_new(cache.contains(t));
 	}
 }
@@ -164,7 +164,7 @@ RB_METHOD_GUARD(RaycastTextureCacheIndexOf){
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-    RaycastCachedTexture* t = getTextureFromRuby(texture, 1);
+    RaycastCachedTexture* t = getTextureFromRuby(value, 1);
 	
 	size_t index = cache.indexOf(t);
 	if (index < 0)
@@ -180,7 +180,7 @@ RB_METHOD_GUARD(RaycastTextureCacheLastIndexOf){
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	RaycastCachedTexture* t = getTextureFromRuby(texture, 1);
+	RaycastCachedTexture* t = getTextureFromRuby(value, 1);
 	
 	size_t index = cache.lastIndexOf(t);
 	if (index < 0)
@@ -216,7 +216,7 @@ RB_METHOD_GUARD(RaycastTextureCacheRemoveAt){
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
 	
-	RaycastTextureCache* t = cache.removeRuby(index);
+	RaycastCachedTexture* t = cache.removeRuby(index);
 	return wrapRaycast(t);
 }
 RB_METHOD_GUARD_END
@@ -295,13 +295,13 @@ RB_METHOD_GUARD(RaycastTextureCacheAdd){
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
     RaycastTextureCache cache = o->getTextures();
 	
-	int index = o->obj->getAudioStates().size();
+	int index = cache.size();
 	VALUE obj;
 	if (argc == 1)
 		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
 	else
 		rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
-    RaycastCachedTexture* t = getTextureFromRuby(texture, argc);
+    RaycastCachedTexture* t = getTextureFromRuby(obj, argc);
 	
 	cache.addRuby(index,t);
 	
@@ -315,7 +315,7 @@ RB_METHOD_GUARD(RaycastTextureCacheToArray){
     RaycastTextureCache cache = o->getTextures();
 	
 	VALUE arr = rb_ary_new();
-	for (size_t i = 0; i < o->obj->getAudioStates().size(); i++){
+	for (size_t i = 0; i < cache.size(); i++){
         rb_ary_push(arr, wrapRaycast(cache.get(i)));
 	}
 	return arr;
@@ -328,10 +328,10 @@ RB_METHOD_GUARD_END
 //     RaycastTextureCache cache = o->getTextures();
 	
 // 	std::string str = "[";
-// 	for (size_t i = 0; i < o->obj->getAudioStates().size(); i++){
+// 	for (size_t i = 0; i < cache.size(); i++){
 // 		if (i != 0)
 // 			str += ", ";
-// 		str += o->obj->getAudioStates().get(i)->toString();
+// 		str += cache.get(i)->toString();
 // 	}
 // 	str += "]";
 // 	return rb_str_new_cstr(str.c_str());
@@ -367,7 +367,7 @@ RB_METHOD_GUARD(RaycastTextureCacheAddAll){
     
     cache.reserve(cache.size()+len);
     for (long i = 0; i < len; i++, index++){
-        RaycastCachedTexture* t = getTextureFromRuby(texture, arrayArg);
+        RaycastCachedTexture* t = getTextureFromRuby(rb_ary_entry(arr, i), arrayArg);
         cache.addRuby(index, t);
     }
 	
@@ -382,8 +382,6 @@ RB_METHOD_GUARD(RaycastTextureCacheCreateVersion){
 	int index;
 	double h,s,l;
 	bool invert = false;
-	
-	RaycastTextureCacheVector* cache = o->getTextures();
 	
 	if (argc == 2 || argc == 3){
 		VALUE arr;
@@ -410,7 +408,7 @@ RB_METHOD_GUARD(RaycastTextureCacheCreateVersion){
 		rb_get_args(argc, argv, "ifff|b", &index, &h, &s, &l, &invert RB_ARG_END);
 	}
 	
-	cache->getPixels(index,h,s,l,invert);
+	cache.getPixels(index,h,s,l,invert);
 	
 	return *argv;
 }

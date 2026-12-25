@@ -56,7 +56,7 @@ void RaycastObject::initFromArray(VALUE arr, const char* type, int minLength){
 	scaleX = NUM2DBL(rb_ary_entry(data, 10));
 	scaleY = NUM2DBL(rb_ary_entry(data, 11));
 	z = NUM2DBL(rb_ary_entry(data, 12));
-	setHSL(&getPrivateDataCheck<ShiftHSL>(rb_ary_entry(data, 13), ShiftHSLType));
+	setHSL(*getPrivateDataCheck<ShiftHSL>(rb_ary_entry(data, 13), ShiftHSLType));
 	
 	VALUE audio = rb_ary_entry(data, 14);
 	long aLen = RARRAY_LEN(audio);
@@ -106,9 +106,7 @@ VALUE RaycastObject::objToArray(VALUE arr) const{
 	rb_ary_push(data, rb_float_new(scaleX));
 	rb_ary_push(data, rb_float_new(scaleY));
 	rb_ary_push(data, rb_float_new(z));
-	if (NIL_P(hslRuby))
-		hslRuby = wrapObject(hsl, ShiftHSLType);
-	rb_ary_push(data, hslRuby);
+	rb_ary_push(data, wrapObject(new ShiftHSL(hsl), ShiftHSLType));
 	
 	VALUE audio = rb_ary_new();
 	for (int i = 0; i < audioStates.size(); i++){

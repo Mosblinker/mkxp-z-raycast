@@ -17,15 +17,14 @@ static void raycastRendererMark(void *ptr){
 		if (r->getBuffer() && !NIL_P(r->getBufferRuby()))
 			rb_gc_mark(r->getBufferRuby());
 		for (int i = 0; i < r->getTextures().size(); i++){
-			RaycastCachedTexture texture = r->getTextures().get(i);
-			if (!NIL_P(texture.rubySelf))
-				rb_gc_mark(texture.rubySelf);
+			RaycastCachedTexture* texture = r->getTextures().get(i);
+			if (!NIL_P(texture->rubySelf))
+				rb_gc_mark(texture->rubySelf);
 		}
-
 		for (int i = 0; i < r->getSprites().size(); i++){
-			RaycastCachedTexture texture = r->getSprites().get(i);
-			if (!NIL_P(texture.rubySelf))
-				rb_gc_mark(texture.rubySelf);
+			RaycastCachedTexture* texture = r->getSprites().get(i);
+			if (!NIL_P(texture->rubySelf))
+				rb_gc_mark(texture->rubySelf);
 		}
 		if (!NIL_P(r->getTextures().rubyProxy))
 			rb_gc_mark(r->getTextures().rubyProxy);
@@ -297,7 +296,7 @@ RB_METHOD_GUARD(RaycastRendererGetTextures){
 	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
 	
 	if (NIL_P(o->getTextures().rubyProxy)){
-		o->getTextures().rubyProxy = createTextureCacheVectorProxy(o,0);
+		o->getTextures().rubyProxy = createTextureCacheProxy(o,0);
 	}
 	
 	return o->getTextures().rubyProxy;
@@ -309,7 +308,7 @@ RB_METHOD_GUARD(RaycastRendererGetSprites){
 	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
 	
 	if (NIL_P(o->getSprites().rubyProxy)){
-		o->getSprites().rubyProxy = createTextureCacheVectorProxy(o,1);
+		o->getSprites().rubyProxy = createTextureCacheProxy(o,1);
 	}
 	
 	return o->getSprites().rubyProxy;

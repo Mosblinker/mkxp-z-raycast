@@ -20,7 +20,7 @@ void RaycastLevelData::initIntVectorFromArray(VALUE arr, int size, std::vector<i
 	}
 }
 
-void RaycastLevelData::initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState> audio){
+void RaycastLevelData::initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState>& audio){
 	Check_Type(arr, T_ARRAY);
 	
 	long len = RARRAY_LEN(arr);
@@ -30,7 +30,7 @@ void RaycastLevelData::initAudioFromArray(VALUE arr, RaycastPointerList<RaycastP
 		if (NIL_P(temp))
 			audio.add(nullptr);
 		else
-			audio.add(getPrivateDataCheck<RaycastAudioState>(obj,RaycastAudioType))
+			audio.add(getPrivateDataCheck<RaycastPositionalAudioState>(temp,PositionalRaycastAudioType));
 	}
 }
 
@@ -40,14 +40,14 @@ RaycastLevelData::RaycastLevelData(VALUE arr){
 	if (RARRAY_LEN(arr) < 14)
 		rb_raise(rb_eArgError, "corrupted RaycastLevelData marshal data");
 	
-	width = NUM2INT(rb_ary_entry(arr, 0));
-	height = NUM2INT(rb_ary_entry(arr, 1));
+	w = NUM2INT(rb_ary_entry(arr, 0));
+	h = NUM2INT(rb_ary_entry(arr, 1));
 
 	player = nullptr;
 	if (!NIL_P(rb_ary_entry(arr, 2)))
 		player = getPrivateDataCheck<RaycastPlayer>(rb_ary_entry(arr, 2), RaycastPlayerType);
-	setFloorColor(&getPrivateDataCheck<Color>(rb_ary_entry(arr, 3), ColorType));
-	setCeilingColor(&getPrivateDataCheck<Color>(rb_ary_entry(arr, 4), ColorType));
+	setFloorColor(*getPrivateDataCheck<Color>(rb_ary_entry(arr, 3), ColorType));
+	setCeilingColor(*getPrivateDataCheck<Color>(rb_ary_entry(arr, 4), ColorType));
 
 	int size = w*h;
 	initIntVectorFromArray(rb_ary_entry(arr, 5),size,map,0);
@@ -65,7 +65,7 @@ RaycastLevelData::RaycastLevelData(VALUE arr){
 	long len = RARRAY_LEN(mapArr);
 	for (long i = 0; i < len && i < size; i++){
 		VALUE cell = rb_ary_entry(mapArr, i);
-		setHSL(i % width, i / width, &getPrivateDataCheck<ShiftHSL>(cell, ShiftHSLType));
+		setHSL(i % w, i / w, *getPrivateDataCheck<ShiftHSL>(cell, ShiftHSLType));
 	}
 
 	VALUE objArr = rb_ary_entry(arr, 11);
@@ -84,7 +84,7 @@ RaycastLevelData::RaycastLevelData(VALUE arr){
 	initAudioFromArray(rb_ary_entry(arr, 13), oneShotAudio);
 }
 
-VALUE RaycastLevelData::intVectorToArray(std::vector<int>& vector, VALUE arr){
+VALUE RaycastLevelData::intVectorToArray(const std::vector<int>& vector, VALUE arr) const{
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	else
@@ -97,7 +97,7 @@ VALUE RaycastLevelData::intVectorToArray(std::vector<int>& vector, VALUE arr){
 	return arr;
 }
 
-VALUE RaycastLevelData::audioToArray(RaycastPointerList<RaycastPositionalAudioState> audio, VALUE arr){
+VALUE RaycastLevelData::audioToArray(const RaycastPointerList<RaycastPositionalAudioState>& audio, VALUE arr) const{
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	else
@@ -115,15 +115,11 @@ VALUE RaycastLevelData::toMarshalArray(VALUE arr) const{
 	else
 		Check_Type(arr, T_ARRAY);
 
-	rb_ary_push(arr, rb_fix_new(width));
-	rb_ary_push(arr, rb_fix_new(height));
+	rb_ary_push(arr, rb_fix_new(w));
+	rb_ary_push(arr, rb_fix_new(h));
 	rb_ary_push(arr, wrapRaycast(player));
-	if (NIL_P(floorColorRuby))
-		floorColorRuby = wrapObject(&floorC, ColorType);
-	rb_ary_push(arr, floorColorRuby);
-	if (NIL_P(ceilingColorRuby))
-		ceilingColorRuby = wrapObject(&ceilingC, ColorType);
-	rb_ary_push(arr, ceilingColorRuby);
+	rb_ary_push(arr, wrapObject(new Color(floorC), ColorType));
+	rb_ary_push(arr, wrapObject(new Color(ceilingC), ColorType));
 	rb_ary_push(arr, intVectorToArray(map));
 	rb_ary_push(arr, intVectorToArray(mapCollision));
 	rb_ary_push(arr, intVectorToArray(mapFlags));
@@ -132,9 +128,7 @@ VALUE RaycastLevelData::toMarshalArray(VALUE arr) const{
 
 	VALUE hslArr = rb_ary_new();
 	for (int i = 0; i < size(); i++){
-		if (NIL_P(hslRuby.at(i)))
-			hslRuby.at(i) = wrapObject(hsl.at(i), ShiftHSLType);
-		rb_ary_push(hslArr, hslRuby.at(i));
+		rb_ary_push(hslArr, wrapObject(new ShiftHSL(hsl.at(i)), ShiftHSLType));
 	}
 	rb_ary_push(arr, hslArr);
 

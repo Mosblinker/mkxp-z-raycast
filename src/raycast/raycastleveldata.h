@@ -145,9 +145,9 @@ class RaycastLevelData{
 //		std::vector<int> ceiling;
 
 		void initIntVectorFromArray(VALUE arr, int size, std::vector<int>& vector, int defaultValue = 0);
-		void initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState> audio);
-		VALUE intVectorToArray(std::vector<int>& vector, VALUE arr = Qnil);
-		VALUE audioToArray(RaycastPointerList<RaycastPositionalAudioState> audio, VALUE arr = Qnil);
+		void initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState>& audio);
+		VALUE intVectorToArray(const std::vector<int>& vector, VALUE arr = Qnil) const;
+		VALUE audioToArray(const RaycastPointerList<RaycastPositionalAudioState>& audio, VALUE arr = Qnil) const;
 
 		int getIndex(int x, int y, bool check = false) const;
 
