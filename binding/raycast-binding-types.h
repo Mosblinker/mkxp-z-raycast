@@ -12,6 +12,8 @@
 #include "raycast/raycastleveldata.h"
 #include "raycast/raycastentity.h"
 #include "raycast/raycastplayer.h"
+
+#include "raycast/raycasttexturecache.h"
 #include "raycast/raycast.h"
 #include "disposable-binding.h"
 #include <cmath>
@@ -57,6 +59,16 @@ struct RaycastSpritePathDurations{
 	VALUE pathRuby;
 };
 
+// Add RaycastTectureCacheProxy
+struct RaycastTextureCacheProxy{
+    RaycastRenderer* r;
+	VALUE renderRuby;
+	int type;
+
+    RaycastTextureCache& getTextures();
+    const RaycastTextureCache& getTextures() const;
+}
+
 // TypedData definitions
 extern const rb_data_type_t RaycastAudioType;
 extern const rb_data_type_t PositionalRaycastAudioType;
@@ -71,6 +83,8 @@ extern const rb_data_type_t RaycastHitType;
 extern const rb_data_type_t RaycastLevelDataType;
 extern const rb_data_type_t RaycastLevelDataLayerType;
 extern const rb_data_type_t RaycastLevelDataListType;
+extern const rb_data_type_t RaycastRendererType;
+extern const rb_data_type_t RaycastTextureCacheType;
 
 
 // Ruby Class VALUEs (needed for subclasses and factory/marshal instantiation)
@@ -87,6 +101,8 @@ extern VALUE rb_cRaycastHit;
 extern VALUE rb_cRaycastLevelData;
 extern VALUE rb_cRaycastLevelDataLayer;
 extern VALUE rb_cRaycastLevelDataList;
+extern VALUE rb_cRaycastRenderer;
+extern VALUE rb_cRaycastTextureCache;
 
 
 
@@ -98,7 +114,7 @@ void raycastObjectMark(void *ptr);
 VALUE wrapRaycastAudio(RaycastAudioState* obj);
 VALUE wrapRaycastObject(RaycastObject* obj);
 VALUE wrapRaycastHit(RaycastHit* hit);
-
+VALUE wrapRaycastTexture(RaycastCachedTexture* texture);
 
 
 
@@ -106,6 +122,8 @@ VALUE wrapRaycastHit(RaycastHit* hit);
 void raycastObjectInitTexturesAndAudio(RaycastObject* obj, int argTex, int argAudio, VALUE texHash = Qnil, VALUE audioArr = Qnil, const char* additionalTypes = "");
 std::string getSymbolOrStringKey(VALUE sym);
 RaycastObject* getRaycastObject(VALUE arr);
+RaycastCachedTexture* getBitmapTextureFromRuby(VALUE texture, int argIndex, bool canBeNil = true, const char* additionalTypes = "");
+RaycastCachedTexture* getTextureFromRuby(VALUE texture, int argIndex, bool canBeNil = true, const char* additionalTypes = "");
 
 
 // Sub-module initialization functions
@@ -116,8 +134,7 @@ void raycastEntityBindingsInit();
 void raycastPlayerBindingsInit();
 void raycastHitBindingsInit();
 void raycastLevelDataBindingsInit();
-
-
-
+void raycastRendererBindingInit();
+void raycastTextureCacheBindingsInit();
 
 #endif
