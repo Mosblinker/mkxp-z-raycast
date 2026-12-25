@@ -644,7 +644,7 @@ RB_METHOD(RaycastObjectMarshalDump){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	return o->toRubyArray();
+	return o->toMarshalArray();
 }
 
 RB_METHOD_GUARD(RaycastObjectMarshalLoad){

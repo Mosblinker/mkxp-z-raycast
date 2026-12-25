@@ -332,11 +332,11 @@ bool RaycastObject::instanceOf(RaycastObjectClassType type) const{
 	return type == RAYCAST_OBJECT || type == this->type();
 }
 
-VALUE RaycastObject::toRubyArray() const{
-	return toRubyArray(rb_ary_new());
+VALUE RaycastObject::toMarshalArray() const{
+	return toMarshalArray(rb_ary_new());
 }
 
-VALUE RaycastObject::toRubyArray(VALUE arr) const{
+VALUE RaycastObject::toMarshalArray(VALUE arr) const{
 	return objToArray(arr);
 }
 

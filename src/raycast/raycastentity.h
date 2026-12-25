@@ -58,7 +58,7 @@ class RaycastEntity : public RaycastObject{
 		RaycastObjectClassType type() const override;
 		bool instanceOf(RaycastObjectClassType type) const override;
 		
-		VALUE toRubyArray(VALUE arr) const override;
+		VALUE toMarshalArray(VALUE arr) const override;
 
 		std::string toString() const override;
 		bool operator==(const RaycastObject &o) const override;

@@ -201,7 +201,7 @@ bool RaycastEntity::instanceOf(RaycastObjectClassType type) const{
 	return RaycastObject::instanceOf(type) || type == RAYCAST_ENTITY;
 }
 
-VALUE RaycastEntity::toRubyArray(VALUE arr) const{
+VALUE RaycastEntity::toMarshalArray(VALUE arr) const{
 	return entityToArray(arr);
 }
 

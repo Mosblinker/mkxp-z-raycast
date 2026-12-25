@@ -107,11 +107,11 @@ void RaycastSpritePath::setDuration(int index, double duration){
 	durations.at(index) = duration;
 }
 
-VALUE RaycastSpritePath::toRubyArray(){
-	return toRubyArray(rb_ary_new());
+VALUE RaycastSpritePath::toMarshalArray(){
+	return toMarshalArray(rb_ary_new());
 }
 
-VALUE RaycastSpritePath::toRubyArray(VALUE arr){
+VALUE RaycastSpritePath::toMarshalArray(VALUE arr){
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	rb_ary_push(arr, rb_str_new_cstr(path.c_str()));

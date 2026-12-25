@@ -35,8 +35,8 @@ class RaycastSpritePath{
 		double getDuration(int index) const;
 		void setDuration(int index, double duration);
 		
-		VALUE toRubyArray();
-		VALUE toRubyArray(VALUE arr);
+		VALUE toMarshalArray();
+		VALUE toMarshalArray(VALUE arr);
 		VALUE durationRuby = Qnil;
 		
 	private:

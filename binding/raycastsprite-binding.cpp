@@ -190,7 +190,7 @@ RB_METHOD(RaycastSpritePathMarshalDump){
 	RB_UNUSED_PARAM;
 	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
 	
-	return o->toRubyArray();
+	return o->toMarshalArray();
 }
 
 RB_METHOD_GUARD(RaycastSpritePathMarshalLoad){

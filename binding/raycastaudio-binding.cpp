@@ -3,7 +3,7 @@
 VALUE rb_cRaycastAudio = Qnil;
 VALUE rb_cPositionalRaycastAudio = Qnil;
 
-VALUE RaycastAudioState::toRubyArray(VALUE arr) const{
+VALUE RaycastAudioState::toMarshalArray(VALUE arr) const{
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	else
@@ -22,8 +22,8 @@ VALUE RaycastAudioState::toRubyArray(VALUE arr) const{
 	return arr;
 }
 
-VALUE RaycastPositionalAudioState::toRubyArray(VALUE arr) const{
-	arr = RaycastAudioState::toRubyArray(arr);
+VALUE RaycastPositionalAudioState::toMarshalArray(VALUE arr) const{
+	arr = RaycastAudioState::toMarshalArray(arr);
 	rb_ary_push(arr, rb_float_new(x));
 	rb_ary_push(arr, rb_float_new(y));
 	return arr;
@@ -413,7 +413,7 @@ RB_METHOD(RaycastAudioMarshalDump){
 	RB_UNUSED_PARAM;
 	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
 	
-	return o->toRubyArray();
+	return o->toMarshalArray();
 }
 
 RB_METHOD_GUARD(RaycastAudioMarshalLoad){

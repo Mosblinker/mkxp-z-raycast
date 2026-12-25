@@ -114,6 +114,8 @@ class RaycastLevelData{
 
 		RaycastPlayer* getPlayer() const;
 		void setPlayer(RaycastPlayer* player);
+
+		
 		
 		VALUE getRubyLayer(int type) const;
 		void setRubyLayer(int type, VALUE layer);

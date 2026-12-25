@@ -15,7 +15,7 @@ RaycastPlayer::RaycastPlayer(VALUE arr) : RaycastPlayer(){
 	plane.y = NUM2DBL(rb_ary_entry(data, 1));
 }
 
-VALUE RaycastPlayer::toRubyArray(VALUE arr) const{
+VALUE RaycastPlayer::toMarshalArray(VALUE arr) const{
 	arr = entityToArray(arr);
 	
 	VALUE data = rb_ary_new();
