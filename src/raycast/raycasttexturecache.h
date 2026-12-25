@@ -1,3 +1,13 @@
+/**
+	Classes and methods related to processing and rendering a 3D raycasted 
+	world.
+	
+	By Mosblinker
+	
+	Based off work by Lode
+	https://lodev.org/cgtutor/raycasting.html
+*/
+
 #ifndef RAYCASTTEXTURECACHE_H
 #define RAYCASTTEXTURECACHE_H
 #pragma once
