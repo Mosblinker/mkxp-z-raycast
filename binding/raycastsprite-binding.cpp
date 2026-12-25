@@ -3,6 +3,43 @@
 VALUE rb_cRaycastSprite = Qnil;
 VALUE rb_cRaycastSpriteDurations = Qnil;
 
+RaycastSpritePath::RaycastSpritePath(VALUE arr){
+	Check_Type(arr, T_ARRAY);
+	
+	if (RARRAY_LEN(arr) < 4)
+		rb_raise(rb_eArgError, "Corrupted RaycastSpritePath marshal data");
+	VALUE str = rb_ary_entry(arr, 0);
+	Check_Type(str, T_STRING);
+	this -> path = std::string(RSTRING_PTR(str), RSTRING_LEN(str));
+	this -> frames = NUM2INT(rb_ary_entry(arr, 1));
+	this -> directions = NUM2INT(rb_ary_entry(arr, 2));
+	
+	durations.resize(frames, ONE_SIXITH);
+	VALUE dur = rb_ary_entry(arr, 3);
+	Check_Type(dur, T_ARRAY);
+	long len = RARRAY_LEN(dur);
+	
+	for (int i = 0; i < len && i < frames; i++)
+		durations.at(i) = NUM2DBL(rb_ary_entry(dur, i));
+}
+
+VALUE RaycastSpritePath::toMarshalArray(VALUE arr){
+	if (NIL_P(arr))
+		arr = rb_ary_new();
+	else
+		Check_Type(arr, T_ARRAY);
+	
+	rb_ary_push(arr, rb_str_new_cstr(path.c_str()));
+	rb_ary_push(arr, rb_fix_new(frames));
+	rb_ary_push(arr, rb_fix_new(directions));
+	VALUE dur = rb_ary_new();
+	for (int i = 0; i < frames; i++){
+		rb_ary_push(dur, rb_float_new(durations.at(i)));
+	}
+	rb_ary_push(arr, dur);
+	return arr;
+}
+
 // Add RaycastPath
 void raycastSpriteMark(void *ptr){
 	RaycastSpritePath *o = static_cast<RaycastSpritePath*>(ptr);
@@ -236,8 +273,6 @@ RB_METHOD_GUARD(RaycastSpritePathDurationsSet){
 	return *argv;
 }
 RB_METHOD_GUARD_END
-
-
 
 void raycastSpriteBindingsInit(){
     // Register the RaycastSpritePath class and methods
