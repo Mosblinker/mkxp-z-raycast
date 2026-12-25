@@ -4,7 +4,7 @@ VALUE rb_cRaycastLevelData = Qnil;
 VALUE rb_cRaycastLevelDataLayer = Qnil;
 VALUE rb_cRaycastLevelDataList = Qnil;
 
-VALUE RaycastLevelDataLayer::get(int x, int y){
+VALUE RaycastLevelDataLayer::get(int x, int y) const{
 	if (!level->contains(x,y))
 		return Qnil;
 	switch(type){

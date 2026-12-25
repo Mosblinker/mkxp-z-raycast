@@ -40,7 +40,7 @@ struct RaycastLevelDataLayer{
 	RaycastLevelDataLayerTypeEnum type;
 	VALUE levelRuby;
 	
-	VALUE get(int x, int y);
+	VALUE get(int x, int y) const;
 	void set(int x, int y, VALUE value);
 };
 
