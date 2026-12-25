@@ -40,7 +40,8 @@ class RaycastRenderer : public Disposable{
 		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);
 		VALUE getDefaultTextureRuby() const;
 		void setDefaultTextureRuby(VALUE ruby);
-		RaycastCachedTexture& getDefaultCachedTexture() const;
+		RaycastCachedTexture& getDefaultCachedTexture();
+		const RaycastCachedTexture& getDefaultCachedTexture() const;
 		
 		int width() const;
 		int height() const;

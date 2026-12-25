@@ -75,8 +75,8 @@ RaycastTextureCache& RaycastRenderer::getTextures(){
 	return textures;
 }
 
-const RaycastTextureCache& RaycastRenderer::getSprites() const{
-	return sprites;
+const RaycastTextureCache& RaycastRenderer::getTextures() const{
+	return textures;
 }
 
 RaycastTextureCache& RaycastRenderer::getSprites(){
@@ -106,7 +106,11 @@ void RaycastRenderer::setDefaultTextureRuby(VALUE ruby){
 	defaultTexture.rubySelf = ruby;
 }
 
-RaycastCachedTexture RaycastRenderer::getDefaultCachedTexture() const{
+RaycastCachedTexture& RaycastRenderer::getDefaultCachedTexture(){
+	return defaultTexture;
+}
+
+const RaycastCachedTexture& RaycastRenderer::getDefaultCachedTexture() const{
 	return defaultTexture;
 }
 
@@ -368,9 +372,9 @@ Uint32 RaycastRenderer::applyPixel(Uint32 color, Uint32 baseColor, Uint32 opacit
 
 void RaycastRenderer::renderTest(){
     if (!level)
-        throw Exception(Exception::RuntimeError "Level must be set on renderer");
-    if (!level->player)
-        throw Exception(Exception::RuntimeError "Level must have a player set");
+        throw Exception(Exception::RuntimeError, "Level must be set on renderer");
+    if (!level->getPlayer())
+        throw Exception(Exception::RuntimeError, "Level must have a player set");
 	guardDisposed();
 	SDL_ClearError();
 	int w = width();
@@ -399,10 +403,10 @@ void RaycastRenderer::renderTest(){
 //	// Vertical position of the camera
 //	double posZ = 0.5 * h;
 //	// Raycast direction for leftmost ray (x = 0 and rightmost ray (x = w)
-//	double rayDirX0 = level->player->getDirX() - level->player->getPlaneX();
-//	double rayDirY0 = level->player->getDirY() - level->player->getPlaneY();
-//	double rayDirX1 = level->player->getDirX() + level->player->getPlaneX();
-//	double rayDirY1 = level->player->getDirY() + level->player->getPlaneY();
+//	double rayDirX0 = level->getPlayer()->getDirX() - level->getPlayer()->getPlaneX();
+//	double rayDirY0 = level->getPlayer()->getDirY() - level->getPlayer()->getPlaneY();
+//	double rayDirX1 = level->getPlayer()->getDirX() + level->getPlayer()->getPlaneX();
+//	double rayDirY1 = level->getPlayer()->getDirY() + level->getPlayer()->getPlaneY();
 //	
 //	// Floor and ceiling Casting
 //	for (int y = h/2; y < h; y++){
@@ -420,8 +424,8 @@ void RaycastRenderer::renderTest(){
 //		double floorStepY = rowDistance * (rayDirY1 - rayDirY0) / w;
 //		
 //		// Real world coordinates of the leftmost column. This will be updated as we step to the right.
-//		double floorX = level->player->getX() + rowDistance * rayDirX0;
-//		double floorY = level->player->getY() + rowDistance * rayDirY0;
+//		double floorX = level->getPlayer()->getX() + rowDistance * rayDirX0;
+//		double floorY = level->getPlayer()->getY() + rowDistance * rayDirY0;
 //		
 //		Uint32 halfBright = getShade(0.5);
 //		
@@ -507,10 +511,10 @@ void RaycastRenderer::renderTest(){
 		// Calculate the ray position and direction
 		double cameraX = 2.0 * x / double(w) - 1;
 		
-		double rayDirX = level->player->getDirX() + level->player->getPlaneX() * cameraX;
-		double rayDirY = level->player->getDirY() + level->player->getPlaneY() * cameraX;
+		double rayDirX = level->getPlayer()->getDirX() + level->getPlayer()->getPlaneX() * cameraX;
+		double rayDirY = level->getPlayer()->getDirY() + level->getPlayer()->getPlaneY() * cameraX;
 		
-		RaycastHit *hit = level->player->raycast(*level, rayDirX, rayDirY);
+		RaycastHit *hit = level->getPlayer()->raycast(*level, rayDirX, rayDirY);
 		
 		// Calculate the height of the line to draw on the screen
 		double lh = h / hit->distance;
@@ -640,9 +644,9 @@ void RaycastRenderer::renderTest(){
 	for (int i = 0; i < level->getObjects().size(); i++){
 		RaycastObject* obj = level->getObjects().get(i);
 		// If the current object either doesn't have a texture or is the player
-		if (obj && obj->getTexture() >= 0 && obj != level->player && obj->getActive()){
-			double distanceX = (level->player->getX() - obj->getX());
-			double distanceY = (level->player->getY() - obj->getY());
+		if (obj && obj->getTexture() >= 0 && obj != level->getPlayer() && obj->getActive()){
+			double distanceX = (level->getPlayer()->getX() - obj->getX());
+			double distanceY = (level->getPlayer()->getY() - obj->getY());
 			double distance = distanceX*distanceX + distanceY*distanceY;
 			std::pair<double, int> order;
 			order.first = distance;
@@ -660,8 +664,8 @@ void RaycastRenderer::renderTest(){
 	for (int i = 0; i < spriteOrder.size(); i++){
 		RaycastObject *obj = level->getObjects().get(spriteOrder.at(i).second);
 		// Translate the sprite position relative to the camera
-		double spriteX = obj->getX() - level->player->getX();
-		double spriteY = obj->getY() - level->player->getY();
+		double spriteX = obj->getX() - level->getPlayer()->getX();
+		double spriteY = obj->getY() - level->getPlayer()->getY();
 		
 		texIndex = obj->getTexture();
 		textured = texIndex >= 0 && texIndex < sprites.size();
@@ -709,11 +713,11 @@ void RaycastRenderer::renderTest(){
 		// Transform the sprite with the inverse camera matrix
 		
 		// Required for correct matrix multiplication
-		double invDet = 1.0 / (level->player->getPlaneX() * level->player->getDirY() - level->player->getDirX() * level->player->getPlaneY());
+		double invDet = 1.0 / (level->getPlayer()->getPlaneX() * level->getPlayer()->getDirY() - level->getPlayer()->getDirX() * level->getPlayer()->getPlaneY());
 		
-		double transformX = invDet * (level->player->getDirY() * spriteX - level->player->getDirX() * spriteY);
+		double transformX = invDet * (level->getPlayer()->getDirY() * spriteX - level->getPlayer()->getDirX() * spriteY);
 		// This is actually the depth inside the screen, what Z is in 3D
-		double transformY = invDet * (-level->player->getPlaneY() * spriteX + level->player->getPlaneX() * spriteY);
+		double transformY = invDet * (-level->getPlayer()->getPlaneY() * spriteX + level->getPlayer()->getPlaneX() * spriteY);
 		
 		int spriteScreenX = int((w / 2.0) * (1 + transformX / transformY));
 		

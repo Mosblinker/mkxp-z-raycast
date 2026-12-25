@@ -66,7 +66,7 @@ struct RaycastTextureCacheProxy{
 
     RaycastTextureCache& getTextures();
     const RaycastTextureCache& getTextures() const;
-}
+};
 
 // TypedData definitions
 extern const rb_data_type_t RaycastAudioType;
