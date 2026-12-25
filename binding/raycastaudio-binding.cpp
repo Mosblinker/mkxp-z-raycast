@@ -3,7 +3,7 @@
 VALUE rb_cRaycastAudio = Qnil;
 VALUE rb_cPositionalRaycastAudio = Qnil;
 
-VALUE wrapRaycastAudio(RaycastAudioState* obj){
+VALUE wrapRaycast(RaycastAudioState* obj){
 	if (!obj)
 		return Qnil;
 	if (!NIL_P(obj->rubySelf))

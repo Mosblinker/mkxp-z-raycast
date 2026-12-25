@@ -73,7 +73,7 @@ RB_METHOD_GUARD(raycastGlobalRaycast){
 	rb_get_args(argc, argv, "offff|f", &levelObj, &x, &y, &dirX, &dirY, &limit RB_ARG_END);
 	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
 	RaycastHit* hit = raycastFromPoint(*level,x,y,dirX,dirY,limit);
-	return wrapRaycastHit(hit);
+	return wrapRaycast(hit);
 }
 RB_METHOD_GUARD_END
 
@@ -86,7 +86,7 @@ RB_METHOD_GUARD(raycastGlobalRaycastRadians){
 	rb_get_args(argc, argv, "offf|f", &levelObj, &x, &y, &dir, &limit RB_ARG_END);
 	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
 	RaycastHit* hit = raycastFromPoint(*level,x,y,cos(dir),sin(dir),limit);
-	return wrapRaycastHit(hit);
+	return wrapRaycast(hit);
 }
 RB_METHOD_GUARD_END
 

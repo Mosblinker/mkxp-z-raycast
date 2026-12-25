@@ -2,7 +2,7 @@
 
 VALUE rb_cRaycastHit = Qnil;
 
-VALUE wrapRaycastHit(RaycastHit* hit){
+VALUE wrapRaycast(RaycastHit* hit){
 	if (!hit)
 		return Qnil;
 	if (!NIL_P(hit->rubySelf))
@@ -140,7 +140,7 @@ RB_METHOD(RaycastHitGetObject){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 	if (o->isObjectHit())
-		return wrapRaycastObject(o->obj);
+		return wrapRaycast(o->obj);
 	return Qnil;
 }
 

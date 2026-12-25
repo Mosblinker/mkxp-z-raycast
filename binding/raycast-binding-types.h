@@ -111,10 +111,10 @@ void raycastObjectMark(void *ptr);
 
 
 // Wrapper methods
-VALUE wrapRaycastAudio(RaycastAudioState* obj);
-VALUE wrapRaycastObject(RaycastObject* obj);
-VALUE wrapRaycastHit(RaycastHit* hit);
-VALUE wrapRaycastTexture(RaycastCachedTexture* texture);
+VALUE wrapRaycast(RaycastAudioState* obj);
+VALUE wrapRaycast(RaycastObject* obj);
+VALUE wrapRaycast(RaycastHit* hit);
+VALUE wrapRaycast(RaycastCachedTexture* texture);
 
 
 

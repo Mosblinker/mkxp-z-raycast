@@ -362,7 +362,7 @@ RB_METHOD_GUARD(raycastLevelDataGetPlayer){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
 	
-	return wrapRaycastObject(o->getPlayer());
+	return wrapRaycast(o->getPlayer());
 }
 RB_METHOD_GUARD_END
 
@@ -802,11 +802,11 @@ RB_METHOD_GUARD(RaycastLevelDataListGet){
 	
 	switch(o->type){
 		case 0:
-			return wrapRaycastObject(o->level->getObjects().getRuby(index));
+			return wrapRaycast(o->level->getObjects().getRuby(index));
 		case 1:
-			return wrapRaycastAudio(o->level->getAudioStates().getRuby(index));
+			return wrapRaycast(o->level->getAudioStates().getRuby(index));
 		case 2:
-			return wrapRaycastAudio(o->level->getOneShotAudioStates().getRuby(index));
+			return wrapRaycast(o->level->getOneShotAudioStates().getRuby(index));
 		default:
 			return Qnil;
 	}
@@ -819,11 +819,11 @@ RB_METHOD_GUARD(RaycastLevelDataListFirst){
 	
 	switch(o->type){
 		case 0:
-			return wrapRaycastObject(o->level->getObjects().first());
+			return wrapRaycast(o->level->getObjects().first());
 		case 1:
-			return wrapRaycastAudio(o->level->getAudioStates().first());
+			return wrapRaycast(o->level->getAudioStates().first());
 		case 2:
-			return wrapRaycastAudio(o->level->getOneShotAudioStates().first());
+			return wrapRaycast(o->level->getOneShotAudioStates().first());
 		default:
 			return Qnil;
 	}
@@ -836,11 +836,11 @@ RB_METHOD_GUARD(RaycastLevelDataListLast){
 	
 	switch(o->type){
 		case 0:
-			return wrapRaycastObject(o->level->getObjects().last());
+			return wrapRaycast(o->level->getObjects().last());
 		case 1:
-			return wrapRaycastAudio(o->level->getAudioStates().last());
+			return wrapRaycast(o->level->getAudioStates().last());
 		case 2:
-			return wrapRaycastAudio(o->level->getOneShotAudioStates().last());
+			return wrapRaycast(o->level->getOneShotAudioStates().last());
 		default:
 			return Qnil;
 	}
@@ -1056,7 +1056,7 @@ RB_METHOD_GUARD(RaycastLevelDataListRemoveAt){
 	
 	if (o->type == 0){
 		RaycastObject *obj = o->level->getObjects().removeRuby(index);
-		return wrapRaycastObject(obj);
+		return wrapRaycast(obj);
 	} else {
 		RaycastPositionalAudioState *audio = nullptr;
 		switch(o->type){
@@ -1066,7 +1066,7 @@ RB_METHOD_GUARD(RaycastLevelDataListRemoveAt){
 			case 2:
 				audio = o->level->getOneShotAudioStates().removeRuby(index);
 		}
-		return wrapRaycastAudio(audio);
+		return wrapRaycast(audio);
 	}
 	
 }
@@ -1083,7 +1083,7 @@ RB_METHOD_GUARD(RaycastLevelDataListRemove){
 		int index = NUM2INT(value);
 		if (o->type == 0){
 			RaycastObject *obj = o->level->getObjects().removeRuby(index);
-			return wrapRaycastObject(obj);
+			return wrapRaycast(obj);
 		} else {
 			RaycastPositionalAudioState *audio = nullptr;
 			switch(o->type){
@@ -1093,7 +1093,7 @@ RB_METHOD_GUARD(RaycastLevelDataListRemove){
 				case 2:
 					audio = o->level->getOneShotAudioStates().removeRuby(index);
 			}
-			return wrapRaycastAudio(audio);
+			return wrapRaycast(audio);
 		}
 	}
 	if (o->type == 0){
@@ -1104,7 +1104,7 @@ RB_METHOD_GUARD(RaycastLevelDataListRemove){
 			obj = getPrivateData<RaycastObject>(value);
 		else
 			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Integer, RaycastObject, or nil", rb_obj_classname(value));
-		return wrapRaycastObject(o->level->getObjects().removeRuby(obj));
+		return wrapRaycast(o->level->getObjects().removeRuby(obj));
 	} else {
 		RaycastPositionalAudioState *audio = 0;
 		if (NIL_P(value))
@@ -1115,9 +1115,9 @@ RB_METHOD_GUARD(RaycastLevelDataListRemove){
 			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Integer, PositionalRaycastAudio, or nil", rb_obj_classname(value));
 		switch(o->type){
 			case 1:
-				return wrapRaycastAudio(o->level->getAudioStates().removeRuby(audio));
+				return wrapRaycast(o->level->getAudioStates().removeRuby(audio));
 			case 2:
-				return wrapRaycastAudio(o->level->getOneShotAudioStates().removeRuby(audio));
+				return wrapRaycast(o->level->getOneShotAudioStates().removeRuby(audio));
 		}
 		return Qnil;
 	}
@@ -1137,7 +1137,7 @@ RB_METHOD_GUARD(RaycastLevelDataListDelete){
 			obj = nullptr;
 		else
 			obj = getPrivateDataCheck<RaycastObject>(value, RaycastObjectType);
-		return wrapRaycastObject(o->level->getObjects().removeAllRuby(obj));
+		return wrapRaycast(o->level->getObjects().removeAllRuby(obj));
 	} else {
 		RaycastPositionalAudioState *audio = 0;
 		if (NIL_P(value))
@@ -1146,9 +1146,9 @@ RB_METHOD_GUARD(RaycastLevelDataListDelete){
 			audio = getPrivateDataCheck<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
 		switch(o->type){
 			case 1:
-				return wrapRaycastAudio(o->level->getAudioStates().removeAllRuby(audio));
+				return wrapRaycast(o->level->getAudioStates().removeAllRuby(audio));
 			case 2:
-				return wrapRaycastAudio(o->level->getOneShotAudioStates().removeAllRuby(audio));
+				return wrapRaycast(o->level->getOneShotAudioStates().removeAllRuby(audio));
 		}
 		return Qnil;
 	}
@@ -1161,11 +1161,11 @@ RB_METHOD_GUARD(RaycastLevelDataListPop){
 	
 	switch(o->type){
 		case 0:
-			return wrapRaycastObject(o->level->getObjects().pop());
+			return wrapRaycast(o->level->getObjects().pop());
 		case 1:
-			return wrapRaycastAudio(o->level->getAudioStates().pop());
+			return wrapRaycast(o->level->getAudioStates().pop());
 		case 2:
-			return wrapRaycastAudio(o->level->getOneShotAudioStates().pop());
+			return wrapRaycast(o->level->getOneShotAudioStates().pop());
 		default:
 			return Qnil;
 	}
@@ -1285,13 +1285,13 @@ RB_METHOD_GUARD(RaycastLevelDataListToArray){
 		VALUE value = Qnil;
 		switch(o->type){
 			case 0:
-				value = wrapRaycastObject(o->level->getObjects().get(i));
+				value = wrapRaycast(o->level->getObjects().get(i));
 				break;
 			case 1:
-				value = wrapRaycastAudio(o->level->getAudioStates().get(i));
+				value = wrapRaycast(o->level->getAudioStates().get(i));
 				break;
 			case 2:
-				value = wrapRaycastAudio(o->level->getOneShotAudioStates().get(i));
+				value = wrapRaycast(o->level->getOneShotAudioStates().get(i));
 		}
 		rb_ary_push(arr, value);
 	}
