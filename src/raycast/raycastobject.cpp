@@ -73,74 +73,6 @@ int RaycastObject::addTextureFromRubyHash(VALUE key, VALUE value, VALUE arg){
 	return ST_CONTINUE;
 }
 
-void RaycastObject::initFromArray(VALUE arr, const char* type, int minLength){
-	Check_Type(arr, T_ARRAY);
-	
-	if (RARRAY_LEN(arr) < minLength)
-		rb_raise(rb_eArgError, "Corrupted %s marshal data", type);
-	
-	int t = NUM2INT(rb_ary_entry(arr, 0));
-	if (!raycastObjectInstanceOf(t,this->type())){
-		const char* actualType;
-		switch(t){
-			case(0):
-				actualType = "RaycastObject";
-				break;
-			case(1):
-				actualType = "RaycastEntity";
-				break;
-			case(2):
-				actualType = "RaycastPlayer";
-				break;
-			default:
-				actualType = "Unknown";
-		}
-		rb_raise(rb_eArgError, "Corrupted %s marshal data, cannot cast %s to %s", type, actualType, type);
-	}
-	
-	VALUE data = rb_ary_entry(arr, 1);
-	Check_Type(data, T_ARRAY);
-	
-	if (RARRAY_LEN(data) < 16)
-		rb_raise(rb_eArgError, "Corrupted %s marshal data", type);
-	
-	x = NUM2DBL(rb_ary_entry(data, 0));
-	y = NUM2DBL(rb_ary_entry(data, 1));
-	dir.x = NUM2DBL(rb_ary_entry(data, 2));
-	dir.y = NUM2DBL(rb_ary_entry(data, 3));
-	flags = NUM2INT(rb_ary_entry(data, 4));
-	radius = NUM2DBL(rb_ary_entry(data, 5));
-	texture = NUM2INT(rb_ary_entry(data, 6));
-	
-	VALUE tex = rb_ary_entry(data, 7);
-	Check_Type(tex, T_HASH);
-	long len = RHASH_SIZE(tex);
-	if (len > 0){
-		textures.reserve(len);
-		rb_hash_foreach(tex,&RaycastObject::addTextureFromRubyHash,reinterpret_cast<VALUE>(this));
-	}
-	
-	frame = NUM2INT(rb_ary_entry(data, 8));
-	opacity = NUM2DBL(rb_ary_entry(data, 9));
-	scaleX = NUM2DBL(rb_ary_entry(data, 10));
-	scaleY = NUM2DBL(rb_ary_entry(data, 11));
-	z = NUM2DBL(rb_ary_entry(data, 12));
-	hsl.hue = NUM2DBL(rb_ary_entry(data, 13));
-	hsl.saturation = NUM2DBL(rb_ary_entry(data, 14));
-	hsl.lightness = NUM2DBL(rb_ary_entry(data, 15));
-	
-	VALUE audio = rb_ary_entry(data, 16);
-	long aLen = RARRAY_LEN(audio);
-	if (aLen > 0){
-		audioStates.reserve(aLen);
-		for (long i = 0; i < aLen; i++){
-			VALUE temp = rb_ary_entry(audio, i);
-			if (!NIL_P(temp))
-				audioStates.add(getRaycastAudioState(temp));
-		}
-	}
-}
-
 RaycastObject::RaycastObject(VALUE arr) : RaycastObject(){
 	initFromArray(arr,"RaycastObject",1);
 }
@@ -406,51 +338,6 @@ VALUE RaycastObject::toRubyArray() const{
 
 VALUE RaycastObject::toRubyArray(VALUE arr) const{
 	return objToArray(arr);
-}
-
-VALUE RaycastObject::objToArray(VALUE arr) const{
-	if (NIL_P(arr))
-		arr = rb_ary_new();
-	else
-		Check_Type(arr, T_ARRAY);
-	
-	rb_ary_push(arr, rb_fix_new(type()));
-	
-	VALUE data = rb_ary_new();
-	rb_ary_push(data, rb_float_new(x));
-	rb_ary_push(data, rb_float_new(y));
-	rb_ary_push(data, rb_float_new(dir.x));
-	rb_ary_push(data, rb_float_new(dir.y));
-	rb_ary_push(data, rb_fix_new(flags));
-	rb_ary_push(data, rb_float_new(radius));
-	rb_ary_push(data, rb_fix_new(texture));
-	VALUE tex = rb_hash_new();
-	for (auto it = textures.begin(); it != textures.end(); ++it){
-		VALUE key = rb_str_new_cstr(it->first.c_str());
-		VALUE val = Qnil;
-		if (it->second >= 0)
-			val = rb_fix_new(it->second);
-		rb_hash_aset(tex,key,val);
-	}
-	rb_ary_push(data, tex);
-	rb_ary_push(data, rb_fix_new(frame));
-	rb_ary_push(data, rb_float_new(opacity));
-	rb_ary_push(data, rb_float_new(scaleX));
-	rb_ary_push(data, rb_float_new(scaleY));
-	rb_ary_push(data, rb_float_new(z));
-	rb_ary_push(data, rb_float_new(hsl.hue));
-	rb_ary_push(data, rb_float_new(hsl.saturation));
-	rb_ary_push(data, rb_float_new(hsl.lightness));
-	
-	VALUE audio = rb_ary_new();
-	for (int i = 0; i < audioStates.size(); i++){
-		rb_ary_push(audio, audioStates.get(i)->toRubyArray());
-	}
-	rb_ary_push(data, audio);
-	
-	rb_ary_push(arr, data);
-	
-	return arr;
 }
 
 std::unordered_map<std::string, int>& RaycastObject::getTextures(){

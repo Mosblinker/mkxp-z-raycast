@@ -2,6 +2,41 @@
 
 VALUE rb_cRaycastEntity = Qnil;
 
+void RaycastEntity::initFromArrayEntity(VALUE arr, const char* type, int minLength){
+	initFromArray(arr,type,minLength);
+	
+	VALUE data = rb_ary_entry(arr, 2);
+	Check_Type(data, T_ARRAY);
+	
+	if (RARRAY_LEN(data) < 4)
+		rb_raise(rb_eArgError, "Corrupted %s marshal data", type);
+	
+	this -> moveSpeed = NUM2DBL(rb_ary_entry(data, 0));
+	this -> turnSpeed = NUM2DBL(rb_ary_entry(data, 1));
+	VALUE sprint = rb_ary_entry(data, 2);
+	if (!NIL_P(sprint))
+		this -> sprintSpeed = NUM2DBL(sprint);
+	else
+		clearSprintSpeed();
+	this -> reach = NUM2DBL(rb_ary_entry(data, 3));
+}
+
+VALUE RaycastEntity::entityToArray(VALUE arr) const{
+	arr = objToArray(arr);
+	
+	VALUE data = rb_ary_new();
+	rb_ary_push(data, rb_float_new(moveSpeed));
+	rb_ary_push(data, rb_float_new(turnSpeed));
+	if (isSprintSpeedSet())
+		rb_ary_push(data, rb_float_new(sprintSpeed));
+	else
+		rb_ary_push(data, Qnil);
+	rb_ary_push(data, rb_float_new(reach));
+	
+	rb_ary_push(arr, data);
+	return arr;
+}
+
 // Add RaycastEntity
 static void raycastEntityFree(void *ptr){
 	delete static_cast<RaycastEntity*>(ptr);

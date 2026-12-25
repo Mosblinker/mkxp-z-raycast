@@ -2,6 +2,30 @@
 
 VALUE rb_cRaycastPlayer = Qnil;
 
+RaycastPlayer::RaycastPlayer(VALUE arr) : RaycastPlayer(){
+	initFromArrayEntity(arr, "RaycastPlayer", 4);
+	
+	VALUE data = rb_ary_entry(arr, 3);
+	Check_Type(data, T_ARRAY);
+	
+	if (RARRAY_LEN(data) < 2)
+		rb_raise(rb_eArgError, "Corrupted RaycastPlayer marshal data");
+		
+	plane.x = NUM2DBL(rb_ary_entry(data, 0));
+	plane.y = NUM2DBL(rb_ary_entry(data, 1));
+}
+
+VALUE RaycastPlayer::toRubyArray(VALUE arr) const{
+	arr = entityToArray(arr);
+	
+	VALUE data = rb_ary_new();
+	rb_ary_push(data, rb_float_new(plane.x));
+	rb_ary_push(data, rb_float_new(plane.y));
+	
+	rb_ary_push(arr, data);
+	return arr;
+}
+
 // Add RaycastPlayer
 static void raycastPlayerFree(void *ptr){
 	delete static_cast<RaycastPlayer*>(ptr);
