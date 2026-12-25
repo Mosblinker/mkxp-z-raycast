@@ -1487,6 +1487,8 @@ void raycastLevelDataBindingsInit(){
 	_rb_define_method(rb_cRaycastLevelData,"width",raycastLevelDataWidth);
 	_rb_define_method(rb_cRaycastLevelData,"height",raycastLevelDataHeight);
 	_rb_define_method(rb_cRaycastLevelData,"size",raycastLevelDataSize);
+	_rb_define_method(rb_cRaycastLevelData,"player",raycastLevelDataGetPlayer);
+	_rb_define_method(rb_cRaycastLevelData,"player=",raycastLevelDataSetPlayer);
 	_rb_define_method(rb_cRaycastLevelData,"floor_color",raycastLevelDataGetFloorColor);
 	_rb_define_method(rb_cRaycastLevelData,"floor_color=",raycastLevelDataSetFloorColor);
 	_rb_define_method(rb_cRaycastLevelData,"ceiling_color",raycastLevelDataGetCeilingColor);
