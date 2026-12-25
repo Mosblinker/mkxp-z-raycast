@@ -12,9 +12,8 @@
 #include "raycast/raycastleveldata.h"
 #include "raycast/raycastentity.h"
 #include "raycast/raycastplayer.h"
-
 #include "raycast/raycasttexturecache.h"
-#include "raycast/raycast.h"
+#include "raycast/raycastrenderer.h"
 #include "disposable-binding.h"
 #include <cmath>
 #include <unordered_map>
