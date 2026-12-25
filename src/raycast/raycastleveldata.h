@@ -20,6 +20,9 @@
 #include <ruby.h>
 #include <unordered_map>
 
+// Forward declaration so that RaycastLevelData can use a RaycastPlayer object
+class RaycastPlayer;
+
 // Add a proxy class for level data
 enum RaycastLevelDataLayerTypeEnum{
 	RAYCAST_LEVEL_DATA_MAP_LAYER,
@@ -44,8 +47,8 @@ class RaycastLevelData{
 	public:
 		// Keep track of this object in Ruby.
 		VALUE rubySelf;
-		RaycastLevelData(int width, int height, int floor = 0, int ceiling = 0);
-		RaycastLevelData(int width, int height, const Color &floor, const Color &ceiling);
+		RaycastLevelData(int width, int height, RaycastPlayer* player, int floor = 0, int ceiling = 0);
+		RaycastLevelData(int width, int height, RaycastPlayer* player, const Color &floor, const Color &ceiling);
 		~RaycastLevelData();
 		
 		int width() const;
@@ -108,6 +111,9 @@ class RaycastLevelData{
 		
 		RaycastPointerList<RaycastObject>& getObjects();
 		const RaycastPointerList<RaycastObject>& getObjects() const;
+
+		RaycastPlayer* getPlayer() const;
+		void setPlayer(RaycastPlayer* player);
 		
 		VALUE getRubyLayer(int type) const;
 		void setRubyLayer(int type, VALUE layer);
@@ -115,7 +121,7 @@ class RaycastLevelData{
 		const std::unordered_map<int, VALUE>* getRubyLayers() const;
 		
 	private:
-		RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb);
+		RaycastLevelData(int width, int height, RaycastPlayer* player, double fr, double fg, double fb, double cr, double cg, double cb);
 		
 		int w;
 		int h;
@@ -125,6 +131,7 @@ class RaycastLevelData{
 		RaycastPointerList<RaycastObject> objects;
 		RaycastPointerList<RaycastPositionalAudioState> audioStates;
 		RaycastPointerList<RaycastPositionalAudioState> oneShotAudio;
+		RaycastPlayer* player;
 
 		std::vector<int> map;
 		std::vector<int> mapFlags;

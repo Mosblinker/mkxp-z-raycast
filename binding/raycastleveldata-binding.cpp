@@ -195,18 +195,19 @@ RB_METHOD_GUARD(raycastLevelDataInitialize){
 	RaycastLevelData *data = 0;
 	
 	int width, height;
-	VALUE arr;
+	VALUE arr = Qnil;
+	VALUE plr = Qnil;
 	VALUE color1 = Qnil;
 	VALUE color2 = Qnil;
 //	VALUE floorArr = Qnil;
 //	VALUE ceilingArr = Qnil;
 	VALUE collisionArr = Qnil;
 	
-	rb_get_args(argc, argv, "iio|ooo", &width, &height, &arr, &color1, &color2, &collisionArr RB_ARG_END);
+	rb_get_args(argc, argv, "iio|oooo", &width, &height, &plr, &color1, &color2, &arr, &collisionArr RB_ARG_END);
 	
-	Check_Type(arr, T_ARRAY);
-	
-	long rows = RARRAY_LEN(arr);
+	RaycastPlayer* player = nullptr;
+	if (!NIL_P(plr))
+		player = getPrivateDataCheck<RaycastPlayer>(plr,RaycastPlayerType);
 	
 	Color *floor = 0;
 	Color *ceil = 0;
@@ -229,24 +230,30 @@ RB_METHOD_GUARD(raycastLevelDataInitialize){
 		ceil = getPrivateDataCheck<Color>(color2, ColorType);
 	}
 	
-	data = new RaycastLevelData(width,height,*floor,*ceil);
-	
-	for (long y = 0; y < rows && y < height; y++){
-		VALUE row = rb_ary_entry(arr, y);
-		Check_Type(row, T_ARRAY);
-		
-		long columns = RARRAY_LEN(row);
-		
-		for (long x = 0; x < columns && x < width; x++){
-			VALUE cell = rb_ary_entry(row, x);
-			int value = 0;
-			if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
-				value = NUM2INT(cell);
-			else
-				throw Exception(Exception::TypeError, "Map value at [%ld][%ld] must be an Integer", x, y);
-			data->set(x,y,value);
-			if (value != 0)
-				data->setCollision(x,y,1);
+	data = new RaycastLevelData(width,height,player,*floor,*ceil);
+
+	if (!NIL_P(arr)){
+		Check_Type(arr, T_ARRAY);
+
+		long rows = RARRAY_LEN(arr);
+
+		for (long y = 0; y < rows && y < height; y++){
+			VALUE row = rb_ary_entry(arr, y);
+			Check_Type(row, T_ARRAY);
+			
+			long columns = RARRAY_LEN(row);
+			
+			for (long x = 0; x < columns && x < width; x++){
+				VALUE cell = rb_ary_entry(row, x);
+				int value = 0;
+				if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
+					value = NUM2INT(cell);
+				else
+					throw Exception(Exception::TypeError, "Map value at [%ld][%ld] must be an Integer", x, y);
+				data->set(x,y,value);
+				if (value != 0)
+					data->setCollision(x,y,1);
+			}
 		}
 	}
 	
@@ -339,6 +346,31 @@ RB_METHOD(raycastLevelDataSize){
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
 	return rb_fix_new(o->size());
 }
+
+RB_METHOD_GUARD(raycastLevelDataGetPlayer){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	return wrapRaycastObject(o->getPlayer());
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetPlayer){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	VALUE plr;
+	rb_get_args(argc, argv, "o", &plr RB_ARG_END);
+	if (NIL_P(plr))
+		o->setPlayer(nullptr);
+	else{
+		RaycastPlayer *player = getPrivateDataCheck<RaycastPlayer>(plr, RaycastPlayerType);
+		o->setPlayer(player);
+	}
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
 
 RB_METHOD(raycastLevelDataGetFloorColor){
 	RB_UNUSED_PARAM;

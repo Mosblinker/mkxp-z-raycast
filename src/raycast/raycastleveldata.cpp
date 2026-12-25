@@ -10,7 +10,7 @@
 #include <cmath>
 #include <cstdlib>
 
-RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, double fb, double cr, double cg, double cb){
+RaycastLevelData::RaycastLevelData(int width, int height, RaycastPlayer* player, double fr, double fg, double fb, double cr, double cg, double cb){
 	w = width;
 	h = height;
 	this -> floorC = Color(fr,fg,fb);
@@ -23,16 +23,17 @@ RaycastLevelData::RaycastLevelData(int width, int height, double fr, double fg, 
 	hslRuby.resize(size, Qnil);
 //	floor.resize(size, 0);
 //	ceiling.resize(size, 0);
+	this->player = player;
 	rubySelf = Qnil;
 }
 
-RaycastLevelData::RaycastLevelData(int width, int height, const Color &floor, const Color &ceiling) : 
-		RaycastLevelData(width,height,floor.red,floor.green,floor.blue,ceiling.red,ceiling.green,ceiling.blue){
+RaycastLevelData::RaycastLevelData(int width, int height, RaycastPlayer* player, const Color &floor, const Color &ceiling) : 
+		RaycastLevelData(width,height,player,floor.red,floor.green,floor.blue,ceiling.red,ceiling.green,ceiling.blue){
 	
 }
 
-RaycastLevelData::RaycastLevelData(int width, int height, int floor, int ceiling)  : 
-		RaycastLevelData(width,height,(floor >> 16) & 0xFF,(floor >> 8) & 0xFF,floor & 0xFF,(ceiling >> 16) & 0xFF,(ceiling >> 8) & 0xFF,ceiling & 0xFF){
+RaycastLevelData::RaycastLevelData(int width, int height, RaycastPlayer* player, int floor, int ceiling)  : 
+		RaycastLevelData(width,height,player,(floor >> 16) & 0xFF,(floor >> 8) & 0xFF,floor & 0xFF,(ceiling >> 16) & 0xFF,(ceiling >> 8) & 0xFF,ceiling & 0xFF){
 	
 }
 
@@ -307,6 +308,14 @@ RaycastPointerList<RaycastObject>& RaycastLevelData::getObjects(){
 
 const RaycastPointerList<RaycastObject>& RaycastLevelData::getObjects() const{
 	return objects;
+}
+
+RaycastPlayer* RaycastLevelData::getPlayer() const{
+	return player;
+}
+
+void RaycastLevelData::setPlayer(RaycastPlayer* player){
+	this->player = player;
 }
 
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){

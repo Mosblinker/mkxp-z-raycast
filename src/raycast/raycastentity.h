@@ -17,6 +17,9 @@
 #include "raycastleveldata.h"
 #include <ruby.h>
 
+// Forward Declaration so that RaycastEntity can use RaycastLevelData
+class RaycastLevelData;
+
 class RaycastEntity : public RaycastObject{
 	public:
 		RaycastEntity();
