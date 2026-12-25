@@ -103,6 +103,11 @@ static void raycastLevelDataMark(void *ptr){
 			if (!NIL_P(i->second))
 				rb_gc_mark(i->second);
 		}
+		for (int y = 0; y < data->height(); y++){
+			for (int x = 0; x < data->width(); x++){
+				rb_gc_mark(data->getHSLRuby(x,y));
+			}
+		}
 		if (!NIL_P(data->getObjects().rubyProxy))
 			rb_gc_mark(data->getObjects().rubyProxy);
 		for (int i = 0; i < data->getObjects().size(); i++){
@@ -121,6 +126,12 @@ static void raycastLevelDataMark(void *ptr){
 			if (data->getOneShotAudioStates().get(i) && !NIL_P(data->getOneShotAudioStates().get(i)->rubySelf))
 				rb_gc_mark(data->getOneShotAudioStates().get(i)->rubySelf);
 		}
+		if (data->getPlayer() && !NIL_P(data->getPlayer()->rubySelf))
+			rb_gc_mark(data->getPlayer()->rubySelf);
+		if (!NIL_P(data->floorColorRuby))
+			rb_gc_mark(data->floorColorRuby);
+		if (!NIL_P(data->ceilingColorRuby))
+			rb_gc_mark(data->ceilingColorRuby);
 	}
 }
 
