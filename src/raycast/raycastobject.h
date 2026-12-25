@@ -106,8 +106,8 @@ class RaycastObject{
 		virtual RaycastObjectClassType type() const;
 		virtual bool instanceOf(RaycastObjectClassType type) const;
 		
-		VALUE toRubyArray() const;
-		virtual VALUE toRubyArray(VALUE arr) const;
+		VALUE toMarshalArray() const;
+		virtual VALUE toMarshalArray(VALUE arr) const;
 		virtual std::string toString() const;
 
 		virtual bool operator==(const RaycastObject &o) const;

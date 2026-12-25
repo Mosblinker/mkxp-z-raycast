@@ -4,6 +4,151 @@ VALUE rb_cRaycastLevelData = Qnil;
 VALUE rb_cRaycastLevelDataLayer = Qnil;
 VALUE rb_cRaycastLevelDataList = Qnil;
 
+void RaycastLevelData::initIntVectorFromArray(VALUE arr, int size, std::vector<int>& vector, int defaultValue){
+	vector.resize(size, defaultValue);
+	Check_Type(arr, T_ARRAY);
+	
+	long len = RARRAY_LEN(arr);
+	for (long i = 0; i < len && i < size; i++){
+		VALUE cell = rb_ary_entry(arr, i);
+		int value = 0;
+		if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
+			value = NUM2INT(cell);
+		else
+			rb_raise(rb_eArgError, "corrupted RaycastLevelData marshal data");
+		vector.at(i) = value;
+	}
+}
+
+void RaycastLevelData::initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState> audio){
+	Check_Type(arr, T_ARRAY);
+	
+	long len = RARRAY_LEN(arr);
+	audio.reserve(len);
+	for (long i = 0; i < len; i++){
+		VALUE temp = rb_ary_entry(arr, i);
+		if (NIL_P(temp))
+			audio.add(nullptr);
+		else
+			audio.add(getPrivateDataCheck<RaycastAudioState>(obj,RaycastAudioType))
+	}
+}
+
+RaycastLevelData::RaycastLevelData(VALUE arr){
+	Check_Type(arr, T_ARRAY);
+	
+	if (RARRAY_LEN(arr) < 14)
+		rb_raise(rb_eArgError, "corrupted RaycastLevelData marshal data");
+	
+	width = NUM2INT(rb_ary_entry(arr, 0));
+	height = NUM2INT(rb_ary_entry(arr, 1));
+
+	player = nullptr;
+	if (!NIL_P(rb_ary_entry(arr, 2)))
+		player = getPrivateDataCheck<RaycastPlayer>(rb_ary_entry(arr, 2), RaycastPlayerType);
+	setFloorColor(&getPrivateDataCheck<Color>(rb_ary_entry(arr, 3), ColorType));
+	setCeilingColor(&getPrivateDataCheck<Color>(rb_ary_entry(arr, 4), ColorType));
+
+	int size = w*h;
+	initIntVectorFromArray(rb_ary_entry(arr, 5),size,map,0);
+	initIntVectorFromArray(rb_ary_entry(arr, 6),size,mapCollision,0);
+	initIntVectorFromArray(rb_ary_entry(arr, 7),size,mapFlags,0x00000070);
+	// initIntVectorFromArray(rb_ary_entry(arr, 8),size,floor,0);
+	// initIntVectorFromArray(rb_ary_entry(arr, 9),size,ceiling,0);
+
+	hsl.resize(size);
+	hslRuby.resize(size, Qnil);
+
+	VALUE mapArr = rb_ary_entry(arr, 10);
+	Check_Type(mapArr, T_ARRAY);
+	
+	long len = RARRAY_LEN(mapArr);
+	for (long i = 0; i < len && i < size; i++){
+		VALUE cell = rb_ary_entry(mapArr, i);
+		setHSL(i % width, i / width, &getPrivateDataCheck<ShiftHSL>(cell, ShiftHSLType));
+	}
+
+	VALUE objArr = rb_ary_entry(arr, 11);
+	Check_Type(objArr, T_ARRAY);
+	long objCount = RARRAY_LEN(objArr);
+	objects.reserve(objCount);
+	for (long i = 0; i < objCount; i++){
+		VALUE obj = rb_ary_entry(objArr, i);
+		if (NIL_P(obj))
+			objects.add(nullptr);
+		else
+			objects.add(getPrivateDataCheck<RaycastObject>(obj,RaycastObjectType));
+	}
+
+	initAudioFromArray(rb_ary_entry(arr, 12), audioStates);
+	initAudioFromArray(rb_ary_entry(arr, 13), oneShotAudio);
+}
+
+VALUE RaycastLevelData::intVectorToArray(std::vector<int>& vector, VALUE arr){
+	if (NIL_P(arr))
+		arr = rb_ary_new();
+	else
+		Check_Type(arr, T_ARRAY);
+
+	for (int i = 0; i < size(); i++){
+		rb_ary_push(arr, vector.at(i));
+	}
+	
+	return arr;
+}
+
+VALUE RaycastLevelData::audioToArray(RaycastPointerList<RaycastPositionalAudioState> audio, VALUE arr){
+	if (NIL_P(arr))
+		arr = rb_ary_new();
+	else
+		Check_Type(arr, T_ARRAY);
+	
+	for (size_t i = 0; i < audio.size(); i++){
+		rb_ary_push(arr, wrapRaycast(audio.get(i)));
+	}
+	return arr;
+}
+
+VALUE RaycastLevelData::toMarshalArray(VALUE arr) const{
+	if (NIL_P(arr))
+		arr = rb_ary_new();
+	else
+		Check_Type(arr, T_ARRAY);
+
+	rb_ary_push(arr, rb_fix_new(width));
+	rb_ary_push(arr, rb_fix_new(height));
+	rb_ary_push(arr, wrapRaycast(player));
+	if (NIL_P(floorColorRuby))
+		floorColorRuby = wrapObject(&floorC, ColorType);
+	rb_ary_push(arr, floorColorRuby);
+	if (NIL_P(ceilingColorRuby))
+		ceilingColorRuby = wrapObject(&ceilingC, ColorType);
+	rb_ary_push(arr, ceilingColorRuby);
+	rb_ary_push(arr, intVectorToArray(map));
+	rb_ary_push(arr, intVectorToArray(mapCollision));
+	rb_ary_push(arr, intVectorToArray(mapFlags));
+	rb_ary_push(arr, rb_ary_new());//intVectorToArray(floor));
+	rb_ary_push(arr, rb_ary_new());//intVectorToArray(ceiling));
+
+	VALUE hslArr = rb_ary_new();
+	for (int i = 0; i < size(); i++){
+		if (NIL_P(hslRuby.at(i)))
+			hslRuby.at(i) = wrapObject(hsl.at(i), ShiftHSLType);
+		rb_ary_push(hslArr, hslRuby.at(i));
+	}
+	rb_ary_push(arr, hslArr);
+
+	VALUE objArr = rb_ary_new();
+	for (size_t i = 0; i < objects.size(); i++){
+		rb_ary_push(objArr, wrapRaycast(objects.get(i)));
+	}
+	rb_ary_push(arr, objArr);
+
+	rb_ary_push(arr, audioToArray(audioStates));
+	rb_ary_push(arr, audioToArray(oneShotAudio));
+	return arr;
+}
+
 VALUE wrapRaycast(RaycastLevelData *obj){
 	if (!obj)
 		return Qnil;
@@ -697,22 +842,7 @@ RB_METHOD(RaycastLevelDataMarshalDump){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
 	
-	VALUE arr = rb_ary_new();
-	rb_ary_push(arr, rb_fix_new(o->width()));
-	rb_ary_push(arr, rb_fix_new(o->height()));
-	rb_ary_push(arr, wrapObject(new Color(o->getFloorColor()), ColorType));
-	rb_ary_push(arr, wrapObject(new Color(o->getCeilingColor()), ColorType));
-	VALUE map = rb_ary_new();
-	for (int y = 0; y < o->height(); y++){
-		VALUE row = rb_ary_new();
-		for (int x = 0; x < o->width(); x++){
-			rb_ary_push(row, o->get(x,y));
-		}
-		rb_ary_push(map, row);
-	}
-	rb_ary_push(arr, map);
-	
-	return arr;
+	return o->toMarshalArray();
 }
 
 RB_METHOD_GUARD(RaycastLevelDataMarshalLoad){
@@ -721,44 +851,7 @@ RB_METHOD_GUARD(RaycastLevelDataMarshalLoad){
 	VALUE arr;
 	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
 	
-	Check_Type(arr, T_ARRAY);
-	
-	if (RARRAY_LEN(arr) < 5)
-		rb_raise(rb_eArgError, "corrupted RaycastLevelData marshal data");
-	
-	int width = NUM2INT(rb_ary_entry(arr, 0));
-	int height = NUM2INT(rb_ary_entry(arr, 1));
-	Color *floor = getPrivateDataCheck<Color>(rb_ary_entry(arr, 2), ColorType);
-	Color *ceiling = getPrivateDataCheck<Color>(rb_ary_entry(arr, 3), ColorType);
-	VALUE map = rb_ary_entry(arr, 4);
-	Check_Type(map, T_ARRAY);
-	RaycastLevelData *o = new RaycastLevelData(width,height,*floor,*ceiling);
-	
-	long rows = RARRAY_LEN(map);
-	for (long y = 0; y < rows && y < height; y++){
-		VALUE row = rb_ary_entry(map, y);
-		Check_Type(row, T_ARRAY);
-		
-		long columns = RARRAY_LEN(row);
-		
-		for (long x = 0; x < columns && x < width; x++){
-			VALUE cell = rb_ary_entry(row, x);
-			int value = 0;
-			if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
-				value = NUM2INT(cell);
-			else
-				rb_raise(rb_eArgError, "corrupted RaycastLevelData marshal data");
-			o->set(x,y,value);
-		}
-	}
-	
-//	VALUE objects = rb_ary_entry(arr, 5);
-//	Check_Type(objects, T_ARRAY);
-//	long objCount = RARRAY_LEN(objects);
-//	for (long i = 0; i < objCount; i++){
-//		VALUE obj = rb_ary_entry(objects, i);
-//		for 
-//	}
+	RaycastLevelData* o = new RaycastLevelData(arr);
 	
 	RTYPEDDATA_DATA(self) = o;
 	o->rubySelf = self;

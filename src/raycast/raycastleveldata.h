@@ -49,6 +49,7 @@ class RaycastLevelData{
 		VALUE rubySelf;
 		RaycastLevelData(int width, int height, RaycastPlayer* player, int floor = 0, int ceiling = 0);
 		RaycastLevelData(int width, int height, RaycastPlayer* player, const Color &floor, const Color &ceiling);
+		RaycastLevelData(VALUE arr);
 		~RaycastLevelData();
 		
 		int width() const;
@@ -115,7 +116,7 @@ class RaycastLevelData{
 		RaycastPlayer* getPlayer() const;
 		void setPlayer(RaycastPlayer* player);
 
-		
+		VALUE toMarshalArray(VALUE arr = Qnil) const;
 		
 		VALUE getRubyLayer(int type) const;
 		void setRubyLayer(int type, VALUE layer);
@@ -142,6 +143,11 @@ class RaycastLevelData{
 		std::vector<VALUE> hslRuby;
 //		std::vector<int> floor;
 //		std::vector<int> ceiling;
+
+		void initIntVectorFromArray(VALUE arr, int size, std::vector<int>& vector, int defaultValue = 0);
+		void initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState> audio);
+		VALUE intVectorToArray(std::vector<int>& vector, VALUE arr = Qnil);
+		VALUE audioToArray(RaycastPointerList<RaycastPositionalAudioState> audio, VALUE arr = Qnil);
 
 		int getIndex(int x, int y, bool check = false) const;
 
