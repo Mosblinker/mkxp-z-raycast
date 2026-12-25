@@ -4,6 +4,15 @@ VALUE rb_cRaycastLevelData = Qnil;
 VALUE rb_cRaycastLevelDataLayer = Qnil;
 VALUE rb_cRaycastLevelDataList = Qnil;
 
+VALUE wrapRaycast(RaycastLevelData *obj){
+	if (!obj)
+		return Qnil;
+	if (!NIL_P(obj->rubySelf))
+		return obj->rubySelf;
+	obj->rubySelf = TypedData_Wrap_Struct(rb_cRaycastLevelData, &RaycastLevelDataType, obj);
+	return obj->rubySelf;
+}
+
 VALUE RaycastLevelDataLayer::get(int x, int y) const{
 	if (!level->contains(x,y))
 		return Qnil;
