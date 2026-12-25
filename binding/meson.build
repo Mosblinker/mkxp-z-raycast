@@ -33,7 +33,7 @@ binding_source = [files(
     'raycastentity-binding.cpp',
     'raycastplayer-binding.cpp',
     'raycasthit-binding.cpp',
-    'raycastleveldata-bindings.cpp',
+    'raycastleveldata-binding.cpp',
     'raycast-binding.cpp'
 )]
 
