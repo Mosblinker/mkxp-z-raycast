@@ -1,4 +1,5 @@
 #include "raycastsprite.h"
+#include "raycastutils.h"
 #include <ruby.h>
 #include <string>
 #include <vector>

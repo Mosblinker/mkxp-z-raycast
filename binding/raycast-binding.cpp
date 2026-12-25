@@ -96,11 +96,6 @@ RB_METHOD_GUARD_END
 
 
 
-static VALUE raycastSpritePathDurationsAllocate(VALUE klass){
-	return TypedData_Wrap_Struct(klass, &RaycastSpritePathDurationsType, nullptr);
-}
-
-
 // Add RaycastTextureCacheVector proxy class
 struct RaycastTextureCacheVectorProxy{
 	RaycastRenderer* r;
@@ -765,8 +760,6 @@ void raycastBindingInit(){
 	raycastHitBindingsInit();
 	raycastLevelDataBindingsInit();
 	
-	
-	
 	// Raycast Methods
 	rb_define_global_function("raycast", RUBY_METHOD_FUNC(raycastGlobalRaycast), -1);
 	rb_define_global_function("raycast_rad", RUBY_METHOD_FUNC(raycastGlobalRaycastRadians), -1);
@@ -821,8 +814,6 @@ void raycastBindingInit(){
 	_rb_define_method(rayRenderKlass,"default_texture=",RaycastRendererSetDefaultTexture);
 	
 	
-	// Save and load methods
-	_rb_define_method(raySptKlass,"marshal_dump",RaycastSpritePathMarshalDump);
-	_rb_define_method(raySptKlass,"marshal_load",RaycastSpritePathMarshalLoad);
+	
 	
 }

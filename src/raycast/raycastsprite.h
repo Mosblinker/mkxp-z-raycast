@@ -14,6 +14,7 @@
 #include <ruby.h>
 #include <string>
 #include <vector>
+#include "etc.h"
 
 class RaycastSpritePath{
 	public:

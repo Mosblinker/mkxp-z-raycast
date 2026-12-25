@@ -13,6 +13,7 @@
 #pragma once
 #include <vector>
 #include <ruby.h>
+#include "exception.h"
 
 template <typename T>
 class RaycastPointerList{
@@ -232,6 +233,10 @@ class RaycastPointerList{
             }
             return last;
         };
+
+        void resize(size_t size){
+            items.resize(size, nullptr);
+        }
         
     protected:
         virtual bool areEquivalent(E* a, E* b) const{
