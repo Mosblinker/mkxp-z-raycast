@@ -363,6 +363,47 @@ RB_METHOD_GUARD(RaycastTextureCacheAddAll){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastTextureCacheCreateVersion){
+	RB_UNUSED_PARAM;
+	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
+    RaycastTextureCache cache = o->getTextures();
+	int index;
+	double h,s,l;
+	bool invert = false;
+	
+	RaycastTextureCacheVector* cache = o->getTextures();
+	
+	if (argc == 2 || argc == 3){
+		VALUE arr;
+		bool isInvert = false;
+		if (argc == 2){
+			rb_get_args(argc, argv, "io", &index, &arr RB_ARG_END);
+			if (arr == Qtrue || arr == Qfalse){
+				invert = arr == Qtrue;
+				h = 0.0;
+				s = 100.0;
+				l = 0.0;
+				isInvert = true;
+			}
+		} else {
+			rb_get_args(argc, argv, "iob", &index, &arr, &invert RB_ARG_END);
+		}
+		if (!isInvert){
+            ShiftHSL* hsl = getPrivateDataCheck<ShiftHSL>(arr, ShiftHSLType);
+            h = hsl->hue;
+            s = hsl->saturation;
+            l = hsl->lightness;
+		}
+	} else {
+		rb_get_args(argc, argv, "ifff|b", &index, &h, &s, &l, &invert RB_ARG_END);
+	}
+	
+	cache->getPixels(index,h,s,l,invert);
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 //RB_METHOD_GUARD(RaycastTextureCacheEquals){
 //	RB_UNUSED_PARAM;
 //	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
@@ -425,4 +466,7 @@ void raycastTextureCacheBindingsInit(){
 	_rb_define_method(rb_cRaycastTextureCache,"append",RaycastTextureCacheListAppend);
 	_rb_define_method(rb_cRaycastTextureCache,"insert",RaycastTextureCacheListInsert);
 	_rb_define_method(rb_cRaycastTextureCache,"add_all",RaycastTextureCacheListAddAll);
+    _rb_define_method(rb_cRaycastTextureCache,"cache_version",RaycastTextureCacheCreateVersion);
+    _rb_define_method(rb_cRaycastTextureCache,"cache",RaycastTextureCacheCreateVersion);
+    _rb_define_method(rb_cRaycastTextureCache,"create",RaycastTextureCacheCreateVersion);
 }
