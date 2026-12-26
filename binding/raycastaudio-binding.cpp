@@ -125,6 +125,10 @@ VALUE wrapRaycast(RaycastAudioState* obj){
 	}
 }
 
+std::string RaycastAudioState::toString() const{
+	return rubyToString(wrapRaycast(this));
+}
+
 // Define the structure for RaycastAudioState and child classes
 static void raycastAudioFree(void *ptr){
 	delete static_cast<RaycastAudioState*>(ptr);
@@ -280,13 +284,14 @@ RB_METHOD(RaycastAudioStop){
 	return *argv;
 }
 
-RB_METHOD_GUARD(RaycastAudioToString){
+RB_METHOD(RaycastAudioToString){
 	RB_UNUSED_PARAM;
 	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
 	
-	return rb_str_new_cstr(o->toString().c_str());
+	return rb_sprintf("#<%s path=%s, playing=%s, loops=%d, global=%s, volume=%.6g, pitch=%.6g, reference_distance=%.6g, maximum_distance=%.6g, rolloff_factor=%.6g>",
+		rb_obj_classname(self), o->filePath, boolToString(o->isPlaying), o->loops, 
+		boolToString(o->isGlobal),o->volume,o->pitch,o->refDist,o->maxDist,o->rolloff);
 }
-RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastAudioEquals){
 	RB_UNUSED_PARAM;
@@ -386,6 +391,15 @@ RB_METHOD_GUARD_END
 
 DEF_PROP(RaycastPositionalAudioState, double, X, float, rb_float_new);
 DEF_PROP(RaycastPositionalAudioState, double, Y, float, rb_float_new);
+
+RB_METHOD(RaycastPositionalAudioToString){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	
+	return rb_sprintf("#<%s x=%.6g, y=%.6g, path=%s, playing=%s, loops=%d, global=%s, volume=%.6g, pitch=%.6g, reference_distance=%.6g, maximum_distance=%.6g, rolloff_factor=%.6g>",
+		rb_obj_classname(self), o->x, o->y, o->filePath, boolToString(o->isPlaying), o->loops, 
+		boolToString(o->isGlobal),o->volume,o->pitch,o->refDist,o->maxDist,o->rolloff);
+}
 
 RB_METHOD_GUARD(RaycastPositionalAudioEquals){
 	RB_UNUSED_PARAM;

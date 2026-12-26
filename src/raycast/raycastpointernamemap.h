@@ -116,7 +116,7 @@ class RaycastPointerNameMap{
             if (map.size() != o.map.size())
                 return false;
             for (auto it = map.begin(); it != map.end(); ++it){
-                if (o.map.count(it->first) == 0 || !areEquivalent(it->second,o.map.at(it->first)))
+                if (o.map.count(it->first) < 1 || !areEquivalent(it->second,o.map.at(it->first)))
                     return false;
             }
             return true;

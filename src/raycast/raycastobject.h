@@ -108,14 +108,13 @@ class RaycastObject{
 		
 		VALUE toMarshalArray() const;
 		virtual VALUE toMarshalArray(VALUE arr) const;
-		virtual std::string toString() const;
+		std::string toString() const;
 
 		virtual bool operator==(const RaycastObject &o) const;
 	protected:
 		void initFromArray(VALUE arr, const char* type, int minLength = 2);
 		VALUE objToArray(VALUE arr = Qnil) const;
 		void initCopy(const RaycastObject &obj);
-		std::string toStringCommon(std::string str = "") const;
 	private:
 		double x;
 		double y;

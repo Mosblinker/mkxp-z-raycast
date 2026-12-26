@@ -59,10 +59,6 @@ RaycastObjectClassType RaycastPlayer::type() const{
 	return RAYCAST_PLAYER;
 }
 
-std::string RaycastPlayer::toString() const{
-	return "#<RaycastPlayer "+toStringCommon(formatString("plane=(%.6g, %.6g), ",plane.x, plane.y))+">";
-}
-
 bool RaycastPlayer::operator==(const RaycastObject &o) const{
 	if (!RaycastEntity::operator==(o))
 		return false;

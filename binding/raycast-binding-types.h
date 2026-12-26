@@ -123,6 +123,7 @@ void raycastObjectInitTexturesAndAudio(RaycastObject* obj, int argTex, int argAu
 std::string getSymbolOrStringKey(VALUE sym);
 RaycastCachedTexture* getBitmapTextureFromRuby(VALUE texture, int argIndex, bool canBeNil = true, const char* additionalTypes = "");
 RaycastCachedTexture* getTextureFromRuby(VALUE texture, int argIndex, bool canBeNil = true, const char* additionalTypes = "");
+std::string rubyToString(VALUE obj);
 
 
 // Sub-module initialization functions

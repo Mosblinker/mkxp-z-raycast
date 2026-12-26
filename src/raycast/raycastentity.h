@@ -60,7 +60,6 @@ class RaycastEntity : public RaycastObject{
 		
 		VALUE toMarshalArray(VALUE arr) const override;
 
-		std::string toString() const override;
 		bool operator==(const RaycastObject &o) const override;
 	protected:
 		void initFromArrayEntity(VALUE arr, const char* type, int minLength = 3);

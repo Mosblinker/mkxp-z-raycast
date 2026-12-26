@@ -417,14 +417,6 @@ const RaycastPointerList<RaycastAudioState>& RaycastObject::getAudioStates() con
 	return audioStates;
 }
 
-std::string RaycastObject::toStringCommon(std::string str) const{
-	return formatString("x=%.6g, y=%.6g, dir=(%.6g, %.6g, rad=%.6g), %sactive=%s", x, y, dir.x, dir.y, getDirRad(), str, getActive());
-}
-
-std::string RaycastObject::toString() const{
-	return "#<RaycastObject "+toStringCommon()+">";
-}
-
 bool RaycastObject::operator==(const RaycastObject &o) const{
 	if (textures.size() != o.textures.size())
 		return false;

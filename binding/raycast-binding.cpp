@@ -1,5 +1,12 @@
 #include "raycast-binding-types.h"
 
+std::string rubyToString(VALUE obj){
+	if (NIL_P(obj))
+		return "";
+	VALUE str = rb_ob_as_string(obj);
+	return std::string(RSTRING_PTR(str), RSTRING_LEN(str));
+}
+
 RB_METHOD(angleToRads){
 	RB_UNUSED_PARAM;
 	

@@ -205,10 +205,6 @@ VALUE RaycastEntity::toMarshalArray(VALUE arr) const{
 	return entityToArray(arr);
 }
 
-std::string RaycastEntity::toString() const{
-	return "#<RaycastEntity "+toStringCommon()+">";
-}
-
 bool RaycastEntity::operator==(const RaycastObject &o) const{
 	if (!RaycastObject::operator==(o))
 		return false;

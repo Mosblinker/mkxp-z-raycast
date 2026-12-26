@@ -119,6 +119,10 @@ VALUE RaycastObject::objToArray(VALUE arr) const{
 	return arr;
 }
 
+std::string RaycastObject::toString() const{
+	return rubyToString(wrapRaycast(this));
+}
+
 VALUE wrapRaycast(RaycastObject* obj){
 	if (!obj)
 		return Qnil;
@@ -487,8 +491,10 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastObjectToString){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
-		
-	return rb_str_new_cstr(o->toString().c_str());
+	
+	return rb_sprintf("#<%s:%p x=%.6g, y=%.6g, dir=(%.6g, %.6g, rad=%.6g), active=%s>",
+		rb_obj_classname(self), reinterpret_cast<void*>(self),
+		o->getX(), o->getY(), o->getDirX(), o->getDirY(), o->getDirRad(), o->getActive());
 }
 RB_METHOD_GUARD_END
 

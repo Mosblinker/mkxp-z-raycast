@@ -35,7 +35,6 @@ class RaycastPlayer : public RaycastEntity{
 		
 		VALUE toMarshalArray(VALUE arr) const override;
 
-		std::string toString() const override;
 		bool operator==(const RaycastObject &o) const override;
 	private:
 		Vec2D plane;
