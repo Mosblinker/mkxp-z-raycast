@@ -3,22 +3,22 @@
 VALUE rb_cRaycastObjectProxyMap = Qnil;
 
 // Add a proxy for the data Map
-static void RaycastObjectProxyMapMark(void *ptr){
+static void raycastObjectProxyMapMark(void *ptr){
 	RaycastObjectProxyMap *o = static_cast<RaycastObjectProxyMap*>(ptr);
 	if (o && !NIL_P(o->objRuby)){
 		rb_gc_mark(o->objRuby);
 	}
 }
 
-static void RaycastObjectProxyMapFree(void *ptr){
+static void raycastObjectProxyMapFree(void *ptr){
 	delete static_cast<RaycastObjectProxyMap*>(ptr);
 }
 
 const rb_data_type_t RaycastObjectProxyMapType = {
 	"RaycastObjectProxyMap",
 	{
-		RaycastObjectProxyMapMark,
-		RaycastObjectProxyMapFree,
+		raycastObjectProxyMapMark,
+		raycastObjectProxyMapFree,
 		nullptr
 	},
 	nullptr,
@@ -27,7 +27,7 @@ const rb_data_type_t RaycastObjectProxyMapType = {
 };
 
 // Add RaycastObjectProxyMap proxy methods
-static VALUE RaycastObjectProxyMapAllocate(VALUE klass){
+static VALUE raycastObjectProxyMapAllocate(VALUE klass){
 	return TypedData_Wrap_Struct(klass, &RaycastObjectProxyMapType, nullptr);
 }
 
@@ -491,7 +491,7 @@ RB_METHOD_GUARD_END
 void raycastObjectProxyMapBindingsInit(){
 
     rb_cRaycastObjectProxyMap = rb_define_class("RaycastObjectProxyMap", rb_cObject);
-	rb_define_alloc_func(rb_cRaycastObjectProxyMap, RaycastObjectProxyMapAllocate);
+	rb_define_alloc_func(rb_cRaycastObjectProxyMap, raycastObjectProxyMapAllocate);
 
     // Add the RaycastObject map proxy
 	_rb_define_method(rb_cRaycastObjectProxyMap,"[]",RaycastObjectProxyMapGet);
