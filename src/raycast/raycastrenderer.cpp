@@ -16,6 +16,7 @@
 #include <cmath>
 #include <vector>
 #include "exception.h"
+#include "debugwriter.h"
 
 // RaycastRenderer::RaycastRenderer(Bitmap *bmp, RaycastLevelData* level, VALUE rubyBuffer){
 // 	image = bmp;
@@ -570,6 +571,7 @@ void RaycastRenderer::renderTest(){
 				texturePixels = &tex->getPixels(level->getHSL(hit->mapX,hit->mapY),
 					level->getInverted(hit->mapX,hit->mapY));
 			} else {
+				Debug() << "RaycastRenderer: Missing texture at index " << texIndex << " for cell (" << hit->mapX << ", " << hit->mapY << "), falling back to default texture";
 				tex = &defaultTexture;
 				texturePixels = &defaultTexture.pixels;
 				textured = false;
@@ -685,6 +687,7 @@ void RaycastRenderer::renderTest(){
 		if (textured){
 			texturePixels = &tex->getPixels(obj->getHSL(),obj->getInverted());
 		} else {
+			Debug() << "RaycastRenderer: Missing sprite texture at index " << texIndex << ", falling back to default texture";
 			tex = &defaultTexture;
 			texturePixels = &defaultTexture.pixels;
 			textured = false;
@@ -832,6 +835,7 @@ void RaycastRenderer::renderTest(){
 
 void RaycastRenderer::releaseResources(){
 	SDL_FreeSurface(buffer);
+	image->dispose();
 }
 
 const char* RaycastRenderer::klassName() const{
