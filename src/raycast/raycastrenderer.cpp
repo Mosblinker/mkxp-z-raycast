@@ -1,5 +1,6 @@
 #include "raycastrenderer.h"
 #include "raycastutils.h"
+#include "raycastsprite.h"
 #include "raycastleveldata.h"
 #include "raycastobject.h"
 #include "raycastentity.h"
@@ -211,18 +212,21 @@ void RaycastRenderer::createTextures(){
 				
 		}
 	}
-	// for (int i = 0; i < level->getObjects().size(); i++){
-	// 	RaycastObject *obj = level->getObjects().get(i);
-	// 	int index = obj->getTexture();
-	// 	bool changed = isTextureChanged(obj->getHSL(),obj->getInverted());
-	// 	if (index >= 0 && index < sprites.size() && changed)
-	// 		sprites.getPixels(index,obj->getHSL(),obj->getInverted());
-	// 	for (auto it = obj->getTextures().begin(); it != obj->getTextures().end(); ++it){
-	// 		int i = it->second;
-	// 		if (i >= 0 && i < sprites.size() && changed)
-	// 			sprites.getPixels(i,obj->getHSL(),obj->getInverted());
-	// 	}
-	// }
+	for (size_t i = 0; i < level->getObjects().size(); i++){
+		RaycastObject *obj = level->getObjects().get(i);
+		bool changed = isTextureChanged(obj->getHSL(),obj->getInverted());
+
+		for (auto it = obj->getTextures().begin(); it != obj->getTextures().end(); ++it){
+			RaycastSpritePath* path = it->second;
+			RaycastCachedTexture* t = getPixels(path->getPath());
+			if (t && changed)
+				t->getPixels(level->getHSL(x,y),level->getInverted(x,y));
+		}
+
+		int index = obj->getTexture();
+		if (index >= 0 && index < sprites.size() && changed)
+			sprites.get(index)->getPixels(index,obj->getHSL(),obj->getInverted());
+	}
 }
 
 Uint32 RaycastRenderer::getSDLColor(int r, int g, int b, int a) const{
