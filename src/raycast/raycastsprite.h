@@ -34,15 +34,21 @@ class RaycastSpritePath{
 		
 		double getDuration(int index) const;
 		void setDuration(int index, double duration);
-		
-		VALUE toMarshalArray(VALUE arr = Qnil);
+		std::vector<double>& getDurations();
+		const std::vector<double>& getDurations() const;
 		VALUE durationRuby = Qnil;
 		
+		VALUE toMarshalArray(VALUE arr = Qnil) const;
+		
+		std::string toString() const;
+		bool operator==(const RaycastSpritePath &o) const;
 	private:
 		std::string path;
 		int directions;
 		int frames;
 		std::vector<double> durations;
 };
+
+bool areEquivalent(RaycastSpritePath* a, RaycastSpritePath*b);
 
 #endif

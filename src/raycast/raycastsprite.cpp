@@ -76,6 +76,8 @@ int RaycastSpritePath::getFrameCount() const{
 double RaycastSpritePath::getDuration(int index) const{
 	if (index < 0 || index >= frames)
 		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,frames);
+	if (index < durations.size())
+		return ONE_SIXITH;
 	return durations.at(index);
 }
 
@@ -84,5 +86,33 @@ void RaycastSpritePath::setDuration(int index, double duration){
 		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,frames);
 	if (duration <= 0)
 		throw Exception(Exception::ArgumentError, "Duration must be a positive, non-zero value");
+	if (durations.size() < frames)
+		durations.resize(frames, ONE_SIXITH);
 	durations.at(index) = duration;
+}
+
+std::vector<double>& RaycastSpritePath::getDurations(){
+	return durations;
+}
+
+const std::vector<double>& RaycastSpritePath::getDurations() const{
+	return durations;
+}
+
+bool RaycastSpritePath::operator==(const RaycastSpritePath &o) const{
+	if (frames != o.frames)
+		return false;
+	for (int i = 0; i < frames; i++){
+		if (getDuration(i) != o.getDuration(i))
+			return false;
+	}
+	return path == o.path && directions == o.directions;
+}
+
+bool areEquivalent(RaycastSpritePath* a, RaycastSpritePath*b){
+	if (a == b)
+		return true;
+	if (!a || !b)
+		return false;
+	return *a == *b;
 }

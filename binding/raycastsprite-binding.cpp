@@ -23,7 +23,7 @@ RaycastSpritePath::RaycastSpritePath(VALUE arr){
 		durations.at(i) = NUM2DBL(rb_ary_entry(dur, i));
 }
 
-VALUE RaycastSpritePath::toMarshalArray(VALUE arr){
+VALUE RaycastSpritePath::toMarshalArray(VALUE arr) const{
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	else
@@ -34,10 +34,22 @@ VALUE RaycastSpritePath::toMarshalArray(VALUE arr){
 	rb_ary_push(arr, rb_fix_new(directions));
 	VALUE dur = rb_ary_new();
 	for (int i = 0; i < frames; i++){
-		rb_ary_push(dur, rb_float_new(durations.at(i)));
+		rb_ary_push(dur, rb_float_new(getDuration(i)));
 	}
 	rb_ary_push(arr, dur);
 	return arr;
+}
+
+std::string RaycastSpritePath::toString() const{
+	return rubyToString(wrapRaycast(this));
+}
+
+VALUE wrapRaycast(RaycastSpritePath* obj){
+	if (!obj)
+		return Qnil;
+	if (NIL_P(obj->rubySelf))
+		obj->rubySelf = TypedData_Wrap_Struct(rb_cRaycastSprite, &RaycastSpriteType, obj);
+	return obj->rubySelf;
 }
 
 // Add RaycastPath
@@ -64,11 +76,6 @@ const rb_data_type_t RaycastSpriteType = {
 	RUBY_TYPED_FREE_IMMEDIATELY
 };
 
-// Add RaycastSprite methods
-static VALUE raycastSpriteAllocate(VALUE klass){
-	return TypedData_Wrap_Struct(klass, &RaycastSpriteType, nullptr);
-}
-
 static void raycastSpriteDurationsMark(void *ptr){
 	RaycastSpritePathDurations *path = static_cast<RaycastSpritePathDurations*>(ptr);
 	if (path && !NIL_P(path->pathRuby)){
@@ -91,6 +98,11 @@ const rb_data_type_t RaycastSpriteDurationsType = {
 	nullptr,
 	RUBY_TYPED_FREE_IMMEDIATELY
 };
+
+// Add RaycastSprite methods
+static VALUE raycastSpriteAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastSpriteType, nullptr);
+}
 
 // Sprite Texture Path class methods
 RB_METHOD_GUARD(RaycastSpritePathInitialize){
@@ -222,6 +234,33 @@ RB_METHOD_GUARD(RaycastSpritePathGetDurations){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD(RaycastSpritePathToString){
+	RB_UNUSED_PARAM;
+	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
+	
+	return rb_sprintf("#<%s path=%s, directions=%d, frames=%d>",rb_obj_classname(self), o->getPath(),o->getDirections(), o->getFrames());
+}
+
+RB_METHOD(RaycastSpritePathEquals){
+	RB_UNUSED_PARAM;
+	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
+	
+	VALUE obj;
+		
+	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+	
+	RaycastSpritePath* value = 0;
+	
+	if (NIL_P(obj))
+		value = nullptr;
+	else if (rb_typeddata_is_kind_of(obj, &RaycastSpriteType))
+		value = getPrivateData<RaycastSpritePath>(obj);
+	else
+		return Qfalse;
+	
+	return rb_bool_new(areEquivalent(o,value));
+}
+
 // Save and load methods
 RB_METHOD(RaycastSpritePathMarshalDump){
 	RB_UNUSED_PARAM;
@@ -253,6 +292,8 @@ RB_METHOD_GUARD(RaycastSpritePathDurationsGet){
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
+	if (index < 0 || index >= o->path->getFrameCount())
+		return Qnil;
 	
 	double value = 0;
 	GFX_GUARD_EXC(value = o->path->getDuration(index););
@@ -268,11 +309,45 @@ RB_METHOD_GUARD(RaycastSpritePathDurationsSet){
 	int index;
 	double dur;
 	rb_get_args(argc, argv, "if", &index, &dur RB_ARG_END);
-	GFX_GUARD_EXC(o->path->setDuration(index,dur););
+	if (index >= 0 && index < o->path->getFrameCount())
+		GFX_GUARD_EXC(o->path->setDuration(index,dur););
 	
 	return *argv;
 }
 RB_METHOD_GUARD_END
+
+RB_METHOD(RaycastSpritePathDurationsToArray){
+	RB_UNUSED_PARAM;
+	RaycastSpritePathDurations *o = getPrivateData<RaycastSpritePathDurations>(self);
+	
+	VALUE arr = rb_ary_new();
+	for (int i = 0; i < o->path->getFrameCount(); i++){
+		rb_ary_push(arr, rb_float_new(o->path->getDuration(index)));
+	}
+	
+	return arr;
+}
+
+RB_METHOD(RaycastSpritePathDurationsToString){
+	RB_UNUSED_PARAM;
+	RaycastSpritePathDurations *o = getPrivateData<RaycastSpritePathDurations>(self);
+	
+	std::string str = "[";
+	for (int i = 0; i < o->path->getFrameCount(); i++){
+		if (i > 0)
+			str+= ", ";
+		str += formatString("%.6f", o->path->getDuration(index));
+	}
+	
+	return rb_str_new_cstr((str+"]").c_str());
+}
+
+RB_METHOD(RaycastSpritePathDurationsSize){
+	RB_UNUSED_PARAM;
+	RaycastSpritePathDurations *o = getPrivateData<RaycastSpritePathDurations>(self);
+	
+	return rb_fix_new(o->path->getFrameCount());
+}
 
 void raycastSpriteBindingsInit(){
     // Register the RaycastSpritePath class and methods
@@ -290,6 +365,9 @@ void raycastSpriteBindingsInit(){
 	_rb_define_method(rb_cRaycastSprite,"directions",RaycastSpritePathGetDirections);
 	_rb_define_method(rb_cRaycastSprite,"directions=",RaycastSpritePathSetDirections);
 	_rb_define_method(rb_cRaycastSprite,"durations",RaycastSpritePathGetDurations);
+	_rb_define_method(rb_cRaycastSprite,"to_s",RaycastSpritePathToString);
+	_rb_define_method(rb_cRaycastSprite,"inspect",RaycastSpritePathToString);
+	_rb_define_method(rb_cRaycastSprite,"==",RaycastSpritePathEquals);
 
     // Save and load methods
 	_rb_define_method(rb_cRaycastSprite,"marshal_dump",RaycastSpritePathMarshalDump);
@@ -297,6 +375,11 @@ void raycastSpriteBindingsInit(){
 
     _rb_define_method(rb_cRaycastSpriteDurations,"[]",RaycastSpritePathDurationsGet);
 	_rb_define_method(rb_cRaycastSpriteDurations,"[]=",RaycastSpritePathDurationsSet);
-
+	_rb_define_method(rb_cRaycastSpriteDurations,"to_s",RaycastSpritePathDurationsToString);
+	_rb_define_method(rb_cRaycastSpriteDurations,"inspect",RaycastSpritePathDurationsToString);
+	_rb_define_method(rb_cRaycastSpriteDurations,"to_a",RaycastSpritePathDurationsToArray);
+	_rb_define_method(rb_cRaycastSpriteDurations,"to_ary",RaycastSpritePathDurationsToArray);
+	_rb_define_method(rb_cRaycastSpriteDurations,"size",RaycastSpritePathDurationsSize);
+	_rb_define_method(rb_cRaycastSpriteDurations,"length",RaycastSpritePathDurationsSize);
 
 }
