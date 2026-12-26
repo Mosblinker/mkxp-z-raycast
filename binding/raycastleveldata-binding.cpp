@@ -1405,13 +1405,13 @@ RB_METHOD_GUARD(RaycastLevelDataProxyListToString){
 			str += ", ";
 		switch(o->type){
 			case 0:
-				str += o->level->getObjects().get(i)->toString();
+				str += rubyToString(wrapRaycast(o->level->getObjects().get(i)));
 				break;
 			case 1:
-				str += o->level->getAudioStates().get(i)->toString();
+				str += rubyToString(wrapRaycast(o->level->getAudioStates().get(i)));
 				break;
 			case 2:
-				str += o->level->getOneShotAudioStates().get(i)->toString();
+				str += rubyToString(wrapRaycast(o->level->getOneShotAudioStates().get(i)));
 		}
 	}
 	str += "]";

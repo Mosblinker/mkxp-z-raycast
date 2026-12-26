@@ -103,7 +103,7 @@ class RaycastPointerNameMap{
 		std::string* getKey(E* value) const{
 			for (auto it = map.begin(); it != map.end(); ++it){
 				if (areEquivalent(it->second, value))
-					return &it->first;
+					return new std::string(it->first);
 			}
 			return nullptr;
 		}

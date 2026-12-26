@@ -114,8 +114,8 @@ VALUE wrapRaycast(RaycastCachedTexture* texture);
 
 
 // Common methods
-void raycastObjectSetTexturesFromHash(RaycastObject* obj, int argIndex, VALUE hash, bool canBeNil = true);
-void raycastObjectSetAudioFromHash(RaycastObject* obj, int argIndex, VALUE hash, bool canBeNil = true);
+void raycastObjectSetTexturesFromHash(RaycastObject* obj, int argIndex, VALUE hash, bool canBeNil = true, const char* additionalTypes = "");
+void raycastObjectSetAudioFromHash(RaycastObject* obj, int argIndex, VALUE hash, bool canBeNil = true, const char* additionalTypes = "");
 void raycastObjectInitTexturesAndAudio(RaycastObject* obj, int argTex, int argAudio, VALUE texHash = Qnil, VALUE audioArr = Qnil, const char* additionalTypes = "");
 std::string getSymbolOrStringKey(VALUE sym);
 RaycastCachedTexture* getBitmapTextureFromRuby(VALUE texture, int argIndex, bool canBeNil = true, const char* additionalTypes = "");

@@ -16,7 +16,7 @@ std::string getSymbolOrStringKey(VALUE sym){
 std::string rubyToString(VALUE obj){
 	if (NIL_P(obj))
 		return "";
-	VALUE str = rb_ob_as_string(obj);
+	VALUE str = rb_obj_as_string(obj);
 	return std::string(RSTRING_PTR(str), RSTRING_LEN(str));
 }
 

@@ -12,6 +12,7 @@
 #define RAYCASTOBJECT_H
 #pragma once
 #include "raycastutils.h"
+#include "raycastsprite.h"
 #include "raycastaudiostate.h"
 #include "raycastpointernamemap.h"
 #include <ruby.h>
@@ -119,7 +120,7 @@ class RaycastObject{
 		int frame;
 		int texture;
 
-		RaycastPointerNameMap<RaycastSpritePath> reserveTextures;
+		RaycastPointerNameMap<RaycastSpritePath> textures;
 		RaycastPointerNameMap<RaycastAudioState> audioStates;
 };
 

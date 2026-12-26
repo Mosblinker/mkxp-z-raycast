@@ -3,7 +3,7 @@
 VALUE rb_cRaycastAudio = Qnil;
 VALUE rb_cPositionalRaycastAudio = Qnil;
 
-void initFromRubyCommon(VALUE arr, const char* type, int minLength){
+void RaycastAudioState::initFromRubyCommon(VALUE arr, const char* type, int minLength){
 	Check_Type(arr, T_ARRAY);
 
 	long len = RARRAY_LEN(arr);
@@ -343,7 +343,7 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 		const char* str;
 		double volume = 100.0;
 		double pitch = 100.0;
-		bool isLooping = false;
+		int loops = 0;
 		bool isGlobal = false;
 		double refDist = 2.0;
 		double maxDist = 20.0;
@@ -351,7 +351,7 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 		
 		if (argc <= 7){
 			VALUE globalOrRef = Qfalse;
-			rb_get_args(argc, argv, "ffzf|fbo", &x, &y, &str, &volume, &pitch, &isLooping, &globalOrRef RB_ARG_END);
+			rb_get_args(argc, argv, "ffzf|fio", &x, &y, &str, &volume, &pitch, &loops, &globalOrRef RB_ARG_END);
 			
 			if (globalOrRef == Qtrue || globalOrRef == Qfalse)
 				isGlobal = globalOrRef == Qtrue;
@@ -360,13 +360,13 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 			else
 				throw Exception(Exception::TypeError, "Argument 5 is %s, expected Float, True, or False", rb_obj_classname(globalOrRef));
 		} else {
-			rb_get_args(argc, argv, "ffzffbff|f", &x, &y, &str, &volume, &pitch, &isLooping, &refDist, &maxDist, &rolloff RB_ARG_END);
+			rb_get_args(argc, argv, "ffzffiff|f", &x, &y, &str, &volume, &pitch, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
 		}
 		
 		audio->x = x;
 		audio->y = y;
 		audio->filePath = str;
-		audio->isLooping = isLooping;
+		audio->loops = loops;
 		audio->isGlobal = isGlobal;
 		audio->setVolume(volume);
 		audio->setPitch(pitch);
@@ -386,7 +386,7 @@ DEF_PROP(RaycastPositionalAudioState, double, Y, float, rb_float_new);
 
 RB_METHOD(RaycastPositionalAudioToString){
 	RB_UNUSED_PARAM;
-	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	RaycastPositionalAudioState *o = getPrivateData<RaycastPositionalAudioState>(self);
 	
 	return rb_sprintf("#<%s x=%.6g, y=%.6g, path=%s, playing=%s, loops=%d, global=%s, volume=%.6g, pitch=%.6g, reference_distance=%.6g, maximum_distance=%.6g, rolloff_factor=%.6g>",
 		rb_obj_classname(self), o->x, o->y, o->filePath, boolToString(o->isPlaying), o->loops, 
@@ -471,7 +471,7 @@ void raycastAudioBindingsInit(){
 	_rb_define_method(rb_cRaycastAudio,"playing=",RaycastAudioStateSetPlaying);
 	_rb_define_method(rb_cRaycastAudio,"loops?",RaycastAudioStateGetLoops);
 	_rb_define_method(rb_cRaycastAudio,"loops=",RaycastAudioStateSetLoops);
-	_rb_define_method(rb_cRaycastAudio,"looping?",RaycastAudioStateGetLooping);
+	_rb_define_method(rb_cRaycastAudio,"looping?",RaycastAudioGetLooping);
 	_rb_define_method(rb_cRaycastAudio,"loop_infinitely?",RaycastAudioGetLoopingInfinite);
 	_rb_define_method(rb_cRaycastAudio,"loop_infinitely",RaycastAudioSetLoopingInfinite);
 	_rb_define_method(rb_cRaycastAudio,"loop_none",RaycastAudioSetLoopSingle);

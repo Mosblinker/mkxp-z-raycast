@@ -68,7 +68,7 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 	RaycastEntity *e = 0;
 	
 	VALUE texHash = Qnil;
-	VALUE audioArr = Qnil;
+	VALUE audioHash = Qnil;
 	if (argc == 0){
 		e = new RaycastEntity();
 	} else if (argc == 1){
@@ -83,10 +83,11 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 		double x, y, dir, r, move, turn, reach, sprint;
 		int texture;
 		
-		rb_get_args(argc, argv, "ffffiffffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &sprint, &texHash, &audioArr RB_ARG_END);
+		rb_get_args(argc, argv, "ffffiffffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &sprint, &texHash, &audioHash RB_ARG_END);
 		
 		e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach,sprint);
-		raycastObjectInitTexturesAndAudio(e, 10, 11, texHash, audioArr);
+		raycastObjectSetTexturesFromHash(e, 10, texHash);
+		raycastObjectSetAudioFromHash(e, 11, audioHash);
 	} else {
 		double x, y;
 		double dir = 0.0;
@@ -95,14 +96,15 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 		double turn = 0.0;
 		double reach = 0.0;
 		int texture = -1;
-		rb_get_args(argc, argv, "ff|ffifffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &texHash, &audioArr RB_ARG_END);
+		rb_get_args(argc, argv, "ff|ffifffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &texHash, &audioHash RB_ARG_END);
 		
 		if (RB_FLOAT_TYPE_P(texHash) || FIXNUM_P(texHash) || RB_TYPE_P(texHash, T_BIGNUM)){
 			e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach,NUM2DBL(texHash));
-			raycastObjectInitTexturesAndAudio(e, 10, 11, audioArr, Qnil);
+			raycastObjectSetTexturesFromHash(e, 10, audioHash);
 		} else {
 			e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach);
-			raycastObjectInitTexturesAndAudio(e, 9, 10, texHash, audioArr, "Double, ");
+			raycastObjectSetTexturesFromHash(e, 9, texHash, true, "Double, ");
+			raycastObjectSetAudioFromHash(e, 10, audioHash);
 		}
 	}
 	

@@ -234,7 +234,7 @@ RB_METHOD(RaycastSpritePathToString){
 	RB_UNUSED_PARAM;
 	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
 	
-	return rb_sprintf("#<%s path=%s, directions=%d, frames=%d>",rb_obj_classname(self), o->getPath(),o->getDirections(), o->getFrames());
+	return rb_sprintf("#<%s path=%s, directions=%d, frames=%d>",rb_obj_classname(self), o->getPath(),o->getDirections(), o->getFrameCount());
 }
 
 RB_METHOD(RaycastSpritePathEquals){
@@ -318,7 +318,7 @@ RB_METHOD(RaycastSpritePathDurationsToArray){
 	
 	VALUE arr = rb_ary_new();
 	for (int i = 0; i < o->path->getFrameCount(); i++){
-		rb_ary_push(arr, rb_float_new(o->path->getDuration(index)));
+		rb_ary_push(arr, rb_float_new(o->path->getDuration(i)));
 	}
 	
 	return arr;
@@ -332,7 +332,7 @@ RB_METHOD(RaycastSpritePathDurationsToString){
 	for (int i = 0; i < o->path->getFrameCount(); i++){
 		if (i > 0)
 			str+= ", ";
-		str += formatString("%.6f", o->path->getDuration(index));
+		str += formatString("%.6f", o->path->getDuration(i));
 	}
 	
 	return rb_str_new_cstr((str+"]").c_str());
