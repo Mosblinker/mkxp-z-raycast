@@ -17,19 +17,27 @@
 #include <vector>
 #include "exception.h"
 
-RaycastRenderer::RaycastRenderer(Bitmap *bmp, RaycastLevelData* level, VALUE rubyBuffer){
-	image = bmp;
-	imageRuby = rubyBuffer;
-	buffer = SDL_CreateRGBSurfaceWithFormat(0,image->width(),image->height(),32,SDL_PIXELFORMAT_ABGR8888);
+// RaycastRenderer::RaycastRenderer(Bitmap *bmp, RaycastLevelData* level, VALUE rubyBuffer){
+// 	image = bmp;
+// 	imageRuby = rubyBuffer;
+// 	buffer = SDL_CreateRGBSurfaceWithFormat(0,image->width(),image->height(),32,SDL_PIXELFORMAT_ABGR8888);
+// 	rubySelf = Qnil;
+// 	if (!level)
+// 		throw Exception(Exception::ArgumentError, "Level data cannot be null");
+// 	this -> level = level;
+// 	this -> defaultTexture = RaycastCachedTexture(getMissingTexture(64,64), Qnil);
+// }
+
+// RaycastRenderer::RaycastRenderer(int width, int height, RaycastLevelData* level) : RaycastRenderer(new Bitmap(width, height), level) {
+RaycastRenderer::RaycastRenderer(int width, int height, RaycastLevelData* level) {
+	image = new Bitmap(width, height);
+	imageRuby = Qnil;
+	buffer = SDL_CreateRGBSurfaceWithFormat(0,width,height,32,SDL_PIXELFORMAT_ABGR8888);
 	rubySelf = Qnil;
 	if (!level)
 		throw Exception(Exception::ArgumentError, "Level data cannot be null");
 	this -> level = level;
 	this -> defaultTexture = RaycastCachedTexture(getMissingTexture(64,64), Qnil);
-}
-
-RaycastRenderer::RaycastRenderer(int width, int height, RaycastLevelData* level) : RaycastRenderer(new Bitmap(width, height), level) {
-	
 }
 
 RaycastRenderer::~RaycastRenderer(){

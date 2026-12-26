@@ -26,7 +26,7 @@
 class RaycastRenderer : public Disposable{
 	public:
 		VALUE rubySelf;
-		RaycastRenderer(Bitmap *bmp, RaycastLevelData* level, VALUE rubyBuffer = Qnil);
+		// RaycastRenderer(Bitmap *bmp, RaycastLevelData* level, VALUE rubyBuffer = Qnil);
 		RaycastRenderer(int width, int height, RaycastLevelData* level);
 		~RaycastRenderer();
 		RaycastPointerList<RaycastCachedTexture>& getTextures();

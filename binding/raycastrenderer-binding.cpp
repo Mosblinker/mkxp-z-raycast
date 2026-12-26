@@ -92,25 +92,14 @@ static VALUE raycastRendererAllocate(VALUE klass){
 RB_METHOD_GUARD(raycastRendererInitialize){
 	RaycastRenderer *o = 0;
 	
-	VALUE plr, lvl;
-	if (argc == 3){
-		int w, h;
-		rb_get_args(argc, argv, "iio", &w, &h, &lvl RB_ARG_END);
-		
-		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
-		
-		GFX_GUARD_EXC(o = new RaycastRenderer(w,h,level););
-		o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
-	} else {
-		VALUE bmp;
-		rb_get_args(argc, argv, "oo", &bmp, &lvl RB_ARG_END);
-		
-		Bitmap *bitmap = getPrivateData<Bitmap>(bmp);
-		if (!bitmap || bitmap->isDisposed())
-			rb_raise(rb_eRuntimeError, "Argument 1 invalid, bitmap has been disposed");
-		RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
-		GFX_GUARD_EXC(o = new RaycastRenderer(bitmap,level,bmp););
-	}
+	VALUE lvl;
+	int w, h;
+	rb_get_args(argc, argv, "iio", &w, &h, &lvl RB_ARG_END);
+	
+	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+	
+	GFX_GUARD_EXC(o = new RaycastRenderer(w,h,level););
+	o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
 	
 	o->setDefaultTextureRuby(wrapObject(o->getDefaultTexture(),BitmapType));
 	
