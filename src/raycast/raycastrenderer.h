@@ -88,9 +88,11 @@ class RaycastRenderer : public Disposable{
 		Uint32 applyPixel(Uint32 color, Uint32 baseColor = 0xFF000000, Uint32 opacity = 256, Uint32 shade = 256, bool doXor = false, bool negate = false, bool red = true, bool green = true, bool blue = true, Uint32 red1 = 256, Uint32 green1 = 256, Uint32 blue1 = 256);
 		bool isTextureChanged(double h, double s, double l, bool invert) const;
 		bool isTextureChanged(const ShiftHSL &hsl, bool invert) const;
+		RaycastCachedTexture* getSprite(const std::string &key);
 		
 		RaycastPointerList<RaycastCachedTexture> textures;
 		RaycastPointerList<RaycastCachedTexture> sprites;
+		RaycastPointerNameMap<RaycastCachedTexture> loadedSprites;
 		RaycastCachedTexture defaultTexture;
 		RaycastLevelData* level = 0;
 };

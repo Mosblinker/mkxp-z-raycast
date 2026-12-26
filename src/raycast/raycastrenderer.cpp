@@ -383,6 +383,21 @@ Uint32 RaycastRenderer::applyPixel(Uint32 color, Uint32 baseColor, Uint32 opacit
 	return rgb;
 }
 
+RaycastCachedTexture* RaycastRenderer::getSprite(const std::string &key){
+	RaycastCachedTexture* texture = loadedSprites.get(key);
+	if (texture)
+		return texture;
+	try{
+		Bitmap* bmp = new Bitmap(path.c_str());
+		texture = new RaycastCachedTexture(bmp);
+		loadedSprites.put(key, texture);
+		return texture;
+	} catch (const Exception &exc){
+		Debug() << "RaycastRenderer: Failed to load sprite '" << path << "' - " << exc.msg << ", defaulting to default texture";
+		return &defaultTexture;
+	}
+}
+
 void RaycastRenderer::renderTest(){
     if (!level)
         throw Exception(Exception::RuntimeError, "Level must be set on renderer");
@@ -836,6 +851,9 @@ void RaycastRenderer::renderTest(){
 void RaycastRenderer::releaseResources(){
 	SDL_FreeSurface(buffer);
 	image->dispose();
+	for (auto it = loadedSprites.begin(); it != loadedSprites.end(); ++it){
+		it->second->bitmap->dispose();
+	}
 }
 
 const char* RaycastRenderer::klassName() const{
