@@ -119,6 +119,7 @@ void raycastBindingInit(){
 	raycastAudioBindingsInit();
 	raycastSpriteBindingsInit();
 	raycastObjectBindingsInit();
+	raycastObjectProxyMapBindingsInit();
 	raycastEntityBindingsInit();
 	raycastPlayerBindingsInit();
 	raycastHitBindingsInit();

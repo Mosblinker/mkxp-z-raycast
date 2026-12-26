@@ -30,6 +30,7 @@ binding_source = [files(
     'raycastaudio-binding.cpp',
     'raycastsprite-binding.cpp',
     'raycastobject-binding.cpp',
+    'raycastobjectproxymap-binding.cpp',
     'raycastentity-binding.cpp',
     'raycastplayer-binding.cpp',
     'raycasthit-binding.cpp',

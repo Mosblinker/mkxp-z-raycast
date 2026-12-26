@@ -128,6 +128,7 @@ RaycastSpritePath* getSpritePath(VALUE value, int argIndex = 1, bool canBeNil = 
 void raycastAudioBindingsInit();
 void raycastSpriteBindingsInit();
 void raycastObjectBindingsInit();
+void raycastObjectProxyMapBindingsInit();
 void raycastEntityBindingsInit();
 void raycastPlayerBindingsInit();
 void raycastHitBindingsInit();
