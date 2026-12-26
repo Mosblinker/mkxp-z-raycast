@@ -61,7 +61,6 @@ struct RaycastAudioState{
 	
 	virtual VALUE toMarshalArray(VALUE arr = Qnil) const;
 	virtual bool equals(const RaycastAudioState &o) const;
-	std::string toString() const;
 	void initFromRubyCommon(VALUE arr, const char* type, int minLength = 11);
 	
 	bool operator==(const RaycastAudioState &o) const;

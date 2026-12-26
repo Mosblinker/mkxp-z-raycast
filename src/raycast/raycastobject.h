@@ -99,7 +99,6 @@ class RaycastObject{
 		
 		VALUE toMarshalArray() const;
 		virtual VALUE toMarshalArray(VALUE arr) const;
-		std::string toString() const;
 
 		virtual bool operator==(const RaycastObject &o) const;
 	protected:

@@ -40,10 +40,6 @@ VALUE RaycastSpritePath::toMarshalArray(VALUE arr) const{
 	return arr;
 }
 
-std::string RaycastSpritePath::toString() const{
-	return rubyToString(wrapRaycast(this));
-}
-
 VALUE wrapRaycast(RaycastSpritePath* obj){
 	if (!obj)
 		return Qnil;

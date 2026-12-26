@@ -40,7 +40,6 @@ class RaycastSpritePath{
 		
 		VALUE toMarshalArray(VALUE arr = Qnil) const;
 		
-		std::string toString() const;
 		bool operator==(const RaycastSpritePath &o) const;
 	private:
 		std::string path;

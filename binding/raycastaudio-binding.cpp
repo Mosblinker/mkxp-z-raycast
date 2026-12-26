@@ -86,10 +86,6 @@ VALUE wrapRaycast(RaycastAudioState* obj){
 	}
 }
 
-std::string RaycastAudioState::toString() const{
-	return rubyToString(wrapRaycast(this));
-}
-
 // Define the structure for RaycastAudioState and child classes
 static void raycastAudioFree(void *ptr){
 	delete static_cast<RaycastAudioState*>(ptr);

@@ -126,10 +126,6 @@ VALUE RaycastObject::objToArray(VALUE arr) const{
 	return arr;
 }
 
-std::string RaycastObject::toString() const{
-	return rubyToString(wrapRaycast(this));
-}
-
 VALUE wrapRaycast(RaycastObject* obj){
 	if (!obj)
 		return Qnil;
