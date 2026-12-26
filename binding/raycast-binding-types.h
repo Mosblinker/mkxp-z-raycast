@@ -77,6 +77,7 @@ extern const rb_data_type_t RaycastHitType;
 extern const rb_data_type_t RaycastLevelDataType;
 extern const rb_data_type_t RaycastLevelDataLayerType;
 extern const rb_data_type_t RaycastLevelDataProxyListType;
+// extern const rb_data_type_t RaycastLevelDataProxyMapType;
 extern const rb_data_type_t RaycastRendererType;
 extern const rb_data_type_t RaycastTextureCacheType;
 
@@ -94,6 +95,7 @@ extern VALUE rb_cRaycastHit;
 extern VALUE rb_cRaycastLevelData;
 extern VALUE rb_cRaycastLevelDataLayer;
 extern VALUE rb_cRaycastLevelDataProxyList;
+// extern VALUE rb_cRaycastLevelDataProxyMap;
 extern VALUE rb_cRaycastRenderer;
 extern VALUE rb_cRaycastTextureCache;
 
@@ -122,7 +124,7 @@ RaycastCachedTexture* getBitmapTextureFromRuby(VALUE texture, int argIndex, bool
 RaycastCachedTexture* getTextureFromRuby(VALUE texture, int argIndex, bool canBeNil = true, const char* additionalTypes = "");
 std::string rubyToString(VALUE obj);
 RaycastSpritePath* getSpritePath(VALUE value, int argIndex = 1, bool canBeNil = true, const char* additionalTypes = "");
-
+RaycastSpritePath* getPathFromHashValue(VALUE value);
 
 // Sub-module initialization functions
 void raycastAudioBindingsInit();

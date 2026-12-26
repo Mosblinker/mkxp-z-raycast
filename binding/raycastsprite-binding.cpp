@@ -62,6 +62,17 @@ RaycastSpritePath* getSpritePath(VALUE value, int argIndex, bool canBeNil, const
 		throw Exception(Exception::TypeError, "Argument %d is %s, expected either %sString, RaycastSprite, or nil", argIndex, rb_obj_classname(value), additionalTypes);
 }
 
+RaycastSpritePath* getPathFromHashValue(VALUE value){
+	if (RB_TYPE_P(value, T_STRING))
+		return new RaycastSpritePath(std::string(RSTRING_PTR(value), RSTRING_LEN(value)));
+	else if (rb_typeddata_is_kind_of(value, &RaycastSpriteType))
+		return getPrivateData<RaycastSpritePath>(value);
+	else if (NIL_P(value))
+		return nullptr;
+	else
+		throw Exception(Exception::TypeError, "Hash value is %s, expected either String, RaycastSprite, or nil", rb_obj_classname(value));
+}
+
 // Add RaycastPath
 void raycastSpriteMark(void *ptr){
 	RaycastSpritePath *o = static_cast<RaycastSpritePath*>(ptr);

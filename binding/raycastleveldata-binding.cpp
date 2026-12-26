@@ -3,6 +3,7 @@
 VALUE rb_cRaycastLevelData = Qnil;
 VALUE rb_cRaycastLevelDataLayer = Qnil;
 VALUE rb_cRaycastLevelDataProxyList = Qnil;
+// VALUE rb_cRaycastLevelDataProxyMap = Qnil;
 
 void RaycastLevelData::initIntVectorFromArray(VALUE arr, int size, std::vector<int>& vector, int defaultValue){
 	vector.resize(size, defaultValue);
@@ -1610,8 +1611,8 @@ void raycastLevelDataBindingsInit(){
 	_rb_define_method(rb_cRaycastLevelDataLayer,"[]=",raycastLevelDataLayerSet);
 	
 	_rb_define_method(rb_cRaycastLevelDataProxyList,"[]",RaycastLevelDataProxyListGet);
-	_rb_define_method(rb_cRaycastLevelDataProxyList,"at",RaycastLevelDataProxyListGet);
 	_rb_define_method(rb_cRaycastLevelDataProxyList,"[]=",RaycastLevelDataProxyListSet);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"at",RaycastLevelDataProxyListGet);
 //	_rb_define_method(rb_cRaycastLevelDataProxyList,"==",RaycastLevelDataProxyListEquals);
 	_rb_define_method(rb_cRaycastLevelDataProxyList,"size",RaycastLevelDataProxyListSize);
 	_rb_define_method(rb_cRaycastLevelDataProxyList,"length",RaycastLevelDataProxyListSize);

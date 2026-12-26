@@ -2,17 +2,6 @@
 
 VALUE rb_cRaycastObject = Qnil;
 
-RaycastSpritePath* getPathFromHashValue(VALUE value){
-	if (RB_TYPE_P(value, T_STRING))
-		return new RaycastSpritePath(std::string(RSTRING_PTR(value), RSTRING_LEN(value)));
-	else if (rb_typeddata_is_kind_of(value, &RaycastSpriteType))
-		return getPrivateData<RaycastSpritePath>(value);
-	else if (NIL_P(value))
-		return nullptr;
-	else
-		throw Exception(Exception::TypeError, "Hash value is %s, expected either String, RaycastSprite, or nil", rb_obj_classname(value));
-}
-
 static int addTexturesToObject(VALUE key, VALUE value, VALUE arg){
 	RaycastObject *obj = reinterpret_cast<RaycastObject*>(arg);
 	
