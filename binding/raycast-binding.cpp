@@ -1,5 +1,18 @@
 #include "raycast-binding-types.h"
 
+std::string getSymbolOrStringKey(VALUE sym){
+	if (SYMBOL_P(sym)){
+		const char* str = rb_id2name(SYM2ID(sym));
+		if (str)
+			return str;
+	} else if (RB_TYPE_P(sym, T_STRING)){
+		return std::string(RSTRING_PTR(sym), RSTRING_LEN(sym));
+	} else {
+		throw Exception(Exception::TypeError, "Key argument is %s, expected either Symbol or String", rb_obj_classname(sym));
+	}
+	return "";
+}
+
 std::string rubyToString(VALUE obj){
 	if (NIL_P(obj))
 		return "";
@@ -96,29 +109,6 @@ RB_METHOD_GUARD(raycastGlobalRaycastRadians){
 	return wrapRaycast(hit);
 }
 RB_METHOD_GUARD_END
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void raycastBindingInit(){
 	rb_define_global_function("angle_to_radians", RUBY_METHOD_FUNC(angleToRads), -1);
