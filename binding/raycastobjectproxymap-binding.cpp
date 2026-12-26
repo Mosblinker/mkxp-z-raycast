@@ -306,7 +306,6 @@ RB_METHOD_GUARD(RaycastObjectProxyMapKey){
 		if (!NIL_P(value))
 			path = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
 		key = o->obj->getTextures().getKey(path);
-		return rb_bool_new(o->obj->getTextures().containsValue(path));
 	} else if (o->type == 1){
 		RaycastAudioState* audio = nullptr;
 		if (!NIL_P(value))
