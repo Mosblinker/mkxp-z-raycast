@@ -18,9 +18,10 @@ struct RaycastAudioState{
 	VALUE rubySelf = Qnil;
 	RaycastAudioState() {};
 	RaycastAudioState(const RaycastAudioState &state);
+	RaycastAudioState(VALUE arr);
 	std::string filePath;
 	bool isPlaying = false;
-	bool isLooping = false;
+	int loops = 0;			// < 0 for infinite looping, 0 for no loops, > 0 for a number of loops
 	bool isGlobal = false;
 	double volume = 100.0;	// Between 0 and 100
 	double pitch = 100.0;	// Between 50 and 200
@@ -34,12 +35,15 @@ struct RaycastAudioState{
 							// Greater than 100 for a faster, steeper fade-out
 	double timestamp = 0.0;	// The playback offset in seconds (primarily used 
 							// for loading and saving to restore sounds)
+	int currentLoop = 0;
 	virtual int type() const;
 	
 	bool getPlaying() const;
 	void setPlaying(bool value);
+	int getLoops() const;
+	void setLoops(int value);
 	bool getLooping() const;
-	void setLooping(bool value);
+	bool isLoopingInfinite() const;
 	bool getGlobal() const;
 	void setGlobal(bool value);
 	double getVolume() const;
@@ -57,8 +61,8 @@ struct RaycastAudioState{
 	
 	virtual VALUE toMarshalArray(VALUE arr = Qnil) const;
 	virtual bool equals(const RaycastAudioState &o) const;
-	virtual std::string toString() const;
-	std::string toStringCommon() const;
+	std::string toString() const;
+	void initFromRubyCommon(VALUE arr, const char* type, int minLength = 11);
 	
 	bool operator==(const RaycastAudioState &o) const;
 };
@@ -69,6 +73,7 @@ struct RaycastPositionalAudioState : public RaycastAudioState{
 	
 	RaycastPositionalAudioState(const RaycastAudioState &state);
 	RaycastPositionalAudioState(double x, double y, const RaycastAudioState &state);
+	RaycastPositionalAudioState(VALUE arr)
 	
 	double x = 0.0;
 	double y = 0.0;
@@ -81,12 +86,7 @@ struct RaycastPositionalAudioState : public RaycastAudioState{
 	
 	VALUE toMarshalArray(VALUE arr = Qnil) const override;
 	bool equals(const RaycastAudioState &o) const override;
-	std::string toString() const override;
 };
-
-RaycastAudioState* getRaycastAudioState(VALUE arr, RaycastAudioState* audio = nullptr);
-
-RaycastPositionalAudioState* getRaycastPositionalAudioState(VALUE arr);
 
 bool areEquivalent(RaycastAudioState* a, RaycastAudioState* b);
 

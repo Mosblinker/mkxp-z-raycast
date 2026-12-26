@@ -8,7 +8,6 @@
 RaycastAudioState::RaycastAudioState(const RaycastAudioState &state){
 	filePath = std::string(state.filePath);
 	isPlaying = false;
-	isLooping = state.isLooping;
 	isGlobal = state.isGlobal;
 	volume = state.volume;
 	pitch = state.pitch;
@@ -16,6 +15,8 @@ RaycastAudioState::RaycastAudioState(const RaycastAudioState &state){
 	maxDist = state.maxDist;
 	timestamp = 0.0;
 	rolloff = state.rolloff;
+	loops = state.loops;
+	currentLoop = 0;
 }
 
 int RaycastAudioState::type() const{
@@ -30,12 +31,20 @@ void RaycastAudioState::setPlaying(bool value){
 	isPlaying = value;
 }
 
-bool RaycastAudioState::getLooping() const{
-	return isLooping;
+int RaycastAudioState::getLoops() const{
+	return loops;
 }
 
-void RaycastAudioState::setLooping(bool value){
-	isLooping = value;
+void RaycastAudioState::setLoops(int value){
+	loops = value;
+}
+
+bool RaycastAudioState::getLooping() const{
+	return loops != 0;
+}
+
+bool RaycastAudioState::isLoopingInfinite() const{
+	return loops < 0;
 }
 
 bool RaycastAudioState::getGlobal() const{
@@ -95,26 +104,18 @@ void RaycastAudioState::setRolloff(double value){
 void RaycastAudioState::restart(){
 	isPlaying = true;
 	timestamp = 0.0;
+	currentLoop = 0;
 }
 
 bool RaycastAudioState::equals(const RaycastAudioState &o) const{
 	return type() == o.type() && filePath == o.filePath && isPlaying == o.isPlaying &&
-		isLooping == o.isLooping && isGlobal == o.isGlobal && volume == o.volume && 
+		loops == o.loops && isGlobal == o.isGlobal && volume == o.volume && 
 		pitch == o.pitch && refDist == o.refDist && maxDist == o.maxDist && 
-		timestamp == o.timestamp && rolloff == o.rolloff;
+		timestamp == o.timestamp && rolloff == o.rolloff && currentLoop == o.currentLoop;
 }
 
 bool RaycastAudioState::operator==(const RaycastAudioState &o) const{
 	return equals(o);
-}
-
-std::string RaycastAudioState::toStringCommon() const{
-	return formatString("path=%s, playing=%s, looping=%s, global=%s, volume=%.6g, pitch=%.6g, reference_distance=%.6g, maximum_distance=%.6g, rolloff_factor=%.6g, timestamp=%.6g",
-		filePath,boolToString(isPlaying),boolToString(isLooping),boolToString(isGlobal),volume,pitch,refDist,maxDist,rolloff,timestamp);
-}
-
-std::string RaycastAudioState::toString() const{
-	return "#<RaycastAudio "+toStringCommon()+">";
 }
 
 RaycastPositionalAudioState::RaycastPositionalAudioState(const RaycastAudioState &state) : RaycastAudioState(state){
@@ -158,10 +159,6 @@ bool RaycastPositionalAudioState::equals(const RaycastAudioState &o) const{
 		return false;
 	const RaycastPositionalAudioState pos = static_cast<const RaycastPositionalAudioState&>(o);
 	return x == pos.x && y == pos.y;
-}
-
-std::string RaycastPositionalAudioState::toString() const{
-	return formatString("#<PositionalRaycastAudio x=%.6g, y=%.6g, %s>", x, y, toStringCommon());
 }
 
 bool areEquivalent(RaycastAudioState* a, RaycastAudioState* b){
