@@ -194,22 +194,26 @@ void RaycastRenderer::createTextures(){
 		for (int x = 0; x < level->width(); x++){
 			int index = level->get(x,y)-1;
 			if (index >= 0 && index < textures.size() && 
-				isTextureChanged(level->getHSL(x,y),level->getInverted(x,y)))
-				textures.getPixels(index,level->getHSL(x,y),level->getInverted(x,y));
+				isTextureChanged(level->getHSL(x,y),level->getInverted(x,y))){
+				RaycastCachedTexture* t = textures.get(index);
+				if (t)
+					t->getPixels(level->getHSL(x,y),level->getInverted(x,y));
+			}
+				
 		}
 	}
-	for (int i = 0; i < level->getObjects().size(); i++){
-		RaycastObject *obj = level->getObjects().get(i);
-		int index = obj->getTexture();
-		bool changed = isTextureChanged(obj->getHSL(),obj->getInverted());
-		if (index >= 0 && index < sprites.size() && changed)
-			sprites.getPixels(index,obj->getHSL(),obj->getInverted());
-		for (auto it = obj->getTextures().begin(); it != obj->getTextures().end(); ++it){
-			int i = it->second;
-			if (i >= 0 && i < sprites.size() && changed)
-				sprites.getPixels(i,obj->getHSL(),obj->getInverted());
-		}
-	}
+	// for (int i = 0; i < level->getObjects().size(); i++){
+	// 	RaycastObject *obj = level->getObjects().get(i);
+	// 	int index = obj->getTexture();
+	// 	bool changed = isTextureChanged(obj->getHSL(),obj->getInverted());
+	// 	if (index >= 0 && index < sprites.size() && changed)
+	// 		sprites.getPixels(index,obj->getHSL(),obj->getInverted());
+	// 	for (auto it = obj->getTextures().begin(); it != obj->getTextures().end(); ++it){
+	// 		int i = it->second;
+	// 		if (i >= 0 && i < sprites.size() && changed)
+	// 			sprites.getPixels(i,obj->getHSL(),obj->getInverted());
+	// 	}
+	// }
 }
 
 Uint32 RaycastRenderer::getSDLColor(int r, int g, int b, int a){
@@ -497,7 +501,8 @@ void RaycastRenderer::renderTest(){
 //		}
 //	}
 
-	int texW,texH,texIndex;
+	RaycastCachedTexture* tex = nullptr;
+	int texIndex;
 	int lastMapX = -2;
 	int lastMapY = -2;
 	const std::vector<Uint32> *texturePixels = nullptr;
@@ -546,20 +551,19 @@ void RaycastRenderer::renderTest(){
 			lastMapY = hit->mapY;
 			texIndex = (level->get(hit->mapX,hit->mapY)) - 1;
 			textured = texIndex >= 0 && texIndex < textures.size();
+			tex = nullptr;
 			if (textured)
-				textured = textures.isColor(texIndex) || textures.isBitmap(texIndex);
+				tex = textures.get(texIndex);
+			if (!tex)
+				textured = false;
+			if (textured)
+				textured = (tex->isColor() || tex->isBitmap()) && tex->width > 0 && tex->height > 0;
 			if (textured){
-				texturePixels = textures.getPixels(texIndex,
-					level->getHSL(hit->mapX,hit->mapY),
+				texturePixels = &tex->getPixels(level->getHSL(hit->mapX,hit->mapY),
 					level->getInverted(hit->mapX,hit->mapY));
-			}
-			if (textured && texturePixels){
-				texW = textures.getWidth(texIndex);
-				texH = textures.getHeight(texIndex);
 			} else {
+				tex = &defaultTexture;
 				texturePixels = &defaultTexture.pixels;
-				texW = defaultTexture.width;
-				texH = defaultTexture.height;
 				textured = false;
 			}
 		}
@@ -567,17 +571,15 @@ void RaycastRenderer::renderTest(){
 		bool green = level->getGreenChannel(hit->mapX,hit->mapY) || !textured;
 		bool blue = level->getBlueChannel(hit->mapX,hit->mapY) || !textured;
 		
-		if (textured && (textures.isColor(texIndex) || (texH == 1 && texW == 1))){
+		if (tex->isColor() || (tex->width == 1 && tex->height == 1)){
 			vertLine(drawX,drawStart,drawEnd,changeBrightness(texturePixels->at(0),shade,false,red,green,blue,red1,green1,blue1));
-		} else if (!textured && (defaultTexture.isColor() || (texH == 1 && texW == 1))){
-			vertLine(drawX,drawStart,drawEnd,changeBrightness(defaultTexture.getPixel(0,0),shade,false,red,green,blue,red1,green1,blue1));
 		} else if (textured || defaultTexture.isBitmap()){
-			int tw = texW;
-			int th = texH;
+			int texW = tex->width;
+			int texH = tex->height;
 			bool rotated = level->getRotated(hit->mapX,hit->mapY);
 			if (rotated){
-				tw = texH;
-				th = texW;
+				texW = tex->height;
+				texH = tex->width;
 			}
 			
 			// Calculate where exactly the wall was hit
@@ -589,14 +591,14 @@ void RaycastRenderer::renderTest(){
 			wallX -= floor(wallX);
 			
 			// Calculate the x-coordinate on the texture
-			int texX = int(wallX * double(tw));
+			int texX = int(wallX * double(texW));
 			if ((hit->side == 1 && hit->dirX > 0) || (hit->side == 0 && hit->dirY < 0))
-				texX = tw - texX - 1;
+				texX = texW - texX - 1;
 			if (!level->getHorizFlipped(hit->mapX,hit->mapY))
-				texX = tw - texX - 1;
+				texX = texW - texX - 1;
 			
 			// How much to increase the texture coordinate per screen pixel
-		    double step = 1.0 * th / lineHeight;
+		    double step = 1.0 * texH / lineHeight;
 		    // Starting texture y-coordinate
 		    double texPos = (drawStart - h / 2.0 + lineHeight / 2.0) * step;
 		    
@@ -606,9 +608,9 @@ void RaycastRenderer::renderTest(){
 		    	if (y >= h/2-2 && y <= h/2+2)
 		    		temp += 0.5;
 		    	// Cast the texture coordinate to an integer and make sure it stays within texture height - 1 in case of overflow
-		    	int texY = std::max(std::min(int(temp),th-1),0);
+		    	int texY = std::max(std::min(int(temp),texH-1),0);
 		    	if (level->getVertFlipped(hit->mapX,hit->mapY))
-		    		texY = th - texY - 1;
+		    		texY = texH - texY - 1;
 		    		
 		    	texPos += step;
 		    	int tx = texX;
@@ -618,11 +620,7 @@ void RaycastRenderer::renderTest(){
 		    		ty = texX;
 				}
 		    	
-		    	Uint32 color;
-		    	if (textured)
-		    		color = getPixel(tx,ty,tw,th,*texturePixels);
-		    	else
-		    		color = defaultTexture.getPixel(tx,ty);
+		    	Uint32 color = getPixel(tx,ty,texW,texH,*texturePixels);
 		    	int drawY = y;
 		    	if (getVertFlipped())
 		    		drawY = h - y - 1;
@@ -669,21 +667,22 @@ void RaycastRenderer::renderTest(){
 		
 		texIndex = obj->getTexture();
 		textured = texIndex >= 0 && texIndex < sprites.size();
+		tex = nullptr;
 		if (textured)
-			textured = sprites.isColor(texIndex) || sprites.isBitmap(texIndex);
+			tex = sprites.get(texIndex);
+		if (!tex)
+			textured = false;
 		if (textured)
-			texturePixels = sprites.getPixels(texIndex,obj->getHSL(),obj->getInverted());
-		if (textured && texturePixels){
-			texW = sprites.getWidth(texIndex);
-			texH = sprites.getHeight(texIndex);
+			textured = (tex->isColor() || tex->isBitmap()) && tex->width > 0 && tex->height > 0;
+		if (textured){
+			texturePixels = &tex->getPixels(obj->getHSL(),obj->getInverted());
 		} else {
+			tex = &defaultTexture;
 			texturePixels = &defaultTexture.pixels;
-			texW = defaultTexture.width;
-			texH = defaultTexture.height;
 			textured = false;
 		}
 		
-		if (texW == 0 || texH == 0)
+		if (tex->width <= 0 && tex->height <= 0)
 			continue;
 		
 		double scaleX = obj->getScaleX();
@@ -696,8 +695,8 @@ void RaycastRenderer::renderTest(){
 		Uint32 opacity = getShade(op / 255.0);
 		
 		bool rotated = obj->getRotated();
-		int tw = (rotated) ? texH : texW;
-		int th = (rotated) ? texW : texH;
+		int texW = (rotated) ? tex->height : tex->width;
+		int texH = (rotated) ? tex->width : tex->height;
 		
 		bool doXor = obj->getXorMode() && textured;
 		bool negate = obj->getNegated() && textured;
@@ -705,7 +704,7 @@ void RaycastRenderer::renderTest(){
 		bool green = obj->getGreenChannel() || !textured;
 		bool blue = obj->getBlueChannel() || !textured;
 		
-		double spriteZ = obj->getZ() * th;
+		double spriteZ = obj->getZ() * texH;
 		spriteZ = -spriteZ;
 		
 		Uint32 shade = 256;
@@ -736,7 +735,7 @@ void RaycastRenderer::renderTest(){
 			
 		// Calculate the width of the sprite
 		// TODO: Rework to make sprites not have to be square
-		int spriteWidth = std::abs(int(h / transformY * double(tw)/th)) * std::abs(scaleX);
+		int spriteWidth = std::abs(int(h / transformY * double(texW)/texH)) * std::abs(scaleX);
 		int drawStartX = -spriteWidth / 2 + spriteScreenX;
 		if (drawStartX < 0)
 			drawStartX = 0;
@@ -744,16 +743,16 @@ void RaycastRenderer::renderTest(){
 		if (drawEndX >= w)
 			drawEndX = w-1;
 		
-		if (sprites.isBitmap(texIndex)){
+		if (tex->isBitmap()){
 			// Loop through every vertical stripe of the sprite on screen
 			for (int stripe = drawStartX; stripe <= drawEndX; stripe++){
 				int drawX = stripe;
 				if (getHorizFlipped())
 					drawX = w - stripe - 1;
-				int texX = int(256 * (stripe - (-spriteWidth / 2 + spriteScreenX)) * tw / spriteWidth) / 256;
-				texX = std::max(std::min(texX,tw-1),0);
+				int texX = int(256 * (stripe - (-spriteWidth / 2 + spriteScreenX)) * texW / spriteWidth) / 256;
+				texX = std::max(std::min(texX,texW-1),0);
 				if (obj->isHorizFlipped())
-					texX = tw - texX - 1;
+					texX = texW - texX - 1;
 				// The conditions in the if are:
 	            // 1. It's in front of the camera plane so you don't see things behind you
 	            // 2. It's on the screen (left)
@@ -764,10 +763,10 @@ void RaycastRenderer::renderTest(){
 	            	for (int y = drawStartY; y <= drawEndY; y++){
 	            		// 256 and 128 factors to avoid floats
 	            		int d = (y-vMoveScreen) * 256 - h * 128 + spriteHeight * 128;
-	            		int texY = ((d * th) / spriteHeight) / 256;
+	            		int texY = ((d * texH) / spriteHeight) / 256;
 	            		if (obj->isVertFlipped())
-	            			texY = th - texY - 1;
-	            		texY = std::max(std::min(texY,th-1),0);
+	            			texY = texH - texY - 1;
+	            		texY = std::max(std::min(texY,texH-1),0);
 	            		int tx = texX;
 	            		int ty = texY;
 	            		if (rotated){
