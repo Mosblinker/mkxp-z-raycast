@@ -2,12 +2,17 @@
 
 VALUE rb_cRaycastRenderer = Qnil;
 
-VALUE createTextureCacheProxy(RaycastRenderer *o, int type){
-	RaycastTextureCacheProxy *proxy = new RaycastTextureCacheProxy();
-	proxy->r = o;
-	proxy->renderRuby = o->rubySelf;
-	proxy->type = type;
-	return TypedData_Wrap_Struct(rb_cRaycastTextureCache, &RaycastTextureCacheType, proxy);
+VALUE wrapRaycast(RaycastCachedTexture* texture){
+    if (texture){
+        if (NIL_P(texture->rubySelf)){
+            if (texture->isBitmap())
+                texture->rubySelf = wrapObject(texture->bitmap,BitmapType);
+            else if (texture->isColor())
+                texture->rubySelf = wrapObject(&texture->color, ColorType);
+        }
+        return texture->rubySelf;
+    }
+	return Qnil;
 }
 
 RaycastCachedTexture* getAnyTextureFromRuby(VALUE texture, int argIndex, bool canBeColor, bool canBeStr, bool canBeNil, const char* additionalTypes){
@@ -337,7 +342,10 @@ RB_METHOD_GUARD(RaycastRendererGetTextures){
 	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
 	
 	if (NIL_P(o->getTextures().rubyProxy)){
-		o->getTextures().rubyProxy = createTextureCacheProxy(o,0);
+		RaycastTextureCacheProxy *proxy = new RaycastTextureCacheProxy();
+		proxy->r = o;
+		proxy->renderRuby = o->rubySelf;
+		o->getTextures().rubyProxy = TypedData_Wrap_Struct(rb_cRaycastTextureCache, &RaycastTextureCacheType, proxy);
 	}
 	
 	return o->getTextures().rubyProxy;
@@ -349,7 +357,10 @@ RB_METHOD_GUARD(RaycastRendererGetSprites){
 	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
 	
 	if (NIL_P(o->getSprites().rubyProxy)){
-		o->getSprites().rubyProxy = createTextureCacheProxy(o,1);
+		RaycastSpriteCacheProxy *proxy = new RaycastSpriteCacheProxy();
+		proxy->r = o;
+		proxy->renderRuby = o->rubySelf;
+		o->getSprites().rubyProxy = TypedData_Wrap_Struct(rb_cRaycastSpriteCache, &RaycastSpriteCacheType, proxy);
 	}
 	
 	return o->getSprites().rubyProxy;

@@ -58,10 +58,12 @@ struct RaycastSpritePathDurations{
 struct RaycastTextureCacheProxy{
     RaycastRenderer* r;
 	VALUE renderRuby;
-	int type;
+};
 
-    RaycastPointerList<RaycastCachedTexture>& getTextures();
-    const RaycastPointerList<RaycastCachedTexture>& getTextures() const;
+// Add RaycastSpriteCacheProxy
+struct RaycastSpriteCacheProxy{
+    RaycastRenderer* r;
+	VALUE renderRuby;
 };
 
 // TypedData definitions
@@ -80,6 +82,7 @@ extern const rb_data_type_t RaycastLevelDataProxyListType;
 // extern const rb_data_type_t RaycastLevelDataProxyMapType;
 extern const rb_data_type_t RaycastRendererType;
 extern const rb_data_type_t RaycastTextureCacheType;
+extern const rb_data_type_t RaycastSpriteCacheType;
 
 
 // Ruby Class VALUEs (needed for subclasses and factory/marshal instantiation)
@@ -98,6 +101,7 @@ extern VALUE rb_cRaycastLevelDataProxyList;
 // extern VALUE rb_cRaycastLevelDataProxyMap;
 extern VALUE rb_cRaycastRenderer;
 extern VALUE rb_cRaycastTextureCache;
+extern VALUE rb_cRaycastSpriteCache;
 
 
 
@@ -137,5 +141,6 @@ void raycastHitBindingsInit();
 void raycastLevelDataBindingsInit();
 void raycastRendererBindingInit();
 void raycastTextureCacheBindingsInit();
+void raycastSpriteCacheBindingsInit();
 
 #endif

@@ -89,11 +89,11 @@ const RaycastPointerList<RaycastCachedTexture>& RaycastRenderer::getTextures() c
 	return textures;
 }
 
-RaycastPointerList<RaycastCachedTexture>& RaycastRenderer::getSprites(){
+RaycastPointerNameMap<RaycastCachedTexture>& RaycastRenderer::getSprites(){
 	return sprites;
 }
 
-const RaycastPointerList<RaycastCachedTexture>& RaycastRenderer::getSprites() const{
+const RaycastPointerNameMap<RaycastCachedTexture>& RaycastRenderer::getSprites() const{
 	return sprites;
 }
 
@@ -223,9 +223,12 @@ void RaycastRenderer::createTextures(){
 				t->getPixels(level->getHSL(x,y),level->getInverted(x,y));
 		}
 
-		int index = obj->getTexture();
-		if (index >= 0 && index < sprites.size() && changed)
-			sprites.get(index)->getPixels(index,obj->getHSL(),obj->getInverted());
+		std::string* tex = obj->getTexture();
+		if (tex && !obj->getTextures().containsKey(*tex)){
+			RaycastCachedTexture* t = getPixels(*tex);
+			if (t && changed)
+				t->getPixels(level->getHSL(x,y),level->getInverted(x,y));
+		}
 	}
 }
 
@@ -388,7 +391,10 @@ Uint32 RaycastRenderer::applyPixel(Uint32 color, Uint32 baseColor, Uint32 opacit
 }
 
 RaycastCachedTexture* RaycastRenderer::getSprite(const std::string &key){
-	RaycastCachedTexture* texture = loadedSprites.get(key);
+	RaycastCachedTexture* texture = sprites.get(key);
+	if (texture)
+		return texture;
+	texture = loadedSprites.get(key);
 	if (texture)
 		return texture;
 	try{
@@ -398,7 +404,7 @@ RaycastCachedTexture* RaycastRenderer::getSprite(const std::string &key){
 		return texture;
 	} catch (const Exception &exc){
 		Debug() << "RaycastRenderer: Failed to load sprite '" << path << "' - " << exc.msg << ", defaulting to default texture";
-		return &defaultTexture;
+		return nullptr;
 	}
 }
 
@@ -694,19 +700,24 @@ void RaycastRenderer::renderTest(){
 		double spriteX = obj->getX() - level->getPlayer()->getX();
 		double spriteY = obj->getY() - level->getPlayer()->getY();
 		
-		texIndex = obj->getTexture();
-		textured = texIndex >= 0 && texIndex < sprites.size();
+		std::string* texPath = obj->getTexturePath();
+		// If there's no texture set, skip this object
+		if (!texPath)
+			continue;
+		textured = true;
 		tex = nullptr;
 		if (textured)
-			tex = sprites.get(texIndex);
+			tex = getSprite(*texPath);
 		if (!tex)
 			textured = false;
-		if (textured)
+		if (textured){
 			textured = (tex->isColor() || tex->isBitmap()) && tex->width > 0 && tex->height > 0;
+			if (!textured)
+				Debug() << "RaycastRenderer: Missing sprite texture at path " << texPath << ", falling back to default texture";
+		}
 		if (textured){
 			texturePixels = &tex->getPixels(obj->getHSL(),obj->getInverted());
 		} else {
-			Debug() << "RaycastRenderer: Missing sprite texture at index " << texIndex << ", falling back to default texture";
 			tex = &defaultTexture;
 			texturePixels = &defaultTexture.pixels;
 			textured = false;

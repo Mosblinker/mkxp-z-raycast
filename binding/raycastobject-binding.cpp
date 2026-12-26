@@ -46,9 +46,15 @@ void RaycastObject::initFromArray(VALUE arr, const char* type, int minLength){
 	dir.y = NUM2DBL(rb_ary_entry(data, 3));
 	flags = NUM2INT(rb_ary_entry(data, 4));
 	radius = NUM2DBL(rb_ary_entry(data, 5));
-	texture = NUM2INT(rb_ary_entry(data, 6));
+	VALUE tex = rb_ary_entry(data, 6);
+	if (NIL_P(tex))
+		texture = nullptr;
+	else{
+		Check_Type(tex, T_STRING);
+		texture = new std::string(RSTRING_PTR(tex), RSTRING_LEN(tex));
+	}
 	
-	VALUE tex = rb_ary_entry(data, 7);
+	tex = rb_ary_entry(data, 7);
 	Check_Type(tex, T_HASH);
 	long len = RHASH_SIZE(tex);
 	if (len > 0){
@@ -90,7 +96,10 @@ VALUE RaycastObject::objToArray(VALUE arr) const{
 	rb_ary_push(data, rb_float_new(dir.y));
 	rb_ary_push(data, rb_fix_new(flags));
 	rb_ary_push(data, rb_float_new(radius));
-	rb_ary_push(data, rb_fix_new(texture));
+	if (texture)
+		rb_ary_push(data, rb_str_new_cstr(texture->c_str()));
+	else
+		rb_ary_push(data, Qnil);
 	VALUE tex = rb_hash_new();
 	for (auto it = textures.begin(); it != textures.end(); ++it){
 		VALUE key = rb_str_new_cstr(it->first.c_str());
@@ -254,13 +263,18 @@ RB_METHOD_GUARD(RaycastObjectInitialize){
 		double x, y;
 		double dir = 0.0;
 		double r = 0.0;
-		int texture = -1;
+		VALUE texture = Qnil;
 		VALUE texHash = Qnil;
 		VALUE audioHash = Qnil;
 		
-		rb_get_args(argc, argv, "ff|ffioo", &x, &y, &dir, &r, &texture, &texHash, &audioHash RB_ARG_END);
-		
-		obj = new RaycastObject(x,y,dir,r,texture);
+		rb_get_args(argc, argv, "ff|ffooo", &x, &y, &dir, &r, &texture, &texHash, &audioHash RB_ARG_END);
+
+		std::string* tex = nullptr;
+		if (!NIL_P(texture)){
+			Check_Type(texture, T_STRING);
+			tex = new std::string(RSTRING_PTR(texture), RSTRING_LEN(texture));
+		}
+		obj = new RaycastObject(x,y,dir,r,tex);
 		
 		raycastObjectSetTexturesFromHash(obj, 6, texHash);
 		raycastObjectSetAudioFromHash(obj, 7, audioHash);
@@ -334,11 +348,11 @@ RB_METHOD_GUARD(RaycastObjectGetTexture){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	int texture = o->getTexture();
+	std::string* texture = o->getTexture();
 	
-	if (texture < 0)
+	if (!texture)
 		return Qnil;
-	return rb_fix_new(texture);
+	return rb_str_new_cstr(texture->c_str());
 }
 RB_METHOD_GUARD_END
 
@@ -349,24 +363,10 @@ RB_METHOD_GUARD(RaycastObjectSetTexture){
 	VALUE texture;
 	rb_get_args(argc, argv, "o", &texture RB_ARG_END);
 	
-	int t;
-	if (NIL_P(texture))
-		t = -1;
-	else if (FIXNUM_P(texture) || RB_TYPE_P(texture, T_BIGNUM))
-		t = NUM2INT(texture);
-	else {
-		// std::string key = "";
-		// if (SYMBOL_P(texture)){
-		// 	const char* str = rb_id2name(SYM2ID(texture));
-		// 	if (str)
-		// 		key = str;
-		// } else if (RB_TYPE_P(texture, T_STRING))
-		// 	key = std::string(RSTRING_PTR(texture), RSTRING_LEN(texture));
-		// else
-		// 	throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Integer, Symbol, String, or nil", rb_obj_classname(texture));
-		// o->setTexture(key);
-		// return *argv;
-		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Integer or nil", rb_obj_classname(texture));
+	std::string* t = nullptr;
+	if (!NIL_P(texture)){
+		Check_Type(texture, T_STRING);
+		t = new std::string(RSTRING_PTR(texture), RSTRING_LEN(texture));
 	}
 	o->setTexture(t);
 	

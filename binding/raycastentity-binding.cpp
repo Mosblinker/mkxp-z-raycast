@@ -81,11 +81,17 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 		e = new RaycastEntity(*obj);
 	} else if (argc == 11){
 		double x, y, dir, r, move, turn, reach, sprint;
-		int texture;
+		VALUE texture;
 		
-		rb_get_args(argc, argv, "ffffiffffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &sprint, &texHash, &audioHash RB_ARG_END);
+		rb_get_args(argc, argv, "ffffoffffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &sprint, &texHash, &audioHash RB_ARG_END);
 		
-		e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach,sprint);
+		std::string* tex = nullptr;
+		if (!NIL_P(texture)){
+			Check_Type(texture, T_STRING);
+			tex = new std::string(RSTRING_PTR(texture), RSTRING_LEN(texture));
+		}
+
+		e = new RaycastEntity(x,y,dir,r,tex,move,turn,reach,sprint);
 		raycastObjectSetTexturesFromHash(e, 10, texHash);
 		raycastObjectSetAudioFromHash(e, 11, audioHash);
 	} else {
@@ -95,14 +101,20 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 		double move = 0.0;
 		double turn = 0.0;
 		double reach = 0.0;
-		int texture = -1;
-		rb_get_args(argc, argv, "ff|ffifffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &texHash, &audioHash RB_ARG_END);
+		VALUE texture = Qnil;
+		rb_get_args(argc, argv, "ff|ffofffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &texHash, &audioHash RB_ARG_END);
 		
+		std::string* tex = nullptr;
+		if (!NIL_P(texture)){
+			Check_Type(texture, T_STRING);
+			tex = new std::string(RSTRING_PTR(texture), RSTRING_LEN(texture));
+		}
+
 		if (RB_FLOAT_TYPE_P(texHash) || FIXNUM_P(texHash) || RB_TYPE_P(texHash, T_BIGNUM)){
-			e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach,NUM2DBL(texHash));
+			e = new RaycastEntity(x,y,dir,r,tex,move,turn,reach,NUM2DBL(texHash));
 			raycastObjectSetTexturesFromHash(e, 10, audioHash);
 		} else {
-			e = new RaycastEntity(x,y,dir,r,texture,move,turn,reach);
+			e = new RaycastEntity(x,y,dir,r,tex,move,turn,reach);
 			raycastObjectSetTexturesFromHash(e, 9, texHash, true, "Double, ");
 			raycastObjectSetAudioFromHash(e, 10, audioHash);
 		}

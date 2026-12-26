@@ -13,7 +13,7 @@ bool raycastObjectInstanceOf(int type, RaycastObjectClassType castType){
 	return castType <= type;
 }
 
-RaycastObject::RaycastObject(double x,double y,double dir,double radius,int texture){
+RaycastObject::RaycastObject(double x,double y,double dir,double radius,std::string* texture){
 	flags = 0x0000000F;
 	this -> x = x;
 	this -> y = y;
@@ -127,12 +127,21 @@ double RaycastObject::getRadius() const{
 	return radius;
 }
 
-int RaycastObject::getTexture() const{
+std::string* RaycastObject::getTexture() const{
 	return texture;
 }
 
-void RaycastObject::setTexture(int texture){
+void RaycastObject::setTexture(std::string* texture){
 	this -> texture = texture;
+}
+
+std::string* RaycastObject::getTexturePath() const{
+	if (texture){
+		RaycastSpritePath* path = textures.get(*texture);
+		if (path)
+			return &path->getPath();
+	}
+	return texture;
 }
 
 int RaycastObject::getFrame() const{
@@ -326,6 +335,10 @@ const RaycastPointerNameMap<RaycastAudioState>& RaycastObject::getAudioStates() 
 }
 
 bool RaycastObject::operator==(const RaycastObject &o) const{
+	if (texture != o.texture)
+		return false;
+	if ((!texture || !o.texture) && !(texture || o.texture))
+		return false;
 	return type() == o.type() && 
 		x == o.x && 
 		y == o.y &&
@@ -338,7 +351,7 @@ bool RaycastObject::operator==(const RaycastObject &o) const{
 		z == o.z && 
 		flags == o.flags &&
 		frame == o.frame && 
-		texture == o.texture && 
+		*texture == *o.texture && 
 		audioStates == o.audioStates && 
 		textures == o.textures;
 }

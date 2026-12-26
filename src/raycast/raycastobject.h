@@ -38,7 +38,7 @@ class RaycastObject{
 		// Keep track of this object in Ruby.
 		VALUE rubySelf;
 		RaycastObject();
-		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0,int texture = -1);
+		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0,std::string* texture = nullptr);
 		RaycastObject(const RaycastObject &obj);
 		RaycastObject(VALUE arr);
 		~RaycastObject();
@@ -70,7 +70,9 @@ class RaycastObject{
 		
 		DECL_ATTR(Radius, double);
 		
-		DECL_ATTR(Texture, int);
+		std::string* getTexture() const;
+		void setTexture(std::string* str);
+		std::string* getTexturePath() const;
 		RaycastPointerNameMap<RaycastSpritePath>& getTextures();
 		const RaycastPointerNameMap<RaycastSpritePath>& getTextures() const;
 		
@@ -118,7 +120,7 @@ class RaycastObject{
 		double z;
 		int flags;
 		int frame;
-		int texture;
+		std::string* texture;
 
 		RaycastPointerNameMap<RaycastSpritePath> textures;
 		RaycastPointerNameMap<RaycastAudioState> audioStates;

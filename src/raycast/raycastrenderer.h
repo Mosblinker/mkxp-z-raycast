@@ -33,8 +33,8 @@ class RaycastRenderer : public Disposable{
         const RaycastPointerList<RaycastCachedTexture>& getTextures() const;
 		// Sprites should really only be bitmap textures, however to make them 
 		// work, they must also be cached
-		RaycastPointerList<RaycastCachedTexture>& getSprites();
-        const RaycastPointerList<RaycastCachedTexture>& getSprites() const;
+		RaycastPointerNameMap<RaycastCachedTexture>& getSprites();
+        const RaycastPointerNameMap<RaycastCachedTexture>& getSprites() const;
 		
 		Bitmap* getDefaultTexture() const;
 		void setDefaultTexture(Bitmap* bmp, VALUE ruby = Qnil);
@@ -91,7 +91,7 @@ class RaycastRenderer : public Disposable{
 		RaycastCachedTexture* getSprite(const std::string &key);
 		
 		RaycastPointerList<RaycastCachedTexture> textures;
-		RaycastPointerList<RaycastCachedTexture> sprites;
+		RaycastPointerNameMap<RaycastCachedTexture> sprites;
 		RaycastPointerNameMap<RaycastCachedTexture> loadedSprites;
 		RaycastCachedTexture defaultTexture;
 		RaycastLevelData* level = 0;

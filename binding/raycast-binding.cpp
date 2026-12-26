@@ -126,14 +126,10 @@ void raycastBindingInit(){
 	raycastLevelDataBindingsInit();
 	raycastRendererBindingInit();
 	raycastTextureCacheBindingsInit();
+	raycastSpriteCacheBindingsInit();
 	
 	// Raycast Methods
 	rb_define_global_function("raycast", RUBY_METHOD_FUNC(raycastGlobalRaycast), -1);
 	rb_define_global_function("raycast_rad", RUBY_METHOD_FUNC(raycastGlobalRaycastRadians), -1);
-	
-	
-	
-	
-	
 	
 }

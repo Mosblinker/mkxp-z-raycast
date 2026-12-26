@@ -8,14 +8,14 @@
 #include <cstdlib>
 
 
-RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int texture,double moveSpeed,double turnSpeed,double reach) : RaycastObject(x,y,dir,radius,texture){
+RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,std::string* texture,double moveSpeed,double turnSpeed,double reach) : RaycastObject(x,y,dir,radius,texture){
 	this -> moveSpeed = moveSpeed;
 	this -> turnSpeed = turnSpeed;
 	sprintSpeed = 0.0;
 	this -> reach = reach;
 }
 
-RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,int texture,double moveSpeed, double turnSpeed,double reach,double sprintSpeed) : RaycastEntity(x,y,dir,radius,texture,moveSpeed,turnSpeed,reach){
+RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,std::string* texture,double moveSpeed, double turnSpeed,double reach,double sprintSpeed) : RaycastEntity(x,y,dir,radius,texture,moveSpeed,turnSpeed,reach){
 	setSprintSpeed(sprintSpeed);
 }
 

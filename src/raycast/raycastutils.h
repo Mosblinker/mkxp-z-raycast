@@ -93,7 +93,7 @@ std::string formatString(const char *format, ...);
 
 inline std::string boolToString(bool value){
 	return (value) ? "true" : "false";
-}
+};
 
 int getRGBIntFromHSL(double n1, double n2, double hue);
 

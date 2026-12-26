@@ -4,7 +4,7 @@
 #include "raycastentity.h"
 #include <ruby.h>
 
-RaycastPlayer::RaycastPlayer(double x, double y) : RaycastEntity(x,y,0.0,0.0,-1,255,5.0,3.0,1.0){
+RaycastPlayer::RaycastPlayer(double x, double y) : RaycastEntity(x,y,0.0,0.0,nullptr,255,5.0,3.0,1.0){
 	plane = Vec2D(0, 0.66);
 }
 
