@@ -120,8 +120,8 @@ void raycastObjectSetTexturesFromHash(RaycastObject* obj, int argIndex, VALUE ha
 void raycastObjectSetAudioFromHash(RaycastObject* obj, int argIndex, VALUE hash, bool canBeNil = true, const char* additionalTypes = "");
 void raycastObjectInitTexturesAndAudio(RaycastObject* obj, int argTex, int argAudio, VALUE texHash = Qnil, VALUE audioArr = Qnil, const char* additionalTypes = "");
 std::string getSymbolOrStringKey(VALUE sym);
-RaycastCachedTexture* getBitmapTextureFromRuby(VALUE texture, int argIndex, bool canBeNil = true, const char* additionalTypes = "");
-RaycastCachedTexture* getTextureFromRuby(VALUE texture, int argIndex, bool canBeNil = true, const char* additionalTypes = "");
+RaycastCachedTexture* getBitmapTextureFromRuby(VALUE texture, int argIndex, bool canBeStr = true, bool canBeNil = true, const char* additionalTypes = "");
+RaycastCachedTexture* getTextureFromRuby(VALUE texture, int argIndex, bool canBeStr = true, bool canBeNil = true, const char* additionalTypes = "");
 std::string rubyToString(VALUE obj);
 RaycastSpritePath* getSpritePath(VALUE value, int argIndex = 1, bool canBeNil = true, const char* additionalTypes = "");
 RaycastSpritePath* getPathFromHashValue(VALUE value);

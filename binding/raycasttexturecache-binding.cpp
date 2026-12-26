@@ -120,7 +120,7 @@ RB_METHOD_GUARD(RaycastTextureCacheAny){
 	} else {
 		VALUE value;
 		rb_get_args(argc, argv, "o", &value RB_ARG_END);
-		RaycastCachedTexture* t = getTextureFromRuby(value, 1);
+		RaycastCachedTexture* t = getTextureFromRuby(value, 1, false);
         return rb_bool_new(cache.contains(t));
 	}
 }
@@ -133,7 +133,7 @@ RB_METHOD_GUARD(RaycastTextureCacheIndexOf){
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-    RaycastCachedTexture* t = getTextureFromRuby(value, 1);
+    RaycastCachedTexture* t = getTextureFromRuby(value, 1, false);
 	
 	size_t index = cache.indexOf(t);
 	if (index < 0)
@@ -149,7 +149,7 @@ RB_METHOD_GUARD(RaycastTextureCacheLastIndexOf){
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	RaycastCachedTexture* t = getTextureFromRuby(value, 1);
+	RaycastCachedTexture* t = getTextureFromRuby(value, 1, false);
 	
 	size_t index = cache.lastIndexOf(t);
 	if (index < 0)
@@ -201,7 +201,7 @@ RB_METHOD_GUARD(RaycastTextureCacheRemove){
 	if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
 		return wrapRaycast(cache.removeRuby(NUM2INT(value)));
     } else {
-        RaycastCachedTexture* t = getTextureFromRuby(value, 1, true, "Integer, ");
+        RaycastCachedTexture* t = getTextureFromRuby(value, 1, false, true, "Integer, ");
         return wrapRaycast(cache.removeRuby(t));
     }
 }
@@ -215,7 +215,7 @@ RB_METHOD_GUARD(RaycastTextureCacheDelete){
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
-	RaycastCachedTexture* t = getTextureFromRuby(value, 1);
+	RaycastCachedTexture* t = getTextureFromRuby(value, 1, false);
 	
 	return wrapRaycast(cache.removeAllRuby(t));
 }
@@ -377,7 +377,7 @@ RB_METHOD_GUARD(RaycastTextureCacheCreateVersion){
 		rb_get_args(argc, argv, "ifff|b", &index, &h, &s, &l, &invert RB_ARG_END);
 	}
 	
-	cache.getPixels(index,h,s,l,invert);
+	cache.get(index).getPixels(h,s,l,invert);
 	
 	return *argv;
 }
