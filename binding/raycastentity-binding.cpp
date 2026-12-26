@@ -2,10 +2,15 @@
 
 VALUE rb_cRaycastEntity = Qnil;
 
+
+RaycastEntity::RaycastEntity(VALUE arr) : RaycastEntity(){
+	initFromArrayEntity(arr,"RaycastEntity",2);
+}
+
 void RaycastEntity::initFromArrayEntity(VALUE arr, const char* type, int minLength){
 	initFromArray(arr,type,minLength);
 	
-	VALUE data = rb_ary_entry(arr, 2);
+	VALUE data = rb_ary_entry(arr, 1);
 	Check_Type(data, T_ARRAY);
 	
 	if (RARRAY_LEN(data) < 4)

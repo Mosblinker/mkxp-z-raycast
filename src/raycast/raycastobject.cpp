@@ -73,10 +73,6 @@ int RaycastObject::addTextureFromRubyHash(VALUE key, VALUE value, VALUE arg){
 	return ST_CONTINUE;
 }
 
-RaycastObject::RaycastObject(VALUE arr) : RaycastObject(){
-	initFromArray(arr,"RaycastObject",1);
-}
-
 RaycastObject::~RaycastObject(){
 	
 }

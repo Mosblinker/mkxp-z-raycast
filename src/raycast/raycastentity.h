@@ -62,7 +62,7 @@ class RaycastEntity : public RaycastObject{
 
 		bool operator==(const RaycastObject &o) const override;
 	protected:
-		void initFromArrayEntity(VALUE arr, const char* type, int minLength = 3);
+		void initFromArrayEntity(VALUE arr, const char* type, int minLength = 2);
 		VALUE entityToArray(VALUE arr = Qnil) const ;
 	private:
 		double moveSpeed;

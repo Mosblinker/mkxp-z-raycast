@@ -10,26 +10,7 @@ void RaycastObject::initFromArray(VALUE arr, const char* type, int minLength){
 	if (RARRAY_LEN(arr) < minLength)
 		rb_raise(rb_eArgError, "Corrupted %s marshal data", type);
 	
-	int t = NUM2INT(rb_ary_entry(arr, 0));
-	if (!raycastObjectInstanceOf(t,this->type())){
-		const char* actualType;
-		switch(t){
-			case(0):
-				actualType = "RaycastObject";
-				break;
-			case(1):
-				actualType = "RaycastEntity";
-				break;
-			case(2):
-				actualType = "RaycastPlayer";
-				break;
-			default:
-				actualType = "Unknown";
-		}
-		rb_raise(rb_eArgError, "Corrupted %s marshal data, cannot cast %s to %s", type, actualType, type);
-	}
-	
-	VALUE data = rb_ary_entry(arr, 1);
+	VALUE data = rb_ary_entry(arr, 0);
 	Check_Type(data, T_ARRAY);
 	
 	if (RARRAY_LEN(data) < 14)
@@ -74,6 +55,10 @@ void RaycastObject::initFromArray(VALUE arr, const char* type, int minLength){
 				rb_raise(rb_eArgError, "Corrupted %s marshal data", type);
 		}
 	}
+}
+
+RaycastObject::RaycastObject(VALUE arr) : RaycastObject(){
+	initFromArray(arr,"RaycastObject",1);
 }
 
 VALUE RaycastObject::objToArray(VALUE arr) const{

@@ -3,9 +3,9 @@
 VALUE rb_cRaycastPlayer = Qnil;
 
 RaycastPlayer::RaycastPlayer(VALUE arr) : RaycastPlayer(){
-	initFromArrayEntity(arr, "RaycastPlayer", 4);
+	initFromArrayEntity(arr, "RaycastPlayer", 3);
 	
-	VALUE data = rb_ary_entry(arr, 3);
+	VALUE data = rb_ary_entry(arr, 2);
 	Check_Type(data, T_ARRAY);
 	
 	if (RARRAY_LEN(data) < 2)

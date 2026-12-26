@@ -26,10 +26,6 @@ RaycastEntity::RaycastEntity(const RaycastEntity &entity) : RaycastEntity(entity
 	initCopy(entity);
 }
 
-RaycastEntity::RaycastEntity(VALUE arr) : RaycastEntity(){
-	initFromArrayEntity(arr,"RaycastEntity",2);
-}
-
 RaycastEntity::~RaycastEntity(){
 	
 }
