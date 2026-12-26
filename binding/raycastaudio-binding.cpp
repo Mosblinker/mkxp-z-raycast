@@ -3,15 +3,41 @@
 VALUE rb_cRaycastAudio = Qnil;
 VALUE rb_cPositionalRaycastAudio = Qnil;
 
+void initFromRubyCommon(VALUE arr, const char* type, int minLength){
+	Check_Type(arr, T_ARRAY);
+
+	long len = RARRAY_LEN(arr);
+	if (RARRAY_LEN(arr) < minLength)
+		rb_raise(rb_eArgError, "Corrupted %s marshal data", type);
+	VALUE path = rb_ary_entry(arr, 0);
+	if (!NIL_P(path)){
+		Check_Type(path, T_STRING);
+		filePath = std::string(RSTRING_PTR(path), RSTRING_LEN(path));
+	}
+	isPlaying = RTEST(rb_ary_entry(arr, 1));
+	loops = NUM2INT(rb_ary_entry(arr, 2));
+	isGlobal = RTEST(rb_ary_entry(arr, 3));
+	volume = NUM2DBL(rb_ary_entry(arr, 4));
+	pitch = NUM2DBL(rb_ary_entry(arr, 5));
+	refDist = NUM2DBL(rb_ary_entry(arr, 6));
+	maxDist = NUM2DBL(rb_ary_entry(arr, 7));
+	rolloff = NUM2DBL(rb_ary_entry(arr, 8));
+	timestamp = NUM2DBL(rb_ary_entry(arr, 9));
+	currentLoop = NUM2INT(rb_ary_entry(arr, 10));
+}
+
+RaycastAudioState::RaycastAudioState(VALUE arr){
+	initFromRubyCommon(arr, "RaycastAudio", 11);
+}
+
 VALUE RaycastAudioState::toMarshalArray(VALUE arr) const{
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	else
 		Check_Type(arr, T_ARRAY);
-	rb_ary_push(arr, rb_fix_new(type()));
 	rb_ary_push(arr, rb_str_new_cstr(filePath.c_str()));
 	rb_ary_push(arr, (isPlaying) ? Qtrue : Qfalse);
-	rb_ary_push(arr, (isLooping) ? Qtrue : Qfalse);
+	rb_ary_push(arr, rb_fix_new(loops));
 	rb_ary_push(arr, (isGlobal) ? Qtrue : Qfalse);
 	rb_ary_push(arr, rb_float_new(volume));
 	rb_ary_push(arr, rb_float_new(pitch));
@@ -19,7 +45,14 @@ VALUE RaycastAudioState::toMarshalArray(VALUE arr) const{
 	rb_ary_push(arr, rb_float_new(maxDist));
 	rb_ary_push(arr, rb_float_new(rolloff));
 	rb_ary_push(arr, rb_float_new(timestamp));
+	rb_ary_push(arr, rb_fix_new(currentLoop));
 	return arr;
+}
+
+RaycastPositionalAudioState::RaycastPositionalAudioState(VALUE arr){
+	initFromRubyCommon(arr, "PositionalRaycastAudio", 13);
+	x = NUM2DBL(rb_ary_entry(arr, 11));
+	y = NUM2DBL(rb_ary_entry(arr, 12));
 }
 
 VALUE RaycastPositionalAudioState::toMarshalArray(VALUE arr) const{
@@ -27,78 +60,6 @@ VALUE RaycastPositionalAudioState::toMarshalArray(VALUE arr) const{
 	rb_ary_push(arr, rb_float_new(x));
 	rb_ary_push(arr, rb_float_new(y));
 	return arr;
-}
-
-RaycastAudioState* getRaycastAudioState(VALUE arr, RaycastAudioState* audio){
-	if (!NIL_P(arr))
-		Check_Type(arr, T_ARRAY);
-	else
-		return audio;
-	long len = RARRAY_LEN(arr);
-	if (RARRAY_LEN(arr) < 1)
-		rb_raise(rb_eArgError, "Corrupted RaycastAudio marshal data");
-	int type = NUM2INT(rb_ary_entry(arr, 0));
-	if (RARRAY_LEN(arr) < 2){
-		const char* typeStr = "RaycastAudio";
-		switch(type){
-			case(0):
-				typeStr = "RaycastAudio";
-				break;
-			case(1):
-				typeStr = "PositionalRaycastAudio";
-		}
-		rb_raise(rb_eArgError, "Corrupted %s marshal data", typeStr);
-	}
-	if (audio == nullptr){
-		switch(type){
-			case(0):
-				audio = new RaycastAudioState();
-				break;
-			case(1):
-				audio = new RaycastPositionalAudioState();
-				break;
-			default:
-				audio = new RaycastAudioState();
-		}
-	}
-	VALUE path = rb_ary_entry(arr, 1);
-	if (!NIL_P(path)){
-		Check_Type(path, T_STRING);
-		audio->filePath = std::string(RSTRING_PTR(path), RSTRING_LEN(path));
-	}
-	if (len >= 3)
-		audio->isPlaying = RTEST(rb_ary_entry(arr, 2));
-	if (len >= 4)
-		audio->isLooping = RTEST(rb_ary_entry(arr, 3));
-	if (len >= 5)
-		audio->isGlobal = RTEST(rb_ary_entry(arr, 4));
-	if (len >= 6)
-		audio->volume = NUM2DBL(rb_ary_entry(arr, 5));
-	if (len >= 7)
-		audio->pitch = NUM2DBL(rb_ary_entry(arr, 6));
-	if (len >= 8)
-		audio->refDist = NUM2DBL(rb_ary_entry(arr, 7));
-	if (len >= 9)
-		audio->maxDist = NUM2DBL(rb_ary_entry(arr, 8));
-	if (len >= 10)
-		audio->rolloff = NUM2DBL(rb_ary_entry(arr, 9));
-	if (len >= 11)
-		audio->timestamp = NUM2DBL(rb_ary_entry(arr, 10));
-	if (len >= 12 && type == 1){
-		if (audio->type() < 1)
-			throw Exception(Exception::TypeError, "Cannot cast RaycastAudio to PositionalRaycastAudio");
-		RaycastPositionalAudioState* posAudio = static_cast<RaycastPositionalAudioState*>(audio);
-		posAudio->x = NUM2DBL(rb_ary_entry(arr, 11));
-		if (len >= 13)
-			posAudio->y = NUM2DBL(rb_ary_entry(arr, 12));
-	}
-	return audio;
-}
-
-RaycastPositionalAudioState* getRaycastPositionalAudioState(VALUE arr){
-	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState();
-	getRaycastAudioState(arr, audio);
-	return audio;
 }
 
 VALUE wrapRaycast(RaycastAudioState* obj){
@@ -189,7 +150,7 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		const char* str;
 		double volume = 100.0;
 		double pitch = 100.0;
-		bool isLooping = false;
+		int loops = 0;
 		bool isGlobal = false;
 		double refDist = 2.0;
 		double maxDist = 20.0;
@@ -197,7 +158,7 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		
 		if (argc <= 5){
 			VALUE globalOrRef = Qfalse;
-			rb_get_args(argc, argv, "zf|fbo", &str, &volume, &pitch, &isLooping, &globalOrRef RB_ARG_END);
+			rb_get_args(argc, argv, "zf|fio", &str, &volume, &pitch, &loops, &globalOrRef RB_ARG_END);
 			
 			if (globalOrRef == Qtrue || globalOrRef == Qfalse)
 				isGlobal = globalOrRef == Qtrue;
@@ -206,11 +167,11 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 			else
 				throw Exception(Exception::TypeError, "Argument 5 is %s, expected Float, True, or False", rb_obj_classname(globalOrRef));
 		} else {
-			rb_get_args(argc, argv, "zffbff|f", &str, &volume, &pitch, &isLooping, &refDist, &maxDist, &rolloff RB_ARG_END);
+			rb_get_args(argc, argv, "zffiff|f", &str, &volume, &pitch, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
 		}
 		
 		audio->filePath = str;
-		audio->isLooping = isLooping;
+		audio->loops = loops;
 		audio->isGlobal = isGlobal;
 		audio->setVolume(volume);
 		audio->setPitch(pitch);
@@ -250,14 +211,49 @@ DEF_PROP(RaycastAudioState, double, RefDist, float, rb_float_new);
 DEF_PROP(RaycastAudioState, double, MaxDist, float, rb_float_new);
 DEF_PROP(RaycastAudioState, double, Rolloff, float, rb_float_new);
 DEF_PROP(RaycastAudioState, bool, Playing, bool, rb_bool_new);
-DEF_PROP(RaycastAudioState, bool, Looping, bool, rb_bool_new);
+DEF_PROP_I(RaycastAudioState, Loops);
 DEF_PROP(RaycastAudioState, bool, Global, bool, rb_bool_new);
+
+RB_METHOD(RaycastAudioGetLooping){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	
+	return rb_bool_new(o->getLooping());
+}
+
+RB_METHOD(RaycastAudioGetLoopingInfinite){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	
+	return rb_bool_new(o->isLoopingInfinite());
+}
+
+RB_METHOD(RaycastAudioSetLoopingInfinite){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	o->loops = -1;
+	return *argv;
+}
+
+RB_METHOD(RaycastAudioSetLoopSingle){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	o->loops = 0;
+	return *argv;
+}
 
 RB_METHOD(RaycastAudioGetTimestamp){
 	RB_UNUSED_PARAM;
 	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
 	
 	return rb_float_new(o->timestamp);
+}
+
+RB_METHOD(RaycastAudioGetCurrentLoop){
+	RB_UNUSED_PARAM;
+	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+	
+	return rb_fix_new(o->currentLoop);
 }
 
 RB_METHOD(RaycastAudioRestart){
@@ -436,7 +432,7 @@ RB_METHOD_GUARD(RaycastAudioMarshalLoad){
 	VALUE arr;
 	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
 	
-	RaycastAudioState *o = getRaycastAudioState(arr);
+	RaycastAudioState *o = new RaycastAudioState(arr);
 	RTYPEDDATA_DATA(self) = o;
 	o->rubySelf = self;
 	return self;
@@ -449,7 +445,7 @@ RB_METHOD_GUARD(PositionalRaycastAudioMarshalLoad){
 	VALUE arr;
 	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
 	
-	RaycastPositionalAudioState *o = getRaycastPositionalAudioState(arr);
+	RaycastPositionalAudioState *o = new RaycastPositionalAudioState(arr);
 	RTYPEDDATA_DATA(self) = o;
 	o->rubySelf = self;
 	return self;
@@ -477,13 +473,18 @@ void raycastAudioBindingsInit(){
 	_rb_define_method(rb_cRaycastAudio,"timestamp",RaycastAudioGetTimestamp);
 	_rb_define_method(rb_cRaycastAudio,"playing?",RaycastAudioStateGetPlaying);
 	_rb_define_method(rb_cRaycastAudio,"playing=",RaycastAudioStateSetPlaying);
+	_rb_define_method(rb_cRaycastAudio,"loops?",RaycastAudioStateGetLoops);
+	_rb_define_method(rb_cRaycastAudio,"loops=",RaycastAudioStateSetLoops);
 	_rb_define_method(rb_cRaycastAudio,"looping?",RaycastAudioStateGetLooping);
-	_rb_define_method(rb_cRaycastAudio,"looping=",RaycastAudioStateSetLooping);
+	_rb_define_method(rb_cRaycastAudio,"loop_infinitely?",RaycastAudioGetLoopingInfinite);
+	_rb_define_method(rb_cRaycastAudio,"loop_infinitely",RaycastAudioSetLoopingInfinite);
+	_rb_define_method(rb_cRaycastAudio,"loop_none",RaycastAudioSetLoopSingle);
 	_rb_define_method(rb_cRaycastAudio,"global?",RaycastAudioStateSetGlobal);
 	_rb_define_method(rb_cRaycastAudio,"global=",RaycastAudioStateGetGlobal);
 	_rb_define_method(rb_cRaycastAudio,"start",RaycastAudioStart);
 	_rb_define_method(rb_cRaycastAudio,"restart",RaycastAudioRestart);
 	_rb_define_method(rb_cRaycastAudio,"stop",RaycastAudioStop);
+	_rb_define_method(rb_cRaycastAudio,"inspect",RaycastAudioToString);
 	_rb_define_method(rb_cRaycastAudio,"to_s",RaycastAudioToString);
 	_rb_define_method(rb_cRaycastAudio,"==",RaycastAudioEquals);
 	
@@ -500,6 +501,8 @@ void raycastAudioBindingsInit(){
 	_rb_define_method(rb_cPositionalRaycastAudio,"y",RaycastPositionalAudioStateGetY);
 	_rb_define_method(rb_cPositionalRaycastAudio,"y=",RaycastPositionalAudioStateSetY);
 	_rb_define_method(rb_cPositionalRaycastAudio,"==",RaycastPositionalAudioEquals);
+	_rb_define_method(rb_cPositionalRaycastAudio,"inspect",RaycastPositionalAudioToString);
+	_rb_define_method(rb_cPositionalRaycastAudio,"to_s",RaycastPositionalAudioToString);
 	
 	_rb_define_method(rb_cPositionalRaycastAudio,"marshal_load",PositionalRaycastAudioMarshalLoad);
 }
