@@ -13,11 +13,14 @@
 #pragma once
 #include "raycastutils.h"
 #include "raycastaudiostate.h"
-#include "raycastpointerlist.h"
+#include "raycastpointernamemap.h"
 #include <ruby.h>
 #include "etc.h"
 #include <string>
 #include <unordered_map>
+
+// Forward Declaration so that RaycastObject can use RaycastLevelData
+class RaycastLevelData;
 
 enum RaycastObjectClassType{
 	RAYCAST_OBJECT,
@@ -67,20 +70,8 @@ class RaycastObject{
 		DECL_ATTR(Radius, double);
 		
 		DECL_ATTR(Texture, int);
-		void setTexture(const std::string &key);
-		int getTexture(const std::string &key) const;
-		int putTexture(std::string key, int texture);
-		bool containsTextureKey(const std::string &key) const;
-		bool containsTexture(int texture) const;
-		int removeTexture(const std::string &key);
-		void putAllTextures(const std::unordered_map<std::string, int> &map);
-		void reserveTextures(long size);
-		void removeAllTextures();
-		int getTextureCount() const;
-		bool isTexturesEmpty() const;
-		std::unordered_map<std::string, int>& getTextures();
-		const std::unordered_map<std::string, int>& getTextures() const;
-		VALUE textureProxy = Qnil;
+		RaycastPointerNameMap<RaycastSpritePath>& getTextures();
+		const RaycastPointerNameMap<RaycastSpritePath>& getTextures() const;
 		
 		DECL_ATTR(Frame, int);
 		
@@ -100,8 +91,8 @@ class RaycastObject{
 		void setHSL(double h, double s, double l);
 		VALUE hslRuby = Qnil;
 		
-		RaycastPointerList<RaycastAudioState>& getAudioStates();
-		const RaycastPointerList<RaycastAudioState>& getAudioStates() const;
+		RaycastPointerNameMap<RaycastAudioState>& getAudioStates();
+		const RaycastPointerNameMap<RaycastAudioState>& getAudioStates() const;
 		
 		virtual RaycastObjectClassType type() const;
 		virtual bool instanceOf(RaycastObjectClassType type) const;
@@ -112,7 +103,7 @@ class RaycastObject{
 
 		virtual bool operator==(const RaycastObject &o) const;
 	protected:
-		void initFromArray(VALUE arr, const char* type, int minLength = 2);
+		void initFromArray(VALUE arr, const char* type, int minLength = 1);
 		VALUE objToArray(VALUE arr = Qnil) const;
 		void initCopy(const RaycastObject &obj);
 	private:
@@ -128,10 +119,9 @@ class RaycastObject{
 		int flags;
 		int frame;
 		int texture;
-		std::unordered_map<std::string, int> textures;
 
-		static int addTextureFromRubyHash(VALUE key, VALUE value, VALUE arg);
-		RaycastPointerList<RaycastAudioState> audioStates;
+		RaycastPointerNameMap<RaycastSpritePath> reserveTextures;
+		RaycastPointerNameMap<RaycastAudioState> audioStates;
 };
 
 bool areEquivalent(RaycastObject* a, RaycastObject* b);

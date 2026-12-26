@@ -1,7 +1,7 @@
 #include "raycastobject.h"
 #include "raycastutils.h"
 #include "raycastaudiostate.h"
-#include "raycastpointerlist.h"
+#include "raycastpointernamemap.h"
 #include <ruby.h>
 #include <cmath>
 #include <unordered_map>
@@ -40,37 +40,13 @@ void RaycastObject::initCopy(const RaycastObject &obj){
 	scaleY = obj.getScaleY();
 	z = obj.getZ();
 	setHSL(obj.getHSL());
-	textures.reserve(obj.textures.size());
-	for (auto it = obj.textures.begin(); it != obj.textures.end(); ++it){
-		textures.emplace(std::string(it->first),it->second);
-	}
+	textures.putAll(obj.textures);
 	this->frame = obj.getFrame();
-	audioStates.reserve(obj.getAudioStates().size());
-	for (int i = 0; i < obj.getAudioStates().size(); i++)
-		audioStates.add(new RaycastAudioState(*obj.getAudioStates().get(i)));
+	audioStates.putAll(obj.audioStates);
 }
 
 RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX(),obj.getY(),0.0,obj.getRadius(),obj.getTexture()){
 	initCopy(obj);
-}
-
-int RaycastObject::addTextureFromRubyHash(VALUE key, VALUE value, VALUE arg){
-	RaycastObject *self = reinterpret_cast<RaycastObject*>(arg);
-	
-	// Check the values provided
-	Check_Type(key, T_STRING);
-	int v;
-	if (NIL_P(value))
-		v = -1;
-	else if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
-		v = NUM2INT(value);
-	else
-		throw Exception(Exception::TypeError, "Hash values must by Integers or nil");
-	
-	std::string k = std::string(RSTRING_PTR(key), RSTRING_LEN(key));
-	self->textures.emplace(k, v);
-	
-	return ST_CONTINUE;
 }
 
 RaycastObject::~RaycastObject(){
@@ -336,80 +312,19 @@ VALUE RaycastObject::toMarshalArray(VALUE arr) const{
 	return objToArray(arr);
 }
 
-std::unordered_map<std::string, int>& RaycastObject::getTextures(){
+RaycastPointerNameMap<RaycastSpritePath>& RaycastObject::getTextures(){
 	return textures;
 }
 
-const std::unordered_map<std::string, int>& RaycastObject::getTextures() const{
+const RaycastPointerNameMap<RaycastSpritePath>& RaycastObject::getTextures() const{
 	return textures;
 }
 
-int RaycastObject::getTexture(const std::string &key) const{
-	if (containsTextureKey(key))
-		return textures.at(key);
-	else
-		return -1;
-}
-
-int RaycastObject::putTexture(std::string key, int texture){
-	if (containsTextureKey(key)){
-		int i = textures.at(key);
-		textures.at(key) = texture;
-		return i;
-	}
-	textures.emplace(key,texture);
-	return -1;
-}
-
-bool RaycastObject::containsTextureKey(const std::string &key) const{
-	return textures.count(key) != 0;
-}
-
-bool RaycastObject::containsTexture(int texture) const{
-	for (auto it = textures.begin(); it != textures.end(); ++it){
-		if (it->second == texture)
-			return true;
-	}
-	return false;
-}
-
-int RaycastObject::removeTexture(const std::string &key){
-	if (containsTextureKey(key)){
-		int value = textures.at(key);
-		textures.erase(key);
-		return value;
-	}
-	return -1;
-}
-
-void RaycastObject::putAllTextures(const std::unordered_map<std::string, int> &map){
-	textures.reserve(textures.size()+map.size());
-	for (auto it = map.begin(); it != map.end(); ++it){
-		textures.emplace(std::string(it->first),it->second);
-	}
-}
-
-void RaycastObject::reserveTextures(long size){
-	textures.reserve(size);
-}
-
-void RaycastObject::removeAllTextures(){
-	textures.clear();
-}
-
-bool RaycastObject::isTexturesEmpty() const{
-	return textures.empty();
-}
-
-int RaycastObject::getTextureCount() const{
-	return textures.size();
-}
-
-RaycastPointerList<RaycastAudioState>& RaycastObject::getAudioStates(){
+RaycastPointerNameMap<RaycastAudioState>& RaycastObject::getAudioStates(){
 	return audioStates;
 }
 
-const RaycastPointerList<RaycastAudioState>& RaycastObject::getAudioStates() const{
+const RaycastPointerNameMap<RaycastAudioState>& RaycastObject::getAudioStates() const{
 	return audioStates;
 }
 
