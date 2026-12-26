@@ -218,16 +218,16 @@ void RaycastRenderer::createTextures(){
 
 		for (auto it = obj->getTextures().begin(); it != obj->getTextures().end(); ++it){
 			RaycastSpritePath* path = it->second;
-			RaycastCachedTexture* t = getPixels(path->getPath());
+			RaycastCachedTexture* t = getSprite(path->getPath());
 			if (t && changed)
-				t->getPixels(level->getHSL(x,y),level->getInverted(x,y));
+				t->getPixels(obj->getHSL(),obj->getInverted());
 		}
 
 		std::string* tex = obj->getTexture();
 		if (tex && !obj->getTextures().containsKey(*tex)){
-			RaycastCachedTexture* t = getPixels(*tex);
+			RaycastCachedTexture* t = getSprite(*tex);
 			if (t && changed)
-				t->getPixels(level->getHSL(x,y),level->getInverted(x,y));
+				t->getPixels(obj->getHSL(),obj->getInverted());
 		}
 	}
 }
@@ -398,12 +398,12 @@ RaycastCachedTexture* RaycastRenderer::getSprite(const std::string &key){
 	if (texture)
 		return texture;
 	try{
-		Bitmap* bmp = new Bitmap(path.c_str());
+		Bitmap* bmp = new Bitmap(key.c_str());
 		texture = new RaycastCachedTexture(bmp);
 		loadedSprites.put(key, texture);
 		return texture;
 	} catch (const Exception &exc){
-		Debug() << "RaycastRenderer: Failed to load sprite '" << path << "' - " << exc.msg << ", defaulting to default texture";
+		Debug() << "RaycastRenderer: Failed to load sprite '" << key << "' - " << exc.msg << ", defaulting to default texture";
 		return nullptr;
 	}
 }
@@ -677,7 +677,7 @@ void RaycastRenderer::renderTest(){
 	for (int i = 0; i < level->getObjects().size(); i++){
 		RaycastObject* obj = level->getObjects().get(i);
 		// If the current object either doesn't have a texture or is the player
-		if (obj && obj->getTexture() >= 0 && obj != level->getPlayer() && obj->getActive()){
+		if (obj && obj->getTexture() && obj != level->getPlayer() && obj->getActive()){
 			double distanceX = (level->getPlayer()->getX() - obj->getX());
 			double distanceY = (level->getPlayer()->getY() - obj->getY());
 			double distance = distanceX*distanceX + distanceY*distanceY;

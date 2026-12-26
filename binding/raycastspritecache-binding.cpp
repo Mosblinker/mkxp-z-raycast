@@ -4,14 +4,14 @@ VALUE rb_cRaycastSpriteCache = Qnil;
 
 // Add a proxy for the sprite cache
 static void raycastSpriteCacheMark(void *ptr){
-	RaycastSpriteCache *o = static_cast<RaycastSpriteCache*>(ptr);
-	if (o && !NIL_P(o->objRuby)){
-		rb_gc_mark(o->objRuby);
+	RaycastSpriteCacheProxy *o = static_cast<RaycastSpriteCacheProxy*>(ptr);
+	if (o && !NIL_P(o->renderRuby)){
+		rb_gc_mark(o->renderRuby);
 	}
 }
 
 static void raycastSpriteCacheFree(void *ptr){
-	delete static_cast<RaycastSpriteCache*>(ptr);
+	delete static_cast<RaycastSpriteCacheProxy*>(ptr);
 }
 
 const rb_data_type_t RaycastSpriteCacheType = {
@@ -33,19 +33,19 @@ static VALUE raycastSpriteCacheAllocate(VALUE klass){
 
 RB_METHOD_GUARD(RaycastSpriteCacheGet){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE sym;
 	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
 	std::string key = getSymbolOrStringKey(sym);
 	
-	return wrapRaycast(o->r->getSprites().get(key))
+	return wrapRaycast(o->r->getSprites().get(key));
 }
 RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheSet){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE sym;
 	VALUE value;
@@ -60,7 +60,7 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheAny){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	if (argc == 0){
         return rb_bool_new(!o->r->getSprites().empty());
@@ -75,7 +75,7 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheHasKey){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE sym;
 	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
@@ -87,7 +87,7 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheHasValue){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -98,15 +98,15 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheEmpty){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
-	return return rb_bool_new(o->r->getSprites().empty());
+	return rb_bool_new(o->r->getSprites().empty());
 }
 RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheClear){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
     o->r->getSprites().clear();
 
@@ -116,7 +116,7 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheRemove){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE sym;
 	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
@@ -128,7 +128,7 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheToHash){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE hash = rb_hash_new();
     for (auto it = o->r->getSprites().begin(); it != o->r->getSprites().end(); ++it){
@@ -142,7 +142,7 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheToString){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	std::string str = "{";
     for (auto it = o->r->getSprites().begin(); it != o->r->getSprites().end(); ++it){
@@ -156,7 +156,7 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheKeys){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE arr = rb_ary_new();
     for (auto it = o->r->getSprites().begin(); it != o->r->getSprites().end(); ++it){
@@ -169,7 +169,7 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheValues){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE arr = rb_ary_new();
     for (auto it = o->r->getSprites().begin(); it != o->r->getSprites().end(); ++it){
@@ -181,7 +181,7 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheSize){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	return rb_fix_new(o->r->getSprites().size());
 }
@@ -189,13 +189,13 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheKey){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 
     RaycastCachedTexture* texture = getTextureFromRuby(value,1,false);
-	std::string* key = o->r->getSprites().getKey(path);
+	std::string* key = o->r->getSprites().getKey(texture);
 
 	if (key)
 		return ID2SYM(rb_intern(key->c_str()));
@@ -219,7 +219,7 @@ static int extractCachedTextureToMapRuby(VALUE key, VALUE value, VALUE arg){
 
 RB_METHOD_GUARD(RaycastSpriteCacheMerge){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE hash = Qnil;
 	rb_get_args(argc, argv, "|o", &hash RB_ARG_END);
@@ -232,7 +232,7 @@ RB_METHOD_GUARD(RaycastSpriteCacheMerge){
     if (RB_TYPE_P(hash, T_HASH)){
         rb_hash_foreach(hash,extractCachedTextureToMapRuby,reinterpret_cast<VALUE>(map));
     } else if (rb_typeddata_is_kind_of(hash, &RaycastSpriteCacheType)){
-        RaycastSpriteCache *proxy = getPrivateData<RaycastSpriteCache>(hash);
+        RaycastSpriteCacheProxy *proxy = getPrivateData<RaycastSpriteCacheProxy>(hash);
         for (auto it = proxy->r->getSprites().begin(); it != proxy->r->getSprites().end(); ++it){
             if (map->count(it->first) != 0)
                 map->at(it->first) = it->second;
@@ -255,28 +255,21 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCachePutAll){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE hash = Qnil;
 	rb_get_args(argc, argv, "|o", &hash RB_ARG_END);
 
-	if (rb_typeddata_is_kind_of(hash, &RaycastSpriteCacheType)){\
-		RaycastSpriteCache *proxy = getPrivateData<RaycastSpriteCache>(hash);
+	if (rb_typeddata_is_kind_of(hash, &RaycastSpriteCacheType)){
+		RaycastSpriteCacheProxy *proxy = getPrivateData<RaycastSpriteCacheProxy>(hash);
 
 		if (o->r != proxy->r){
-			switch(o->type){
-				case 0:
-					o->r->getSprites().putAll(proxy->r->getSprites());
-					break;
-				case 1:
-					o->r->getSprites().putAll(proxy->r->getSprites());
-			}
+            o->r->getSprites().putAll(proxy->r->getSprites());
 		}
 	} else if (RB_TYPE_P(hash, T_HASH)){
         std::unordered_map<std::string, RaycastCachedTexture*> *map = new std::unordered_map<std::string, RaycastCachedTexture*>();
         rb_hash_foreach(hash,extractCachedTextureToMapRuby,reinterpret_cast<VALUE>(map));
         o->r->getSprites().putAll(*map);
-		if (o->type == 0){
 	} else if (!NIL_P(hash))
 		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash, RaycastSpriteCache, or nil", rb_obj_classname(hash));
 	
@@ -286,19 +279,61 @@ RB_METHOD_GUARD_END
 
 RB_METHOD_GUARD(RaycastSpriteCacheEquals){
 	RB_UNUSED_PARAM;
-	RaycastSpriteCache *o = getPrivateData<RaycastSpriteCache>(self);
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 
 	if (rb_typeddata_is_kind_of(value, &RaycastSpriteCacheType)){
-		RaycastSpriteCache *proxy = getPrivateData<RaycastSpriteCache>(value);
+		RaycastSpriteCacheProxy *proxy = getPrivateData<RaycastSpriteCacheProxy>(value);
         return rb_bool_new(o->r->getSprites() == proxy->r->getSprites());
 	// } else if (RB_TYPE_P(value, T_HASH)){
 
 	}
 
 	return Qfalse;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastSpriteCacheCreateVersion){
+	RB_UNUSED_PARAM;
+	RaycastSpriteCacheProxy *o = getPrivateData<RaycastSpriteCacheProxy>(self);
+
+    VALUE sym;
+	double h,s,l;
+	bool invert = false;
+	
+	if (argc == 2 || argc == 3){
+		VALUE arr;
+		bool isInvert = false;
+		if (argc == 2){
+			rb_get_args(argc, argv, "oo", &sym, &arr RB_ARG_END);
+			if (arr == Qtrue || arr == Qfalse){
+				invert = arr == Qtrue;
+				h = 0.0;
+				s = 100.0;
+				l = 0.0;
+				isInvert = true;
+			}
+		} else {
+			rb_get_args(argc, argv, "oob", &sym, &arr, &invert RB_ARG_END);
+		}
+		if (!isInvert){
+            ShiftHSL* hsl = getPrivateDataCheck<ShiftHSL>(arr, ShiftHSLType);
+            h = hsl->hue;
+            s = hsl->saturation;
+            l = hsl->lightness;
+		}
+	} else {
+		rb_get_args(argc, argv, "offf|b", &sym, &h, &s, &l, &invert RB_ARG_END);
+	}
+    std::string key = getSymbolOrStringKey(sym);
+	
+	RaycastCachedTexture* tex = o->r->getSprites().get(key);
+	if (tex)
+		tex->getPixels(h,s,l,invert);
+	
+	return *argv;
 }
 RB_METHOD_GUARD_END
 
@@ -335,4 +370,7 @@ void raycastSpriteCacheBindingsInit(){
 	_rb_define_method(rb_cRaycastSpriteCache,"clear",RaycastSpriteCacheClear);
 	_rb_define_method(rb_cRaycastSpriteCache,"empty?",RaycastSpriteCacheEmpty);
 	_rb_define_method(rb_cRaycastSpriteCache,"any?",RaycastSpriteCacheAny);
+    _rb_define_method(rb_cRaycastSpriteCache,"cache_version",RaycastSpriteCacheCreateVersion);
+    _rb_define_method(rb_cRaycastSpriteCache,"cache",RaycastSpriteCacheCreateVersion);
+    _rb_define_method(rb_cRaycastSpriteCache,"create",RaycastSpriteCacheCreateVersion);
 }

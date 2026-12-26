@@ -25,7 +25,7 @@ RaycastCachedTexture* getAnyTextureFromRuby(VALUE texture, int argIndex, bool ca
 		Color *color = getPrivateData<Color>(texture);
 		return new RaycastCachedTexture(*color, texture);
 	} else if (canBeStr && RB_TYPE_P(texture, T_STRING)){
-		std::string path = std::string(RSTRING_PTR(sym), RSTRING_LEN(sym));
+		std::string path = std::string(RSTRING_PTR(texture), RSTRING_LEN(texture));
 		try{
 			Bitmap* bmp = new Bitmap(path.c_str());
 			return new RaycastCachedTexture(bmp);
@@ -75,13 +75,12 @@ static void raycastRendererMark(void *ptr){
 			rb_gc_mark(r->getBufferRuby());
 		for (int i = 0; i < r->getTextures().size(); i++){
 			RaycastCachedTexture* texture = r->getTextures().get(i);
-			if (!NIL_P(texture->rubySelf))
+			if (texture && !NIL_P(texture->rubySelf))
 				rb_gc_mark(texture->rubySelf);
 		}
-		for (int i = 0; i < r->getSprites().size(); i++){
-			RaycastCachedTexture* texture = r->getSprites().get(i);
-			if (!NIL_P(texture->rubySelf))
-				rb_gc_mark(texture->rubySelf);
+		for (auto it = r->getSprites().begin(); it != r->getSprites().end(); ++it){
+			if (it->second && !NIL_P(it->second->rubySelf))
+				rb_gc_mark(it->second->rubySelf);
 		}
 		if (!NIL_P(r->getTextures().rubyProxy))
 			rb_gc_mark(r->getTextures().rubyProxy);

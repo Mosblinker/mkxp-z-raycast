@@ -234,7 +234,7 @@ RB_METHOD_GUARD(RaycastTextureCacheToArray){
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
 	
 	VALUE arr = rb_ary_new();
-	for (size_t i = 0; i < cache.size(); i++){
+	for (size_t i = 0; i < o->r->getTextures().size(); i++){
         rb_ary_push(arr, wrapRaycast(o->r->getTextures().get(i)));
 	}
 	return arr;
@@ -246,7 +246,7 @@ RB_METHOD_GUARD(RaycastTextureCacheToString){
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
 	
 	std::string str = "[";
-	for (size_t i = 0; i < cache.size(); i++){
+	for (size_t i = 0; i < o->r->getTextures().size(); i++){
 		if (i != 0)
 			str += ", ";
 		str += rubyToString(wrapRaycast(o->r->getTextures().get(i)));
@@ -268,7 +268,7 @@ RB_METHOD_GUARD(RaycastTextureCacheAddAll){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
 	
-	int index = o->r->getTextures().size();
+	size_t index = o->r->getTextures().size();
 	VALUE arr;
 	int arrayArg = (argc == 2) ? 2 : 1;
 	if (argc == 2){
@@ -323,7 +323,9 @@ RB_METHOD_GUARD(RaycastTextureCacheCreateVersion){
 		rb_get_args(argc, argv, "ifff|b", &index, &h, &s, &l, &invert RB_ARG_END);
 	}
 	
-	o->r->getTextures().get(index).getPixels(h,s,l,invert);
+	RaycastCachedTexture* tex = o->r->getTextures().get(index);
+	if (tex)
+		tex->getPixels(h,s,l,invert);
 	
 	return *argv;
 }
@@ -359,7 +361,7 @@ RB_METHOD_GUARD_END
 
 void raycastTextureCacheBindingsInit(){
     // Register the RaycastTextureCacheProxy class and methods
-	rb_cRaycastPointerList<RaycastCachedTexture> = rb_define_class("RaycastTextureCache", rb_cObject);
+	rb_cRaycastTextureCache = rb_define_class("RaycastTextureCache", rb_cObject);
 	rb_define_alloc_func(rb_cRaycastTextureCache, raycastTextureCacheAllocate);
 
     _rb_define_method(rb_cRaycastTextureCache,"[]",RaycastTextureCacheGet);

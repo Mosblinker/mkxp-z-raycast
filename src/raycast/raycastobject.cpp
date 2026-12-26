@@ -139,7 +139,7 @@ std::string* RaycastObject::getTexturePath() const{
 	if (texture){
 		RaycastSpritePath* path = textures.get(*texture);
 		if (path)
-			return &path->getPath();
+			return new std::string(path->getPath());
 	}
 	return texture;
 }

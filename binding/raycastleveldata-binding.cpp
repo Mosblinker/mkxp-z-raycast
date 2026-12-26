@@ -1339,7 +1339,7 @@ RB_METHOD_GUARD(RaycastLevelDataProxyListAdd){
 	RB_UNUSED_PARAM;
 	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
-	int index = o->level->getAudioStates().size();
+	size_t index = o->level->getAudioStates().size();
 	VALUE value;
 	
 	if (argc == 1)
