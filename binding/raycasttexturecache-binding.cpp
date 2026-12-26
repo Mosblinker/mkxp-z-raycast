@@ -3,7 +3,7 @@
 VALUE rb_cRaycastTextureCache = Qnil;
 
 // RaycastTextureCacheVector proxy class
-RaycastTextureCache& RaycastTextureCacheProxy::getTextures(){
+RaycastPointerList<RaycastCachedTexture>& RaycastTextureCacheProxy::getTextures(){
     switch(type){
         case 0:
             return r->getTextures();
@@ -13,7 +13,7 @@ RaycastTextureCache& RaycastTextureCacheProxy::getTextures(){
     return r->getTextures();
 }
 
-const RaycastTextureCache& RaycastTextureCacheProxy::getTextures() const{
+const RaycastPointerList<RaycastCachedTexture>& RaycastTextureCacheProxy::getTextures() const{
     switch(type){
         case 0:
             return r->getTextures();
@@ -34,37 +34,6 @@ VALUE wrapRaycast(RaycastCachedTexture* texture){
         return texture->rubySelf;
     }
 	return Qnil;
-}
-
-RaycastCachedTexture* getBitmapTextureFromRuby(VALUE texture, int argIndex, bool canBeNil, const char* additionalTypes){
-	if (rb_typeddata_is_kind_of(texture, &BitmapType)){
-		Bitmap *bmp = getPrivateData<Bitmap>(texture);
-		if (!bmp || bmp->isDisposed())
-			rb_raise(rb_eRuntimeError, "Argument %d invalid, bitmap has been disposed", argIndex);
-		return new RaycastCachedTexture(bmp, texture);
-    } else if (canBeNil && NIL_P(texture)){
-        return nullptr;
-    } else if (canBeNil)
-		rb_raise(rb_eTypeError, "Argument %d is %s, expected either %sBitmap or nil", argIndex, rb_obj_classname(texture),additionalTypes);
-    else
-        rb_raise(rb_eTypeError, "Argument %d is %s, expected %sBitmap", argIndex, rb_obj_classname(texture),additionalTypes);
-}
-
-RaycastCachedTexture* getTextureFromRuby(VALUE texture, int argIndex, bool canBeNil, const char* additionalTypes){
-	if (rb_typeddata_is_kind_of(texture, &BitmapType)){
-		Bitmap *bmp = getPrivateData<Bitmap>(texture);
-		if (!bmp || bmp->isDisposed())
-			rb_raise(rb_eRuntimeError, "Argument %d invalid, bitmap has been disposed", argIndex);
-		return new RaycastCachedTexture(bmp, texture);
-	} else if (rb_typeddata_is_kind_of(texture, &ColorType)){
-		Color *color = getPrivateData<Color>(texture);
-		return new RaycastCachedTexture(*color);
-    } else if (canBeNil && NIL_P(texture)){
-        return nullptr;
-    } else if (canBeNil)
-		rb_raise(rb_eTypeError, "Argument %d is %s, expected either %sBitmap, Color, or nil", argIndex, rb_obj_classname(texture), additionalTypes);
-    else
-		rb_raise(rb_eTypeError, "Argument %d is %s, expected either %sBitmap or Color", argIndex, rb_obj_classname(texture), additionalTypes);
 }
 
 static void raycastTextureCacheMark(void *ptr){
@@ -98,7 +67,7 @@ static VALUE raycastTextureCacheAllocate(VALUE klass){
 RB_METHOD_GUARD(RaycastTextureCacheGet){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
@@ -110,7 +79,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheFirst){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 
 	return wrapRaycast(cache.first());
 }
@@ -119,7 +88,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheLast){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 
 	return wrapRaycast(cache.last());
 }
@@ -128,7 +97,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheSet){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
     int index;
 	VALUE texture;
@@ -144,7 +113,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheAny){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	if (argc == 0){
 		return rb_bool_new(!cache.empty());
@@ -160,7 +129,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheIndexOf){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -176,7 +145,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheLastIndexOf){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -192,7 +161,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheEmpty){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	return rb_bool_new(cache.empty());
 }
@@ -201,7 +170,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheClear){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	cache.clear();
 	return *argv;
@@ -211,7 +180,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheRemoveAt){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
@@ -224,7 +193,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheRemove){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -241,7 +210,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheDelete){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -255,7 +224,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCachePop){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	return wrapRaycast(cache.pop());
 }
@@ -264,7 +233,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheInsert){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	int index;
 	VALUE obj;
@@ -279,7 +248,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheAppend){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	VALUE obj;
 	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
@@ -293,7 +262,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheAdd){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	int index = cache.size();
 	VALUE obj;
@@ -312,7 +281,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheToArray){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	VALUE arr = rb_ary_new();
 	for (size_t i = 0; i < cache.size(); i++){
@@ -325,7 +294,7 @@ RB_METHOD_GUARD_END
 // RB_METHOD_GUARD(RaycastTextureCacheToString){
 // 	RB_UNUSED_PARAM;
 // 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-//     RaycastTextureCache cache = o->getTextures();
+//     RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 // 	std::string str = "[";
 // 	for (size_t i = 0; i < cache.size(); i++){
@@ -341,7 +310,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheSize){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	return rb_fix_new(cache.size());
 }
@@ -350,7 +319,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheAddAll){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	
 	int index = cache.size();
 	VALUE arr;
@@ -378,7 +347,7 @@ RB_METHOD_GUARD_END
 RB_METHOD_GUARD(RaycastTextureCacheCreateVersion){
 	RB_UNUSED_PARAM;
 	RaycastTextureCacheProxy *o = getPrivateData<RaycastTextureCacheProxy>(self);
-    RaycastTextureCache cache = o->getTextures();
+    RaycastPointerList<RaycastCachedTexture> cache = o->getTextures();
 	int index;
 	double h,s,l;
 	bool invert = false;
@@ -444,7 +413,7 @@ RB_METHOD_GUARD_END
 
 void raycastTextureCacheBindingsInit(){
     // Register the RaycastTextureCacheProxy class and methods
-	rb_cRaycastTextureCache = rb_define_class("RaycastTextureCache", rb_cObject);
+	rb_cRaycastPointerList<RaycastCachedTexture> = rb_define_class("RaycastTextureCache", rb_cObject);
 	rb_define_alloc_func(rb_cRaycastTextureCache, raycastTextureCacheAllocate);
 
     _rb_define_method(rb_cRaycastTextureCache,"[]",RaycastTextureCacheGet);

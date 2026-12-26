@@ -10,6 +10,37 @@ VALUE createTextureCacheProxy(RaycastRenderer *o, int type){
 	return TypedData_Wrap_Struct(rb_cRaycastTextureCache, &RaycastTextureCacheType, proxy);
 }
 
+RaycastCachedTexture* getBitmapTextureFromRuby(VALUE texture, int argIndex, bool canBeNil, const char* additionalTypes){
+	if (rb_typeddata_is_kind_of(texture, &BitmapType)){
+		Bitmap *bmp = getPrivateData<Bitmap>(texture);
+		if (!bmp || bmp->isDisposed())
+			rb_raise(rb_eRuntimeError, "Argument %d invalid, bitmap has been disposed", argIndex);
+		return new RaycastCachedTexture(bmp, texture);
+    } else if (canBeNil && NIL_P(texture)){
+        return nullptr;
+    } else if (canBeNil)
+		rb_raise(rb_eTypeError, "Argument %d is %s, expected either %sBitmap or nil", argIndex, rb_obj_classname(texture),additionalTypes);
+    else
+        rb_raise(rb_eTypeError, "Argument %d is %s, expected %sBitmap", argIndex, rb_obj_classname(texture),additionalTypes);
+}
+
+RaycastCachedTexture* getTextureFromRuby(VALUE texture, int argIndex, bool canBeNil, const char* additionalTypes){
+	if (rb_typeddata_is_kind_of(texture, &BitmapType)){
+		Bitmap *bmp = getPrivateData<Bitmap>(texture);
+		if (!bmp || bmp->isDisposed())
+			rb_raise(rb_eRuntimeError, "Argument %d invalid, bitmap has been disposed", argIndex);
+		return new RaycastCachedTexture(bmp, texture);
+	} else if (rb_typeddata_is_kind_of(texture, &ColorType)){
+		Color *color = getPrivateData<Color>(texture);
+		return new RaycastCachedTexture(*color);
+    } else if (canBeNil && NIL_P(texture)){
+        return nullptr;
+    } else if (canBeNil)
+		rb_raise(rb_eTypeError, "Argument %d is %s, expected either %sBitmap, Color, or nil", argIndex, rb_obj_classname(texture), additionalTypes);
+    else
+		rb_raise(rb_eTypeError, "Argument %d is %s, expected either %sBitmap or Color", argIndex, rb_obj_classname(texture), additionalTypes);
+}
+
 // Add RaycastRenderer class
 static void raycastRendererMark(void *ptr){
 	RaycastRenderer *r = static_cast<RaycastRenderer*>(ptr);

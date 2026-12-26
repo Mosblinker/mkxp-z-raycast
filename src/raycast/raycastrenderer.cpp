@@ -71,19 +71,19 @@ void RaycastRenderer::setLevel(RaycastLevelData* level){
 	this->level = level;
 }
 
-RaycastTextureCache& RaycastRenderer::getTextures(){
+RaycastPointerList<RaycastCachedTexture>& RaycastRenderer::getTextures(){
 	return textures;
 }
 
-const RaycastTextureCache& RaycastRenderer::getTextures() const{
+const RaycastPointerList<RaycastCachedTexture>& RaycastRenderer::getTextures() const{
 	return textures;
 }
 
-RaycastTextureCache& RaycastRenderer::getSprites(){
+RaycastPointerList<RaycastCachedTexture>& RaycastRenderer::getSprites(){
 	return sprites;
 }
 
-const RaycastTextureCache& RaycastRenderer::getSprites() const{
+const RaycastPointerList<RaycastCachedTexture>& RaycastRenderer::getSprites() const{
 	return sprites;
 }
 
@@ -685,6 +685,12 @@ void RaycastRenderer::renderTest(){
 		if (tex->width <= 0 && tex->height <= 0)
 			continue;
 		
+		/*
+			To get direction faced, rotate object direction faced by 
+			180-division/2(so 45 for 90, 4 directions)+(angle faced by the player) so tthat 0 is at the 
+			start of the partition facing the player. Then divide by direction count and round to int to get direction.
+		 */
+
 		double scaleX = obj->getScaleX();
 		double scaleY = obj->getScaleY();
 		double op = obj->getOpacity();

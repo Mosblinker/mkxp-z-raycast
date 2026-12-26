@@ -54,14 +54,14 @@ struct RaycastSpritePathDurations{
 	VALUE pathRuby;
 };
 
-// Add RaycastTectureCacheProxy
+// Add RaycastTextureCacheProxy
 struct RaycastTextureCacheProxy{
     RaycastRenderer* r;
 	VALUE renderRuby;
 	int type;
 
-    RaycastTextureCache& getTextures();
-    const RaycastTextureCache& getTextures() const;
+    RaycastPointerList<RaycastCachedTexture>& getTextures();
+    const RaycastPointerList<RaycastCachedTexture>& getTextures() const;
 };
 
 // TypedData definitions
