@@ -2,7 +2,7 @@
 
 VALUE rb_cRaycastLevelData = Qnil;
 VALUE rb_cRaycastLevelDataLayer = Qnil;
-VALUE rb_cRaycastLevelDataList = Qnil;
+VALUE rb_cRaycastLevelDataProxyList = Qnil;
 
 void RaycastLevelData::initIntVectorFromArray(VALUE arr, int size, std::vector<int>& vector, int defaultValue){
 	vector.resize(size, defaultValue);
@@ -326,22 +326,22 @@ const rb_data_type_t RaycastLevelDataLayerType = {
 };
 
 // Add proxy class for lists in level data
-static void raycastLevelDataListMark(void *ptr){
-	RaycastLevelDataList *o = static_cast<RaycastLevelDataList*>(ptr);
+static void RaycastLevelDataProxyListMark(void *ptr){
+	RaycastLevelDataProxyList *o = static_cast<RaycastLevelDataProxyList*>(ptr);
 	if (o && !NIL_P(o->levelRuby)){
 		rb_gc_mark(o->levelRuby);
 	}
 }
 
-static void raycastLevelDataListFree(void *ptr){
-	delete static_cast<RaycastLevelDataList*>(ptr);
+static void RaycastLevelDataProxyListFree(void *ptr){
+	delete static_cast<RaycastLevelDataProxyList*>(ptr);
 }
 
-const rb_data_type_t RaycastLevelDataListType = {
-	"RaycastLevelDataList",
+const rb_data_type_t RaycastLevelDataProxyListType = {
+	"RaycastLevelDataProxyList",
 	{
-		raycastLevelDataListMark,
-		raycastLevelDataListFree,
+		RaycastLevelDataProxyListMark,
+		RaycastLevelDataProxyListFree,
 		nullptr
 	},
 	nullptr,
@@ -667,7 +667,7 @@ VALUE getRaycastLevelDataLayer(RaycastLevelData *o, RaycastLevelDataLayerTypeEnu
 //}
 //RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataMap){
+RB_METHOD_GUARD(RaycastLevelDataProxyMap){
 	RB_UNUSED_PARAM;
 	
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
@@ -771,7 +771,7 @@ RB_METHOD_GUARD(raycastLevelDataSetHSL){
 }
 RB_METHOD_GUARD_END
 
-VALUE getRaycastLevelDataList(RaycastLevelData *o, int type){
+VALUE getRaycastLevelDataProxyList(RaycastLevelData *o, int type){
 	VALUE proxy = Qnil;
 	switch(type){
 		case 0:
@@ -787,11 +787,11 @@ VALUE getRaycastLevelDataList(RaycastLevelData *o, int type){
 			return Qnil;
 	}
 	if (NIL_P(proxy)){
-		RaycastLevelDataList *l = new RaycastLevelDataList();
+		RaycastLevelDataProxyList *l = new RaycastLevelDataProxyList();
 		l->level = o;
 		l->type = type;
 		l->levelRuby = o->rubySelf;
-		proxy = TypedData_Wrap_Struct(rb_cRaycastLevelDataList, &RaycastLevelDataListType, l);
+		proxy = TypedData_Wrap_Struct(rb_cRaycastLevelDataProxyList, &RaycastLevelDataProxyListType, l);
 		switch(type){
 			case 0:
 				o->getObjects().rubyProxy = proxy;
@@ -811,7 +811,7 @@ RB_METHOD_GUARD(raycastLevelDataObjects){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
 	
-	return getRaycastLevelDataList(o, 0);
+	return getRaycastLevelDataProxyList(o, 0);
 }
 RB_METHOD_GUARD_END
 
@@ -819,7 +819,7 @@ RB_METHOD_GUARD(raycastLevelDataAudio){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
 	
-	return getRaycastLevelDataList(o, 1);
+	return getRaycastLevelDataProxyList(o, 1);
 }
 RB_METHOD_GUARD_END
 
@@ -827,7 +827,7 @@ RB_METHOD_GUARD(raycastLevelDataAudioOneShot){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
 	
-	return getRaycastLevelDataList(o, 2);
+	return getRaycastLevelDataProxyList(o, 2);
 }
 RB_METHOD_GUARD_END
 
@@ -885,13 +885,13 @@ RB_METHOD_GUARD(raycastLevelDataLayerSet){
 RB_METHOD_GUARD_END
 
 // Add RaycastListDataList methods
-static VALUE raycastLevelDataListAllocate(VALUE klass){
-	return TypedData_Wrap_Struct(klass, &RaycastLevelDataListType, nullptr);
+static VALUE RaycastLevelDataProxyListAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastLevelDataProxyListType, nullptr);
 }
 
-RB_METHOD_GUARD(RaycastLevelDataListGet){
+RB_METHOD_GUARD(RaycastLevelDataProxyListGet){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
@@ -909,9 +909,9 @@ RB_METHOD_GUARD(RaycastLevelDataListGet){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListFirst){
+RB_METHOD_GUARD(RaycastLevelDataProxyListFirst){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	switch(o->type){
 		case 0:
@@ -926,9 +926,9 @@ RB_METHOD_GUARD(RaycastLevelDataListFirst){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListLast){
+RB_METHOD_GUARD(RaycastLevelDataProxyListLast){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	switch(o->type){
 		case 0:
@@ -943,9 +943,9 @@ RB_METHOD_GUARD(RaycastLevelDataListLast){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListSet){
+RB_METHOD_GUARD(RaycastLevelDataProxyListSet){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	int index;
 	VALUE value;
@@ -979,9 +979,9 @@ RB_METHOD_GUARD(RaycastLevelDataListSet){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListAny){
+RB_METHOD_GUARD(RaycastLevelDataProxyListAny){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	if (argc == 0){
 		bool empty = true;
@@ -1030,9 +1030,9 @@ RB_METHOD_GUARD(RaycastLevelDataListAny){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListIndexOf){
+RB_METHOD_GUARD(RaycastLevelDataProxyListIndexOf){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -1068,9 +1068,9 @@ RB_METHOD_GUARD(RaycastLevelDataListIndexOf){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListLastIndexOf){
+RB_METHOD_GUARD(RaycastLevelDataProxyListLastIndexOf){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -1106,9 +1106,9 @@ RB_METHOD_GUARD(RaycastLevelDataListLastIndexOf){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListEmpty){
+RB_METHOD_GUARD(RaycastLevelDataProxyListEmpty){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	bool empty = true;
 	switch(o->type){
@@ -1125,9 +1125,9 @@ RB_METHOD_GUARD(RaycastLevelDataListEmpty){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListClear){
+RB_METHOD_GUARD(RaycastLevelDataProxyListClear){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	switch(o->type){
 		case 0:
@@ -1143,9 +1143,9 @@ RB_METHOD_GUARD(RaycastLevelDataListClear){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListRemoveAt){
+RB_METHOD_GUARD(RaycastLevelDataProxyListRemoveAt){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	int index;
 	rb_get_args(argc, argv, "i", &index RB_ARG_END);
@@ -1168,9 +1168,9 @@ RB_METHOD_GUARD(RaycastLevelDataListRemoveAt){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListRemove){
+RB_METHOD_GUARD(RaycastLevelDataProxyListRemove){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -1220,9 +1220,9 @@ RB_METHOD_GUARD(RaycastLevelDataListRemove){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListDelete){
+RB_METHOD_GUARD(RaycastLevelDataProxyListDelete){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -1251,9 +1251,9 @@ RB_METHOD_GUARD(RaycastLevelDataListDelete){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListPop){
+RB_METHOD_GUARD(RaycastLevelDataProxyListPop){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	switch(o->type){
 		case 0:
@@ -1268,9 +1268,9 @@ RB_METHOD_GUARD(RaycastLevelDataListPop){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListInsert){
+RB_METHOD_GUARD(RaycastLevelDataProxyListInsert){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	int index;
 	VALUE value;
@@ -1302,9 +1302,9 @@ RB_METHOD_GUARD(RaycastLevelDataListInsert){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListAppend){
+RB_METHOD_GUARD(RaycastLevelDataProxyListAppend){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
@@ -1334,9 +1334,9 @@ RB_METHOD_GUARD(RaycastLevelDataListAppend){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListAdd){
+RB_METHOD_GUARD(RaycastLevelDataProxyListAdd){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	int index = o->level->getAudioStates().size();
 	VALUE value;
@@ -1372,9 +1372,9 @@ RB_METHOD_GUARD(RaycastLevelDataListAdd){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListToArray){
+RB_METHOD_GUARD(RaycastLevelDataProxyListToArray){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	VALUE arr = rb_ary_new();
 	for (size_t i = 0; i < o->level->getAudioStates().size(); i++){
@@ -1395,9 +1395,9 @@ RB_METHOD_GUARD(RaycastLevelDataListToArray){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListToString){
+RB_METHOD_GUARD(RaycastLevelDataProxyListToString){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	std::string str = "[";
 	for (size_t i = 0; i < o->level->getAudioStates().size(); i++){
@@ -1419,9 +1419,9 @@ RB_METHOD_GUARD(RaycastLevelDataListToString){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListSize){
+RB_METHOD_GUARD(RaycastLevelDataProxyListSize){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	size_t size = 0;
 	switch(o->type){
@@ -1438,9 +1438,9 @@ RB_METHOD_GUARD(RaycastLevelDataListSize){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataListAddAll){
+RB_METHOD_GUARD(RaycastLevelDataProxyListAddAll){
 	RB_UNUSED_PARAM;
-	RaycastLevelDataList *o = getPrivateData<RaycastLevelDataList>(self);
+	RaycastLevelDataProxyList *o = getPrivateData<RaycastLevelDataProxyList>(self);
 	
 	int index = o->level->getAudioStates().size();
 	VALUE arr;
@@ -1480,8 +1480,8 @@ RB_METHOD_GUARD(RaycastLevelDataListAddAll){
 				return Qnil;
 			}
 		}
-	} else if (rb_typeddata_is_kind_of(arr, &RaycastLevelDataListType)){
-		RaycastLevelDataList* proxy = getPrivateData<RaycastLevelDataList>(arr);
+	} else if (rb_typeddata_is_kind_of(arr, &RaycastLevelDataProxyListType)){
+		RaycastLevelDataProxyList* proxy = getPrivateData<RaycastLevelDataProxyList>(arr);
 
 		if (o->level == proxy->level){
 			if (o->type == 0){
@@ -1522,14 +1522,14 @@ RB_METHOD_GUARD(RaycastLevelDataListAddAll){
 			}
 		}
 	} else {
-		throw Exception(Exception::TypeError, "Argument %d is %s, expected either Array or RaycastLevelDataList", arrayArg, rb_obj_classname(arr));
+		throw Exception(Exception::TypeError, "Argument %d is %s, expected either Array or RaycastLevelDataProxyList", arrayArg, rb_obj_classname(arr));
 	}
 	
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-//RB_METHOD_GUARD(RaycastLevelDataListEquals){
+//RB_METHOD_GUARD(RaycastLevelDataProxyListEquals){
 //	RB_UNUSED_PARAM;
 //	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
 //	
@@ -1567,8 +1567,8 @@ void raycastLevelDataBindingsInit(){
 	rb_define_alloc_func(rb_cRaycastLevelDataLayer, raycastLevelDataLayerAllocate);
 
     // Register the list class for RaycastLevelData
-	rb_cRaycastLevelDataList = rb_define_class("RaycastLevelDataList", rb_cObject);
-	rb_define_alloc_func(rb_cRaycastLevelDataList, raycastLevelDataListAllocate);
+	rb_cRaycastLevelDataProxyList = rb_define_class("RaycastLevelDataProxyList", rb_cObject);
+	rb_define_alloc_func(rb_cRaycastLevelDataProxyList, RaycastLevelDataProxyListAllocate);
 
     _rb_define_method(rb_cRaycastLevelData,"initialize",raycastLevelDataInitialize);
 	_rb_define_method(rb_cRaycastLevelData,"width",raycastLevelDataWidth);
@@ -1584,7 +1584,7 @@ void raycastLevelDataBindingsInit(){
 	_rb_define_method(rb_cRaycastLevelData,"[]",raycastLevelDataGetMap);
 	_rb_define_method(rb_cRaycastLevelData,"[]=",raycastLevelDataSetMap);
 
-	_rb_define_method(rb_cRaycastLevelData,"map",raycastLevelDataMap);
+	_rb_define_method(rb_cRaycastLevelData,"map",RaycastLevelDataProxyMap);
 //	_rb_define_method(rb_cRaycastLevelData,"floor",raycastLevelDataFloor);
 //	_rb_define_method(rb_cRaycastLevelData,"ceiling",raycastLevelDataCeiling);
 	_rb_define_method(rb_cRaycastLevelData,"collision",raycastLevelDataCollision);
@@ -1609,33 +1609,33 @@ void raycastLevelDataBindingsInit(){
 	_rb_define_method(rb_cRaycastLevelDataLayer,"[]",raycastLevelDataLayerGet);
 	_rb_define_method(rb_cRaycastLevelDataLayer,"[]=",raycastLevelDataLayerSet);
 	
-	_rb_define_method(rb_cRaycastLevelDataList,"[]",RaycastLevelDataListGet);
-	_rb_define_method(rb_cRaycastLevelDataList,"at",RaycastLevelDataListGet);
-	_rb_define_method(rb_cRaycastLevelDataList,"[]=",RaycastLevelDataListSet);
-//	_rb_define_method(rb_cRaycastLevelDataList,"==",RaycastLevelDataListEquals);
-	_rb_define_method(rb_cRaycastLevelDataList,"size",RaycastLevelDataListSize);
-	_rb_define_method(rb_cRaycastLevelDataList,"length",RaycastLevelDataListSize);
-	_rb_define_method(rb_cRaycastLevelDataList,"first",RaycastLevelDataListFirst);
-	_rb_define_method(rb_cRaycastLevelDataList,"last",RaycastLevelDataListLast);
-	_rb_define_method(rb_cRaycastLevelDataList,"to_a",RaycastLevelDataListToArray);
-	_rb_define_method(rb_cRaycastLevelDataList,"to_ary",RaycastLevelDataListToArray);
-	_rb_define_method(rb_cRaycastLevelDataList,"to_s",RaycastLevelDataListToString);
-	_rb_define_method(rb_cRaycastLevelDataList,"inspect",RaycastLevelDataListToString);
-	_rb_define_method(rb_cRaycastLevelDataList,"pop",RaycastLevelDataListPop);
-	_rb_define_method(rb_cRaycastLevelDataList,"any",RaycastLevelDataListAny);
-	_rb_define_method(rb_cRaycastLevelDataList,"empty?",RaycastLevelDataListEmpty);
-	_rb_define_method(rb_cRaycastLevelDataList,"clear",RaycastLevelDataListClear);
-	_rb_define_method(rb_cRaycastLevelDataList,"delete_at",RaycastLevelDataListRemoveAt);
-	_rb_define_method(rb_cRaycastLevelDataList,"delete",RaycastLevelDataListDelete);
-	_rb_define_method(rb_cRaycastLevelDataList,"remove",RaycastLevelDataListRemove);
-	_rb_define_method(rb_cRaycastLevelDataList,"find_index",RaycastLevelDataListIndexOf);
-	_rb_define_method(rb_cRaycastLevelDataList,"index",RaycastLevelDataListIndexOf);
-	_rb_define_method(rb_cRaycastLevelDataList,"index_of",RaycastLevelDataListIndexOf);
-	_rb_define_method(rb_cRaycastLevelDataList,"last_index_of",RaycastLevelDataListLastIndexOf);
-	_rb_define_method(rb_cRaycastLevelDataList,"rindex",RaycastLevelDataListLastIndexOf);
-	_rb_define_method(rb_cRaycastLevelDataList,"add",RaycastLevelDataListAdd);
-	_rb_define_method(rb_cRaycastLevelDataList,"push",RaycastLevelDataListAppend);
-	_rb_define_method(rb_cRaycastLevelDataList,"append",RaycastLevelDataListAppend);
-	_rb_define_method(rb_cRaycastLevelDataList,"insert",RaycastLevelDataListInsert);
-	_rb_define_method(rb_cRaycastLevelDataList,"add_all",RaycastLevelDataListAddAll);	
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"[]",RaycastLevelDataProxyListGet);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"at",RaycastLevelDataProxyListGet);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"[]=",RaycastLevelDataProxyListSet);
+//	_rb_define_method(rb_cRaycastLevelDataProxyList,"==",RaycastLevelDataProxyListEquals);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"size",RaycastLevelDataProxyListSize);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"length",RaycastLevelDataProxyListSize);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"first",RaycastLevelDataProxyListFirst);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"last",RaycastLevelDataProxyListLast);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"to_a",RaycastLevelDataProxyListToArray);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"to_ary",RaycastLevelDataProxyListToArray);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"to_s",RaycastLevelDataProxyListToString);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"inspect",RaycastLevelDataProxyListToString);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"pop",RaycastLevelDataProxyListPop);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"any",RaycastLevelDataProxyListAny);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"empty?",RaycastLevelDataProxyListEmpty);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"clear",RaycastLevelDataProxyListClear);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"delete_at",RaycastLevelDataProxyListRemoveAt);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"delete",RaycastLevelDataProxyListDelete);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"remove",RaycastLevelDataProxyListRemove);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"find_index",RaycastLevelDataProxyListIndexOf);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"index",RaycastLevelDataProxyListIndexOf);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"index_of",RaycastLevelDataProxyListIndexOf);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"last_index_of",RaycastLevelDataProxyListLastIndexOf);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"rindex",RaycastLevelDataProxyListLastIndexOf);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"add",RaycastLevelDataProxyListAdd);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"push",RaycastLevelDataProxyListAppend);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"append",RaycastLevelDataProxyListAppend);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"insert",RaycastLevelDataProxyListInsert);
+	_rb_define_method(rb_cRaycastLevelDataProxyList,"add_all",RaycastLevelDataProxyListAddAll);	
 }

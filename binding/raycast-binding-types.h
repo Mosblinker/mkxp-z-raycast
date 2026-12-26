@@ -42,7 +42,7 @@ struct RaycastLevelDataLayer{
 };
 
 // RaycastLevelData list proxy
-struct RaycastLevelDataList{
+struct RaycastLevelDataProxyList{
     RaycastLevelData *level;
     VALUE levelRuby;
     int type;
@@ -76,7 +76,7 @@ extern const rb_data_type_t RaycastPlayerType;
 extern const rb_data_type_t RaycastHitType;
 extern const rb_data_type_t RaycastLevelDataType;
 extern const rb_data_type_t RaycastLevelDataLayerType;
-extern const rb_data_type_t RaycastLevelDataListType;
+extern const rb_data_type_t RaycastLevelDataProxyListType;
 extern const rb_data_type_t RaycastRendererType;
 extern const rb_data_type_t RaycastTextureCacheType;
 
@@ -93,7 +93,7 @@ extern VALUE rb_cRaycastPlayer;
 extern VALUE rb_cRaycastHit;
 extern VALUE rb_cRaycastLevelData;
 extern VALUE rb_cRaycastLevelDataLayer;
-extern VALUE rb_cRaycastLevelDataList;
+extern VALUE rb_cRaycastLevelDataProxyList;
 extern VALUE rb_cRaycastRenderer;
 extern VALUE rb_cRaycastTextureCache;
 
