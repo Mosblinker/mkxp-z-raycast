@@ -76,18 +76,18 @@ class RaycastRenderer : public Disposable{
 		double greenChannel = 255.0;
 		double blueChannel = 255.0;
 		
-		Uint32 getSDLColor(int r, int g, int b, int a = 0xFF);
-		Uint32 getSDLColor(unsigned int rgb, bool hasAlpha = false);
-		Uint32 getSDLColor(const Color &color, bool hasAlpha = false);
+		Uint32 getSDLColor(int r, int g, int b, int a = 0xFF) const;
+		Uint32 getSDLColor(unsigned int rgb, bool hasAlpha = false) const;
+		Uint32 getSDLColor(const Color &color, bool hasAlpha = false) const;
 		void fillRect(int x, int y, int w, int h, Uint32 color);
 		void vertLine(int x, int y1, int y2, Uint32 color);
 		void horizLine(int y, int x1, int x2, Uint32 color);
-		Uint32 changeBrightness(Uint32 color, Uint32 shade, bool invert = false, bool red = true, bool green = true, bool blue = true, Uint32 red1 = 256, Uint32 green1 = 256, Uint32 blue1 = 256);
-		Uint32 changeBrightness(Uint32 color, double brightness = 1.0, bool invert = false, bool red = true, bool green = true, bool blue = true, Uint32 red1 = 256, Uint32 green1 = 256, Uint32 blue1 = 256);
-		Uint32 getShade(double brightness = 1.0);
+		Uint32 changeBrightness(Uint32 color, Uint32 shade, bool invert = false, bool red = true, bool green = true, bool blue = true, Uint32 red1 = 256, Uint32 green1 = 256, Uint32 blue1 = 256) const;
+		Uint32 changeBrightness(Uint32 color, double brightness = 1.0, bool invert = false, bool red = true, bool green = true, bool blue = true, Uint32 red1 = 256, Uint32 green1 = 256, Uint32 blue1 = 256) const;
+		Uint32 getShade(double brightness = 1.0) const;
 		Uint32 applyPixel(Uint32 color, Uint32 baseColor = 0xFF000000, Uint32 opacity = 256, Uint32 shade = 256, bool doXor = false, bool negate = false, bool red = true, bool green = true, bool blue = true, Uint32 red1 = 256, Uint32 green1 = 256, Uint32 blue1 = 256);
-		bool isTextureChanged(double h, double s, double l, bool invert);
-		bool isTextureChanged(const ShiftHSL &hsl, bool invert);
+		bool isTextureChanged(double h, double s, double l, bool invert) const;
+		bool isTextureChanged(const ShiftHSL &hsl, bool invert) const;
 		
 		RaycastPointerList<RaycastCachedTexture> textures;
 		RaycastPointerList<RaycastCachedTexture> sprites;

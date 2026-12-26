@@ -189,11 +189,11 @@ void RaycastRenderer::setVertFlipped(bool value){
 	return setFlag(0x00000004, value);
 }
 
-bool RaycastRenderer::isTextureChanged(double h, double s, double l, bool invert){
+bool RaycastRenderer::isTextureChanged(double h, double s, double l, bool invert) const{
 	return h != 0 || s != 100.0 || l != 0.0 || invert;
 }
 
-bool RaycastRenderer::isTextureChanged(const ShiftHSL &hsl, bool invert){
+bool RaycastRenderer::isTextureChanged(const ShiftHSL &hsl, bool invert) const{
 	return isTextureChanged(hsl.hue,hsl.saturation,hsl.lightness,invert);
 }
 
@@ -224,7 +224,7 @@ void RaycastRenderer::createTextures(){
 	// }
 }
 
-Uint32 RaycastRenderer::getSDLColor(int r, int g, int b, int a){
+Uint32 RaycastRenderer::getSDLColor(int r, int g, int b, int a) const{
 	r = std::max(std::min(r,255),0);
 	g = std::max(std::min(g,255),0);
 	b = std::max(std::min(b,255),0);
@@ -232,14 +232,14 @@ Uint32 RaycastRenderer::getSDLColor(int r, int g, int b, int a){
 	return SDL_MapRGBA(buffer->format,Uint8(r),Uint8(g),Uint8(b),Uint8(a));
 }
 
-Uint32 RaycastRenderer::getSDLColor(unsigned int rgb, bool hasAlpha){
+Uint32 RaycastRenderer::getSDLColor(unsigned int rgb, bool hasAlpha) const{
 	int a = 255;
 	if (hasAlpha)
 		a = (rgb >> 24) & 0xFF;
 	return getSDLColor((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, a);
 }
 
-Uint32 RaycastRenderer::getSDLColor(const Color &color, bool hasAlpha){
+Uint32 RaycastRenderer::getSDLColor(const Color &color, bool hasAlpha) const{
 	int a = 255;
 	if (hasAlpha)
 		a = int(color.alpha+0.5);
@@ -275,7 +275,7 @@ void RaycastRenderer::horizLine(int y, int x1, int x2, Uint32 color){
 	fillRect(x1,y,std::min(x2-x1+1,width()),1,color);
 }
 
-Uint32 RaycastRenderer::changeBrightness(Uint32 color, Uint32 shade, bool invert, bool red, bool green, bool blue, Uint32 red1, Uint32 green1, Uint32 blue1){
+Uint32 RaycastRenderer::changeBrightness(Uint32 color, Uint32 shade, bool invert, bool red, bool green, bool blue, Uint32 red1, Uint32 green1, Uint32 blue1) const{
 	if (getInverted())
 		color = (~color & 0x00FFFFFF) | (color & 0xFF000000);
 	if (!red)
@@ -340,11 +340,11 @@ Uint32 RaycastRenderer::changeBrightness(Uint32 color, Uint32 shade, bool invert
 	return rgb;
 }
 
-Uint32 RaycastRenderer::changeBrightness(Uint32 color, double brightness, bool invert, bool red, bool green, bool blue, Uint32 red1, Uint32 green1, Uint32 blue1){
+Uint32 RaycastRenderer::changeBrightness(Uint32 color, double brightness, bool invert, bool red, bool green, bool blue, Uint32 red1, Uint32 green1, Uint32 blue1) const{
 	return changeBrightness(color,getShade(brightness),invert,red,green,blue,red1,green1,blue1);
 }
 
-Uint32 RaycastRenderer::getShade(double brightness){
+Uint32 RaycastRenderer::getShade(double brightness) const{
 	return static_cast<Uint32>(brightness * 256.0);
 }
 
