@@ -121,6 +121,7 @@ std::string getSymbolOrStringKey(VALUE sym);
 RaycastCachedTexture* getBitmapTextureFromRuby(VALUE texture, int argIndex, bool canBeNil = true, const char* additionalTypes = "");
 RaycastCachedTexture* getTextureFromRuby(VALUE texture, int argIndex, bool canBeNil = true, const char* additionalTypes = "");
 std::string rubyToString(VALUE obj);
+RaycastSpritePath* getSpritePath(VALUE value, int argIndex = 1, bool canBeNil = true, const char* additionalTypes = "");
 
 
 // Sub-module initialization functions

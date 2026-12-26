@@ -4,14 +4,23 @@ VALUE rb_cRaycastObject = Qnil;
 VALUE rb_cRaycastObjectProxyMap = Qnil;
 VALUE rb_cRaycastObjectAudioMap = Qnil;
 
+RaycastSpritePath* getPathFromHashValue(VALUE value){
+	if (RB_TYPE_P(value, T_STRING))
+		return new RaycastSpritePath(std::string(RSTRING_PTR(value), RSTRING_LEN(value)));
+	else if (rb_typeddata_is_kind_of(value, &RaycastSpriteType))
+		return getPrivateData<RaycastSpritePath>(value);
+	else if (NIL_P(value))
+		return nullptr;
+	else
+		throw Exception(Exception::TypeError, "Hash value is %s, expected either String, RaycastSprite, or nil", rb_obj_classname(value));
+}
+
 static int addTexturesToObject(VALUE key, VALUE value, VALUE arg){
 	RaycastObject *obj = reinterpret_cast<RaycastObject*>(arg);
 	
 	// Check the values provided
 	std::string k = getSymbolOrStringKey(key);
-	RaycastSpritePath* v = nullptr;
-	if (!NIL_P(value))
-		v = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
+	RaycastSpritePath* v = getPathFromHashValue(value);
 	
 	obj->getTextures().put(k,v);
 	
@@ -610,10 +619,7 @@ RB_METHOD_GUARD(RaycastObjectProxyMapSet){
 	std::string key = getSymbolOrStringKey(sym);
 	
 	if (o->type == 0){
-		RaycastSpritePath* path = nullptr;
-		if (!NIL_P(value))
-			path = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
-		o->obj->getTextures().put(key, path);
+		o->obj->getTextures().put(key, getSpritePath(value,2,true));
 	} else if (o->type == 1){
 		RaycastAudioState* audio = nullptr;
 		if (!NIL_P(value))
@@ -678,10 +684,19 @@ RB_METHOD_GUARD(RaycastObjectProxyMapHasValue){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 
 	if (o->type == 0){
-		RaycastSpritePath* path = nullptr;
-		if (!NIL_P(value))
-			path = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
-		return rb_bool_new(o->obj->getTextures().containsValue(path));
+		if (RB_TYPE_P(value, T_STRING)){
+			std::string str = std::string(RSTRING_PTR(value), RSTRING_LEN(value));
+			for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
+				if (it->second->getPath() == str)
+					return Qtrue;
+			}
+		} else if (rb_typeddata_is_kind_of(value, &RaycastSpriteType) || NIL_P(value)){
+			RaycastSpritePath* path = nullptr;
+			if (!NIL_P(value))
+				path = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
+			return rb_bool_new(o->obj->getTextures().containsValue(path));
+		} else 
+			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either String, RaycastSprite, or nil", rb_obj_classname(value));
 	} else if (o->type == 1){
 		RaycastAudioState* audio = nullptr;
 		if (!NIL_P(value))
@@ -868,10 +883,8 @@ static int extractTexturesToMapRuby(VALUE key, VALUE value, VALUE arg){
 	std::unordered_map<std::string, RaycastSpritePath*> *map = reinterpret_cast<std::unordered_map<std::string, RaycastSpritePath*>*>(arg);
 
 	std::string k = getSymbolOrStringKey(key);
-	RaycastSpritePath* v = nullptr;
-	if (!NIL_P(value))
-		v = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
-
+	RaycastSpritePath* v = getPathFromHashValue(value);
+	
 	if (map->count(k) != 0)
 		map->at(k) = v;
 	else
