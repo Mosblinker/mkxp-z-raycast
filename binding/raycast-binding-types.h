@@ -6,6 +6,7 @@
 #include "raycast/raycastaudiostate.h"
 #include "raycast/raycastsprite.h"
 #include "raycast/raycastpointerlist.h"
+#include "raycastpointernamemap.h"
 #include "raycast/raycastobject.h"
 #include "raycast/raycastutils.h"
 #include "raycast/raycasthit.h"
@@ -23,16 +24,11 @@
 
 // Proxy Structs
 
-// Proxy for the texture map
-struct RaycastObjectTextureMap{
+// Proxy for the RaycastObject data map
+struct RaycastObjectProxyMap{
 	RaycastObject* obj;
 	VALUE objRuby;
-};
-
-// Proxy for the audio list
-struct RaycastObjectAudioList{
-	RaycastObject* obj;
-	VALUE objRuby;
+	int type;
 };
 
 // RaycastLevelData layer proxy
@@ -74,8 +70,7 @@ extern const rb_data_type_t PositionalRaycastAudioType;
 extern const rb_data_type_t RaycastSpriteType;
 extern const rb_data_type_t RaycastSpriteDurationsType;
 extern const rb_data_type_t RaycastObjectType;
-extern const rb_data_type_t RaycastObjectTextureMapType;
-extern const rb_data_type_t RaycastObjectAudioListType;
+extern const rb_data_type_t RaycastObjectProxyMapType;
 extern const rb_data_type_t RaycastEntityType;
 extern const rb_data_type_t RaycastPlayerType;
 extern const rb_data_type_t RaycastHitType;
@@ -92,8 +87,7 @@ extern VALUE rb_cPositionalRaycastAudio;
 extern VALUE rb_cRaycastSprite;
 extern VALUE rb_cRaycastSpriteDurations;
 extern VALUE rb_cRaycastObject;
-extern VALUE rb_cRaycastObjectTextureMap;
-extern VALUE rb_cRaycastObjectAudioList;
+extern VALUE rb_cRaycastObjectProxyMap;
 extern VALUE rb_cRaycastEntity;
 extern VALUE rb_cRaycastPlayer;
 extern VALUE rb_cRaycastHit;
@@ -111,6 +105,7 @@ void raycastObjectMark(void *ptr);
 
 // Wrapper methods
 VALUE wrapRaycast(RaycastAudioState* obj);
+VALUE wrapRaycast(RaycastSpritePath* obj);
 VALUE wrapRaycast(RaycastObject* obj);
 VALUE wrapRaycast(RaycastLevelData *obj);
 VALUE wrapRaycast(RaycastHit* hit);
@@ -119,6 +114,8 @@ VALUE wrapRaycast(RaycastCachedTexture* texture);
 
 
 // Common methods
+void raycastObjectSetTexturesFromHash(RaycastObject* obj, int argIndex, VALUE hash, bool canBeNil = true);
+void raycastObjectSetAudioFromHash(RaycastObject* obj, int argIndex, VALUE hash, bool canBeNil = true);
 void raycastObjectInitTexturesAndAudio(RaycastObject* obj, int argTex, int argAudio, VALUE texHash = Qnil, VALUE audioArr = Qnil, const char* additionalTypes = "");
 std::string getSymbolOrStringKey(VALUE sym);
 RaycastCachedTexture* getBitmapTextureFromRuby(VALUE texture, int argIndex, bool canBeNil = true, const char* additionalTypes = "");

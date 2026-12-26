@@ -1,8 +1,36 @@
 #include "raycast-binding-types.h"
 
 VALUE rb_cRaycastObject = Qnil;
-VALUE rb_cRaycastObjectTextureMap = Qnil;
-VALUE rb_cRaycastObjectAudioList = Qnil;
+VALUE rb_cRaycastObjectProxyMap = Qnil;
+VALUE rb_cRaycastObjectAudioMap = Qnil;
+
+static int addTexturesToObject(VALUE key, VALUE value, VALUE arg){
+	RaycastObject *obj = reinterpret_cast<RaycastObject*>(arg);
+	
+	// Check the values provided
+	std::string k = getSymbolOrStringKey(key);
+	RaycastSpritePath* v = nullptr;
+	if (!NIL_P(value))
+		v = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
+	
+	obj->getTexture()->put(k,v);
+	
+	return ST_CONTINUE;
+}
+
+static int addAudioToObject(VALUE key, VALUE value, VALUE arg){
+	RaycastObject *self = reinterpret_cast<RaycastObject*>(arg);
+	
+	// Check the values provided
+	std::string k = getSymbolOrStringKey(key);
+	RaycastAudioState* audio = nullptr;
+	if (!NIL_P(value))
+		audio = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
+	
+	obj->getAudioStates().put(k, audio);
+	
+	return ST_CONTINUE;
+}
 
 void RaycastObject::initFromArray(VALUE arr, const char* type, int minLength){
 	Check_Type(arr, T_ARRAY);
@@ -29,7 +57,7 @@ void RaycastObject::initFromArray(VALUE arr, const char* type, int minLength){
 	long len = RHASH_SIZE(tex);
 	if (len > 0){
 		textures.reserve(len);
-		rb_hash_foreach(tex,&RaycastObject::addTextureFromRubyHash,reinterpret_cast<VALUE>(this));
+		rb_hash_foreach(tex,addTexturesToObject,reinterpret_cast<VALUE>(this));
 	}
 	
 	frame = NUM2INT(rb_ary_entry(data, 8));
@@ -40,20 +68,10 @@ void RaycastObject::initFromArray(VALUE arr, const char* type, int minLength){
 	setHSL(*getPrivateDataCheck<ShiftHSL>(rb_ary_entry(data, 13), ShiftHSLType));
 	
 	VALUE audio = rb_ary_entry(data, 14);
-	long aLen = RARRAY_LEN(audio);
+	long aLen = RHASH_SIZE(audio);
 	if (aLen > 0){
 		audioStates.reserve(aLen);
-		for (long i = 0; i < aLen; i++){
-			VALUE temp = rb_ary_entry(audio, i);
-			if (rb_typeddata_is_kind_of(temp, &PositionalRaycastAudioType))
-				audioStates.add(getPrivateData<RaycastPositionalAudioState>(temp));
-			else if (rb_typeddata_is_kind_of(temp, &RaycastAudioType))
-				audioStates.add(getPrivateData<RaycastAudioState>(temp));
-			else if (NIL_P(temp))
-				audioStates.add(nullptr);
-			else
-				rb_raise(rb_eArgError, "Corrupted %s marshal data", type);
-		}
+		rb_hash_foreach(audio,addAudioToObject,reinterpret_cast<VALUE>(this));
 	}
 }
 
@@ -82,7 +100,7 @@ VALUE RaycastObject::objToArray(VALUE arr) const{
 		VALUE key = rb_str_new_cstr(it->first.c_str());
 		VALUE val = Qnil;
 		if (it->second >= 0)
-			val = rb_fix_new(it->second);
+			val = wrapRaycast(it->second);
 		rb_hash_aset(tex,key,val);
 	}
 	rb_ary_push(data, tex);
@@ -93,9 +111,13 @@ VALUE RaycastObject::objToArray(VALUE arr) const{
 	rb_ary_push(data, rb_float_new(z));
 	rb_ary_push(data, wrapObject(new ShiftHSL(hsl), ShiftHSLType));
 	
-	VALUE audio = rb_ary_new();
-	for (int i = 0; i < audioStates.size(); i++){
-		rb_ary_push(audio, wrapRaycast(audioStates.get(i)));
+	VALUE audio = rb_hash_new();
+	for (auto it = audioStates.begin(); it != audioStates.end(); ++it){
+		VALUE key = rb_str_new_cstr(it->first.c_str());
+		VALUE val = Qnil;
+		if (it->second >= 0)
+			val = wrapRaycast(it->second);
+		rb_hash_aset(audio, key, val);
 	}
 	rb_ary_push(data, audio);
 	
@@ -136,103 +158,50 @@ VALUE wrapRaycast(RaycastObject* obj){
 	}
 }
 
-std::string getSymbolOrStringKey(VALUE sym){
-	if (SYMBOL_P(sym)){
-		const char* str = rb_id2name(SYM2ID(sym));
-		if (str)
-			return str;
-	} else if (RB_TYPE_P(sym, T_STRING)){
-		return std::string(RSTRING_PTR(sym), RSTRING_LEN(sym));
-	} else {
-		throw Exception(Exception::TypeError, "Key argument is %s, expected either Symbol or String", rb_obj_classname(sym));
-	}
-	return "";
-}
-
-static int addTexturesToObject(VALUE key, VALUE value, VALUE arg){
-	RaycastObject *obj = reinterpret_cast<RaycastObject*>(arg);
-	
-	// Check the values provided
-	Check_Type(key, T_STRING);
-	int v;
-	if (NIL_P(value))
-		v = -1;
-	else if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
-		v = NUM2INT(value);
-	else
-		throw Exception(Exception::TypeError, "Hash values must by Integers or nil");
-	
-	std::string k = std::string(RSTRING_PTR(key), RSTRING_LEN(key));
-	obj->putTexture(k,v);
-	
-	return ST_CONTINUE;
-}
-
-void raycastObjectSetTexturesFromHash(RaycastObject* obj, int argIndex, VALUE texHash){
-    if (rb_typeddata_is_kind_of(texHash, &RaycastObjectTextureMapType)){
-		RaycastObjectTextureMap* proxy = getPrivateData<RaycastObjectTextureMap>(texHash);
+void raycastObjectSetTexturesFromHash(RaycastObject* obj, int argIndex, VALUE hash, bool canBeNil){
+    if (rb_typeddata_is_kind_of(hash, &RaycastObjectProxyMapType)){
+		RaycastObjectProxyMap* proxy = getPrivateData<RaycastObjectProxyMap>(hash);
+		if (proxy->obj != 0)
+			throw Exception(Exception::TypeError, "Argument %d is wrong RaycastObjectProxyMap type, expected sprite textures and got audio", argIndex);
         if (obj != proxy->obj){
-            obj->removeAllTextures();
-            obj->putAllTextures(proxy->obj->getTextures());
+            obj->getTextures().clear();
+            obj->getTextures().putAll(proxy->obj->getTextures());
         }
-	} else if (RB_TYPE_P(texHash, T_HASH)){
-		long len = RHASH_SIZE(texHash);
-        obj->removeAllTextures();
+	} else if (RB_TYPE_P(hash, T_HASH)){
+		long len = RHASH_SIZE(hash);
+        obj->getTextures().clear();
 		if (len > 0){
-			obj->reserveTextures(len);
-			rb_hash_foreach(texHash,addTexturesToObject,reinterpret_cast<VALUE>(obj));
+			obj->getTextures().reserve(len);
+			rb_hash_foreach(hash,addTexturesToObject,reinterpret_cast<VALUE>(obj));
 		}
-    } else {
-        throw Exception(Exception::TypeError, "Argument %d is %s, expected either Hash or RaycastObjectTextureMap", argIndex, rb_obj_classname(texHash));
+	} else if (NIL_P(hash)){
+		if (!canBeNil)
+			throw Exception(Exception::TypeError, "Argument %d is %s, expected either Hash or RaycastObjectProxyMap", argIndex, rb_obj_classname(hash));
     }
+        throw Exception(Exception::TypeError, "Argument %d is %s, expected either Hash, RaycastObjectProxyMap, or nil", argIndex, rb_obj_classname(hash));
 }
 
-void raycastObjectSetAudioFromArray(RaycastObject* obj, int argIndex, VALUE audioArr, bool canBeNil = false){
-    if (rb_typeddata_is_kind_of(audioArr, &RaycastObjectAudioListType)){
-		RaycastObjectAudioList* proxy = getPrivateData<RaycastObjectAudioList>(audioArr);
+void raycastObjectSetAudioFromHash(RaycastObject* obj, int argIndex, VALUE hash, bool canBeNil){
+	if (rb_typeddata_is_kind_of(hash, &RaycastObjectProxyMapType)){
+		RaycastObjectProxyMap* proxy = getPrivateData<RaycastObjectProxyMap>(hash);
+		if (proxy->obj != 1)
+			throw Exception(Exception::TypeError, "Argument %d is wrong RaycastObjectProxyMap type, expected audio and got sprite textures", argIndex);
         if (obj != proxy->obj){
             obj->getAudioStates().clear();
-            obj->getAudioStates().addAll(proxy->obj->getAudioStates());
+            obj->getAudioStates().putAll(proxy->obj->getAudioStates());
         }
-	} else if (RB_TYPE_P(audioArr, T_ARRAY)){
+	} else if (RB_TYPE_P(hash, T_HASH)){
+		long len = RHASH_SIZE(hash);
         obj->getAudioStates().clear();
-		long len = RARRAY_LEN(audioArr);
-		for (long i = 0; i < len; i++){
-			VALUE temp = rb_ary_entry(audioArr, i);
-			RaycastAudioState* audioState = 0;
-			if (NIL_P(temp))
-				audioState = nullptr;
-			else if (rb_typeddata_is_kind_of(temp, &RaycastAudioType))
-				audioState = getPrivateData<RaycastAudioState>(temp);
-			else
-				throw Exception(Exception::TypeError, "Argument %d, index %ld is %s, expected either RaycastAudio or nil", argIndex, i, rb_obj_classname(temp));
-			obj->getAudioStates().add(audioState);
+		if (len > 0){
+			obj->getAudioStates().reserve(len);
+			rb_hash_foreach(hash,addAudioToObject,reinterpret_cast<VALUE>(obj));
 		}
-	} else if (NIL_P(audioArr)){
-        if (canBeNil)
-            obj->getAudioStates().clear();
-        else
-            throw Exception(Exception::TypeError, "Argument %d is %s, expected either Array or RaycastObjectAudioList", argIndex, rb_obj_classname(audioArr));
-    } else if (canBeNil)
-        throw Exception(Exception::TypeError, "Argument %d is %s, expected either Array, RaycastObjectAudioList, or nil", argIndex, rb_obj_classname(audioArr));
-    else
-		throw Exception(Exception::TypeError, "Argument %d is %s, expected either Array or RaycastObjectAudioList", argIndex, rb_obj_classname(audioArr));
-}
-
-void raycastObjectInitTexturesAndAudio(RaycastObject* obj, int argTex, int argAudio, VALUE texHash, VALUE audioArr, const char* additionalTypes){
-	if (rb_typeddata_is_kind_of(texHash, &RaycastObjectTextureMapType) || RB_TYPE_P(texHash, T_HASH)){
-        raycastObjectSetTexturesFromHash(obj, argTex, texHash);
-	// An array of audio was provided in the texture position
-	} else if (RB_TYPE_P(texHash, T_ARRAY) || rb_typeddata_is_kind_of(texHash, &RaycastObjectAudioListType)){
-		// Two audio arrays were provided
-		if (!NIL_P(audioArr))
-			throw Exception(Exception::ArgumentError, "Two audio arrays provided, expected one");
-		// Treat the texture hash as the audio array
-		audioArr = texHash;
-	} else if (!NIL_P(texHash)){
-		throw Exception(Exception::TypeError, "Argument %d is %s, expected either %sHash, RaycastObjectTextureMap, Array, RaycastObjectAudioList, or nil", argTex, rb_obj_classname(texHash), additionalTypes);
-	}
-    raycastObjectSetAudioFromArray(obj,argAudio,audioArr,true);
+	} else if (NIL_P(hash)){
+		if (!canBeNil)
+			throw Exception(Exception::TypeError, "Argument %d is %s, expected either Hash or RaycastObjectProxyMap", argIndex, rb_obj_classname(hash));
+    }
+        throw Exception(Exception::TypeError, "Argument %d is %s, expected either Hash, RaycastObjectProxyMap, or nil", argIndex, rb_obj_classname(hash));
 }
 
 // Define the structure for RaycastObject
@@ -242,17 +211,20 @@ void raycastObjectInitTexturesAndAudio(RaycastObject* obj, int argTex, int argAu
 void raycastObjectMark(void *ptr){
 	RaycastObject *o = static_cast<RaycastObject*>(ptr);
 	if (o){
-		if (!NIL_P(o->textureProxy))
-			rb_gc_mark(o->textureProxy);
+		if (!NIL_P(o->getTextures().rubyProxy))
+			rb_gc_mark(o->getTextures().rubyProxy);
+		for (auto it = o->getTextures().getMap().begin(); it != o->getTextures().getMap().end(); ++it){
+			if (it->second && !NIL_P(it->second->rubySelf))
+				rb_gc_mark(it->second->rubySelf);
+		}
 		if (!NIL_P(o->getAudioStates().rubyProxy))
 			rb_gc_mark(o->getAudioStates().rubyProxy);
+		for (auto it = o->getAudioStates().getMap().begin(); it != o->getAudioStates().getMap().end(); ++it){
+			if (it->second && !NIL_P(it->second->rubySelf))
+				rb_gc_mark(it->second->rubySelf);
+		}
 		if (!NIL_P(o->hslRuby))
 			rb_gc_mark(o->hslRuby);
-		for (int i = 0; i < o->getAudioStates().size(); i++){
-			RaycastAudioState* audio = o->getAudioStates().get(i);
-			if (audio && !NIL_P(audio->rubySelf))
-				rb_gc_mark(audio->rubySelf);
-		}
 	}
 }
 
@@ -272,47 +244,23 @@ const rb_data_type_t RaycastObjectType = {
 	RUBY_TYPED_FREE_IMMEDIATELY
 };
 
-// Add a proxy for the Texture Map
-static void RaycastObjectTextureMapMark(void *ptr){
-	RaycastObjectTextureMap *o = static_cast<RaycastObjectTextureMap*>(ptr);
+// Add a proxy for the data Map
+static void RaycastObjectProxyMapMark(void *ptr){
+	RaycastObjectProxyMap *o = static_cast<RaycastObjectProxyMap*>(ptr);
 	if (o && !NIL_P(o->objRuby)){
 		rb_gc_mark(o->objRuby);
 	}
 }
 
-static void RaycastObjectTextureMapFree(void *ptr){
-	delete static_cast<RaycastObjectTextureMap*>(ptr);
+static void RaycastObjectProxyMapFree(void *ptr){
+	delete static_cast<RaycastObjectProxyMap*>(ptr);
 }
 
-const rb_data_type_t RaycastObjectTextureMapType = {
-	"RaycastObjectTextureMap",
+const rb_data_type_t RaycastObjectProxyMapType = {
+	"RaycastObjectProxyMap",
 	{
-		RaycastObjectTextureMapMark,
-		RaycastObjectTextureMapFree,
-		nullptr
-	},
-	nullptr,
-	nullptr,
-	RUBY_TYPED_FREE_IMMEDIATELY
-};
-
-// Add a proxy for the audio states
-static void RaycastObjectAudioListMark(void *ptr){
-	RaycastObjectAudioList *o = static_cast<RaycastObjectAudioList*>(ptr);
-	if (o && !NIL_P(o->objRuby)){
-		rb_gc_mark(o->objRuby);
-	}
-}
-
-static void RaycastObjectAudioListFree(void *ptr){
-	delete static_cast<RaycastObjectAudioList*>(ptr);
-}
-
-const rb_data_type_t RaycastObjectAudioListType = {
-	"RaycastObjectAudioList",
-	{
-		RaycastObjectAudioListMark,
-		RaycastObjectAudioListFree,
+		RaycastObjectProxyMapMark,
+		RaycastObjectProxyMapFree,
 		nullptr
 	},
 	nullptr,
@@ -344,13 +292,14 @@ RB_METHOD_GUARD(RaycastObjectInitialize){
 		double r = 0.0;
 		int texture = -1;
 		VALUE texHash = Qnil;
-		VALUE audioArr = Qnil;
+		VALUE audioHash = Qnil;
 		
-		rb_get_args(argc, argv, "ff|ffioo", &x, &y, &dir, &r, &texture, &texHash, &audioArr RB_ARG_END);
+		rb_get_args(argc, argv, "ff|ffioo", &x, &y, &dir, &r, &texture, &texHash, &audioHash RB_ARG_END);
 		
 		obj = new RaycastObject(x,y,dir,r,texture);
 		
-		raycastObjectInitTexturesAndAudio(obj, 6, 7, texHash, audioArr);
+		raycastObjectSetTexturesFromHash(obj, 6, texHash);
+		raycastObjectSetAudioFromHash(obj, 7, audioHash);
 	}
 	
 	RTYPEDDATA_DATA(self) = obj;
@@ -557,17 +506,22 @@ RB_METHOD_GUARD(RaycastObjectGetVertFlipped){
 }
 RB_METHOD_GUARD_END
 
+VALUE getRaycastObjectProxyMap(RaycastObject* obj, int type){
+	RaycastObjectProxyMap *proxy = new RaycastObjectProxyMap();
+	proxy->obj = obj;
+	proxy->objRuby = wrapRaycast(obj);
+	proxy->type = type;
+	return TypedData_Wrap_Struct(rb_cRaycastObjectProxyMap, &RaycastObjectProxyMapType, proxy);
+}
+
 RB_METHOD_GUARD(RaycastObjectGetTextures){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
-	if (NIL_P(o->textureProxy)){
-		RaycastObjectTextureMap *proxy = new RaycastObjectTextureMap();
-		proxy->obj = o;
-		proxy->objRuby = wrapRaycast(o);
-		o->textureProxy = TypedData_Wrap_Struct(rb_cRaycastObjectTextureMap, &RaycastObjectTextureMapType, proxy);
+	if (NIL_P(o->getTextures().rubyProxy)){
+		o->getTextures().rubyProxy = getRaycastObjectProxyMap(o,0);
 	}
-	return o->textureProxy;
+	return o->getTextures().rubyProxy;
 }
 RB_METHOD_GUARD_END
 
@@ -589,10 +543,7 @@ RB_METHOD_GUARD(RaycastObjectGetAudio){
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	
 	if (NIL_P(o->getAudioStates().rubyProxy)){
-		RaycastObjectAudioList *proxy = new RaycastObjectAudioList();
-		proxy->obj = o;
-		proxy->objRuby = wrapRaycast(o);
-		o->getAudioStates().rubyProxy = TypedData_Wrap_Struct(rb_cRaycastObjectAudioList, &RaycastObjectAudioListType, proxy);
+		o->getAudioStates().rubyProxy = getRaycastObjectProxyMap(o, 1);
 	}
 	return o->getAudioStates().rubyProxy;
 }
@@ -605,7 +556,7 @@ RB_METHOD_GUARD(RaycastObjectSetAudio){
 	VALUE arr;
 	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
 	
-    raycastObjectSetAudioFromArray(o,1,arr);
+    raycastObjectSetAudioFromHash(o,1,arr);
     
     return *argv;
 }
@@ -632,236 +583,302 @@ RB_METHOD_GUARD(RaycastObjectMarshalLoad){
 }
 RB_METHOD_GUARD_END
 
-// Add RaycastObjectTextureMap proxy methods
-static VALUE RaycastObjectTextureMapAllocate(VALUE klass){
-	return TypedData_Wrap_Struct(klass, &RaycastObjectTextureMapType, nullptr);
+// Add RaycastObjectProxyMap proxy methods
+static VALUE RaycastObjectProxyMapAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastObjectProxyMapType, nullptr);
 }
 
-RB_METHOD_GUARD(RaycastObjectTextureMapGet){
+RB_METHOD_GUARD(RaycastObjectProxyMapGet){
 	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
 	VALUE sym;
 	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
 	std::string key = getSymbolOrStringKey(sym);
 	
-	if (o->obj->containsTextureKey(key))
-		return Qnil;
-	int value = o->obj->getTexture(key);
-	if (value < 0)
-		return Qnil;
-	return rb_fix_new(value);
+	switch(o->type){
+		case 0:
+			return wrapRaycast(o->obj->getTextures().get(key));
+		case 1:
+			return wrapRaycast(o->obj->getAudioStates().get(key));
+	}
+
+	return Qnil;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectTextureMapSet){
+RB_METHOD_GUARD(RaycastObjectProxyMapSet){
 	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
 	VALUE sym;
 	VALUE value;
 	rb_get_args(argc, argv, "oo", &sym, &value RB_ARG_END);
 	std::string key = getSymbolOrStringKey(sym);
 	
-	if (NIL_P(value))
-		o->obj->putTexture(key, -1);
-	else if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-		int v = NUM2INT(value);
-		if (v < 0)
-			throw Exception(Exception::ArgumentError, "Value argument must be greater than or equal to zero (%d < 0)", v);
-		o->obj->putTexture(key, v);
-	} else
-		throw Exception(Exception::TypeError, "Value argument is %s, expected either Integer or nil", rb_obj_classname(value));
-	
+	if (o->type == 0){
+		RaycastSpritePath* path = nullptr;
+		if (!NIL_P(value))
+			path = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
+		o->obj->getTextures().put(key, path);
+	} else if (o->type == 1){
+		RaycastAudioState* audio = nullptr;
+		if (!NIL_P(value))
+			audio = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
+		o->obj->getAudioStates().put(key, audio);
+	}
+
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectTextureMapAny){
+RB_METHOD_GUARD(RaycastObjectProxyMapAny){
 	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
 	if (argc == 0){
-		return rb_bool_new(!o->obj->isTexturesEmpty());
+		switch(o->type){
+			case 0:
+				return rb_bool_new(!o->obj->getTextures().empty());
+			case 1:
+				return rb_bool_new(!o->obj->getAudioStates().empty());
+		}
 	} else {
 		VALUE sym;
 		rb_get_args(argc, argv, "o", &sym RB_ARG_END);
-		return rb_bool_new(o->obj->containsTextureKey(getSymbolOrStringKey(sym)));
+		std::string key = getSymbolOrStringKey(sym);
+		switch(o->type){
+			case 0:
+				return rb_bool_new(o->obj->getTextures().containsKey(key));
+			case 1:
+				return rb_bool_new(o->obj->getAudioStates().containsKey(key));
+		}
 	}
+
+	return Qfalse;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectTextureMapHasKey){
+RB_METHOD_GUARD(RaycastObjectProxyMapHasKey){
 	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
 	VALUE sym;
 	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
-	return rb_bool_new(o->obj->containsTextureKey(getSymbolOrStringKey(sym)));
+	std::string key = getSymbolOrStringKey(sym);
+
+	switch(o->type){
+		case 0:
+			return rb_bool_new(o->obj->getTextures().containsKey(key));
+		case 1:
+			return rb_bool_new(o->obj->getAudioStates().containsKey(key));
+	}
+	return Qfalse;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectTextureMapHasValue){
+RB_METHOD_GUARD(RaycastObjectProxyMapHasValue){
 	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	if (NIL_P(value))
-		return rb_bool_new(o->obj->containsTexture(-1));
-	else if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-		int v = NUM2INT(value);
-		if (v < 0)
-			return Qfalse;
-		return rb_bool_new(o->obj->containsTexture(value));
-	} else
-		return Qfalse;
+
+	if (o->type == 0){
+		RaycastSpritePath* path = nullptr;
+		if (!NIL_P(value))
+			path = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
+		return rb_bool_new(o->obj->getTextures().containsValue(path));
+	} else if (o->type == 1){
+		RaycastAudioState* audio = nullptr;
+		if (!NIL_P(value))
+			audio = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
+		return rb_bool_new(o->obj->getAudioStates().containsValue(audio));
+	}
+	return Qfalse;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectTextureMapEmpty){
+RB_METHOD_GUARD(RaycastObjectProxyMapEmpty){
 	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
-	return rb_bool_new(o->obj->isTexturesEmpty());
+	switch(o->type){
+		case 0:
+			return rb_bool_new(o->obj->getTextures().empty());
+		case 1:
+			return rb_bool_new(o->obj->getAudioStates().empty());
+	}
+	return Qtrue;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectTextureMapClear){
+RB_METHOD_GUARD(RaycastObjectProxyMapClear){
 	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
-	o->obj->removeAllTextures();
+	switch(o->type){
+		case 0:
+			o->obj->getTextures().clear();
+			break;
+		case 1:
+			o->obj->getAudioStates().clear();
+	}
+
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectTextureMapRemove){
+RB_METHOD_GUARD(RaycastObjectProxyMapRemove){
 	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
 	VALUE sym;
 	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
-	
 	std::string key = getSymbolOrStringKey(sym);
-	if (o->obj->containsTextureKey(key))
-		return Qnil;
-	int value = o->obj->removeTexture(key);
-	return rb_fix_new(value);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectTextureMapToHash){
-	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
 	
-	VALUE textures = rb_hash_new();
-	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
-		VALUE key = rb_str_new_cstr(it->first.c_str());
-		VALUE val = Qnil;
-		if (it->second >= 0)
-			val = rb_fix_new(it->second);
-		rb_hash_aset(textures,key,val);
+	switch(o->type){
+		case 0:
+			return wrapRaycast(o->obj->getTextures().remove(key));
+		case 1:
+			return wrapRaycast(o->obj->getAudioStates().remove(key));
 	}
-	return textures;
-}
-RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectTextureMapToString){
-	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
-	
-	std::string str = "{";
-	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
-		if (it != o->obj->getTextures().begin())
-			str += ", ";
-		str += it->first + ": ";
-		if (it->second < 0)
-			str += "nil";
-		else
-			str += it->second;
-	}
-	str += "}";
-	return rb_str_new_cstr(str.c_str());;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectTextureMapKeys){
-	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
-	
-	VALUE arr = rb_ary_new();
-	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
-		VALUE key = ID2SYM(rb_intern(it->first.c_str()));
-		rb_ary_push(arr,key);
-	}
-	return arr;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectTextureMapValues){
-	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
-	
-	VALUE arr = rb_ary_new();
-	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
-		if (it->second < 0)
-			rb_ary_push(arr,Qnil);
-		else
-			rb_ary_push(arr,rb_fix_new(it->second));
-	}
-	return arr;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectTextureMapSize){
-	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
-	
-	return rb_fix_new(o->obj->getTextureCount());
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectTextureMapKey){
-	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	bool nil = NIL_P(value);
-	int v;
-	if (!nil){
-		if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-			v = NUM2INT(value);
-			if (v < 0)
-				return Qnil;
-		} else
-			return Qnil;
-	}
-	
-	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
-		if ((nil && it->second < 0) || (!nil && it->second == v)){
-			return ID2SYM(rb_intern(it->first.c_str()));
-		}
-	}
 	return Qnil;
 }
 RB_METHOD_GUARD_END
 
-static int extractObjectTexturesValuesToMap(VALUE key, VALUE value, VALUE arg){
-	std::unordered_map<std::string, int> *map = reinterpret_cast<std::unordered_map<std::string, int>*>(arg);
+RB_METHOD_GUARD(RaycastObjectProxyMapToHash){
+	RB_UNUSED_PARAM;
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
-	// Check the values provided
-	Check_Type(key, T_STRING);
-	int v;
-	if (NIL_P(value))
-		v = -1;
-	else if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM))
-		v = NUM2INT(value);
-	else
-		throw Exception(Exception::TypeError, "Hash values must by Integers or nil");
+	VALUE hash = rb_hash_new();
+	if (o->type == 0){
+		for (auto it = o->obj->getTextures().getMap().begin(); it != o->obj->getTextures().getMap().end(); ++it){
+			VALUE key = ID2SYM(rb_intern(it->first.c_str()));
+			VALUE val = wrapRaycast(it->second);
+			rb_hash_aset(hash,key,val);
+		}
+	} else if (o->type == 1){
+		for (auto it = o->obj->getAudioStates().getMap().begin(); it != o->obj->getAudioStates().getMap().end(); ++it){
+			VALUE key = ID2SYM(rb_intern(it->first.c_str()));
+			VALUE val = wrapRaycast(it->second);
+			rb_hash_aset(hash,key,val);
+		}
+	}
+	return hash;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectProxyMapToString){
+	RB_UNUSED_PARAM;
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
-	std::string k = std::string(RSTRING_PTR(key), RSTRING_LEN(key));
+	std::string str = "{";
+	if (o->type == 0){
+		for (auto it = o->obj->getTextures().getMap().begin(); it != o->obj->getTextures().getMap().end(); ++it){
+			if (it != o->obj->getTextures().getMap().begin())
+				str += ", ";
+			str += it->first + ": "+rubyToString(it->second);
+		}
+	} else if (o->type == 1){
+		for (auto it = o->obj->getAudioStates().getMap().begin(); it != o->obj->getAudioStates().getMap().end(); ++it){
+			if (it != o->obj->getAudioStates().getMap().begin())
+				str += ", ";
+			str += it->first + ": "+rubyToString(it->second);
+		}
+	}
+	return rb_str_new_cstr((str+"}").c_str());;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectProxyMapKeys){
+	RB_UNUSED_PARAM;
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
+	
+	VALUE arr = rb_ary_new();
+	if (o->type == 0){
+		for (auto it = o->obj->getTextures().getMap().begin(); it != o->obj->getTextures().getMap().end(); ++it){
+			VALUE key = ID2SYM(rb_intern(it->first.c_str()));
+			rb_ary_push(arr,key);
+		}
+	} else if (o->type == 1){
+		for (auto it = o->obj->getAudioStates().getMap().begin(); it != o->obj->getAudioStates().getMap().end(); ++it){
+			VALUE key = ID2SYM(rb_intern(it->first.c_str()));
+			rb_ary_push(arr,key);
+		}
+	}
+	return arr;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectProxyMapValues){
+	RB_UNUSED_PARAM;
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
+	
+	VALUE arr = rb_ary_new();
+	if (o->type == 0){
+		for (auto it = o->obj->getTextures().getMap().begin(); it != o->obj->getTextures().getMap().end(); ++it){
+			rb_ary_push(arr,wrapRaycast(it->second));
+		}
+	} else if (o->type == 1){
+		for (auto it = o->obj->getAudioStates().getMap().begin(); it != o->obj->getAudioStates().getMap().end(); ++it){
+			rb_ary_push(arr,wrapRaycast(it->second));
+		}
+	}
+	return arr;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectProxyMapSize){
+	RB_UNUSED_PARAM;
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
+	
+	switch(o->type){
+		case 0:
+			return rb_fix_new(o->obj->getTextures().size());
+		case 1:
+			return rb_fix_new(o->obj->getAudioStates().size());
+	}
+	return 0;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectProxyMapKey){
+	RB_UNUSED_PARAM;
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+
+	std::string* key = nullptr;
+	if (o->type == 0){
+		RaycastSpritePath* path = nullptr;
+		if (!NIL_P(value))
+			path = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
+		key = o->obj->getTextures().getKey(path);
+		return rb_bool_new(o->obj->getTextures().containsValue(path));
+	} else if (o->type == 1){
+		RaycastAudioState* audio = nullptr;
+		if (!NIL_P(value))
+			audio = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
+		key = o->obj->getAudioStates().getKey(audio);
+	}
+
+	if (key)
+		return ID2SYM(rb_intern(key.c_str()));
+	return Qnil;
+}
+RB_METHOD_GUARD_END
+
+static int extractTexturesToMapRuby(VALUE key, VALUE value, VALUE arg){
+	std::unordered_map<std::string, RaycastSpritePath*> *map = reinterpret_cast<std::unordered_map<std::string, RaycastSpritePath*>*>(arg);
+
+	std::string k = getSymbolOrStringKey(key);
+	RaycastSpritePath* v = nullptr;
+	if (!NIL_P(value))
+		v = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
+
 	if (map->count(k) != 0)
 		map->at(k) = v;
 	else
@@ -870,468 +887,167 @@ static int extractObjectTexturesValuesToMap(VALUE key, VALUE value, VALUE arg){
 	return ST_CONTINUE;
 }
 
-RB_METHOD_GUARD(RaycastObjectTextureMapMerge){
+static int extractAudioToMapRuby(VALUE key, VALUE value, VALUE arg){
+	std::unordered_map<std::string, RaycastSpritePath*> *map = reinterpret_cast<std::unordered_map<std::string, RaycastSpritePath*>*>(arg);
+
+	std::string k = getSymbolOrStringKey(key);
+	RaycastAudioState* v = nullptr;
+	if (!NIL_P(value))
+		v = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
+
+	if (map->count(k) != 0)
+		map->at(k) = v;
+	else
+		map->emplace(k, v);
+	
+	return ST_CONTINUE;
+}
+
+RB_METHOD_GUARD(RaycastObjectProxyMapMerge){
 	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
-	VALUE textures = Qnil;
-	rb_get_args(argc, argv, "|o", &textures RB_ARG_END);
-	
-	std::unordered_map<std::string, int> *map = new std::unordered_map<std::string, int>();
-	for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
-		map->emplace(it->first, it->second);
-	}
-	
-	if (RB_TYPE_P(textures, T_HASH)){
-		rb_hash_foreach(textures,extractObjectTexturesValuesToMap,reinterpret_cast<VALUE>(map));
-	} else if (rb_typeddata_is_kind_of(textures, &RaycastObjectTextureMapType)){
-		RaycastObjectTextureMap *texProxy = getPrivateData<RaycastObjectTextureMap>(textures);
-		for (auto it = texProxy->obj->getTextures().begin(); it != texProxy->obj->getTextures().end(); ++it){
-			if (map->count(it->first) != 0)
-				map->at(it->first) = it->second;
-			else
-				map->emplace(it->first, it->second);
+	VALUE hash = Qnil;
+	rb_get_args(argc, argv, "|o", &hash RB_ARG_END);
+	VALUE newHash = rb_hash_new();
+	if (o->type == 0){
+		std::unordered_map<std::string, RaycastSpritePath*> *map = new std::unordered_map<std::string, RaycastSpritePath*>();
+		for (auto it = o->obj->getTextures().getMap().begin(); it != o->obj->getTextures().getMap().end(); ++it){
+			map->emplace(it->first, it->second);
 		}
-	} else if (!NIL_P(textures)){
-		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash, RaycastObject Textures, or nil", rb_obj_classname(textures));
+
+		if (RB_TYPE_P(hash, T_HASH)){
+			rb_hash_foreach(hash,extractTexturesToMapRuby,reinterpret_cast<VALUE>(map));
+		} else if (rb_typeddata_is_kind_of(hash, &RaycastObjectProxyMapType)){
+			RaycastObjectProxyMap *proxy = getPrivateData<RaycastObjectProxyMap>(hash);
+			if (proxy->type != o->type)
+				throw Exception(Exception::TypeError, "Argument 1 is wrong RaycastObjectProxyMap type, expected sprite textures and got audio");
+			for (auto it = proxy->obj->getTextures().getMap().begin(); it != proxy->obj->getTextures().getMap().end(); ++it){
+				if (map->count(it->first) != 0)
+					map->at(it->first) = it->second;
+				else
+					map->emplace(it->first, it->second);
+			}
+		} else if (!NIL_P(hash)){
+			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash, RaycastObjectProxyMap, or nil", rb_obj_classname(hash));
+		}
+
+		for (auto it = map->begin(); it != map->end(); ++it){
+			VALUE key = ID2SYM(rb_intern(it->first.c_str()));
+			VALUE val = wrapRaycast(it->second);
+			rb_hash_aset(newHash,key,val);
+		}
+	} else if (o->type == 1){
+		std::unordered_map<std::string, RaycastAudioState*> *map = new std::unordered_map<std::string, RaycastAudioState*>();
+		for (auto it = o->obj->getAudioStates().getMap().begin(); it != o->obj->getAudioStates().getMap().end(); ++it){
+			map->emplace(it->first, it->second);
+		}
+
+		if (RB_TYPE_P(hash, T_HASH)){
+			rb_hash_foreach(hash,extractAudioToMapRuby,reinterpret_cast<VALUE>(map));
+		} else if (rb_typeddata_is_kind_of(hash, &RaycastObjectProxyMapType)){
+			RaycastObjectProxyMap *proxy = getPrivateData<RaycastObjectProxyMap>(hash);
+			if (proxy->type != o->type)
+				throw Exception(Exception::TypeError, "Argument 1 is wrong RaycastObjectProxyMap type, expected audio and got sprite textures");
+			for (auto it = proxy->obj->getTextures().getAudioStates().begin(); it != proxy->obj->getTextures().getAudioStates().end(); ++it){
+				if (map->count(it->first) != 0)
+					map->at(it->first) = it->second;
+				else
+					map->emplace(it->first, it->second);
+			}
+		} else if (!NIL_P(hash)){
+			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash, RaycastObjectProxyMap, or nil", rb_obj_classname(hash));
+		}
+
+		for (auto it = map->begin(); it != map->end(); ++it){
+			VALUE key = ID2SYM(rb_intern(it->first.c_str()));
+			VALUE val = wrapRaycast(it->second);
+			rb_hash_aset(newHash,key,val);
+		}
 	}
 	
-	VALUE hash = rb_hash_new();
-	for (auto it = map->begin(); it != map->end(); ++it){
-		VALUE key = rb_str_new_cstr(it->first.c_str());
-		VALUE val = Qnil;
-		if (it->second >= 0)
-			val = rb_fix_new(it->second);
-		rb_hash_aset(textures,key,val);
-	}
-	
-	return hash;
+	return newHash;
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastObjectTextureMapPutAll){
+RB_METHOD_GUARD(RaycastObjectProxyMapPutAll){
 	RB_UNUSED_PARAM;
-	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
 	
-	VALUE textures;
-	rb_get_args(argc, argv, "o", &textures RB_ARG_END);
-	
-	std::unordered_map<std::string, int> *map = new std::unordered_map<std::string, int>();
-	
-	if (RB_TYPE_P(textures, T_HASH)){
-		rb_hash_foreach(textures,extractObjectTexturesValuesToMap,reinterpret_cast<VALUE>(map));
-	} else if (rb_typeddata_is_kind_of(textures, &RaycastObjectTextureMapType)){
-		RaycastObjectTextureMap *texProxy = getPrivateData<RaycastObjectTextureMap>(textures);
-		if (o->obj != texProxy->obj){
-			for (auto it = texProxy->obj->getTextures().begin(); it != texProxy->obj->getTextures().end(); ++it){
-				map->emplace(it->first, it->second);
+	VALUE hash = Qnil;
+	rb_get_args(argc, argv, "|o", &hash RB_ARG_END);
+
+	if (rb_typeddata_is_kind_of(hash, &RaycastObjectProxyMapType)){\
+		RaycastObjectProxyMap *proxy = getPrivateData<RaycastObjectProxyMap>(hash);
+		if (proxy->type != o->type){
+			switch(o->type){
+				case 0:
+					throw Exception(Exception::TypeError, "Argument 1 is wrong RaycastObjectProxyMap type, expected sprite textures and got audio");
+				case 1:
+					throw Exception(Exception::TypeError, "Argument 1 is wrong RaycastObjectProxyMap type, expected audio and got sprite textures");
+				default:
+					throw Exception(Exception::TypeError, "Argument 1 is wrong RaycastObjectProxyMap type, expected UNKNOWN and got UNKNOWN");
 			}
 		}
-	} else {
-		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
-	}
-	
-	o->obj->putAllTextures(*map);
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
 
-//RB_METHOD_GUARD(RaycastObjectTextureMapEquals){
-//	RB_UNUSED_PARAM;
-//	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
-//	
-//	VALUE textures;
-//	rb_get_args(argc, argv, "o", &textures RB_ARG_END);
-//	
-//	if (RB_TYPE_P(textures, T_HASH)){
-//		o->removeAllTextures();
-//		long len = RHASH_SIZE(textures);
-//		if (len > 0){
-//			o->reserveTextures(len);
-//			rb_hash_foreach(textures,addTexturesToObject,reinterpret_cast<VALUE>(o));
-//		}
-//	} else if (rb_typeddata_is_kind_of(textures, &RaycastObjectTextureMapType)){
-//		RaycastObjectTextureMap *texProxy = getPrivateData<RaycastObjectTextureMap>(textures);
-//		if (o != texProxy->obj){
-//			o->removeAllTextures();
-//			o->addAllTextures(texProxy->obj->getTextures());
-//		}
-//	} else {
-//		throw Exception(Exception::ArgumentError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
-//	}
-//	
-//	return argv;
-//}
-//RB_METHOD_GUARD_END
-
-// Add RaycastObjectAudioList methods
-static VALUE RaycastObjectAudioListAllocate(VALUE klass){
-	return TypedData_Wrap_Struct(klass, &RaycastObjectAudioListType, nullptr);
-}
-
-RB_METHOD_GUARD(RaycastObjectAudioListGet){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	
-	return wrapRaycast(o->obj->getAudioStates().getRuby(index));
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListFirst){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	return wrapRaycast(o->obj->getAudioStates().first());
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListLast){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	return wrapRaycast(o->obj->getAudioStates().last());
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListSet){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	int index;
-	VALUE value;
-	rb_get_args(argc, argv, "io", &index, &value RB_ARG_END);
-	
-	RaycastAudioState *audio = 0;
-	if (NIL_P(value))
-		audio = nullptr;
-	else
-		audio = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
-	
-	o->obj->getAudioStates().setRuby(index, audio);
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListAny){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	if (argc == 0){
-		return rb_bool_new(!o->obj->getAudioStates().empty());
-	} else {
-		VALUE value;
-		rb_get_args(argc, argv, "o", &value RB_ARG_END);
-		
-		RaycastAudioState *audio = 0;
-		if (NIL_P(value))
-			audio = nullptr;
-		else
-			audio = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
-		return rb_bool_new(o->obj->getAudioStates().contains(audio));
-	}
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListIndexOf){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	
-	RaycastAudioState *audio = 0;
-	if (NIL_P(value))
-		audio = nullptr;
-	else
-		audio = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
-	
-	size_t index = o->obj->getAudioStates().indexOf(audio);
-	if (index < 0)
-		return Qnil;
-	return rb_fix_new(index);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListLastIndexOf){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	
-	RaycastAudioState *audio = 0;
-	if (NIL_P(value))
-		audio = nullptr;
-	else
-		audio = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
-		
-	size_t index = o->obj->getAudioStates().lastIndexOf(audio);
-	if (index < 0)
-		return Qnil;
-	return rb_fix_new(index);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListEmpty){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	return rb_bool_new(o->obj->getAudioStates().empty());
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListClear){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	o->obj->getAudioStates().clear();
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListRemoveAt){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	int index;
-	rb_get_args(argc, argv, "i", &index RB_ARG_END);
-	
-	RaycastAudioState *audio = o->obj->getAudioStates().removeRuby(index);
-	return wrapRaycast(audio);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListRemove){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	
-	RaycastAudioState *audio = 0;
-	if (FIXNUM_P(value) || RB_TYPE_P(value, T_BIGNUM)){
-		return wrapRaycast(o->obj->getAudioStates().removeRuby(NUM2INT(value)));
-	} else if (NIL_P(value)){
-		audio = nullptr;
-	} else if (rb_typeddata_is_kind_of(value, &RaycastAudioType)){
-		audio = getPrivateData<RaycastAudioState>(value);
-	} else {
-		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Integer, RaycastAudio, or nil", rb_obj_classname(value));
-	}
-
-	return wrapRaycast(o->obj->getAudioStates().removeRuby(audio));
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListDelete){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	VALUE value;
-	rb_get_args(argc, argv, "o", &value RB_ARG_END);
-	
-	RaycastAudioState *remove;
-	if (NIL_P(value))
-		remove = nullptr;
-	else
-		remove = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
-	
-	return wrapRaycast(o->obj->getAudioStates().removeAllRuby(remove));
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListPop){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	return wrapRaycast(o->obj->getAudioStates().pop());
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListInsert){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	int index;
-	VALUE obj;
-	rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
-	
-	RaycastAudioState *audio;
-	if (NIL_P(obj))
-		audio = nullptr;
-	else
-		audio = getPrivateDataCheck<RaycastAudioState>(obj, RaycastAudioType);
-	
-	o->obj->getAudioStates().addRuby(index, audio);
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListAppend){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	VALUE obj;
-	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
-	
-	RaycastAudioState *audio;
-	if (NIL_P(obj))
-		audio = nullptr;
-	else
-		audio = getPrivateDataCheck<RaycastAudioState>(obj, RaycastAudioType);
-	
-	o->obj->getAudioStates().addRuby(audio);
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListAdd){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	int index = o->obj->getAudioStates().size();
-	VALUE obj;
-	
-	if (argc == 1)
-		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
-	else
-		rb_get_args(argc, argv, "io", &index, &obj RB_ARG_END);
-	
-	RaycastAudioState *audio;
-	if (NIL_P(obj))
-		audio = nullptr;
-	else
-		audio = getPrivateDataCheck<RaycastAudioState>(obj, RaycastAudioType);
-	
-	o->obj->getAudioStates().addRuby(index,audio);
-	
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListToArray){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	VALUE arr = rb_ary_new();
-	for (size_t i = 0; i < o->obj->getAudioStates().size(); i++){
-		rb_ary_push(arr, wrapRaycast(o->obj->getAudioStates().get(i)));
-	}
-	return arr;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListToString){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	std::string str = "[";
-	for (size_t i = 0; i < o->obj->getAudioStates().size(); i++){
-		if (i != 0)
-			str += ", ";
-		str += o->obj->getAudioStates().get(i)->toString();
-	}
-	str += "]";
-	return rb_str_new_cstr(str.c_str());
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListSize){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	return rb_fix_new(o->obj->getAudioStates().size());
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(RaycastObjectAudioListAddAll){
-	RB_UNUSED_PARAM;
-	RaycastObjectAudioList *o = getPrivateData<RaycastObjectAudioList>(self);
-	
-	int index = o->obj->getAudioStates().size();
-	VALUE arr;
-	int arrayArg = (argc == 2) ? 2 : 1;
-	if (argc == 2){
-		rb_get_args(argc, argv, "io", &index, &arr RB_ARG_END);
-	} else {
-		rb_get_args(argc, argv, "o", &arr RB_ARG_END);
-	}
-	
-	if (RB_TYPE_P(arr, T_ARRAY)){
-		long len = RARRAY_LEN(arr);
-		
-		o->obj->getAudioStates().reserve(o->obj->getAudioStates().size()+len);
-		for (long i = 0; i < len; i++, index++){
-			RaycastAudioState *audio = 0;
-			VALUE value = rb_ary_entry(arr,i);
-			if (NIL_P(value))
-				audio = nullptr;
-			else
-				audio = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
-			o->obj->getAudioStates().addRuby(index, audio);
+		if (o->obj != proxy.obj){
+			switch(o->type){
+				case 0:
+					o->obj->getTextures().putAll(proxy->obj->getTextures());
+					break;
+				case 1:
+					o->obj->getAudioStates().putAll(proxy->obj->getAudioStates());
+			}
 		}
-	} else if (rb_typeddata_is_kind_of(arr, &RaycastObjectAudioListType)){
-		RaycastObjectAudioList* proxy = getPrivateData<RaycastObjectAudioList>(arr);
-
-		if (o->obj == proxy->obj){
-			std::vector<RaycastAudioState*> list;
-			for (size_t i = 0; i < o->obj->getAudioStates().size(); i++)
-				list.push_back(o->obj->getAudioStates().get(i));
-			o->obj->getAudioStates().addAllRuby(index, list);
-		} else {
-			o->obj->getAudioStates().addAllRuby(proxy->obj->getAudioStates());
-		}
-	} else {
-		throw Exception(Exception::TypeError, "Argument %d is %s, expected either Array or RaycastObjectAudioList", arrayArg, rb_obj_classname(arr));
-	}
+	} else if (RB_TYPE_P(hash, T_HASH)){
+		if (o->type == 0){
+			std::unordered_map<std::string, RaycastSpritePath*> *map = new std::unordered_map<std::string, RaycastSpritePath*>();
+			rb_hash_foreach(hash,extractTexturesToMapRuby,reinterpret_cast<VALUE>(map));
+			o->obj->getTextures().putAll(*map);
+		} else if (o->type == 1){
+			std::unordered_map<std::string, RaycastAudioState*> *map = new std::unordered_map<std::string, RaycastAudioState*>();
+			rb_hash_foreach(hash,extractAudioToMapRuby,reinterpret_cast<VALUE>(map));
+			o->obj->getAudioStates().putAll(*map);
+		 }
+	} else if (!NIL_P(hash))
+		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash, RaycastObjectProxyMap, or nil", rb_obj_classname(hash));
 	
 	return *argv;
 }
 RB_METHOD_GUARD_END
 
-//RB_METHOD_GUARD(RaycastObjectAudioListEquals){
-//	RB_UNUSED_PARAM;
-//	RaycastObjectTextureMap *o = getPrivateData<RaycastObjectTextureMap>(self);
-//	
-//	VALUE textures;
-//	rb_get_args(argc, argv, "o", &textures RB_ARG_END);
-//	
-//	if (RB_TYPE_P(textures, T_HASH)){
-//		o->removeAllTextures();
-//		long len = RHASH_SIZE(textures);
-//		if (len > 0){
-//			o->reserveTextures(len);
-//			rb_hash_foreach(textures,addTexturesToObject,reinterpret_cast<VALUE>(o));
-//		}
-//	} else if (rb_typeddata_is_kind_of(textures, &RaycastObjectTextureMapType)){
-//		RaycastObjectTextureMap *texProxy = getPrivateData<RaycastObjectTextureMap>(textures);
-//		if (o != texProxy->obj){
-//			o->removeAllTextures();
-//			o->addAllTextures(texProxy->obj->getTextures());
-//		}
-//	} else {
-//		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash or RaycastObject Textures", rb_obj_classname(textures));
-//	}
-//	
-//	return argv;
-//}
-//RB_METHOD_GUARD_END
+RB_METHOD_GUARD(RaycastObjectProxyMapEquals){
+	RB_UNUSED_PARAM;
+	RaycastObjectProxyMap *o = getPrivateData<RaycastObjectProxyMap>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &proxy RB_ARG_END);
+
+	if (rb_typeddata_is_kind_of(value, &RaycastObjectProxyMapType)){
+		RaycastObjectProxyMap *proxy = getPrivateData<RaycastObjectProxyMap>(value);
+		if (o->type == proxy->type){
+			switch(o->type){
+				case 0:
+					return rb_bool_new(o->obj->getTextures() == proxy->obj->getTextures());
+				case 1:
+					return rb_bool_new(o->obj->getAudioStates() == proxy->obj->getAudioStates());
+			}
+		}
+	// } else if (RB_TYPE_P(value, T_HASH)){
+
+	}
+
+	return Qfalse;
+}
+RB_METHOD_GUARD_END
 
 void raycastObjectBindingsInit(){
     // Register the RaycastObject class and methods
 	rb_cRaycastObject = rb_define_class("RaycastObject", rb_cObject);
 	rb_define_alloc_func(rb_cRaycastObject, raycastObjectAllocate);
 	
-	rb_cRaycastObjectTextureMap = rb_define_class("RaycastObjectTextureMap", rb_cObject);
-	rb_define_alloc_func(rb_cRaycastObjectTextureMap, RaycastObjectTextureMapAllocate);
-	
-	rb_cRaycastObjectAudioList = rb_define_class("RaycastObjectAudioList", rb_cObject);
-	rb_define_alloc_func(rb_cRaycastObjectAudioList, RaycastObjectAudioListAllocate);
+	rb_cRaycastObjectProxyMap = rb_define_class("RaycastObjectProxyMap", rb_cObject);
+	rb_define_alloc_func(rb_cRaycastObjectProxyMap, RaycastObjectProxyMapAllocate);
 
 	_rb_define_method(rb_cRaycastObject,"initialize",RaycastObjectInitialize);
 	_rb_define_method(rb_cRaycastObject,"x",RaycastObjectGetX);
@@ -1405,65 +1121,33 @@ void raycastObjectBindingsInit(){
     _rb_define_method(rb_cRaycastObject,"marshal_dump",RaycastObjectMarshalDump);
 	_rb_define_method(rb_cRaycastObject,"marshal_load",RaycastObjectMarshalLoad);
 	
-	// Add the RaycastObject texture proxy
-	_rb_define_method(rb_cRaycastObjectTextureMap,"[]",RaycastObjectTextureMapGet);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"[]=",RaycastObjectTextureMapSet);
-//	_rb_define_method(rb_cRaycastObjectTextureMap,"==",RaycastObjectTextureMapEquals);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"store",RaycastObjectTextureMapSet);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"size",RaycastObjectTextureMapSize);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"length",RaycastObjectTextureMapSize);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"has_value?",RaycastObjectTextureMapHasValue);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"value?",RaycastObjectTextureMapHasValue);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"include?",RaycastObjectTextureMapHasKey);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"key?",RaycastObjectTextureMapHasKey);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"has_key?",RaycastObjectTextureMapHasKey);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"member?",RaycastObjectTextureMapHasKey);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"keys",RaycastObjectTextureMapKeys);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"values",RaycastObjectTextureMapValues);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"inspect",RaycastObjectTextureMapToString);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"to_s",RaycastObjectTextureMapToString);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"remove",RaycastObjectTextureMapRemove);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"delete",RaycastObjectTextureMapRemove);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"to_hash",RaycastObjectTextureMapToHash);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"to_h",RaycastObjectTextureMapToHash);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"key",RaycastObjectTextureMapKey);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"merge",RaycastObjectTextureMapMerge);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"merge!",RaycastObjectTextureMapPutAll);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"update",RaycastObjectTextureMapPutAll);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"clear",RaycastObjectTextureMapClear);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"empty?",RaycastObjectTextureMapEmpty);
-	_rb_define_method(rb_cRaycastObjectTextureMap,"any?",RaycastObjectTextureMapAny);
+	// Add the RaycastObject map proxy
+	_rb_define_method(rb_cRaycastObjectProxyMap,"[]",RaycastObjectProxyMapGet);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"[]=",RaycastObjectProxyMapSet);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"==",RaycastObjectProxyMapEquals);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"store",RaycastObjectProxyMapSet);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"size",RaycastObjectProxyMapSize);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"length",RaycastObjectProxyMapSize);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"has_value?",RaycastObjectProxyMapHasValue);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"value?",RaycastObjectProxyMapHasValue);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"include?",RaycastObjectProxyMapHasKey);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"key?",RaycastObjectProxyMapHasKey);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"has_key?",RaycastObjectProxyMapHasKey);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"member?",RaycastObjectProxyMapHasKey);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"keys",RaycastObjectProxyMapKeys);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"values",RaycastObjectProxyMapValues);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"inspect",RaycastObjectProxyMapToString);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"to_s",RaycastObjectProxyMapToString);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"remove",RaycastObjectProxyMapRemove);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"delete",RaycastObjectProxyMapRemove);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"to_hash",RaycastObjectProxyMapToHash);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"to_h",RaycastObjectProxyMapToHash);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"key",RaycastObjectProxyMapKey);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"merge",RaycastObjectProxyMapMerge);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"merge!",RaycastObjectProxyMapPutAll);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"update",RaycastObjectProxyMapPutAll);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"clear",RaycastObjectProxyMapClear);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"empty?",RaycastObjectProxyMapEmpty);
+	_rb_define_method(rb_cRaycastObjectProxyMap,"any?",RaycastObjectProxyMapAny);
 	
-	// Add the RaycastObject audio proxy
-	_rb_define_method(rb_cRaycastObjectAudioList,"[]",RaycastObjectAudioListGet);
-	_rb_define_method(rb_cRaycastObjectAudioList,"at",RaycastObjectAudioListGet);
-	_rb_define_method(rb_cRaycastObjectAudioList,"[]=",RaycastObjectAudioListSet);
-//	_rb_define_method(rb_cRaycastObjectAudioList,"==",RaycastObjectAudioListEquals);
-	_rb_define_method(rb_cRaycastObjectAudioList,"size",RaycastObjectAudioListSize);
-	_rb_define_method(rb_cRaycastObjectAudioList,"length",RaycastObjectAudioListSize);
-	_rb_define_method(rb_cRaycastObjectAudioList,"first",RaycastObjectAudioListFirst);
-	_rb_define_method(rb_cRaycastObjectAudioList,"last",RaycastObjectAudioListLast);
-	_rb_define_method(rb_cRaycastObjectAudioList,"to_a",RaycastObjectAudioListToArray);
-	_rb_define_method(rb_cRaycastObjectAudioList,"to_ary",RaycastObjectAudioListToArray);
-	_rb_define_method(rb_cRaycastObjectAudioList,"to_s",RaycastObjectAudioListToString);
-	_rb_define_method(rb_cRaycastObjectAudioList,"inspect",RaycastObjectAudioListToString);
-	_rb_define_method(rb_cRaycastObjectAudioList,"pop",RaycastObjectAudioListPop);
-	_rb_define_method(rb_cRaycastObjectAudioList,"any",RaycastObjectAudioListAny);
-	_rb_define_method(rb_cRaycastObjectAudioList,"empty?",RaycastObjectAudioListEmpty);
-	_rb_define_method(rb_cRaycastObjectAudioList,"clear",RaycastObjectAudioListClear);
-	_rb_define_method(rb_cRaycastObjectAudioList,"delete_at",RaycastObjectAudioListRemoveAt);
-	_rb_define_method(rb_cRaycastObjectAudioList,"delete",RaycastObjectAudioListDelete);
-	_rb_define_method(rb_cRaycastObjectAudioList,"remove",RaycastObjectAudioListRemove);
-	_rb_define_method(rb_cRaycastObjectAudioList,"find_index",RaycastObjectAudioListIndexOf);
-	_rb_define_method(rb_cRaycastObjectAudioList,"index",RaycastObjectAudioListIndexOf);
-	_rb_define_method(rb_cRaycastObjectAudioList,"index_of",RaycastObjectAudioListIndexOf);
-	_rb_define_method(rb_cRaycastObjectAudioList,"last_index_of",RaycastObjectAudioListLastIndexOf);
-	_rb_define_method(rb_cRaycastObjectAudioList,"rindex",RaycastObjectAudioListLastIndexOf);
-	_rb_define_method(rb_cRaycastObjectAudioList,"add",RaycastObjectAudioListAdd);
-	_rb_define_method(rb_cRaycastObjectAudioList,"push",RaycastObjectAudioListAppend);
-	_rb_define_method(rb_cRaycastObjectAudioList,"append",RaycastObjectAudioListAppend);
-	_rb_define_method(rb_cRaycastObjectAudioList,"insert",RaycastObjectAudioListInsert);
-	_rb_define_method(rb_cRaycastObjectAudioList,"add_all",RaycastObjectAudioListAddAll);
-
-
 }
