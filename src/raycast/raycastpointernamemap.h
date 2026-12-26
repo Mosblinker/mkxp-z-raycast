@@ -25,7 +25,7 @@ class RaycastPointerNameMap{
 
 		RaycastPointerNameMap() {};
 		
-		RaycastPointerNameMap(const std::unordererd_map<std::string, E*> &map) {
+		RaycastPointerNameMap(const std::unordered_map<std::string, E*> &map) {
 			putAll(map);
 		};
 
@@ -36,7 +36,7 @@ class RaycastPointerNameMap{
 		}
 
 		E* get(const std::string &key) const{
-			if (constainsKey(key))
+			if (containsKey(key))
 				return map.at(key);
 			return nullptr;
 		}
@@ -52,14 +52,18 @@ class RaycastPointerNameMap{
 			}
 		}
 
-		void putAll(const std::unordererd_map<std::string, E*> &map){
+		void putAll(const std::unordered_map<std::string, E*> &map){
 			this->map.reserve(this->map.size()+map.size());
 			for (auto it = map.begin(); it != map.end(); ++it){
 				this->map.emplace(std::string(it->first),it->second);
 			}
 		}
 
-		bool constainsKey(const std::string &key) const{
+		void putAll(const RaycastPointerNameMap<E> &map){
+			putAll(map.getMap());
+		}
+
+		bool containsKey(const std::string &key) const{
 			return map.count(key) == 1;
 		}
 
@@ -104,11 +108,11 @@ class RaycastPointerNameMap{
 			return nullptr;
 		}
 
-		std::unordererd_map<std::string, E*> getMap(){
+		std::unordered_map<std::string, E*> getMap(){
 			return map;
 		}
 
-		const std::unordererd_map<std::string, E*> getMap() const{
+		const std::unordered_map<std::string, E*> getMap() const{
 			return map;
 		}
 
@@ -122,6 +126,14 @@ class RaycastPointerNameMap{
             return true;
         };
 
+		auto begin() const{
+			return map.begin();
+		}
+
+		auto end() const{
+			return map.end();
+		}
+
 	protected:
         virtual bool areEquivalent(E* a, E* b) const{
             if (a == b)
@@ -131,7 +143,7 @@ class RaycastPointerNameMap{
             return *a == *b;
         };
 	private:
-		std::unordererd_map<std::string, E*> map;
+		std::unordered_map<std::string, E*> map;
 };
 
 #endif

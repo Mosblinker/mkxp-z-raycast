@@ -1,5 +1,6 @@
 #include "raycastobject.h"
 #include "raycastutils.h"
+#include "raycastsprite.h"
 #include "raycastaudiostate.h"
 #include "raycastpointernamemap.h"
 #include <ruby.h>
@@ -132,10 +133,6 @@ int RaycastObject::getTexture() const{
 
 void RaycastObject::setTexture(int texture){
 	this -> texture = texture;
-}
-
-void RaycastObject::setTexture(const std::string &key){
-	setTexture(getTexture(key));
 }
 
 int RaycastObject::getFrame() const{
@@ -329,12 +326,6 @@ const RaycastPointerNameMap<RaycastAudioState>& RaycastObject::getAudioStates() 
 }
 
 bool RaycastObject::operator==(const RaycastObject &o) const{
-	if (textures.size() != o.textures.size())
-		return false;
-	for (auto it = textures.begin(); it != textures.end(); ++it){
-		if (o.textures.count(it->first) < 1 || it->second != o.textures.at(it->first))
-			return false;
-	}
 	return type() == o.type() && 
 		x == o.x && 
 		y == o.y &&
@@ -348,7 +339,8 @@ bool RaycastObject::operator==(const RaycastObject &o) const{
 		flags == o.flags &&
 		frame == o.frame && 
 		texture == o.texture && 
-		audioStates == o.audioStates;
+		audioStates == o.audioStates && 
+		textures == o.textures;
 }
 
 bool areEquivalent(RaycastObject* a, RaycastObject* b){

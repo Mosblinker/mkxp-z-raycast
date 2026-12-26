@@ -6,7 +6,7 @@
 #include "raycast/raycastaudiostate.h"
 #include "raycast/raycastsprite.h"
 #include "raycast/raycastpointerlist.h"
-#include "raycastpointernamemap.h"
+#include "raycast/raycastpointernamemap.h"
 #include "raycast/raycastobject.h"
 #include "raycast/raycastutils.h"
 #include "raycast/raycasthit.h"

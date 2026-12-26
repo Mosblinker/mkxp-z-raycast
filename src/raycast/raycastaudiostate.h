@@ -73,7 +73,7 @@ struct RaycastPositionalAudioState : public RaycastAudioState{
 	
 	RaycastPositionalAudioState(const RaycastAudioState &state);
 	RaycastPositionalAudioState(double x, double y, const RaycastAudioState &state);
-	RaycastPositionalAudioState(VALUE arr)
+	RaycastPositionalAudioState(VALUE arr);
 	
 	double x = 0.0;
 	double y = 0.0;

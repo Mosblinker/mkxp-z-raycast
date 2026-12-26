@@ -13,13 +13,13 @@ static int addTexturesToObject(VALUE key, VALUE value, VALUE arg){
 	if (!NIL_P(value))
 		v = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
 	
-	obj->getTexture()->put(k,v);
+	obj->getTexture().put(k,v);
 	
 	return ST_CONTINUE;
 }
 
 static int addAudioToObject(VALUE key, VALUE value, VALUE arg){
-	RaycastObject *self = reinterpret_cast<RaycastObject*>(arg);
+	RaycastObject *obj = reinterpret_cast<RaycastObject*>(arg);
 	
 	// Check the values provided
 	std::string k = getSymbolOrStringKey(key);
