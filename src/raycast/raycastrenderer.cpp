@@ -752,7 +752,7 @@ void RaycastRenderer::renderTest(){
 		// Calculate the frame size
 		int frameW = int(ceil(tex->width/double(frames)));
 		int frameH = int(ceil(tex->height/double(directions)));
-		int frame = obj.getFrame();
+		int frame = obj->getFrame();
 		if (frame < 0)
 			frame = frames - frame;
 		frame %= frames;
@@ -769,7 +769,7 @@ void RaycastRenderer::renderTest(){
 				// this will be right in the middle of a partition
 			rad += M_PI / directions;
 				// Bound it by 2Pi and divide it by the direction count to get the direction faced
-			dir = int(floor(floorMod(rad,M_2_PI)/directions));
+			dir = int(floor(floatMod(rad,M_2_PI)/directions));
 		}
 		int frameY = frameH * dir;
 		
