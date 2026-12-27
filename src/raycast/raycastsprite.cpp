@@ -46,15 +46,7 @@ void RaycastSpritePath::setPath(const char* path){
 
 void RaycastSpritePath::setDirections(int dir){
 	if (dir <= 0)
-		throw Exception(Exception::ArgumentError, "Directions must be a positive, non-zero power of two");
-	int bits = 0;
-	for (int i = 0; i < sizeof(int); i++){
-		int mask = 1 << i;
-		if ((dir & mask) != 0)
-			bits++;
-		if (bits > 1)
-			throw Exception(Exception::ArgumentError, "Directions must be a positive, non-zero power of two");
-	}
+		throw Exception(Exception::ArgumentError, "Directions must be greater than zero");
 	this -> directions = dir;
 }
 
@@ -64,7 +56,7 @@ int RaycastSpritePath::getDirections() const{
 
 void RaycastSpritePath::setFrameCount(int size){
 	if (size <= 0)
-		throw Exception(Exception::ArgumentError, "Frame count must be a positive, non-zero integer");
+		throw Exception(Exception::ArgumentError, "Frame count must be greater than zero");
 	this -> frames = size;
 	durations.resize(frames, ONE_SIXITH);
 }
@@ -85,7 +77,7 @@ void RaycastSpritePath::setDuration(int index, double duration){
 	if (index < 0 || index >= frames)
 		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,frames);
 	if (duration <= 0)
-		throw Exception(Exception::ArgumentError, "Duration must be a positive, non-zero value");
+		throw Exception(Exception::ArgumentError, "Duration must be greater than zero");
 	if (durations.size() < frames)
 		durations.resize(frames, ONE_SIXITH);
 	durations.at(index) = duration;
