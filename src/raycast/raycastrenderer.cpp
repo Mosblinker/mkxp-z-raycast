@@ -655,7 +655,7 @@ void RaycastRenderer::renderTest(){
 		    		ty = texX;
 				}
 		    	
-		    	Uint32 color = getPixel(tx,ty,texW,texH,*texturePixels);
+		    	Uint32 color = getPixel(std::max(std::min(tx,tex->width-1),0),std::max(std::min(ty,tex->height-1),0),tex->width,tex->height,*texturePixels);
 		    	int drawY = y;
 		    	if (getVertFlipped())
 		    		drawY = h - y - 1;
@@ -700,10 +700,18 @@ void RaycastRenderer::renderTest(){
 		double spriteX = obj->getX() - level->getPlayer()->getX();
 		double spriteY = obj->getY() - level->getPlayer()->getY();
 		
-		std::string* texPath = obj->getTexturePath();
+		std::string* texPath = obj->getTexture();
 		// If there's no texture set, skip this object
 		if (!texPath)
 			continue;
+		RaycastSpritePath* texData = obj->getTextures().get(*texPath);
+		int frames = 1;
+		int directions = 1;
+		if (texData){
+			texPath = new std::string(texData->getPath());
+			frames = texData->getFrameCount();
+			directions = texData->getDirections();
+		}
 		textured = true;
 		tex = nullptr;
 		if (textured)
@@ -726,12 +734,6 @@ void RaycastRenderer::renderTest(){
 		if (tex->width <= 0 && tex->height <= 0)
 			continue;
 		
-		/*
-			To get direction faced, rotate object direction faced by 
-			180-division/2(so 45 for 90, 4 directions)+(angle faced by the player) so tthat 0 is at the 
-			start of the partition facing the player. Then divide by direction count and round to int to get direction.
-		 */
-
 		double scaleX = obj->getScaleX();
 		double scaleY = obj->getScaleY();
 		double op = obj->getOpacity();
@@ -740,10 +742,40 @@ void RaycastRenderer::renderTest(){
 			continue;
 		
 		Uint32 opacity = getShade(op / 255.0);
+
+		/*
+			To get direction faced, rotate object direction faced by 
+			180-division/2(so 45 for 90, 4 directions)+(angle faced by the player) so tthat 0 is at the 
+			start of the partition facing the player. Then divide by direction count and round to int to get direction.
+		*/
+
+		// Calculate the frame size
+		int frameW = int(ceil(tex->width/double(frames)));
+		int frameH = int(ceil(tex->height/double(directions)));
+		int frame = obj.getFrame();
+		if (frame < 0)
+			frame = frames - frame;
+		frame %= frames;
+		int frameX = frameW * frame;
+		// Get the direction for the object
+		int dir = 0;
+		if (directions > 1){
+				// Get the direction the object is facing, rotated around the player and 180 degrees.
+				// This way, if the object and the player are facing each other, this will effectively 
+				// become 0 degrees
+			double rad = obj->getDirRad() + level->getPlayer()->getDirRad() + M_PI;
+				// Add half a partition so that 0 is now the start of the partition.
+				// If the player and the object are facing each other, this will mean that
+				// this will be right in the middle of a partition
+			rad += M_PI / directions;
+				// Bound it by 2Pi and divide it by the direction count to get the direction faced
+			dir = int(floor(floorMod(rad,M_2_PI)/directions));
+		}
+		int frameY = frameH * dir;
 		
 		bool rotated = obj->getRotated();
-		int texW = (rotated) ? tex->height : tex->width;
-		int texH = (rotated) ? tex->width : tex->height;
+		int texW = (rotated) ? frameH : frameW;
+		int texH = (rotated) ? frameW : frameH;
 		
 		bool doXor = obj->getXorMode() && textured;
 		bool negate = obj->getNegated() && textured;
@@ -820,11 +852,12 @@ void RaycastRenderer::renderTest(){
 	            			tx = texY;
 	            			ty = texX;
 						}
+
 						Uint32 color;
 						if (textured)
-							color = getPixel(tx,ty,texW,texH,*texturePixels);
+							color = getPixel(std::max(std::min(frameX+tx,tex->width-1),0),std::max(std::min(frameY+ty,tex->height-1),0),tex->width,tex->height,*texturePixels);
 						else
-							color = defaultTexture.getPixel(texX,texY);
+							color = defaultTexture.getPixel(std::max(std::min(frameX+tx,defaultTexture.width-1),0),std::max(std::min(frameY+ty,defaultTexture.height-1),0));
 						int drawY = y;
 						if (getVertFlipped())
 							drawY = h - y - 1;
