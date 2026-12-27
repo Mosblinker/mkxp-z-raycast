@@ -8,7 +8,8 @@ VALUE wrapRaycast(RaycastCachedTexture* texture){
             if (texture->isBitmap())
                 texture->rubySelf = wrapObject(texture->bitmap,BitmapType);
             else if (texture->isColor())
-                texture->rubySelf = wrapObject(&texture->color, ColorType);
+				return wrapObject(new Color(texture->color), ColorType);
+                // texture->rubySelf = wrapObject(&texture->color, ColorType);
         }
         return texture->rubySelf;
     }

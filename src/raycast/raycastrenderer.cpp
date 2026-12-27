@@ -43,7 +43,8 @@ RaycastRenderer::RaycastRenderer(int width, int height, RaycastLevelData* level)
 }
 
 RaycastRenderer::~RaycastRenderer(){
-	dispose();
+	if (!isDisposed())
+		dispose();
 }
 
 int RaycastRenderer::width() const{
@@ -592,15 +593,12 @@ void RaycastRenderer::renderTest(){
 				textured = false;
 			if (textured)
 				textured = (tex->isColor() || tex->isBitmap()) && tex->width > 0 && tex->height > 0;
-			if (textured){
-				texturePixels = &tex->getPixels(level->getHSL(hit->mapX,hit->mapY),
-					level->getInverted(hit->mapX,hit->mapY));
-			} else {
-				Debug() << "RaycastRenderer: Missing texture at index " << texIndex << " for cell (" << hit->mapX << ", " << hit->mapY << "), falling back to default texture";
+			if (!textured){
 				tex = &defaultTexture;
-				texturePixels = &defaultTexture.pixels;
-				textured = false;
+				Debug() << "RaycastRenderer: Missing texture at index " << texIndex << " for cell (" << hit->mapX << ", " << hit->mapY << "), falling back to default texture";
 			}
+			texturePixels = &tex->getPixels(level->getHSL(hit->mapX,hit->mapY),
+				level->getInverted(hit->mapX,hit->mapY));
 		}
 		bool red = level->getRedChannel(hit->mapX,hit->mapY) || !textured;
 		bool green = level->getGreenChannel(hit->mapX,hit->mapY) || !textured;
@@ -723,13 +721,9 @@ void RaycastRenderer::renderTest(){
 			if (!textured)
 				Debug() << "RaycastRenderer: Missing sprite texture at path " << texPath << ", falling back to default texture";
 		}
-		if (textured){
-			texturePixels = &tex->getPixels(obj->getHSL(),obj->getInverted());
-		} else {
+		if (!textured)
 			tex = &defaultTexture;
-			texturePixels = &defaultTexture.pixels;
-			textured = false;
-		}
+		texturePixels = &tex->getPixels(obj->getHSL(),obj->getInverted());
 		
 		if (tex->width <= 0 && tex->height <= 0)
 			continue;
@@ -760,6 +754,7 @@ void RaycastRenderer::renderTest(){
 		// Get the direction for the object
 		int dir = 0;
 		if (directions > 1){
+			double divisions = M_PI / directions;
 				// Get the direction the object is facing, rotated around the player and 180 degrees.
 				// This way, if the object and the player are facing each other, this will effectively 
 				// become 0 degrees
@@ -767,9 +762,9 @@ void RaycastRenderer::renderTest(){
 				// Add half a partition so that 0 is now the start of the partition.
 				// If the player and the object are facing each other, this will mean that
 				// this will be right in the middle of a partition
-			rad += M_PI / directions;
+			rad += divisions;
 				// Bound it by 2Pi and divide it by the direction count to get the direction faced
-			dir = int(floor(floatMod(rad,M_2_PI)/directions));
+			dir = int(floor(floatMod(rad,M_PI*2)/(divisions*2)));
 		}
 		int frameY = frameH * dir;
 		
@@ -853,11 +848,7 @@ void RaycastRenderer::renderTest(){
 	            			ty = texX;
 						}
 
-						Uint32 color;
-						if (textured)
-							color = getPixel(std::max(std::min(frameX+tx,tex->width-1),0),std::max(std::min(frameY+ty,tex->height-1),0),tex->width,tex->height,*texturePixels);
-						else
-							color = defaultTexture.getPixel(std::max(std::min(frameX+tx,defaultTexture.width-1),0),std::max(std::min(frameY+ty,defaultTexture.height-1),0));
+						Uint32 color = getPixel(std::max(std::min(frameX+tx,tex->width-1),0),std::max(std::min(frameY+ty,tex->height-1),0),tex->width,tex->height,*texturePixels);
 						int drawY = y;
 						if (getVertFlipped())
 							drawY = h - y - 1;
@@ -897,11 +888,22 @@ void RaycastRenderer::renderTest(){
 }
 
 void RaycastRenderer::releaseResources(){
+	if (isDisposed())
+		return;
 	SDL_FreeSurface(buffer);
+	buffer = nullptr;
 	image->dispose();
+	image = nullptr;
 	for (auto it = loadedSprites.begin(); it != loadedSprites.end(); ++it){
 		it->second->bitmap->dispose();
+		Bitmap* temp = it->second->bitmap;
+		it->second->bitmap = nullptr;
+		delete temp;
+		delete it->second;
 	}
+	loadedSprites.clear();
+	sprites.clear();
+	textures.clear();
 }
 
 const char* RaycastRenderer::klassName() const{

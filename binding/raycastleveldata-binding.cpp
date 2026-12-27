@@ -144,6 +144,27 @@ VALUE RaycastLevelData::toMarshalArray(VALUE arr) const{
 	return arr;
 }
 
+void RaycastLevelData::setHSL(int x, int y, double h, double s, double l){
+	int index = getIndex(x,y,true);
+	hsl.at(index).set(h,s,l);
+
+	if (!NIL_P(hslRuby.at(index))){
+		ShiftHSL *wrapped = getPrivateDataCheck<ShiftHSL>(hslRuby.at(index), ShiftHSLType);
+		hslCon.at(index).block();
+		wrapped->set(h, s, l);
+		hslCon.at(index).unblock();
+	}
+}
+
+void RaycastLevelData::updateHeapColor(const Color &color, VALUE ruby, sigslot::connection con){
+	if (!NIL_P(ruby)){
+		Color *wrapped = getPrivateDataCheck<Color>(ruby, ColorType);
+		con.block();
+		wrapped->set(color.red, color.green, color.blue, color.alpha);
+		con.unblock();
+	}
+}
+
 VALUE wrapRaycast(RaycastLevelData *obj){
 	if (!obj)
 		return Qnil;
@@ -177,7 +198,9 @@ VALUE RaycastLevelDataLayer::get(int x, int y) const{
 			return rb_bool_new(level->getBlueChannel(x,y));
 		case 9:
 			if (NIL_P(level->getHSLRuby(x,y))){
-				level->setHSLRuby(x,y,wrapObject(&level->getHSL(x,y), ShiftHSLType));
+				ShiftHSL *copy = new ShiftHSL(level->getHSL(x,y));
+				level->bindHSL(x,y,copy);
+				level->setHSLRuby(x,y,wrapObject(copy, ShiftHSLType));
 			}
 			return level->getHSLRuby(x,y);
 		default:
@@ -535,9 +558,10 @@ RB_METHOD_GUARD_END
 RB_METHOD(raycastLevelDataGetFloorColor){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	if (NIL_P(o->floorColorRuby))
-		o->floorColorRuby = wrapObject(&o->getFloorColor(),ColorType);
-	return o->floorColorRuby;
+	// if (NIL_P(o->floorColorRuby))
+	// 	o->floorColorRuby = wrapObject(&o->getFloorColor(),ColorType);
+	// return o->floorColorRuby;
+	return wrapObject(new Color(o->getFloorColor()),ColorType);
 }
 
 RB_METHOD_GUARD(raycastLevelDataSetFloorColor){
@@ -559,9 +583,10 @@ RB_METHOD_GUARD_END
 RB_METHOD(raycastLevelDataGetCeilingColor){
 	RB_UNUSED_PARAM;
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
-	if (NIL_P(o->ceilingColorRuby))
-		o->ceilingColorRuby = wrapObject(&o->getCeilingColor(),ColorType);
-	return o->ceilingColorRuby;
+	// if (NIL_P(o->ceilingColorRuby))
+	// 	o->ceilingColorRuby = wrapObject(&o->getCeilingColor(),ColorType);
+	// return o->ceilingColorRuby;
+	return wrapObject(new Color(o->getCeilingColor()),ColorType);
 }
 
 RB_METHOD_GUARD(raycastLevelDataSetCeilingColor){

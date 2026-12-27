@@ -8,6 +8,7 @@
 #include <unordered_map>
 #include <string>
 #include "exception.h"
+#include <sigslot/signal.hpp>
 
 bool raycastObjectInstanceOf(int type, RaycastObjectClassType castType){
 	return castType <= type;
@@ -51,7 +52,7 @@ RaycastObject::RaycastObject(const RaycastObject &obj): RaycastObject(obj.getX()
 }
 
 RaycastObject::~RaycastObject(){
-	
+	hslCon.disconnect();
 }
 
 void RaycastObject::setX(double x){
@@ -164,8 +165,13 @@ void RaycastObject::setHSL(const ShiftHSL& hsl){
 	setHSL(hsl.hue,hsl.saturation,hsl.lightness);
 }
 
-void RaycastObject::setHSL(double h, double s, double l){
-	hsl.set(h,s,l);
+void RaycastObject::bindHSL(ShiftHSL *heapHSL){
+	hslCon.disconnect();
+	hslCon = heapHSL->valueChanged.connect([this, heapHSL]() {
+		this->hsl.hue = heapHSL->hue;
+		this->hsl.saturation = heapHSL->saturation;
+		this->hsl.lightness = heapHSL->lightness;
+	});
 }
 
 void RaycastObject::setOpacity(double value){

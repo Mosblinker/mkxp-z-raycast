@@ -127,6 +127,17 @@ VALUE RaycastObject::objToArray(VALUE arr) const{
 	return arr;
 }
 
+void RaycastObject::setHSL(double h, double s, double l){
+	hsl.set(h,s,l);
+
+	if (!NIL_P(hslRuby)){
+		ShiftHSL *wrapped = getPrivateDataCheck<ShiftHSL>(hslRuby, ShiftHSLType);
+		hslCon.block();
+		wrapped->set(h, s, l);
+		hslCon.unblock();
+	}
+}
+
 VALUE wrapRaycast(RaycastObject* obj){
 	if (!obj)
 		return Qnil;
@@ -174,7 +185,7 @@ void raycastObjectSetTexturesFromHash(RaycastObject* obj, int argIndex, VALUE ha
 	} else if (NIL_P(hash)){
 		if (!canBeNil)
 			throw Exception(Exception::TypeError, "Argument %d is %s, expected either %sHash or RaycastObjectProxyMap", argIndex, rb_obj_classname(hash), additionalTypes);
-    }
+    } else
         throw Exception(Exception::TypeError, "Argument %d is %s, expected either %sHash, RaycastObjectProxyMap, or nil", argIndex, rb_obj_classname(hash), additionalTypes);
 }
 
@@ -197,7 +208,7 @@ void raycastObjectSetAudioFromHash(RaycastObject* obj, int argIndex, VALUE hash,
 	} else if (NIL_P(hash)){
 		if (!canBeNil)
 			throw Exception(Exception::TypeError, "Argument %d is %s, expected either %sHash or RaycastObjectProxyMap", argIndex, rb_obj_classname(hash), additionalTypes);
-    }
+    } else
         throw Exception(Exception::TypeError, "Argument %d is %s, expected either %sHash, RaycastObjectProxyMap, or nil", argIndex, rb_obj_classname(hash), additionalTypes);
 }
 
@@ -420,7 +431,9 @@ RB_METHOD(RaycastObjectGetHSL){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
 	if (NIL_P(o->hslRuby)){
-		o->hslRuby = wrapObject(&o->getHSL(), ShiftHSLType);
+		ShiftHSL *copy = new ShiftHSL(o->getHSL());
+		o->bindHSL(copy);
+		o->hslRuby = wrapObject(copy, ShiftHSLType);
 	}
 	return o->hslRuby;
 }

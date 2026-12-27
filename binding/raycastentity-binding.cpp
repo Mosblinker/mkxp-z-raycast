@@ -109,7 +109,7 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 			Check_Type(texture, T_STRING);
 			tex = new std::string(RSTRING_PTR(texture), RSTRING_LEN(texture));
 		}
-
+		
 		if (RB_FLOAT_TYPE_P(texHash) || FIXNUM_P(texHash) || RB_TYPE_P(texHash, T_BIGNUM)){
 			e = new RaycastEntity(x,y,dir,r,tex,move,turn,reach,NUM2DBL(texHash));
 			raycastObjectSetTexturesFromHash(e, 10, audioHash);

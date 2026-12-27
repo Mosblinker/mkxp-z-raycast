@@ -19,6 +19,7 @@
 #include <vector>
 #include <ruby.h>
 #include <unordered_map>
+#include <sigslot/signal.hpp>
 
 // Forward declaration so that RaycastLevelData can use a RaycastPlayer object
 class RaycastPlayer;
@@ -62,13 +63,17 @@ class RaycastLevelData{
 		void setFloorColor(const Color &color);
 		void setFloorColor(int color);
 		void setFloorColor(unsigned char r, unsigned char g, unsigned char b);
+		void bindFloorColor(Color *heap);
 		VALUE floorColorRuby = Qnil;
+
 		Color& getCeilingColor();
 		const Color& getCeilingColor() const;
 		void setCeilingColor(const Color &color);
 		void setCeilingColor(int color);
 		void setCeilingColor(unsigned char r, unsigned char g, unsigned char b);
+		void bindCeilingColor(Color *heap);
 		VALUE ceilingColorRuby = Qnil;
+		
 		
 		// Map data
 		bool contains(int x, int y) const;
@@ -92,6 +97,7 @@ class RaycastLevelData{
 		void setHSL(int x, int y, double h, double s, double l);
 		VALUE getHSLRuby(int x, int y) const;
 		void setHSLRuby(int x, int y, VALUE hsl);
+		void bindHSL(int x, int y, ShiftHSL *heapHSL);
 		bool getRedChannel(int x, int y) const;
 		void setRedChannel(int x, int y, bool value);
 		bool getGreenChannel(int x, int y) const;
@@ -141,13 +147,17 @@ class RaycastLevelData{
 		std::vector<int> mapCollision;
 		std::vector<ShiftHSL> hsl;
 		std::vector<VALUE> hslRuby;
+		std::vector<sigslot::connection> hslCon;
 //		std::vector<int> floor;
 //		std::vector<int> ceiling;
+		sigslot::connection floorCCon;
+		sigslot::connection ceilingCCon;
 
 		void initIntVectorFromArray(VALUE arr, int size, std::vector<int>& vector, int defaultValue = 0);
 		void initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState>& audio);
 		VALUE intVectorToArray(const std::vector<int>& vector, VALUE arr = Qnil) const;
 		VALUE audioToArray(const RaycastPointerList<RaycastPositionalAudioState>& audio, VALUE arr = Qnil) const;
+		void updateHeapColor(const Color &color, VALUE ruby, sigslot::connection con);
 
 		int getIndex(int x, int y, bool check = false) const;
 

@@ -9,6 +9,7 @@
 #include <unordered_map>
 #include <cmath>
 #include <cstdlib>
+#include <sigslot/signal.hpp>
 
 RaycastLevelData::RaycastLevelData(int width, int height, RaycastPlayer* player, double fr, double fg, double fb, double cr, double cg, double cb){
 	w = width;
@@ -21,6 +22,7 @@ RaycastLevelData::RaycastLevelData(int width, int height, RaycastPlayer* player,
 	mapCollision.resize(size, 0);
 	hsl.resize(size);
 	hslRuby.resize(size, Qnil);
+	hslCon.resize(size);
 //	floor.resize(size, 0);
 //	ceiling.resize(size, 0);
 	this->player = player;
@@ -38,7 +40,11 @@ RaycastLevelData::RaycastLevelData(int width, int height, RaycastPlayer* player,
 }
 
 RaycastLevelData::~RaycastLevelData(){
-	
+	for (int i = 0; i < hslCon.size(); i++){
+		hslCon.at(i).disconnect();
+	}
+	floorCCon.disconnect();
+	ceilingCCon.disconnect();
 }
 
 int RaycastLevelData::width() const{
@@ -65,14 +71,17 @@ void RaycastLevelData::setFloorColor(const Color &color){
 	floorC.red = color.red;
 	floorC.green = color.green;
 	floorC.blue = color.blue;
+	// updateHeapColor(floorC,floorColorRuby, floorCCon);
 }
 
 void RaycastLevelData::setFloorColor(int color){
 	floorC = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
+	// updateHeapColor(floorC,floorColorRuby, floorCCon);
 }
 
 void RaycastLevelData::setFloorColor(unsigned char r, unsigned char g, unsigned char b){
 	floorC = Color(r, g, b);
+	// updateHeapColor(floorC,floorColorRuby, floorCCon);
 }
 
 Color& RaycastLevelData::getCeilingColor(){
@@ -210,11 +219,6 @@ void RaycastLevelData::setHSL(int x, int y, const ShiftHSL& hsl){
 	setHSL(x,y,hsl.hue,hsl.saturation,hsl.lightness);
 }
 
-void RaycastLevelData::setHSL(int x, int y, double h, double s, double l){
-	int index = getIndex(x,y,true);
-	hsl.at(index).set(h,s,l);
-}
-
 VALUE RaycastLevelData::getHSLRuby(int x, int y) const{
 	if (!contains(x,y))
 		return Qnil;
@@ -224,6 +228,18 @@ VALUE RaycastLevelData::getHSLRuby(int x, int y) const{
 void RaycastLevelData::setHSLRuby(int x, int y, VALUE hsl){
 	if (contains(x,y))
 		hslRuby.at(getIndex(x,y)) = hsl;
+}
+
+void RaycastLevelData::bindHSL(int x, int y, ShiftHSL *heapHSL){
+	if (contains(x,y)){
+		int index = getIndex(x,y);
+		hslCon.at(index).disconnect();
+		hslCon.at(index) = heapHSL->valueChanged.connect([this, index, heapHSL](){
+			if (index >= 0 && index < size()){
+				hsl.at(index).set(heapHSL->hue,heapHSL->saturation,heapHSL->lightness);
+			}
+		});
+	}
 }
 
 int RaycastLevelData::getCollision(int x, int y) const{

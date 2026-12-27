@@ -19,6 +19,7 @@
 #include "etc.h"
 #include <string>
 #include <unordered_map>
+#include <sigslot/signal.hpp>
 
 // Forward Declaration so that RaycastObject can use RaycastLevelData
 class RaycastLevelData;
@@ -90,6 +91,7 @@ class RaycastObject{
 		
 		ShiftHSL& getHSL();
 		const ShiftHSL& getHSL() const;
+		void bindHSL(ShiftHSL *heapHSL);
 		void setHSL(const ShiftHSL& hsl);
 		void setHSL(double h, double s, double l);
 		VALUE hslRuby = Qnil;
@@ -108,6 +110,7 @@ class RaycastObject{
 		void initFromArray(VALUE arr, const char* type, int minLength = 1);
 		VALUE objToArray(VALUE arr = Qnil) const;
 		void initCopy(const RaycastObject &obj);
+		sigslot::connection hslCon;
 	private:
 		double x;
 		double y;

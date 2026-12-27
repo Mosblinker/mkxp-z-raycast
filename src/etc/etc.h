@@ -275,6 +275,7 @@ struct Line2D : public Serializable{
 	int serialSize() const;
 	void serialize(char *buffer) const;
 	static Line2D *deserialize(const char *data, int len);
+	sigslot::signal<> valueChanged;
 };
 
 struct ShiftHSL : public Serializable{
@@ -309,6 +310,7 @@ struct ShiftHSL : public Serializable{
 	int serialSize() const;
 	void serialize(char *buffer) const;
 	static ShiftHSL *deserialize(const char *data, int len);
+	sigslot::signal<> valueChanged;
 };
 
 #endif // ETC_H

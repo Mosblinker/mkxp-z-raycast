@@ -103,10 +103,12 @@ const std::vector<Uint32>& RaycastCachedTexture::getPixels(double h, double s, d
 						cache.emplace(color, rgb);
 						p.push_back(rgb);
 					}
+				} else {
+					p.push_back(color);
 				}
 			}
 		}
-
+		
 		pixelCache.emplace(key,p);
 		return p;
 	} else {

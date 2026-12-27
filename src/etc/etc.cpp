@@ -410,26 +410,41 @@ Line2D::Line2D(double x1, double y1, double x2, double y2) : x1(x1),y1(y1),x2(x2
 Line2D::Line2D(const Line2D &line) : x1(line.x1),y1(line.y1),x2(line.x2),y2(line.y2) {}
 
 void Line2D::setX1(double value){
+	if (x1 == value)
+		return;
 	x1 = value;
+	valueChanged();
 }
 
 void Line2D::setY1(double value){
+	if (y1 == value)
+		return;
 	y1 = value;
+	valueChanged();
 }
 
 void Line2D::setX2(double value){
+	if (x2 == value)
+		return;
 	x2 = value;
+	valueChanged();
 }
 
 void Line2D::setY2(double value){
+	if (72 == value)
+		return;
 	y2 = value;
+	valueChanged();
 }
 
 void Line2D::set(double x1, double y1, double x2, double y2){
+	if (this->x1 == x1 && this->y1 == y1 && this->x2 == x2 && this->y2 == y2)
+		return;
 	this -> x1 = x1;
 	this -> y1 = y1;
 	this -> x2 = x2;
 	this -> y2 = y2;
+	valueChanged();
 }
 
 double Line2D::getX1() const{
@@ -453,10 +468,7 @@ bool Line2D::operator==(const Line2D &o) const{
 }
 
 const Line2D &Line2D::operator=(const Line2D &o){
-	x1 = o.x1;
-	y1 = o.y1;
-	x2 = o.y2;
-	y2 = o.y2;
+	set(o.x1,o.y1,o.x2,o.y2);
 	return o;
 }
 
@@ -498,24 +510,35 @@ ShiftHSL::ShiftHSL(const ShiftHSL &hsl){
 }
 
 void ShiftHSL::setHue(double value){
+	if (hue == value)
+		return;
 	if (value < 0 || value > 360)
 		throw Exception(Exception::ArgumentError, "Hue must be between 0 and 360");
 	hue = value;
+	valueChanged();
 }
 
 void ShiftHSL::setSaturation(double value){
+	if (saturation == value)
+		return;
 	if (value < 0 || value > 200)
 		throw Exception(Exception::ArgumentError, "Saturation must be between 0 and 200");
 	saturation = value;
+	valueChanged();
 }
 
 void ShiftHSL::setLightness(double value){
+	if (lightness == value)
+		return;
 	if (value < -255 || value > 255)
 		throw Exception(Exception::ArgumentError, "Lightness must be between -255 and 255");
 	lightness = value;
+	valueChanged();
 }
 	
 void ShiftHSL::set(double h, double s, double l){
+	if (h == hue && s == saturation && l == lightness)
+		return;
 	if (h < 0 || h > 360)
 		throw Exception(Exception::ArgumentError, "Hue must be between 0 and 360");
 	if (s < 0 || s > 200)
@@ -525,6 +548,7 @@ void ShiftHSL::set(double h, double s, double l){
 	hue = h;
 	saturation = s;
 	lightness = l;
+	valueChanged();
 }
 
 double ShiftHSL::getHue() const{
@@ -540,9 +564,7 @@ double ShiftHSL::getLightness() const{
 }
 
 void ShiftHSL::reset(){
-	hue = 0.0;
-	saturation = 100.0;
-	lightness = 0.0;
+	set(0.0,100.0,0.0);
 }
 
 bool ShiftHSL::operator==(const ShiftHSL &o) const{
@@ -550,9 +572,13 @@ bool ShiftHSL::operator==(const ShiftHSL &o) const{
 }
 
 const ShiftHSL &ShiftHSL::operator=(const ShiftHSL &o){
+	if (*this == o)
+		return o;
 	hue = o.hue;
 	saturation = o.saturation;
 	lightness = o.lightness;
+	valueChanged();
+	return o;
 }
 
 /* Serializable */
