@@ -36,14 +36,16 @@ class RaycastPointerNameMap{
 		}
 
 		E* get(const std::string &key) const{
-			if (containsKey(key))
-				return map.at(key);
+			auto it = map.find(key);
+			if (it != map.end())
+				return it->second;
 			return nullptr;
 		}
 
 		E* put(const std::string &key, E* value){
-			if (containsKey(key)){
-				E* old = map.at(key);
+			auto it = map.find(key);
+			if (it != map.end())
+				E* old = it->second;
 				map.at(key) = value;
 				return old;
 			} else {
@@ -55,7 +57,7 @@ class RaycastPointerNameMap{
 		void putAll(const std::unordered_map<std::string, E*> &map){
 			this->map.reserve(this->map.size()+map.size());
 			for (auto it = map.begin(); it != map.end(); ++it){
-				this->map.emplace(std::string(it->first),it->second);
+				put(std::string(it->first),it->second);
 			}
 		}
 
@@ -76,8 +78,9 @@ class RaycastPointerNameMap{
 		}
 
 		E* remove(const std::string &key){
-			if (containsKey(key)){
-				E* old = map.at(key);
+			auto it = map.find(key);
+			if (it != map.end()){
+				E* old = it->second;
 				map.erase(key);
 				return old;
 			}
