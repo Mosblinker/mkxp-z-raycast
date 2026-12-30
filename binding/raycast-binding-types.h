@@ -129,6 +129,7 @@ RaycastCachedTexture* getTextureFromRuby(VALUE texture, int argIndex, bool canBe
 std::string rubyToString(VALUE obj);
 RaycastSpritePath* getSpritePath(VALUE value, int argIndex = 1, bool canBeNil = true, const char* additionalTypes = "");
 RaycastSpritePath* getPathFromHashValue(VALUE value);
+int extractNamedValuesFromHash(VALUE key, VALUE value, VALUE arg);
 
 // Sub-module initialization functions
 void raycastAudioBindingsInit();
@@ -139,6 +140,7 @@ void raycastEntityBindingsInit();
 void raycastPlayerBindingsInit();
 void raycastHitBindingsInit();
 void raycastLevelDataBindingsInit();
+void raycastLevelDataProxyBindingsInit();
 void raycastRendererBindingInit();
 void raycastTextureCacheBindingsInit();
 void raycastSpriteCacheBindingsInit();

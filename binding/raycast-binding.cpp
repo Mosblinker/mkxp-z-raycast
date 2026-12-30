@@ -20,6 +20,19 @@ std::string rubyToString(VALUE obj){
 	return std::string(RSTRING_PTR(str), RSTRING_LEN(str));
 }
 
+int extractNamedValuesFromHash(VALUE key, VALUE value, VALUE arg){
+	std::unordered_map<std::string, VALUE> *map = reinterpret_cast<std::unordered_map<std::string, VALUE>*>(arg);
+
+	std::string k = getSymbolOrStringKey(key);
+
+	if (map->count(k) != 0)
+		map->at(k) = value;
+	else
+		map->emplace(k, value);
+	
+	return ST_CONTINUE;
+}
+
 RB_METHOD(angleToRads){
 	RB_UNUSED_PARAM;
 	
@@ -124,6 +137,7 @@ void raycastBindingInit(){
 	raycastPlayerBindingsInit();
 	raycastHitBindingsInit();
 	raycastLevelDataBindingsInit();
+	raycastLevelDataProxyBindingsInit();
 	raycastRendererBindingInit();
 	raycastTextureCacheBindingsInit();
 	raycastSpriteCacheBindingsInit();
