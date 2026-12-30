@@ -104,6 +104,19 @@ RB_METHOD_GUARD(raycastLevelDataLayerSet){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD(raycastLevelDataLayerWidth){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataLayer *layer = getPrivateData<RaycastLevelDataLayer>(self);
+	
+	return rb_fix_new(layer->level->width());
+}
+
+RB_METHOD(raycastLevelDataLayerHeight){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataLayer *layer = getPrivateData<RaycastLevelDataLayer>(self);
+	
+	return rb_fix_new(layer->level->height());
+}
 
 // Add RaycastListDataProxyList methods
 static VALUE raycastLevelDataProxyListAllocate(VALUE klass){
@@ -682,6 +695,8 @@ void raycastLevelDataProxyBindingsInit(){
 
     _rb_define_method(rb_cRaycastLevelDataLayer,"[]",raycastLevelDataLayerGet);
 	_rb_define_method(rb_cRaycastLevelDataLayer,"[]=",raycastLevelDataLayerSet);
+    _rb_define_method(rb_cRaycastLevelDataLayer,"width",raycastLevelDataLayerWidth);
+    _rb_define_method(rb_cRaycastLevelDataLayer,"height",raycastLevelDataLayerHeight);
 
     _rb_define_method(rb_cRaycastLevelDataProxyList,"[]",RaycastLevelDataProxyListGet);
 	_rb_define_method(rb_cRaycastLevelDataProxyList,"[]=",RaycastLevelDataProxyListSet);
