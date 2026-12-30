@@ -303,13 +303,17 @@ RB_METHOD_GUARD(RaycastObjectProxyMapKey){
 	std::string* key = nullptr;
 	if (o->type == 0){
 		RaycastSpritePath* path = nullptr;
-		if (!NIL_P(value))
-			path = getPrivateDataCheck<RaycastSpritePath>(value, RaycastSpriteType);
+		if (rb_typeddata_is_kind_of(value, &RaycastSpriteType))
+			path = getPrivateData<RaycastSpritePath>(value);
+		else if (!NIL_P(value))
+			return Qnil;
 		key = o->obj->getTextures().getKey(path);
 	} else if (o->type == 1){
 		RaycastAudioState* audio = nullptr;
-		if (!NIL_P(value))
-			audio = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
+		if (rb_typeddata_is_kind_of(value, &RaycastAudioType))
+			audio = getPrivateData<RaycastAudioState>(value);
+		else if (!NIL_P(value))
+			return Qnil;
 		key = o->obj->getAudioStates().getKey(audio);
 	}
 

@@ -194,6 +194,8 @@ RB_METHOD_GUARD(RaycastSpriteCacheKey){
 	VALUE value;
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 
+	if (!NIL_P(value) && !rb_typeddata_is_kind_of(value, &BitmapType) && !rb_typeddata_is_kind_of(value, &ColorType))
+		return Qnil;
     RaycastCachedTexture* texture = getTextureFromRuby(value,1,false);
 	std::string* key = o->r->getSprites().getKey(texture);
 
