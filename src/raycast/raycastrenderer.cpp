@@ -796,7 +796,7 @@ void RaycastRenderer::renderTest(){
 			// Loop through every vertical stripe of the sprite on screen
 			for (int stripe = drawStartX; stripe <= drawEndX; stripe++){
 				int drawX = stripe;
-				if (getHorizFlipped())
+				if (level->getScreenHorizFlipped())
 					drawX = w - stripe - 1;
 				// The conditions in the if are:
 	            // 1. It's in front of the camera plane so you don't see things behind you
