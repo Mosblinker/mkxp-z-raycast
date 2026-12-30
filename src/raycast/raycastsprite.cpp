@@ -58,7 +58,7 @@ void RaycastSpritePath::setFrameCount(int size){
 	if (size <= 0)
 		throw Exception(Exception::ArgumentError, "Frame count must be greater than zero");
 	this -> frames = size;
-	durations.resize(frames, ONE_SIXITH);
+	durations.resize(frames, 1);
 }
 
 int RaycastSpritePath::getFrameCount() const{
@@ -69,7 +69,7 @@ double RaycastSpritePath::getDuration(int index) const{
 	if (index < 0 || index >= frames)
 		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,frames);
 	if (index >= durations.size())
-		return ONE_SIXITH;
+		return 1;
 	return durations.at(index);
 }
 
@@ -79,7 +79,7 @@ void RaycastSpritePath::setDuration(int index, double duration){
 	if (duration <= 0)
 		throw Exception(Exception::ArgumentError, "Duration must be greater than zero");
 	if (durations.size() < frames)
-		durations.resize(frames, ONE_SIXITH);
+		durations.resize(frames, 1);
 	durations.at(index) = duration;
 }
 

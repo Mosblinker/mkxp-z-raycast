@@ -36,10 +36,6 @@
 # define M_PI_8 (M_PI/8.0)
 #endif
 
-#ifndef ONE_SIXITH
-# define ONE_SIXITH (1/60.0)
-#endif
-
 double floatMod(double a, double b);
 
 double angleToRadians(double a);
