@@ -359,61 +359,51 @@ RB_METHOD_GUARD(RaycastObjectProxyMapMerge){
 	
 	VALUE hash = Qnil;
 	rb_get_args(argc, argv, "|o", &hash RB_ARG_END);
-	VALUE newHash = rb_hash_new();
+	std::unordered_map<std::string, VALUE> *map = new std::unordered_map<std::string, VALUE>();
 	if (o->type == 0){
-		std::unordered_map<std::string, RaycastSpritePath*> *map = new std::unordered_map<std::string, RaycastSpritePath*>();
 		for (auto it = o->obj->getTextures().begin(); it != o->obj->getTextures().end(); ++it){
-			map->emplace(it->first, it->second);
-		}
-
-		if (RB_TYPE_P(hash, T_HASH)){
-			rb_hash_foreach(hash,extractTexturesToMapRuby,reinterpret_cast<VALUE>(map));
-		} else if (rb_typeddata_is_kind_of(hash, &RaycastObjectProxyMapType)){
-			RaycastObjectProxyMap *proxy = getPrivateData<RaycastObjectProxyMap>(hash);
-			if (proxy->type != o->type)
-				throw Exception(Exception::TypeError, "Argument 1 is wrong RaycastObjectProxyMap type, expected sprite textures and got audio");
-			for (auto it = proxy->obj->getTextures().begin(); it != proxy->obj->getTextures().end(); ++it){
-				if (map->count(it->first) != 0)
-					map->at(it->first) = it->second;
-				else
-					map->emplace(it->first, it->second);
-			}
-		} else if (!NIL_P(hash)){
-			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash, RaycastObjectProxyMap, or nil", rb_obj_classname(hash));
-		}
-
-		for (auto it = map->begin(); it != map->end(); ++it){
-			VALUE key = ID2SYM(rb_intern(it->first.c_str()));
-			VALUE val = wrapRaycast(it->second);
-			rb_hash_aset(newHash,key,val);
+			map->emplace(it->first, wrapRaycast(it->second));
 		}
 	} else if (o->type == 1){
-		std::unordered_map<std::string, RaycastAudioState*> *map = new std::unordered_map<std::string, RaycastAudioState*>();
 		for (auto it = o->obj->getAudioStates().begin(); it != o->obj->getAudioStates().end(); ++it){
-			map->emplace(it->first, it->second);
+			map->emplace(it->first, wrapRaycast(it->second));
 		}
-
-		if (RB_TYPE_P(hash, T_HASH)){
-			rb_hash_foreach(hash,extractAudioToMapRuby,reinterpret_cast<VALUE>(map));
-		} else if (rb_typeddata_is_kind_of(hash, &RaycastObjectProxyMapType)){
-			RaycastObjectProxyMap *proxy = getPrivateData<RaycastObjectProxyMap>(hash);
-			if (proxy->type != o->type)
-				throw Exception(Exception::TypeError, "Argument 1 is wrong RaycastObjectProxyMap type, expected audio and got sprite textures");
+	} 
+	
+	if (RB_TYPE_P(hash, T_HASH)){
+		rb_hash_foreach(hash,extractNamedValuesFromHash,reinterpret_cast<VALUE>(map));
+	} else if (rb_typeddata_is_kind_of(hash, &RaycastObjectProxyMapType)){
+		if (proxy->type != o->type){
+			switch(o->type){
+				case 0:
+					throw Exception(Exception::TypeError, "Argument 1 is wrong RaycastObjectProxyMap type, expected sprite textures and got audio");
+				case 1:
+					throw Exception(Exception::TypeError, "Argument 1 is wrong RaycastObjectProxyMap type, expected audio and got sprite textures");
+			}
+		}
+		if (o->type == 0){
+			for (auto it = proxy->obj->getTextures().begin(); it != proxy->obj->getTextures().end(); ++it){
+				if (map->count(it->first) != 0)
+					map->at(it->first) = wrapRaycast(it->second);
+				else
+					map->emplace(it->first, wrapRaycast(it->second));
+			}
+		} else if (o->type == 1){
 			for (auto it = proxy->obj->getAudioStates().begin(); it != proxy->obj->getAudioStates().end(); ++it){
 				if (map->count(it->first) != 0)
-					map->at(it->first) = it->second;
+					map->at(it->first) = wrapRaycast(it->second);
 				else
-					map->emplace(it->first, it->second);
+					map->emplace(it->first, wrapRaycast(it->second));
 			}
-		} else if (!NIL_P(hash)){
-			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash, RaycastObjectProxyMap, or nil", rb_obj_classname(hash));
 		}
+	} else if (!NIL_P(hash)){
+		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash, RaycastObjectProxyMap, or nil", rb_obj_classname(hash));
+	}
 
-		for (auto it = map->begin(); it != map->end(); ++it){
-			VALUE key = ID2SYM(rb_intern(it->first.c_str()));
-			VALUE val = wrapRaycast(it->second);
-			rb_hash_aset(newHash,key,val);
-		}
+	VALUE newHash = rb_hash_new();
+	for (auto it = map->begin(); it != map->end(); ++it){
+		VALUE key = ID2SYM(rb_intern(it->first.c_str()));
+		rb_hash_aset(newHash,key,it->second);
 	}
 	
 	return newHash;
