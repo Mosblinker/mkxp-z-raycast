@@ -110,6 +110,16 @@ class RaycastLevelData{
 //		void setFloor(int x, int y, int value);
 //		int getCeiling(int x, int y) const;
 //		void setCeiling(int x, int y, int value);
+
+		DECL_ATTR(Flags, int);
+		bool getFlag(int flag) const;
+		void setFlag(int flag, bool value);
+		DECL_ATTR(ScreenRedChannel,double);
+		DECL_ATTR(ScreenGreenChannel,double);
+		DECL_ATTR(ScreenBlueChannel,double);
+		DECL_ATTR(ScreenInverted,bool);
+		DECL_ATTR(ScreenHorizFlipped,bool);
+		DECL_ATTR(ScreenVertFlipped,bool);
 		
 		RaycastPointerList<RaycastPositionalAudioState>& getAudioStates();
 		const RaycastPointerList<RaycastPositionalAudioState>& getAudioStates() const;
@@ -152,6 +162,10 @@ class RaycastLevelData{
 //		std::vector<int> ceiling;
 		sigslot::connection floorCCon;
 		sigslot::connection ceilingCCon;
+		int flags = 0x00000000;
+		double redChannel = 255.0;
+		double greenChannel = 255.0;
+		double blueChannel = 255.0;
 
 		void initIntVectorFromArray(VALUE arr, int size, std::vector<int>& vector, int defaultValue = 0);
 		void initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState>& audio);

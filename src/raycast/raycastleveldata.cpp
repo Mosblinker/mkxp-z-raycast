@@ -334,6 +334,79 @@ void RaycastLevelData::setPlayer(RaycastPlayer* player){
 	this->player = player;
 }
 
+int RaycastLevelData::getFlags() const{
+	return flags;
+}
+
+void RaycastLevelData::setFlags(int flags){
+	this -> flags = flags;
+}
+
+bool RaycastLevelData::getFlag(int flag) const{
+	return (flags & flag) != 0;
+}
+
+void RaycastLevelData::setFlag(int flag, bool value){
+	if (value)
+		flags |= flag;
+	else
+		flags &= ~flag;
+}
+
+double RaycastLevelData::getScreenRedChannel() const{
+	return redChannel;
+}
+
+void RaycastLevelData::setScreenRedChannel(double value){
+	if (value < 0 || value > 255)
+		throw Exception(Exception::ArgumentError, "Red channel must be between 0 and 255");
+	redChannel = value;
+}
+
+double RaycastLevelData::getScreenGreenChannel() const{
+	return greenChannel;
+}
+
+void RaycastLevelData::setScreenGreenChannel(double value){
+	if (value < 0 || value > 255)
+		throw Exception(Exception::ArgumentError, "Green channel must be between 0 and 255");
+	greenChannel = value;
+}
+
+double RaycastLevelData::getScreenBlueChannel() const{
+	return blueChannel;
+}
+
+void RaycastLevelData::setScreenBlueChannel(double value){
+	if (value < 0 || value > 255)
+		throw Exception(Exception::ArgumentError, "Blue channel must be between 0 and 255");
+	blueChannel = value;
+}
+
+bool RaycastLevelData::getScreenInverted() const{
+	return getFlag(0x00000001);
+}
+
+void RaycastLevelData::setScreenInverted(bool value){
+	return setFlag(0x00000001, value);
+}
+
+bool RaycastLevelData::getScreenHorizFlipped() const{
+	return getFlag(0x00000010);
+}
+
+void RaycastLevelData::setScreenHorizFlipped(bool value){
+	return setFlag(0x00000002, value);
+}
+
+bool RaycastLevelData::getScreenVertFlipped() const{
+	return getFlag(0x00000004);
+}
+
+void RaycastLevelData::setScreenVertFlipped(bool value){
+	return setFlag(0x00000004, value);
+}
+
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls

@@ -52,16 +52,6 @@ class RaycastRenderer : public Disposable{
 		RaycastLevelData* getLevel() const;
 		void setLevel(RaycastLevelData* level);
 		
-		DECL_ATTR(Flags, int);
-		bool getFlag(int flag) const;
-		void setFlag(int flag, bool value);
-		DECL_ATTR(RedChannel,double);
-		DECL_ATTR(GreenChannel,double);
-		DECL_ATTR(BlueChannel,double);
-		DECL_ATTR(Inverted,bool);
-		DECL_ATTR(HorizFlipped,bool);
-		DECL_ATTR(VertFlipped,bool);
-		
 		void createTextures();
 		void renderTest();
 	private:
@@ -71,10 +61,6 @@ class RaycastRenderer : public Disposable{
 		SDL_Surface *buffer = 0;
 		Bitmap *image = 0;
 		VALUE imageRuby;
-		int flags = 0x00000000;
-		double redChannel = 255.0;
-		double greenChannel = 255.0;
-		double blueChannel = 255.0;
 		
 		Uint32 getSDLColor(int r, int g, int b, int a = 0xFF) const;
 		Uint32 getSDLColor(unsigned int rgb, bool hasAlpha = false) const;
@@ -94,7 +80,7 @@ class RaycastRenderer : public Disposable{
 		RaycastPointerNameMap<RaycastCachedTexture> sprites;
 		RaycastPointerNameMap<RaycastCachedTexture> loadedSprites;
 		RaycastCachedTexture defaultTexture;
-		RaycastLevelData* level = 0;
+		RaycastLevelData* level = nullptr;
 };
 
 #endif
