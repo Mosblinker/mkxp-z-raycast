@@ -68,7 +68,7 @@ int RaycastSpritePath::getFrameCount() const{
 double RaycastSpritePath::getDuration(int index) const{
 	if (index < 0 || index >= frames)
 		throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,frames);
-	if (index < durations.size())
+	if (index >= durations.size())
 		return ONE_SIXITH;
 	return durations.at(index);
 }
