@@ -797,6 +797,150 @@ RB_METHOD_GUARD(raycastLevelDataSetHSL){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(raycastLevelDataGetScreenHorizFlipped){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getScreenHorizFlipped(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetScreenHorizFlipped){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	bool value;
+	rb_get_args(argc, argv, "b", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setScreenHorizFlipped(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataGetScreenVertFlipped){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getScreenVertFlipped(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetScreenVertFlipped){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	bool value;
+	rb_get_args(argc, argv, "b", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setScreenVertFlipped(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataGetScreenInverted){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	bool value = false;
+	GFX_GUARD_EXC(value = o->getScreenInverted(););
+	
+	return rb_bool_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetScreenInverted){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	bool value;
+	rb_get_args(argc, argv, "b", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setScreenInverted(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataGetScreenRedChannel){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getScreenRedChannel(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetScreenRedChannel){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	double value;
+	rb_get_args(argc, argv, "f", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setScreenRedChannel(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataGetScreenGreenChannel){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getScreenGreenChannel(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetScreenGreenChannel){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	double value;
+	rb_get_args(argc, argv, "f", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setScreenGreenChannel(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataGetScreenBlueChannel){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	double value = 0;
+	GFX_GUARD_EXC(value = o->getScreenBlueChannel(););
+	
+	return rb_float_new(value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataSetScreenBlueChannel){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	
+	double value;
+	rb_get_args(argc, argv, "f", &value RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setScreenBlueChannel(value););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 VALUE getRaycastLevelDataProxyList(RaycastLevelData *o, int type){
 	VALUE proxy = Qnil;
 	switch(type){
@@ -1623,6 +1767,18 @@ void raycastLevelDataBindingsInit(){
 	_rb_define_method(rb_cRaycastLevelData,"red_channel",raycastLevelDataRedChannel);
 	_rb_define_method(rb_cRaycastLevelData,"green_channel",raycastLevelDataGreenChannel);
 	_rb_define_method(rb_cRaycastLevelData,"blue_channel",raycastLevelDataBlueChannel);
+	_rb_define_method(rb_cRaycastLevelData,"screen_flipped_horizontally?",raycastLevelDataGetScreenHorizFlipped);
+	_rb_define_method(rb_cRaycastLevelData,"screen_flipped_horizontally=",raycastLevelDataGetScreenHorizFlipped);
+	_rb_define_method(rb_cRaycastLevelData,"screen_flipped_vertically?",raycastLevelDataGetScreenVertFlipped);
+	_rb_define_method(rb_cRaycastLevelData,"screen_flipped_vertically=",raycastLevelDataGetScreenVertFlipped);
+	_rb_define_method(rb_cRaycastLevelData,"screen_inverted?",raycastLevelDataGetScreenInverted);
+	_rb_define_method(rb_cRaycastLevelData,"screen_inverted=",raycastLevelDataSetScreenInverted);
+	_rb_define_method(rb_cRaycastLevelData,"screen_red_channel",raycastLevelDataGetScreenRedChannel);
+	_rb_define_method(rb_cRaycastLevelData,"screen_red_channel=",raycastLevelDataSetScreenRedChannel);
+	_rb_define_method(rb_cRaycastLevelData,"screen_green_channel",raycastLevelDataGetScreenGreenChannel);
+	_rb_define_method(rb_cRaycastLevelData,"screen_green_channel=",raycastLevelDataSetScreenGreenChannel);
+	_rb_define_method(rb_cRaycastLevelData,"screen_blue_channel",raycastLevelDataGetScreenBlueChannel);
+	_rb_define_method(rb_cRaycastLevelData,"screen_blue_channel=",raycastLevelDataSetScreenBlueChannel);
 
 	_rb_define_method(rb_cRaycastLevelData,"objects",raycastLevelDataObjects);
 	_rb_define_method(rb_cRaycastLevelData,"audio",raycastLevelDataAudio);
