@@ -48,6 +48,12 @@ struct RaycastLevelDataProxyList{
     int type;
 };
 
+// RaycastLevelData map proxy
+struct RaycastLevelDataProxyMap{
+    RaycastLevelData *level;
+    VALUE levelRuby;
+};
+
 // Add RaycastSpritePathDuration proxy class
 struct RaycastSpritePathDurations{
 	RaycastSpritePath* path;
@@ -79,7 +85,7 @@ extern const rb_data_type_t RaycastHitType;
 extern const rb_data_type_t RaycastLevelDataType;
 extern const rb_data_type_t RaycastLevelDataLayerType;
 extern const rb_data_type_t RaycastLevelDataProxyListType;
-// extern const rb_data_type_t RaycastLevelDataProxyMapType;
+extern const rb_data_type_t RaycastLevelDataProxyMapType;
 extern const rb_data_type_t RaycastRendererType;
 extern const rb_data_type_t RaycastTextureCacheType;
 extern const rb_data_type_t RaycastSpriteCacheType;
@@ -98,7 +104,7 @@ extern VALUE rb_cRaycastHit;
 extern VALUE rb_cRaycastLevelData;
 extern VALUE rb_cRaycastLevelDataLayer;
 extern VALUE rb_cRaycastLevelDataProxyList;
-// extern VALUE rb_cRaycastLevelDataProxyMap;
+extern VALUE rb_cRaycastLevelDataProxyMap;
 extern VALUE rb_cRaycastRenderer;
 extern VALUE rb_cRaycastTextureCache;
 extern VALUE rb_cRaycastSpriteCache;

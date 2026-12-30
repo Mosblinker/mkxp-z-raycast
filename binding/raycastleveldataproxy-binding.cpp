@@ -2,6 +2,7 @@
 
 VALUE rb_cRaycastLevelDataLayer = Qnil;
 VALUE rb_cRaycastLevelDataProxyList = Qnil;
+VALUE rb_cRaycastLevelDataProxyMap = Qnil;
 
 static void raycastLevelDataLayerMark(void *ptr){
 	RaycastLevelDataLayer *layer = static_cast<RaycastLevelDataLayer*>(ptr);
@@ -683,6 +684,299 @@ RB_METHOD_GUARD(RaycastLevelDataProxyListEquals){
 }
 RB_METHOD_GUARD_END
 
+// Add RaycastListDataProxyMap methods
+static VALUE raycastLevelDataProxyMapAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastLevelDataProxyMapType, nullptr);
+}
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapGet){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE sym;
+	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
+	std::string key = getSymbolOrStringKey(sym);
+	
+	return wrapRaycast(o->level->getAudioStates().get(key));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapSet){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE sym;
+	VALUE value;
+	rb_get_args(argc, argv, "oo", &sym, &value RB_ARG_END);
+	std::string key = getSymbolOrStringKey(sym);
+	
+	RaycastPositionalAudioState* audio = nullptr;
+    if (!NIL_P(value))
+        audio = getPrivateDataCheck<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
+    o->level->getAudioStates().put(key, audio);
+
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapAny){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	if (argc == 0){
+		return rb_bool_new(!o->level->getAudioStates().empty());
+	} else {
+		VALUE sym;
+		rb_get_args(argc, argv, "o", &sym RB_ARG_END);
+		std::string key = getSymbolOrStringKey(sym);
+		return rb_bool_new(o->level->getAudioStates().containsKey(key));
+	}
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapHasKey){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE sym;
+	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
+	std::string key = getSymbolOrStringKey(sym);
+
+	return rb_bool_new(o->level->getAudioStates().containsKey(key));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapHasValue){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+
+	RaycastPositionalAudioState* audio = nullptr;
+    if (!NIL_P(value))
+        audio = getPrivateDataCheck<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
+    return rb_bool_new(o->level->getAudioStates().containsValue(audio));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapEmpty){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	return rb_bool_new(o->level->getAudioStates().empty());
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapClear){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	o->level->getAudioStates().clear();
+
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapRemove){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE sym;
+	rb_get_args(argc, argv, "o", &sym RB_ARG_END);
+	std::string key = getSymbolOrStringKey(sym);
+	
+	return wrapRaycast(o->level->getAudioStates().remove(key));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapToHash){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE hash = rb_hash_new();
+	for (auto it = o->level->getAudioStates().begin(); it != o->level->getAudioStates().end(); ++it){
+        VALUE key = ID2SYM(rb_intern(it->first.c_str()));
+        VALUE val = wrapRaycast(it->second);
+        rb_hash_aset(hash,key,val);
+    }
+	return hash;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapToString){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	std::string str = "{";
+    for (auto it = o->level->getAudioStates().begin(); it != o->level->getAudioStates().end(); ++it){
+        if (it != o->level->getAudioStates().begin())
+            str += ", ";
+        str += it->first + ": "+rubyToString(wrapRaycast(it->second));
+    }
+	return rb_str_new_cstr((str+"}").c_str());;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapKeys){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE arr = rb_ary_new();
+    for (auto it = o->level->getAudioStates().begin(); it != o->level->getAudioStates().end(); ++it){
+        VALUE key = ID2SYM(rb_intern(it->first.c_str()));
+        rb_ary_push(arr,key);
+    }
+	return arr;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapValues){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE arr = rb_ary_new();
+    for (auto it = o->level->getAudioStates().begin(); it != o->level->getAudioStates().end(); ++it){
+        rb_ary_push(arr,wrapRaycast(it->second));
+    }
+	return arr;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapSize){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	return rb_fix_new(o->level->getAudioStates().size());
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapKey){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+
+	RaycastPositionalAudioState* audio = nullptr;
+    if (rb_typeddata_is_kind_of(value, &PositionalRaycastAudioType))
+        audio = getPrivateData<RaycastPositionalAudioState>(value);
+    else if (!NIL_P(value))
+        return Qnil;
+    key = o->obj->getAudioStates().getKey(audio);
+
+	if (key)
+		return ID2SYM(rb_intern(key->c_str()));
+	return Qnil;
+}
+RB_METHOD_GUARD_END
+
+static int extractAudioToMapRuby(VALUE key, VALUE value, VALUE arg){
+	std::unordered_map<std::string, RaycastAudioState*> *map = reinterpret_cast<std::unordered_map<std::string, RaycastAudioState*>*>(arg);
+
+	std::string k = getSymbolOrStringKey(key);
+	RaycastAudioState* v = nullptr;
+	if (!NIL_P(value))
+		v = getPrivateDataCheck<RaycastAudioState>(value, RaycastAudioType);
+
+	if (map->count(k) != 0)
+		map->at(k) = v;
+	else
+		map->emplace(k, v);
+	
+	return ST_CONTINUE;
+}
+
+static int extractPosAudioToMapRuby(VALUE key, VALUE value, VALUE arg){
+	std::unordered_map<std::string, RaycastPositionalAudioState*> *map = reinterpret_cast<std::unordered_map<std::string, RaycastPositionalAudioState*>*>(arg);
+
+	std::string k = getSymbolOrStringKey(key);
+	RaycastPositionalAudioState* v = nullptr;
+	if (!NIL_P(value))
+		v = getPrivateDataCheck<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
+
+	if (map->count(k) != 0)
+		map->at(k) = v;
+	else
+		map->emplace(k, v);
+	
+	return ST_CONTINUE;
+}
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapMerge){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE hash = Qnil;
+	rb_get_args(argc, argv, "|o", &hash RB_ARG_END);
+	std::unordered_map<std::string, VALUE> *map = new std::unordered_map<std::string, VALUE>();
+	for (auto it = o->obj->getAudioStates().begin(); it != o->obj->getAudioStates().end(); ++it){
+        map->emplace(it->first, wrapRaycast(it->second));
+    }
+    
+    if (RB_TYPE_P(hash, T_HASH)){
+		rb_hash_foreach(hash,extractNamedValuesFromHash,reinterpret_cast<VALUE>(map));
+	} else if (rb_typeddata_is_kind_of(hash, &RaycastLevelDataProxyMap)){
+        for (auto it = proxy->obj->getAudioStates().begin(); it != proxy->obj->getAudioStates().end(); ++it){
+            if (map->count(it->first) != 0)
+                map->at(it->first) = wrapRaycast(it->second);
+            else
+                map->emplace(it->first, wrapRaycast(it->second));
+        }
+	} else if (!NIL_P(hash)){
+		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash, RaycastLevelDataProxyMap, or nil", rb_obj_classname(hash));
+	}
+
+	VALUE newHash = rb_hash_new();
+	for (auto it = map->begin(); it != map->end(); ++it){
+		VALUE key = ID2SYM(rb_intern(it->first.c_str()));
+		rb_hash_aset(newHash,key,it->second);
+	}
+	
+	return newHash;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapPutAll){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE hash = Qnil;
+	rb_get_args(argc, argv, "|o", &hash RB_ARG_END);
+
+	if (rb_typeddata_is_kind_of(hash, &RaycastLevelDataProxyMapType)){\
+		RaycastLevelDataProxyMap *proxy = getPrivateData<RaycastLevelDataProxyMap>(hash);
+
+		o->obj->getAudioStates().putAll(proxy->obj->getAudioStates());
+	} else if (RB_TYPE_P(hash, T_HASH)){
+		std::unordered_map<std::string, RaycastPositionalAudioState*> *map = new std::unordered_map<std::string, RaycastPositionalAudioState*>();
+        rb_hash_foreach(hash,extractPosAudioToMapRuby,reinterpret_cast<VALUE>(map));
+        o->obj->getAudioStates().putAll(*map);
+	} else if (!NIL_P(hash))
+		throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Hash, RaycastLevelDataProxyMap, or nil", rb_obj_classname(hash));
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastLevelDataProxyMapEquals){
+	RB_UNUSED_PARAM;
+	RaycastLevelDataProxyMap *o = getPrivateData<RaycastLevelDataProxyMap>(self);
+	
+	VALUE value;
+	rb_get_args(argc, argv, "o", &value RB_ARG_END);
+
+	if (rb_typeddata_is_kind_of(value, &RaycastLevelDataProxyMapType)){
+		RaycastLevelDataProxyMap *proxy = getPrivateData<RaycastLevelDataProxyMap>(value);
+		return rb_bool_new(o->obj->getAudioStates() == proxy->obj->getAudioStates());
+	// } else if (RB_TYPE_P(value, T_HASH)){
+
+	}
+
+	return Qfalse;
+}
+RB_METHOD_GUARD_END
+
 void raycastLevelDataProxyBindingsInit(){
     // Register the layer class for RaycastLevelData
 	rb_cRaycastLevelDataLayer = rb_define_class("RaycastLevelDataLayer", rb_cObject);
@@ -692,6 +986,9 @@ void raycastLevelDataProxyBindingsInit(){
 	rb_cRaycastLevelDataProxyList = rb_define_class("RaycastLevelDataProxyList", rb_cObject);
 	rb_define_alloc_func(rb_cRaycastLevelDataProxyList, raycastLevelDataProxyListAllocate);
 
+    // Register the map class for RaycastLevelData
+	rb_cRaycastLevelDataMapList = rb_define_class("RaycastLevelDataProxyMap", rb_cObject);
+	rb_define_alloc_func(rb_cRaycastLevelDataProxyMap, raycastLevelDataProxyMapAllocate);
 
     _rb_define_method(rb_cRaycastLevelDataLayer,"[]",raycastLevelDataLayerGet);
 	_rb_define_method(rb_cRaycastLevelDataLayer,"[]=",raycastLevelDataLayerSet);
@@ -728,4 +1025,32 @@ void raycastLevelDataProxyBindingsInit(){
 	_rb_define_method(rb_cRaycastLevelDataProxyList,"insert",RaycastLevelDataProxyListInsert);
 	_rb_define_method(rb_cRaycastLevelDataProxyList,"add_all",RaycastLevelDataProxyListAddAll);	
 
+    // Add the RaycastLevelData map proxy
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"[]",RaycastLevelDataProxyMapGet);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"[]=",RaycastLevelDataProxyMapSet);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"==",RaycastLevelDataProxyMapEquals);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"store",RaycastLevelDataProxyMapSet);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"size",RaycastLevelDataProxyMapSize);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"length",RaycastLevelDataProxyMapSize);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"has_value?",RaycastLevelDataProxyMapHasValue);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"value?",RaycastLevelDataProxyMapHasValue);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"include?",RaycastLevelDataProxyMapHasKey);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"key?",RaycastLevelDataProxyMapHasKey);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"has_key?",RaycastLevelDataProxyMapHasKey);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"member?",RaycastLevelDataProxyMapHasKey);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"keys",RaycastLevelDataProxyMapKeys);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"values",RaycastLevelDataProxyMapValues);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"inspect",RaycastLevelDataProxyMapToString);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"to_s",RaycastLevelDataProxyMapToString);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"remove",RaycastLevelDataProxyMapRemove);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"delete",RaycastLevelDataProxyMapRemove);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"to_hash",RaycastLevelDataProxyMapToHash);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"to_h",RaycastLevelDataProxyMapToHash);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"key",RaycastLevelDataProxyMapKey);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"merge",RaycastLevelDataProxyMapMerge);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"merge!",RaycastLevelDataProxyMapPutAll);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"update",RaycastLevelDataProxyMapPutAll);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"clear",RaycastLevelDataProxyMapClear);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"empty?",RaycastLevelDataProxyMapEmpty);
+	_rb_define_method(rb_cRaycastLevelDataProxyMap,"any?",RaycastLevelDataProxyMapAny);
 }

@@ -1,6 +1,7 @@
 #include "raycastleveldata.h"
 #include "raycastaudiostate.h"
 #include "raycastpointerlist.h"
+#include "raycastpointernamemap.h"
 #include "raycastobject.h"
 #include "raycasthit.h"
 #include "etc.h"
@@ -302,11 +303,11 @@ const std::unordered_map<int, VALUE>* RaycastLevelData::getRubyLayers() const{
 	return &layers;
 }
 
-RaycastPointerList<RaycastPositionalAudioState>& RaycastLevelData::getAudioStates(){
+RaycastPointerNameMap<RaycastPositionalAudioState>& RaycastLevelData::getAudioStates(){
 	return audioStates;
 }
 
-const RaycastPointerList<RaycastPositionalAudioState>& RaycastLevelData::getAudioStates() const{
+const RaycastPointerNameMap<RaycastPositionalAudioState>& RaycastLevelData::getAudioStates() const{
 	return audioStates;
 }
 

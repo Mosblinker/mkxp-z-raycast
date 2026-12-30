@@ -14,6 +14,7 @@
 #include "raycastaudiostate.h"
 #include "raycastobject.h"
 #include "raycastpointerlist.h"
+#include "raycastpointernamemap.h"
 #include "raycasthit.h"
 #include "etc.h"
 #include <vector>
@@ -121,8 +122,8 @@ class RaycastLevelData{
 		DECL_ATTR(ScreenHorizFlipped,bool);
 		DECL_ATTR(ScreenVertFlipped,bool);
 		
-		RaycastPointerList<RaycastPositionalAudioState>& getAudioStates();
-		const RaycastPointerList<RaycastPositionalAudioState>& getAudioStates() const;
+		RaycastPointerNameMap<RaycastPositionalAudioState>& getAudioStates();
+		const RaycastPointerNameMap<RaycastPositionalAudioState>& getAudioStates() const;
 		RaycastPointerList<RaycastPositionalAudioState>& getOneShotAudioStates();
 		const RaycastPointerList<RaycastPositionalAudioState>& getOneShotAudioStates() const;
 		
@@ -148,7 +149,8 @@ class RaycastLevelData{
 		Color ceilingC;
 
 		RaycastPointerList<RaycastObject> objects;
-		RaycastPointerList<RaycastPositionalAudioState> audioStates;
+		RaycastPointerNameMap<RaycastPositionalAudioState> audioStates;
+		// RaycastPointerList<RaycastPositionalAudioState> audioStates;
 		RaycastPointerList<RaycastPositionalAudioState> oneShotAudio;
 		RaycastPlayer* player;
 
