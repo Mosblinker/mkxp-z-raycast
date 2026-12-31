@@ -105,7 +105,7 @@ RaycastAudioManager::~RaycastAudioManager(){
 		dispose();
 }
 
-void saveInitAudioSettings(){
+void RaycastAudioManager::saveInitAudioSettings(){
 	if (alcGetCurrentContext()){
 		alGetListenerfv(AL_POSITION, &initPos);
 		alGetListenerfv(AL_VELOCITY, &initVec);
