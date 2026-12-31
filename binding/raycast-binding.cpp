@@ -141,6 +141,7 @@ void raycastBindingInit(){
 	raycastRendererBindingInit();
 	raycastTextureCacheBindingsInit();
 	raycastSpriteCacheBindingsInit();
+	raycastAudioManagerBindingsInit();
 	
 	// Raycast Methods
 	rb_define_global_function("raycast", RUBY_METHOD_FUNC(raycastGlobalRaycast), -1);

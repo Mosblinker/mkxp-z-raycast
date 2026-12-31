@@ -15,6 +15,7 @@
 #include "raycast/raycastplayer.h"
 #include "raycast/raycasttexturecache.h"
 #include "raycast/raycastrenderer.h"
+#include "raycast/raycastaudiomanager.h"
 #include "disposable-binding.h"
 #include <cmath>
 #include <unordered_map>
@@ -89,7 +90,7 @@ extern const rb_data_type_t RaycastLevelDataProxyMapType;
 extern const rb_data_type_t RaycastRendererType;
 extern const rb_data_type_t RaycastTextureCacheType;
 extern const rb_data_type_t RaycastSpriteCacheType;
-
+extern const rb_data_type_t RaycastAudioManagerType;
 
 // Ruby Class VALUEs (needed for subclasses and factory/marshal instantiation)
 extern VALUE rb_cRaycastAudio;
@@ -108,7 +109,7 @@ extern VALUE rb_cRaycastLevelDataProxyMap;
 extern VALUE rb_cRaycastRenderer;
 extern VALUE rb_cRaycastTextureCache;
 extern VALUE rb_cRaycastSpriteCache;
-
+extern VALUE rb_cRaycastAudioManagerType;
 
 
 // Shared GC mark callbacks
@@ -150,5 +151,6 @@ void raycastLevelDataProxyBindingsInit();
 void raycastRendererBindingInit();
 void raycastTextureCacheBindingsInit();
 void raycastSpriteCacheBindingsInit();
+void raycastAudioManagerBindingsInit();
 
 #endif
