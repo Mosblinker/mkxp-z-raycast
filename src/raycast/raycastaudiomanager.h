@@ -70,6 +70,7 @@ class RaycastAudioManager : public Disposable{
 		struct ActiveSource{
 			ALuint source = 0;
 			double volume = 100.0;
+			bool isGlobal = false;
 			double x = 0;
 			double y = 0;
 			RaycastObject *owner = nullptr;	// nullptr for audio on the level

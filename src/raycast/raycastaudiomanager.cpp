@@ -310,15 +310,24 @@ void RaycastAudioManager::cache(){
 
 void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, bool shift, RaycastObject *obj, bool oneShot){
 	if (state && state->isPlaying && !state->filePath.empty()){
+		// Adjust the pitch of the sound
 		if (shift)
 			state->currPitch = state->generatePitchShift();
+		
+		// Get if the sound is global or effectively global
+		bool global = state->isGlobal || obj && obj->instanceOf(RAYCAST_PLAYER);
+		
+		// Get the audio to play
 		ALuint buffer = getMonoBuffer(state->filePath);
 		if (buffer == 0)
 			return;
+		
+		// Create the source
 		ALuint src = 0;
 		alGenSources(1, &src);
 		configureSource(x,y,state,src,buffer,obj && obj->instanceOf(RAYCAST_PLAYER));
 
+		// Set the time stamp if it's not zero
 		if (state->timestamp > 0.0)
 			alSourcef(src, AL_SEC_OFFSET, static_cast<ALfloat>(state->timestamp));
 		
@@ -331,6 +340,7 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 		aSrc.source = src;
 		aSrc.state = state;
 		aSrc.isOneShot = oneShot;
+		aSrc.isGlobal = global;
 		activeSources.push_back(aSrc);
 	}
 }
