@@ -16,7 +16,7 @@ RaycastAudioState::RaycastAudioState(const RaycastAudioState &state){
 	timestamp = 0.0;
 	rolloff = state.rolloff;
 	loops = state.loops;
-	currentLoop = 0;
+	// currentLoop = 0;
 }
 
 int RaycastAudioState::type() const{
@@ -104,14 +104,14 @@ void RaycastAudioState::setRolloff(double value){
 void RaycastAudioState::restart(){
 	isPlaying = true;
 	timestamp = 0.0;
-	currentLoop = 0;
+	// currentLoop = 0;
 }
 
 bool RaycastAudioState::equals(const RaycastAudioState &o) const{
 	return type() == o.type() && filePath == o.filePath && isPlaying == o.isPlaying &&
 		loops == o.loops && isGlobal == o.isGlobal && volume == o.volume && 
 		pitch == o.pitch && refDist == o.refDist && maxDist == o.maxDist && 
-		timestamp == o.timestamp && rolloff == o.rolloff && currentLoop == o.currentLoop;
+		timestamp == o.timestamp && rolloff == o.rolloff/* && currentLoop == o.currentLoop*/;
 }
 
 bool RaycastAudioState::operator==(const RaycastAudioState &o) const{

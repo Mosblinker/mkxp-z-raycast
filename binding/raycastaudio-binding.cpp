@@ -245,12 +245,12 @@ RB_METHOD(RaycastAudioGetTimestamp){
 	return rb_float_new(o->timestamp);
 }
 
-RB_METHOD(RaycastAudioGetCurrentLoop){
-	RB_UNUSED_PARAM;
-	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
+// RB_METHOD(RaycastAudioGetCurrentLoop){
+// 	RB_UNUSED_PARAM;
+// 	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
 	
-	return rb_fix_new(o->currentLoop);
-}
+// 	return rb_fix_new(o->currentLoop);
+// }
 
 RB_METHOD(RaycastAudioRestart){
 	RB_UNUSED_PARAM;

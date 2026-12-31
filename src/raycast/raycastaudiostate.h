@@ -35,7 +35,7 @@ struct RaycastAudioState{
 							// Greater than 100 for a faster, steeper fade-out
 	double timestamp = 0.0;	// The playback offset in seconds (primarily used 
 							// for loading and saving to restore sounds)
-	int currentLoop = 0;
+	// int currentLoop = 0;
 	virtual int type() const;
 	
 	bool getPlaying() const;
