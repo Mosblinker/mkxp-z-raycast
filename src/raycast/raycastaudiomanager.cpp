@@ -122,6 +122,7 @@ void RaycastAudioManager::releaseResources(){
 		alListenerfv(AL_VELOCITY, initVec);
 		alListenerfv(AL_ORIENTATION, initOrien);
 		for (size_t i = 0; i < activeSources.size(); i++){
+			syncTimestamp(activeSources.at(i));
 			releaseActiveSource(activeSources.at(i));
 		}
 		for (auto it = bufferCache.begin(); it != bufferCache.end(); ++it){
@@ -190,18 +191,25 @@ void RaycastAudioManager::setLevel(RaycastLevelData* level){
 	this->level = level;
 }
 
+void RaycastAudioManager::syncTimestamp(ActiveSource &source){
+	if (source.source == 0){
+		source.state->isPlaying = false;
+		return;
+	}
+	ALfloat offsetSec = 0.0f;
+	alGetSourcef(source.source, AL_SEC_OFFSET, &offsetSec);
+	ALint state = 0;
+	alGetSourcei(source.source, AL_SOURCE_STATE , &state);
+	bool playing = state == AL_PLAYING;
+	if (source.state){
+		source.state->timestamp = offsetSec;
+		source.state->isPlaying = playing;
+	}
+}
+
 void RaycastAudioManager::syncTimestamps(){
 	for (int i = 0; i < activeSources.size(); i++){
-		ActiveSource source = activeSources.at(i);
-		ALfloat offsetSec = 0.0f;
-		alGetSourcef(source.source, AL_SEC_OFFSET, &offsetSec);
-		ALint state = 0;
-		alGetSourcei(source.source, AL_SOURCE_STATE , &state);
-		bool playing = state == AL_PLAYING;
-		if (source.state){
-			source.state->timestamp = offsetSec;
-			source.state->isPlaying = playing;
-		}
+		syncTimestamp(activeSources.at(i));
 	}
 }
 

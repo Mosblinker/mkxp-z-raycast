@@ -95,6 +95,7 @@ class RaycastAudioManager : public Disposable{
 		void play(double x, double y, RaycastAudioState *state, bool shift, RaycastObject *obj = nullptr, bool oneShot = false);
 		void update(RaycastObject *obj);
 		size_t indexOf(RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false);
+		void syncTimestamp(ActiveSource &source);
 };
 
 #endif
