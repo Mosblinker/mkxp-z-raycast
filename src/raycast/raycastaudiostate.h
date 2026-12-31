@@ -36,6 +36,8 @@ struct RaycastAudioState{
 	double timestamp = 0.0;	// The playback offset in seconds (primarily used 
 							// for loading and saving to restore sounds)
 	// int currentLoop = 0;
+	double pitchRange = 0.0;	// Between 0 and 300, range for altering the pitch so a sound doesn't sound too same-y
+	double currPitch = 0.0;
 	virtual int type() const;
 	
 	bool getPlaying() const;
@@ -56,11 +58,15 @@ struct RaycastAudioState{
 	void setMaxDist(double value);
 	double getRolloff() const;
 	void setRolloff(double value);
+	double getPitchRange() const;
+	void setPitchRange(double value);
 	
 	void restart();
 	
 	virtual VALUE toMarshalArray(VALUE arr = Qnil) const;
 	virtual bool equals(const RaycastAudioState &o) const;
+	void initFromRubyCommon(VALUE arr, const char* type, int minLength = 12);
+	double generatePitchShift() const;
 	
 	bool operator==(const RaycastAudioState &o) const;
 };

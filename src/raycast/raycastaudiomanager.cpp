@@ -156,16 +156,16 @@ ALuint RaycastAudioManager::getMonoBuffer(const std::string &path){
 	return handler.buffer;
 }
 
-void RaycastAudioManager::playOneShotAudio(const std::string &path, double x, double y, double volume, double pitch, int loops, double refDist, double maxDist, double rolloff){
-	level->playOneShotAudio(path,x,y,volume,pitch,loops,refDist,maxDist,rolloff);
+void RaycastAudioManager::playOneShotAudio(const std::string &path, double x, double y, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff){
+	level->playOneShotAudio(path,x,y,volume,pitch,pitchRange,loops,refDist,maxDist,rolloff);
 }
 
-void RaycastAudioManager::playOneShotGlobalAudio(const std::string &path, double volume, double pitch, int loops){
-	level->playOneShotGlobalAudio(path,volume,pitch,loops);
+void RaycastAudioManager::playOneShotGlobalAudio(const std::string &path, double volume, double pitch, double pitchRange, int loops){
+	level->playOneShotGlobalAudio(path,volume,pitch,pitchRange,loops);
 }
 
-void RaycastAudioManager::playOneShotAudio(const std::string &path, double x, double y, bool isGlobal, double volume, double pitch, int loops, double refDist, double maxDist, double rolloff){
-	level->playOneShotAudio(path,x,y,isGlobal,volume,pitch,loops,refDist,maxDist,rolloff);
+void RaycastAudioManager::playOneShotAudio(const std::string &path, double x, double y, bool isGlobal, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff){
+	level->playOneShotAudio(path,x,y,isGlobal,volume,pitch,pitchRange,loops,refDist,maxDist,rolloff);
 }
 
 RaycastLevelData* RaycastAudioManager::getLevel() const{

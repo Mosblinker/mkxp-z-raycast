@@ -4,6 +4,7 @@
 #include <ruby.h>
 #include "exception.h"
 #include <cstdio>
+#include <cstdlib>
 
 RaycastAudioState::RaycastAudioState(const RaycastAudioState &state){
 	filePath = std::string(state.filePath);
@@ -16,6 +17,7 @@ RaycastAudioState::RaycastAudioState(const RaycastAudioState &state){
 	timestamp = 0.0;
 	rolloff = state.rolloff;
 	loops = state.loops;
+	currPitch = pitch;
 	// currentLoop = 0;
 }
 
@@ -73,6 +75,7 @@ void RaycastAudioState::setPitch(double value){
 	if (value < 50.0 || value > 200.0)
 		throw Exception(Exception::ArgumentError, "Pitch must be between 50 and 200");
 	pitch = value;
+	currPitch = pitch;
 }
 
 double RaycastAudioState::getRefDist() const{
@@ -107,11 +110,28 @@ void RaycastAudioState::restart(){
 	// currentLoop = 0;
 }
 
+double RaycastAudioState::getPitchRange() const{
+	return pitchRange;
+}
+
+void RaycastAudioState::setPitchRange(double value){
+	if (value < 0.0 || value > 300.0)
+		throw Exception(Exception::ArgumentError, "Pitch range must be between 0 and 300");
+	pitchRange = value;
+}
+
+double RaycastAudioState::generatePitchShift() const{
+	if (pitchRange == 0.0)
+		return pitch;
+	double rangeHalf = pitchRange / 2.0;
+	return randDouble(std::max(50.0,pitch-rangeHalf),std::min(200.0,pitch+rangeHalf));
+}
+
 bool RaycastAudioState::equals(const RaycastAudioState &o) const{
 	return type() == o.type() && filePath == o.filePath && isPlaying == o.isPlaying &&
 		loops == o.loops && isGlobal == o.isGlobal && volume == o.volume && 
 		pitch == o.pitch && refDist == o.refDist && maxDist == o.maxDist && 
-		timestamp == o.timestamp && rolloff == o.rolloff/* && currentLoop == o.currentLoop*/;
+		timestamp == o.timestamp && rolloff == o.rolloff && pitchRange == o.pitchRange;// && currPitch == o.currPitch; // && currentLoop == o.currentLoop*/;
 }
 
 bool RaycastAudioState::operator==(const RaycastAudioState &o) const{

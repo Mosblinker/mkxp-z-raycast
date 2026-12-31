@@ -23,6 +23,8 @@ void RaycastAudioState::initFromRubyCommon(VALUE arr, const char* type, int minL
 	maxDist = NUM2DBL(rb_ary_entry(arr, 7));
 	rolloff = NUM2DBL(rb_ary_entry(arr, 8));
 	timestamp = NUM2DBL(rb_ary_entry(arr, 9));
+	pitchRange = NUM2DBL(rb_ary_entry(arr, 10));
+	currPitch = NUM2DBL(rb_ary_entry(arr, 11));
 	// currentLoop = NUM2INT(rb_ary_entry(arr, 10));
 }
 
@@ -45,14 +47,16 @@ VALUE RaycastAudioState::toMarshalArray(VALUE arr) const{
 	rb_ary_push(arr, rb_float_new(maxDist));
 	rb_ary_push(arr, rb_float_new(rolloff));
 	rb_ary_push(arr, rb_float_new(timestamp));
+	rb_ary_push(arr, rb_float_new(pitchRange));
+	rb_ary_push(arr, rb_float_new(currPitch));
 	// rb_ary_push(arr, rb_fix_new(currentLoop));
 	return arr;
 }
 
 RaycastPositionalAudioState::RaycastPositionalAudioState(VALUE arr){
-	initFromRubyCommon(arr, "PositionalRaycastAudio", 12);
-	x = NUM2DBL(rb_ary_entry(arr, 10));
-	y = NUM2DBL(rb_ary_entry(arr, 11));
+	initFromRubyCommon(arr, "PositionalRaycastAudio", 14);
+	x = NUM2DBL(rb_ary_entry(arr, 12));
+	y = NUM2DBL(rb_ary_entry(arr, 13));
 }
 
 VALUE RaycastPositionalAudioState::toMarshalArray(VALUE arr) const{
@@ -151,10 +155,11 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		double refDist = 2.0;
 		double maxDist = 20.0;
 		double rolloff = 1.0;
+		double range = 0.0;
 		
-		if (argc <= 5){
+		if (argc <= 6){
 			VALUE globalOrRef = Qfalse;
-			rb_get_args(argc, argv, "zf|fio", &str, &volume, &pitch, &loops, &globalOrRef RB_ARG_END);
+			rb_get_args(argc, argv, "zf|ffio", &str, &volume, &pitch, $range, &loops, &globalOrRef RB_ARG_END);
 			
 			if (globalOrRef == Qtrue || globalOrRef == Qfalse)
 				isGlobal = globalOrRef == Qtrue;
@@ -163,7 +168,7 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 			else
 				throw Exception(Exception::TypeError, "Argument 5 is %s, expected Float, True, or False", rb_obj_classname(globalOrRef));
 		} else {
-			rb_get_args(argc, argv, "zffiff|f", &str, &volume, &pitch, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
+			rb_get_args(argc, argv, "zfffiff|f", &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
 		}
 		
 		audio->filePath = str;
@@ -174,6 +179,7 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		audio->refDist = refDist;
 		audio->maxDist = maxDist;
 		audio->rolloff = rolloff;
+		audio->pitchRange = range;
 	}
 	
 	RTYPEDDATA_DATA(self) = audio;
@@ -209,6 +215,7 @@ DEF_PROP(RaycastAudioState, double, Rolloff, float, rb_float_new);
 DEF_PROP(RaycastAudioState, bool, Playing, bool, rb_bool_new);
 DEF_PROP_I(RaycastAudioState, Loops);
 DEF_PROP(RaycastAudioState, bool, Global, bool, rb_bool_new);
+DEF_PROP(RaycastAudioState, double, PitchRange, float, rb_float_new);
 
 RB_METHOD(RaycastAudioGetLooping){
 	RB_UNUSED_PARAM;
@@ -348,10 +355,11 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 		double refDist = 2.0;
 		double maxDist = 20.0;
 		double rolloff = 1.0;
+		double range = 0.0;
 		
 		if (argc <= 7){
 			VALUE globalOrRef = Qfalse;
-			rb_get_args(argc, argv, "ffzf|fio", &x, &y, &str, &volume, &pitch, &loops, &globalOrRef RB_ARG_END);
+			rb_get_args(argc, argv, "ffzf|ffio", &x, &y, &str, &volume, &pitch, &range, &loops, &globalOrRef RB_ARG_END);
 			
 			if (globalOrRef == Qtrue || globalOrRef == Qfalse)
 				isGlobal = globalOrRef == Qtrue;
@@ -360,7 +368,7 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 			else
 				throw Exception(Exception::TypeError, "Argument 5 is %s, expected Float, True, or False", rb_obj_classname(globalOrRef));
 		} else {
-			rb_get_args(argc, argv, "ffzffiff|f", &x, &y, &str, &volume, &pitch, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
+			rb_get_args(argc, argv, "ffzfffiff|f", &x, &y, &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
 		}
 		
 		audio->x = x;
@@ -373,6 +381,7 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 		audio->refDist = refDist;
 		audio->maxDist = maxDist;
 		audio->rolloff = rolloff;
+		audio->pitchRange = range;
 	}
 	
 	RTYPEDDATA_DATA(self) = audio;
@@ -466,6 +475,8 @@ void raycastAudioBindingsInit(){
 	_rb_define_method(rb_cRaycastAudio,"maximum_distance=",RaycastAudioStateSetMaxDist);
 	_rb_define_method(rb_cRaycastAudio,"rolloff_factor",RaycastAudioStateGetRolloff);
 	_rb_define_method(rb_cRaycastAudio,"rolloff_factor=",RaycastAudioStateSetRolloff);
+	_rb_define_method(rb_cRaycastAudio,"pitch_range",RaycastAudioStateGetPitchRange);
+	_rb_define_method(rb_cRaycastAudio,"pitch_range=",RaycastAudioStateSetPitchRange);
 	_rb_define_method(rb_cRaycastAudio,"timestamp",RaycastAudioGetTimestamp);
 	_rb_define_method(rb_cRaycastAudio,"playing?",RaycastAudioStateGetPlaying);
 	_rb_define_method(rb_cRaycastAudio,"playing=",RaycastAudioStateSetPlaying);
