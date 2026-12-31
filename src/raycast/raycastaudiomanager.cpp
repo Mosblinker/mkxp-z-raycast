@@ -203,8 +203,8 @@ double RaycastAudioManager::getVolume() const{
 void RaycastAudioManager::setVolume(double value){
 	if (value < 0.0 || value > 100.0)
 		throw Exception(Exception::ArgumentError, "Volume must be between 0 and 100");
+	volChanged = volume != value;
 	volume = value;
-	volChanged = true;
 }
 
 ALint RaycastAudioManager::syncTimestamp(ActiveSource &source){
