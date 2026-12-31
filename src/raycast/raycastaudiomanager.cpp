@@ -220,12 +220,14 @@ void RaycastAudioManager::cache(){
 	}
 }
 
-void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, RaycastObject *obj, bool oneShot){
+void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, bool shift, RaycastObject *obj, bool oneShot){
 	if (state && state->isPlaying && !state->filePath.empty()){
+		if (shift)
+			state->currPitch = state->generatePitchShift();
 		ALuint buffer = getMonoBuffer(state->filePath);
 		ALuint src = 0;
 		alGenSources(1, &src);
-		configureSource(x,y,state,src,buffer,obj->instanceOf(RAYCAST_PLAYER));
+		configureSource(x,y,state,src,buffer,obj && obj->instanceOf(RAYCAST_PLAYER));
 
 		if (state->timestamp > 0.0)
 			alSourcef(src, AL_SEC_OFFSET, static_cast<ALfloat>(state->timestamp));
@@ -253,12 +255,12 @@ void RaycastAudioManager::configureSource(double x, double y, RaycastAudioState 
 		alSourcei(source, AL_LOOPING, (state->isLoopingInfinite()) ? AL_TRUE : AL_FALSE);
 	}
 	alSourcef(source, AL_GAIN, static_cast<ALfloat>(state->volume/100.0));
-	alSourcef(source, AL_PITCH, static_cast<ALfloat>(state->pitch/100.0));
+	alSourcef(source, AL_PITCH, static_cast<ALfloat>(state->currPitch/100.0));
 	configureSourceSpatial(source, x, y, state->isGlobal || playerSource, state->refDist, state->maxDist, state->rolloff/100.0);
 }
 
 void RaycastAudioManager::restoreState(double x, double y, RaycastAudioState *state, RaycastObject *obj, bool oneShot){
-	play(x,y,state,obj,oneShot);
+	play(x,y,state,false,obj,oneShot);
 }
 
 void RaycastAudioManager::restoreState(RaycastObject *obj){
@@ -324,7 +326,7 @@ void RaycastAudioManager::update(RaycastObject *obj){
 	for (auto it = obj->getAudioStates().begin(); it != obj->getAudioStates().end(); ++it){
 		if (it->second){
 			if (it->second->isPlaying && indexOf(it->second,obj) < 0)
-				play(obj->getX(),obj->getY(),it->second,obj);
+				play(obj->getX(),obj->getY(),it->second,true,obj);
 		}
 	}
 }
@@ -375,7 +377,7 @@ void RaycastAudioManager::update(double delta){
 		if (state){
 			if (state->isPlaying){
 				if (indexOf(state, nullptr, true) < 0)
-					play(state->x,state->y,state,nullptr,true);
+					play(state->x,state->y,state,true,nullptr,true);
 			} else {
 				level->getOneShotAudioStates().remove(i);
 				i--;

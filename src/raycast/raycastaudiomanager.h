@@ -84,7 +84,7 @@ class RaycastAudioManager : public Disposable{
 		void restoreState(RaycastObject *obj);
 		void restoreState(double x, double y, RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false);
 		void configureSource(double x, double y, RaycastAudioState *state, ALuint source, ALuint buffer, bool playerSource = false);
-		void play(double x, double y, RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false);
+		void play(double x, double y, RaycastAudioState *state, bool shift, RaycastObject *obj = nullptr, bool oneShot = false);
 		void update(RaycastObject *obj);
 		size_t indexOf(RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false);
 };
