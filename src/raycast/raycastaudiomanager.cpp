@@ -413,11 +413,15 @@ void RaycastAudioManager::update(double delta){
 		}
 	}
 }
-	
-	
 
-// void RaycastAudioManager::stopAll(){
-// 	for (int i = 0; i < activeSources.size(); i++){
-		
-// 	}
-// }
+void RaycastAudioManager::stopAll(){
+	if (isDisposed())
+		return;
+	if (alcGetCurrentContext()){
+		for (size_t i = 0; i < activeSources.size(); i++){
+			releaseActiveSource(activeSources.at(i));
+			activeSources.at(i).state->isPlaying = false;
+		}
+	}
+	activeSources.clear();
+}

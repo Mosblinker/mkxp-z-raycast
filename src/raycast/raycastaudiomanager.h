@@ -57,7 +57,7 @@ class RaycastAudioManager : public Disposable{
 		void cache(const RaycastAudioState &state);
 		void restore();
 
-// 		void stopAll();
+		void stopAll();
 
 	private:
 		
