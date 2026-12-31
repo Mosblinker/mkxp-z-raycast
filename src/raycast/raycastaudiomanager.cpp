@@ -97,15 +97,22 @@ RaycastAudioManager::RaycastAudioManager(RaycastLevelData *level, double volume)
 		throw Exception(Exception::ArgumentError, "Volume must be between 0 and 100");
 	this->level = level;
 	rubySelf = Qnil;
-	alGetListenerfv(AL_POSITION, initPos);
-	alGetListenerfv(AL_VELOCITY, initVec);
-	alGetListenerfv(AL_ORIENTATION, initOrien);
 	this->volume = volume;
 }
 
 RaycastAudioManager::~RaycastAudioManager(){
 	if (!isDisposed())
 		dispose();
+}
+
+void saveInitAudioSettings(){
+	if (alcGetCurrentContext()){
+		alGetListenerfv(AL_POSITION, &initPos);
+		alGetListenerfv(AL_VELOCITY, &initVec);
+		alGetListenerfv(AL_ORIENTATION, &initOrien);
+		alGetIntegerv(AL_DISTANCE_MODEL, &initDistModel);
+		hasInitSettings = true;
+	}
 }
 
 void RaycastAudioManager::releaseActiveSource(ActiveSource &source){
@@ -122,9 +129,19 @@ void RaycastAudioManager::releaseResources(){
 	if (isDisposed())
 		return;
 	if (alcGetCurrentContext()){
-		alListenerfv(AL_POSITION, initPos);
-		alListenerfv(AL_VELOCITY, initVec);
-		alListenerfv(AL_ORIENTATION, initOrien);
+		if (hasInitSettings){
+			alListenerfv(AL_POSITION, initPos);
+			alListenerfv(AL_VELOCITY, initVec);
+			alListenerfv(AL_ORIENTATION, initOrien);
+			alDistanceModel(initDistModel);
+		} else {
+			alListener3f(AL_POSITION, 0.0f, 0.0f, 0.0f);
+			alListener3f(AL_VELOCITY, 0.0f, 0.0f, 0.0f);
+			ALfloat defaultOrientation[] = { 0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f };
+    		alListenerfv(AL_ORIENTATION, defaultOrientation);
+			alDistanceModel(AL_INVERSE_DISTANCE_CLAMPED);
+		}
+		
 		for (size_t i = 0; i < activeSources.size(); i++){
 			syncTimestamp(activeSources.at(i));
 			releaseActiveSource(activeSources.at(i));
@@ -175,7 +192,7 @@ ALuint RaycastAudioManager::getMonoBuffer(const std::string &path){
 			return 0;
 		}
 	}
-	
+
 	bufferCache.emplace(path, handler.buffer);
 	return handler.buffer;
 }
@@ -382,6 +399,8 @@ size_t RaycastAudioManager::indexOf(RaycastAudioState *state, RaycastObject *obj
 }
 
 void RaycastAudioManager::updateListener(RaycastPlayer *player, double delta){
+	if (!hasInitSettings)
+		saveInitAudioSettings();
 	if (delta > 0.0){
 		ALfloat vx = static_cast<ALfloat>((player->getX() - playerX) / delta);
 		ALfloat vy = static_cast<ALfloat>((player->getY() - playerY) / delta);
@@ -395,6 +414,7 @@ void RaycastAudioManager::updateListener(RaycastPlayer *player, double delta){
 		0.0f, 1.0f, 0.0f
 	};
 	alListenerfv(AL_ORIENTATION, orientation);
+	alDistanceModel(AL_LINEAR_DISTANCE_CLAMPED);
 	playerX = player->getX();
 	playerY = player->getY();
 }

@@ -83,6 +83,8 @@ class RaycastAudioManager : public Disposable{
 		ALfloat initPos[3];
 		ALfloat initVec[3];
 		ALfloat initOrien[6];
+		ALenum initDistModel;
+		bool hasInitSettings = false;
 
 		RaycastLevelData *level;
 		
@@ -106,6 +108,7 @@ class RaycastAudioManager : public Disposable{
 		size_t indexOf(RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false);
 		void setSourceVolume(ALuint source, double v);
 		ALint syncTimestamp(ActiveSource &source);
+		void saveInitAudioSettings();
 };
 
 #endif
