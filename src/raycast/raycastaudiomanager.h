@@ -22,8 +22,6 @@
 #include <unordered_map>
 #include <AL/al.h>
 
-static void configureSourceSpatial(ALuint source, double x, double y, bool isGlobal, double refDist, double maxDist, double rolloff);
-
 class RaycastAudioManager : public Disposable{
 	public:
 		VALUE rubySelf;

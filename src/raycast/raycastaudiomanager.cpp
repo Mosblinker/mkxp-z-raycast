@@ -16,6 +16,7 @@
 #include <AL/al.h>
 #include "audio/al-util.h"
 #include "debugwriter.h"
+#include <cmath>
 
 struct RaycastSoundOpenHandler : FileSystem::OpenHandler {
 
@@ -75,20 +76,6 @@ struct RaycastSoundOpenHandler : FileSystem::OpenHandler {
 		return buffer != 0;
 	}
 };
-
-static void configureSourceSpatial(ALuint source, double x, double y, bool isGlobal, double refDist, double maxDist, double rolloff){
-	alSourcei(source, AL_SOURCE_RELATIVE, (isGlobal) ? AL_TRUE : AL_FALSE);
-	// If the source is global, position is (0,0,0) relative to the listener
-	if (isGlobal){
-		alSource3f(source, AL_POSITION, 0.0f, 0.0f, 0.0f);
-		alSourcef(source, AL_ROLLOFF_FACTOR, static_cast<ALfloat>(rolloff));
-	} else {
-		alSource3f(source, AL_POSITION, static_cast<ALfloat>(x), 0.0f, static_cast<ALfloat>(y));
-		alSourcef(source, AL_REFERENCE_DISTANCE, static_cast<ALfloat>(refDist));
-		alSourcef(source, AL_MAX_DISTANCE, static_cast<ALfloat>(maxDist));
-		alSourcef(source, AL_ROLLOFF_FACTOR, static_cast<ALfloat>(rolloff));
-	}
-}
 
 RaycastAudioManager::RaycastAudioManager(RaycastLevelData *level, double volume){
 	if (!level)
@@ -339,6 +326,17 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 		}
 		alSourcef(src, AL_PITCH, static_cast<ALfloat>(state->currPitch/100.0));
 
+		alSourcei(source, AL_SOURCE_RELATIVE, (global) ? AL_TRUE : AL_FALSE);
+		// If the source is global, position is (0,0,0) relative to the listener
+		if (global){
+			alSource3f(source, AL_POSITION, 0.0f, 0.0f, 0.0f);
+			alSourcef(source, AL_ROLLOFF_FACTOR, static_cast<ALfloat>(rolloff));
+		} else {
+			alSource3f(source, AL_POSITION, static_cast<ALfloat>(x), 0.0f, static_cast<ALfloat>(y));
+			alSourcef(source, AL_REFERENCE_DISTANCE, static_cast<ALfloat>(state->refDist));
+			alSourcef(source, AL_MAX_DISTANCE, static_cast<ALfloat>(statei->maxDist));
+			alSourcef(source, AL_ROLLOFF_FACTOR, static_cast<ALfloat>(state->rolloff/100.0));
+		}
 
 		// Set the time stamp if it's not zero
 		if (state->timestamp > 0.0)
@@ -364,7 +362,6 @@ void RaycastAudioManager::setSourceVolume(ALuint source, double v, double occlus
 
 void RaycastAudioManager::configureSource(double x, double y, RaycastAudioState *state, ALuint source, ALuint buffer, bool playerSource){
 	setSourceVolume(source,state->volume);
-	configureSourceSpatial(source, x, y, state->isGlobal || playerSource, state->refDist, state->maxDist, state->rolloff/100.0);
 }
 
 void RaycastAudioManager::restoreState(double x, double y, RaycastAudioState *state, RaycastObject *obj, bool oneShot){
