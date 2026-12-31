@@ -119,15 +119,20 @@ RB_METHOD_GUARD(raycastRendererInitialize){
 	RaycastRenderer *o = 0;
 	
 	VALUE lvl;
+	VALUE defTex = Qnil;
 	int w, h;
-	rb_get_args(argc, argv, "iio", &w, &h, &lvl RB_ARG_END);
+	rb_get_args(argc, argv, "iio|o", &w, &h, &lvl, &defTex RB_ARG_END);
 	
 	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+	Bitmap *defTexture = nullptr;
+	if (!NIL_P(defTex))
+		defTexture = getPrivateDataCheck<Bitmap>(defTex, BitmapType);
 	
-	GFX_GUARD_EXC(o = new RaycastRenderer(w,h,level););
+	GFX_GUARD_EXC(o = new RaycastRenderer(w,h,level,defTexture,defTex););
 	o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
 	
-	o->setDefaultTextureRuby(wrapObject(o->getDefaultTexture(),BitmapType));
+	if (NIL_P(defTex))
+		o->setDefaultTextureRuby(wrapObject(o->getDefaultTexture(),BitmapType));
 	
 	RTYPEDDATA_DATA(self) = o;
 	o->rubySelf = self;
