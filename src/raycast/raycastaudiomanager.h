@@ -97,6 +97,4 @@ class RaycastAudioManager : public Disposable{
 		size_t indexOf(RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false);
 };
 
-
-
 #endif
