@@ -654,6 +654,7 @@ RaycastHit* raycastBetweenPoints(const RaycastLevelData &level, double x1, doubl
 		RaycastHit* target = new RaycastHit(x1,y1,dirX,dirY,dist);
 		target->setWallHit(mapX,mapY,side);
 		target->hitCount = hits;
+		return target;
 	} else
         return nullptr;
 }
