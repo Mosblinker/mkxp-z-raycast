@@ -44,7 +44,7 @@ class RaycastPointerNameMap{
 
 		E* put(const std::string &key, E* value){
 			auto it = map.find(key);
-			if (it != map.end())
+			if (it != map.end()) {
 				E* old = it->second;
 				map.at(key) = value;
 				return old;

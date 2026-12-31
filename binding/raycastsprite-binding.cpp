@@ -14,7 +14,7 @@ RaycastSpritePath::RaycastSpritePath(VALUE arr){
 	this -> frames = NUM2INT(rb_ary_entry(arr, 1));
 	this -> directions = NUM2INT(rb_ary_entry(arr, 2));
 	
-	durations.resize(frames, ONE_SIXITH);
+	durations.resize(frames, 1);
 	VALUE dur = rb_ary_entry(arr, 3);
 	Check_Type(dur, T_ARRAY);
 	long len = RARRAY_LEN(dur);

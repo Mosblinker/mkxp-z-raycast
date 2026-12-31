@@ -409,7 +409,7 @@ void RaycastLevelData::setScreenVertFlipped(bool value){
 }
 
 void RaycastLevelData::playOneShotAudio(const std::string &path, double x, double y, bool isGlobal, double volume, double pitch, int loops, double refDist, double maxDist, double rolloff){
-	PositionalRaycastAudioType* audio = new PositionalRaycastAudioType();
+	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState();
 	audio->x = x;
 	audio->y = y;
 	audio->filePath = path;
@@ -420,7 +420,7 @@ void RaycastLevelData::playOneShotAudio(const std::string &path, double x, doubl
 	audio->refDist = refDist;
 	audio->maxDist = maxDist;
 	audio->rolloff = rolloff;
-	oneShotAudio.push_back(audio);
+	oneShotAudio.add(audio);
 }
 
 void RaycastLevelData::playOneShotGlobalAudio(const std::string &path, double volume, double pitch, int loops){

@@ -163,7 +163,7 @@ VALUE RaycastLevelData::toMarshalArray(VALUE arr) const{
 		VALUE val = wrapRaycast(it->second);
 		rb_hash_aset(audio, key, val);
 	}
-	rb_ary_push(data, audio);
+	rb_ary_push(arr, audio);
 	rb_ary_push(arr, audioToArray(oneShotAudio));
 	return arr;
 }
@@ -312,7 +312,7 @@ static void raycastLevelDataMark(void *ptr){
 		}
 		if (!NIL_P(data->getAudioStates().rubyProxy))
 			rb_gc_mark(data->getAudioStates().rubyProxy);
-		for (auto it = data.getAudioStates().begin(); it != data.getAudioStates().end(); ++it){
+		for (auto it = data->getAudioStates().begin(); it != data->getAudioStates().end(); ++it){
 			if (it->second && !NIL_P(it->second->rubySelf))
 				rb_gc_mark(it->second->rubySelf);
 		}
@@ -671,7 +671,7 @@ VALUE getRaycastLevelDataLayer(RaycastLevelData *o, RaycastLevelDataLayerTypeEnu
 //}
 //RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataProxyMap){
+RB_METHOD_GUARD(RaycastLevelDataProxyGetMap){
 	RB_UNUSED_PARAM;
 	
 	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
@@ -952,10 +952,10 @@ VALUE getRaycastLevelDataProxyList(RaycastLevelData *o, int type){
 VALUE getRaycastLevelDataProxyMap(RaycastLevelData *o){
 	VALUE proxy = o->getAudioStates().rubyProxy;
 	if (NIL_P(proxy)){
-		RaycastLevelDataProxyMap *l = new RaycastLevelDataProxyMap();
-		l->level = o;
-		l->levelRuby = o->rubySelf;
-		proxy = TypedData_Wrap_Struct(rb_cRaycastLevelDataProxyMap, &RaycastLevelDataProxyListMap, l);
+		RaycastLevelDataProxyMap* m = new RaycastLevelDataProxyMap();
+		m->level = o;
+		m->levelRuby = o->rubySelf;
+		proxy = TypedData_Wrap_Struct(rb_cRaycastLevelDataProxyMap, &RaycastLevelDataProxyMapType, m);
 		o->getAudioStates().rubyProxy = proxy;
 	}
 	return proxy;
@@ -1026,7 +1026,7 @@ void raycastLevelDataBindingsInit(){
 	_rb_define_method(rb_cRaycastLevelData,"[]",raycastLevelDataGetMap);
 	_rb_define_method(rb_cRaycastLevelData,"[]=",raycastLevelDataSetMap);
 
-	_rb_define_method(rb_cRaycastLevelData,"map",RaycastLevelDataProxyMap);
+	_rb_define_method(rb_cRaycastLevelData,"map",RaycastLevelDataProxyGetMap);
 //	_rb_define_method(rb_cRaycastLevelData,"floor",raycastLevelDataFloor);
 //	_rb_define_method(rb_cRaycastLevelData,"ceiling",raycastLevelDataCeiling);
 	_rb_define_method(rb_cRaycastLevelData,"collision",raycastLevelDataCollision);

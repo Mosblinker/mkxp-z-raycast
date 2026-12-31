@@ -23,7 +23,7 @@ void RaycastAudioState::initFromRubyCommon(VALUE arr, const char* type, int minL
 	maxDist = NUM2DBL(rb_ary_entry(arr, 7));
 	rolloff = NUM2DBL(rb_ary_entry(arr, 8));
 	timestamp = NUM2DBL(rb_ary_entry(arr, 9));
-	currentLoop = NUM2INT(rb_ary_entry(arr, 10));
+	// currentLoop = NUM2INT(rb_ary_entry(arr, 10));
 }
 
 RaycastAudioState::RaycastAudioState(VALUE arr){
@@ -45,14 +45,14 @@ VALUE RaycastAudioState::toMarshalArray(VALUE arr) const{
 	rb_ary_push(arr, rb_float_new(maxDist));
 	rb_ary_push(arr, rb_float_new(rolloff));
 	rb_ary_push(arr, rb_float_new(timestamp));
-	rb_ary_push(arr, rb_fix_new(currentLoop));
+	// rb_ary_push(arr, rb_fix_new(currentLoop));
 	return arr;
 }
 
 RaycastPositionalAudioState::RaycastPositionalAudioState(VALUE arr){
-	initFromRubyCommon(arr, "PositionalRaycastAudio", 13);
-	x = NUM2DBL(rb_ary_entry(arr, 11));
-	y = NUM2DBL(rb_ary_entry(arr, 12));
+	initFromRubyCommon(arr, "PositionalRaycastAudio", 12);
+	x = NUM2DBL(rb_ary_entry(arr, 10));
+	y = NUM2DBL(rb_ary_entry(arr, 11));
 }
 
 VALUE RaycastPositionalAudioState::toMarshalArray(VALUE arr) const{

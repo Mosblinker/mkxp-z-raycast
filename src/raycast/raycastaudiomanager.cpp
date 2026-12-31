@@ -44,11 +44,11 @@ struct RaycastSoundOpenHandler : FileSystem::OpenHandler {
 			alBufferData(buffer, AL_FORMAT_MONO16, sample->buffer, static_cast<ALsizei>(decBytes), static_cast<ALsizei>(sample->actual.rate));
 		} else if (sample->actual.channels > 1) {
 			// Convert the audio to mono in the handler so that we don't have to keep anything around
-			const int16_t *audio = static_cast<const int16_t>(sample->buffer);
+			const int16_t *audio = static_cast<const int16_t*>(sample->buffer);
 			size_t channels = sample->actual.channels;
 			size_t frameCount = decBytes / (channels * sizeof(int16_t));
 			std::vector<int16_t> mono;
-			mono.reserve(frameCount)
+			mono.reserve(frameCount);
 
 			for (size_t i = 0; i < frameCount; i++){
 				int32_t sum = 0;
@@ -67,7 +67,7 @@ struct RaycastSoundOpenHandler : FileSystem::OpenHandler {
 			}
 
 			alGenBuffers(1, &buffer);
-			alBufferData(buffer, AL_FORMAT_MONO16, mono.data(), static_cast<ALsizei>(mono.size*sizeof(int16_t)), static_cast<ALsizei>(sample->actual.rate));
+			alBufferData(buffer, AL_FORMAT_MONO16, mono.data(), static_cast<ALsizei>(mono.size()*sizeof(int16_t)), static_cast<ALsizei>(sample->actual.rate));
 		}
 
 		Sound_FreeSample(sample);
@@ -149,7 +149,7 @@ ALuint RaycastAudioManager::getMonoBuffer(const std::string &path){
 	shState->fileSystem().openRead(handler, path.c_str());
 
 	if (handler.buffer == 0){
-		Debug() << "RaycastAudioManager: Unable to decode audio '" << path << "' - " < Sound_GetError();
+		Debug() << "RaycastAudioManager: Unable to decode audio '" << path << "' - " << Sound_GetError();
 	}
 
 	bufferCache.emplace(path, handler.buffer);
@@ -220,7 +220,7 @@ void RaycastAudioManager::cache(){
 	}
 }
 
-void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, RaycastAudioState *state, RaycastObject *obj, bool oneShot){
+void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, RaycastObject *obj, bool oneShot){
 	if (state && state->isPlaying && !state->filePath.empty()){
 		ALuint buffer = getMonoBuffer(state->filePath);
 		ALuint src = 0;
@@ -249,12 +249,12 @@ void RaycastAudioManager::configureSource(double x, double y, RaycastAudioState 
 			alSourceQueueBuffers(source, 1, &buffer);
 		}
 	} else {
-		alSourcei(src, AL_BUFFER, buffer);
-		alSourcei(src, AL_LOOPING, (state->isLoopingInfinite()) ? AL_TRUE : AL_FALSE);
+		alSourcei(source, AL_BUFFER, buffer);
+		alSourcei(source, AL_LOOPING, (state->isLoopingInfinite()) ? AL_TRUE : AL_FALSE);
 	}
-	alSourcef(src, AL_GAIN, static_cast<ALfloat>(state->volume/100.0));
-	alSourcef(src, AL_PITCH, static_cast<ALfloat>(state->pitch/100.0));
-	configureSourceSpatial(src, x, y, state->isGlobal || playerSource, state->refDist, state->maxDist, state->rolloff/100.0);
+	alSourcef(source, AL_GAIN, static_cast<ALfloat>(state->volume/100.0));
+	alSourcef(source, AL_PITCH, static_cast<ALfloat>(state->pitch/100.0));
+	configureSourceSpatial(source, x, y, state->isGlobal || playerSource, state->refDist, state->maxDist, state->rolloff/100.0);
 }
 
 void RaycastAudioManager::restoreState(double x, double y, RaycastAudioState *state, RaycastObject *obj, bool oneShot){
@@ -289,18 +289,18 @@ void RaycastAudioManager::restore(){
 	}
 }
 
-size_t RaycastAudioManager::indexOf(RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false){
+size_t RaycastAudioManager::indexOf(RaycastAudioState *state, RaycastObject *obj, bool oneShot){
 	if (!state)
 		return -1;
 	for (size_t i = 0; i < activeSources.size(); i++){
 		ActiveSource src = activeSources.at(i);
-		if (src.state == state && src.obj == obj && src.isOneShot == oneShot)
+		if (src.state == state && src.owner == obj && src.isOneShot == oneShot)
 			return i;
 	}
 	return -1;
 }
 
-void RaycastAudioManager::updateListener(RaycastPlayer *player, delta){
+void RaycastAudioManager::updateListener(RaycastPlayer *player, double delta){
 	if (delta > 0.0){
 		ALfloat vx = static_cast<ALfloat>((player->getX() - playerX) / delta);
 		ALfloat vy = static_cast<ALfloat>((player->getY() - playerY) / delta);
@@ -314,8 +314,8 @@ void RaycastAudioManager::updateListener(RaycastPlayer *player, delta){
 		0.0f, 1.0f, 0.0f
 	};
 	alListenerfv(AL_ORIENTATION, orientation);
-	playerX = player.getX();
-	playerY = player.getY();
+	playerX = player->getX();
+	playerY = player->getY();
 }
 
 void RaycastAudioManager::update(RaycastObject *obj){
@@ -323,7 +323,7 @@ void RaycastAudioManager::update(RaycastObject *obj){
 		return;
 	for (auto it = obj->getAudioStates().begin(); it != obj->getAudioStates().end(); ++it){
 		if (it->second){
-			if (it->second.isPlaying && indexOf(state,obj) < 0)
+			if (it->second->isPlaying && indexOf(it->second,obj) < 0)
 				play(obj->getX(),obj->getY(),it->second,obj);
 		}
 	}
@@ -345,7 +345,7 @@ void RaycastAudioManager::update(double delta){
 			releaseActiveSource(src);
 			i--;
 			// Do not update the player as their audio is always global
-		} else if (!src.owner || !src.owner.instanceOf(RAYCAST_PLAYER)){
+		} else if (!src.owner || !src.owner->instanceOf(RAYCAST_PLAYER)){
 			double x = src.x;
 			double y = src.y;
 			if (src.owner){
@@ -370,7 +370,7 @@ void RaycastAudioManager::update(double delta){
 		}
 	}
 
-	for (size_t i = 0; i < level->getOneShotAudioStates(); i++){
+	for (size_t i = 0; i < level->getOneShotAudioStates().size(); i++){
 		RaycastPositionalAudioState *state = level->getOneShotAudioStates().get(i);
 		if (state){
 			if (state->isPlaying){

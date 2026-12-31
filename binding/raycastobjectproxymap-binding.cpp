@@ -373,6 +373,7 @@ RB_METHOD_GUARD(RaycastObjectProxyMapMerge){
 	if (RB_TYPE_P(hash, T_HASH)){
 		rb_hash_foreach(hash,extractNamedValuesFromHash,reinterpret_cast<VALUE>(map));
 	} else if (rb_typeddata_is_kind_of(hash, &RaycastObjectProxyMapType)){
+		RaycastObjectProxyMap* proxy = getPrivateData<RaycastObjectProxyMap>(hash);
 		if (proxy->type != o->type){
 			switch(o->type){
 				case 0:
