@@ -35,15 +35,15 @@ class RaycastAudioManager : public Disposable{
 		void setLevel(RaycastLevelData* level);
 
 		// Play a fire-and-forget one-shot sound effect at (x, y)
-		void playOneShot(double x, double y, const std::string &path, double volume = 1.0, double pitch = 1.0, double pitchRange = 0.0, int loops = 0, double refDist = 2.0, double maxDist = 20.0, double rolloff = 100.0);
+		void playOneShot(double x, double y, const std::string &path, double volume = 100.0, double pitch = 100.0, double pitchRange = 0.0, int loops = 0, double refDist = 2.0, double maxDist = 20.0, double rolloff = 100.0);
 		// Play a fire-and-forget one-shot sound effect at (x, y) or globally
-		void playOneShot(double x, double y, const std::string &path, bool isGlobal, double volume = 1.0, double pitch = 1.0, double pitchRange = 0.0, int loops = 0, double refDist = 2.0, double maxDist = 20.0, double rolloff = 100.0);
+		void playOneShot(double x, double y, const std::string &path, bool isGlobal, double volume = 100.0, double pitch = 100.0, double pitchRange = 0.0, int loops = 0, double refDist = 2.0, double maxDist = 20.0, double rolloff = 100.0);
 		// Play a fire-and-forget one-shot sound effect
 		void playOneShot(double x, double y, const RaycastAudioState &state);
 		// Play a fire-and-forget one-shot sound effect
 		void playOneShot(const RaycastPositionalAudioState &state);
 		// Play a fire-and-forget one-shot sound effect globally
-		void playOneShotGlobal(const std::string &path, double volume = 1.0, double pitch = 1.0, double pitchRange = 0.0, int loops = 0);
+		void playOneShotGlobal(const std::string &path, double volume = 100.0, double pitch = 100.0, double pitchRange = 0.0, int loops = 0);
 		// Play a fire-and-forget one-shot sound effect globally
 		void playOneShotGlobal(const RaycastAudioState &state);
 		
