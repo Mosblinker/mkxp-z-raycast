@@ -151,13 +151,31 @@ ALuint RaycastAudioManager::getMonoBuffer(const std::string &path){
 		return it->second;
 	
 	RaycastSoundOpenHandler handler;
-	shState->fileSystem().openRead(handler, path.c_str());
+	try{
+		shState->fileSystem().openRead(handler, path.c_str());
 
-	if (handler.buffer == 0){
-		Debug() << "RaycastAudioManager: Unable to decode audio '" << path << "' - " << Sound_GetError();
-		return 0;
+		if (handler.buffer == 0){
+			Debug() << "RaycastAudioManager: Unable to decode audio '" << path << "' - " << Sound_GetError();
+			return 0;
+		}
+	} catch (const Exception& exc){
+		std::string newPath = path;
+		if (path.substr(0,6) != "Audio/"){
+			if (path.substr(0,3) != "SE/")
+				newPath = "Audio/SE/"+path;
+			else
+				newPath = "Audio/"+path;
+		} else
+			throw exc;
+		
+		shState->fileSystem().openRead(handler, newPath.c_str());
+
+		if (handler.buffer == 0){
+			Debug() << "RaycastAudioManager: Unable to decode audio '" << newPath << "' - " << Sound_GetError();
+			return 0;
+		}
 	}
-
+	
 	bufferCache.emplace(path, handler.buffer);
 	return handler.buffer;
 }
