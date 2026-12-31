@@ -985,6 +985,74 @@ RB_METHOD_GUARD(raycastLevelDataAudioOneShot){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(raycastLevelDataPlayAudioOneShot){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+
+	if (argc == 1){
+		VALUE obj;
+		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+		RaycastPositionalAudioState *o = getPrivateDataCheck<RaycastPositionalAudioState>(obj, PositionalRaycastAudioType);
+		o->playOneShotAudio(*o);
+	} else if (argc == 3){
+		double x, y;
+		VALUE obj;
+		rb_get_args(argc, argv, "ffo", &x, &y, &obj RB_ARG_END);
+
+		if (rb_typeddata_is_kind_of(obj, &RaycastAudioType)){
+			RaycastAudioState *o = getPrivateData<RaycastAudioState>(obj);
+			o->playOneShotAudio(x,y,*o);
+		} else {
+			Check_Type(obj, T_STRING);
+			o->playOneShotAudio(x,y,std::string(RSTRING_PTR(obj), RSTRING_LEN(obj)));
+		}
+	} else{
+		double x, y;
+		const char* str;
+		double volume = 100.0;
+		double pitch = 100.0;
+		int loops = 0;
+		double refDist = 2.0;
+		double maxDist = 20.0;
+		double rolloff = 1.0;
+		double range = 0.0;
+		rb_get_args(argc, argv, "ffzf|ffifff", &x, &y, &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
+		o->playOneShotAudio(x,y,str,volume,pitch,range,loops,refDist,maxDist,rolloff);
+	}
+
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastLevelDataPlayAudioOneShotGlobal){
+	RB_UNUSED_PARAM;
+	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+
+	if (argc == 1){
+		VALUE obj;
+		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+		
+		if (rb_typeddata_is_kind_of(obj, &RaycastAudioType)){
+			RaycastAudioState *o = getPrivateData<RaycastAudioState>(obj);
+			o->playOneShotGlobalAudio(*o);
+		} else {
+			Check_Type(obj, T_STRING);
+			o->playOneShotGlobalAudio(std::string(RSTRING_PTR(obj), RSTRING_LEN(obj)));
+		}
+	} else {
+		const char* str;
+		double volume = 100.0;
+		double pitch = 100.0;
+		int loops = 0;
+		double range = 0.0;
+		rb_get_args(argc, argv, "zf|ffi", &str, &volume, &pitch, &range, &loops RB_ARG_END);
+		o->playOneShotGlobalAudio(str,volume,pitch,range,loops);
+	}
+
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 // Save and load methods
 RB_METHOD(RaycastLevelDataMarshalDump){
 	RB_UNUSED_PARAM;
@@ -1023,6 +1091,7 @@ void raycastLevelDataBindingsInit(){
 	_rb_define_method(rb_cRaycastLevelData,"ceiling_color",raycastLevelDataGetCeilingColor);
 	_rb_define_method(rb_cRaycastLevelData,"ceiling_color=",raycastLevelDataSetCeilingColor);
 	_rb_define_method(rb_cRaycastLevelData,"contains?",raycastLevelDataContains);
+
 	_rb_define_method(rb_cRaycastLevelData,"[]",raycastLevelDataGetMap);
 	_rb_define_method(rb_cRaycastLevelData,"[]=",raycastLevelDataSetMap);
 
@@ -1039,6 +1108,7 @@ void raycastLevelDataBindingsInit(){
 	_rb_define_method(rb_cRaycastLevelData,"red_channel",raycastLevelDataRedChannel);
 	_rb_define_method(rb_cRaycastLevelData,"green_channel",raycastLevelDataGreenChannel);
 	_rb_define_method(rb_cRaycastLevelData,"blue_channel",raycastLevelDataBlueChannel);
+
 	_rb_define_method(rb_cRaycastLevelData,"screen_flipped_horizontally?",raycastLevelDataGetScreenHorizFlipped);
 	_rb_define_method(rb_cRaycastLevelData,"screen_flipped_horizontally=",raycastLevelDataGetScreenHorizFlipped);
 	_rb_define_method(rb_cRaycastLevelData,"screen_flipped_vertically?",raycastLevelDataGetScreenVertFlipped);
@@ -1051,6 +1121,9 @@ void raycastLevelDataBindingsInit(){
 	_rb_define_method(rb_cRaycastLevelData,"screen_green_channel=",raycastLevelDataSetScreenGreenChannel);
 	_rb_define_method(rb_cRaycastLevelData,"screen_blue_channel",raycastLevelDataGetScreenBlueChannel);
 	_rb_define_method(rb_cRaycastLevelData,"screen_blue_channel=",raycastLevelDataSetScreenBlueChannel);
+
+	_rb_define_method(rb_cRaycastLevelData,"play_one_shot",raycastLevelDataPlayAudioOneShot);
+	_rb_define_method(rb_cRaycastLevelData,"play_one_shot_global",raycastLevelDataPlayAudioOneShotGlobal);
 
 	_rb_define_method(rb_cRaycastLevelData,"objects",raycastLevelDataObjects);
 	_rb_define_method(rb_cRaycastLevelData,"audio",raycastLevelDataAudio);
