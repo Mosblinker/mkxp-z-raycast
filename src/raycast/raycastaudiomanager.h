@@ -68,6 +68,8 @@ class RaycastAudioManager : public Disposable{
 		struct ActiveSource{
 			ALuint source = 0;
 			double volume = 100.0;
+			double occlusion = 1.0;
+			double currOcclusion = 1.0;
 			bool isGlobal = false;
 			int walls = 0;
 			double x = 0;
@@ -110,6 +112,8 @@ class RaycastAudioManager : public Disposable{
 		ALint syncTimestamp(ActiveSource &source);
 		void saveInitAudioSettings();
 		int getWallsBetweenPlayer(double x, double y) const;
+		double getOcclusion(int walls) const;
+
 };
 
 #endif

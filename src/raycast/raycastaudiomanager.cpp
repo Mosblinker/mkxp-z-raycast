@@ -297,13 +297,22 @@ void RaycastAudioManager::cache(){
 
 int RaycastAudioManager::getWallsBetweenPlayer(double x, double y) const{
 	// TODO: Add code to handle complete blocking
-	RaycastHit *hit = level->getPlayer()->raycastToPoint(level,x,y,3,0x00000001);
+	RaycastHit *hit = level->getPlayer()->raycastToPoint(*level,x,y,3,0x00000001);
 	if (hit){
 		int walls = hit->hitCount;
 		delete hit;
 		return walls;
 	}
 	return 0;
+}
+
+double RaycastAudioManager::getOcclusion(int walls) const{
+	// TODO: Add code to handle complete blocking
+	if (walls <= 0)
+		return 1.0;
+	if (walls >= 3)
+		return 0.0;
+	return std::pow(0.4, double(walls));
 }
 
 void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, bool shift, RaycastObject *obj, bool oneShot){
@@ -324,7 +333,6 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 		// Create the source
 		ALuint src = 0;
 		alGenSources(1, &src);
-		configureSource(x,y,state,src,buffer,obj && obj->instanceOf(RAYCAST_PLAYER));
 		// If the source loops a given amount of times
 		if (state->loops > 0){
 			alSourcei(src, AL_BUFFER, 0);
@@ -355,6 +363,10 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 		if (state->timestamp > 0.0)
 			alSourcef(src, AL_SEC_OFFSET, static_cast<ALfloat>(state->timestamp));
 		
+		// TODO: Add code to handle complete blocking
+		double occlusion = getOcclusion(wallBlock);
+		setSourceVolume(src,state->volume, occlusion);
+
 		alSourcePlay(src);
 		ActiveSource aSrc;
 		aSrc.x = x;
@@ -365,6 +377,9 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 		aSrc.state = state;
 		aSrc.isOneShot = oneShot;
 		aSrc.isGlobal = global;
+		aSrc.occlusion = occlusion;
+		aSrc.currOcclusion = occlusion;
+		aSrc.walls = wallBlock;
 		activeSources.push_back(aSrc);
 	}
 }
@@ -374,7 +389,6 @@ void RaycastAudioManager::setSourceVolume(ALuint source, double v, double occlus
 }
 
 void RaycastAudioManager::configureSource(double x, double y, RaycastAudioState *state, ALuint source, ALuint buffer, bool playerSource){
-	setSourceVolume(source,state->volume);
 }
 
 void RaycastAudioManager::restoreState(double x, double y, RaycastAudioState *state, RaycastObject *obj, bool oneShot){
@@ -497,11 +511,21 @@ void RaycastAudioManager::update(double delta){
 				wallBlocks = getWallsBetweenPlayer(src.x,src.y);
 			}
 			if (src.walls != wallBlocks){
+				src.occlusion = getOcclusion(wallBlocks);
 				src.walls = wallBlocks;
 			}
+			bool occlusionChange = src.occlusion != src.currOcclusion;
 			// If either the master volume changed or the state's volume has changed
-			if (volChanged || src.volume != src.state->volume){
-				setSourceVolume(src.source,src.state->volume);
+			if (volChanged || src.volume != src.state->volume || occlusionChange){
+				if (occlusionChange){
+					// Smooth the change
+					double lerpSpeed = std::max(0.0, std::min(1.0, delta * 10.0));
+					src.currOcclusion += (src.occlusion - src.currOcclusion) * lerpSpeed;
+					// If the current occlusion is close enough to the target
+					if (src.currOcclusion >= src.occlusion - 0.0001 || src.currOcclusion <= src.occlusion + 0.0001)
+						src.currOcclusion = src.occlusion;
+				}
+				setSourceVolume(src.source,src.state->volume,src.currOcclusion);
 			}
 		}
 	}
