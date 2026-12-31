@@ -125,8 +125,23 @@ RB_METHOD_GUARD(raycastRendererInitialize){
 	
 	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
 	Bitmap *defTexture = nullptr;
-	if (!NIL_P(defTex))
-		defTexture = getPrivateDataCheck<Bitmap>(defTex, BitmapType);
+	if (!NIL_P(defTex)){
+		if (RB_TYPE_P(defTex, T_STRING)){
+			std::string path = std::string(RSTRING_PTR(defTex), RSTRING_LEN(defTex));
+			try{
+				defTexture = new Bitmap(path.c_str());
+				defTex = Qnil;
+			} catch (const Exception &exc){
+				rb_raise(rb_eRuntimeError, "Raycast: failed to load image file '%s' - %s", path.c_str(), exc.msg.c_str());
+			}
+		} else if (rb_typeddata_is_kind_of(defTex, &BitmapType)){
+			defTexture = getPrivateData<Bitmap>(defTex);
+		} else {
+			rb_raise(rb_eTypeError, "Argument 4 is %s, expected either Bitmap, String, or nil", rb_obj_classname(defTex));
+		}
+	}
+	if (!defTexture || defTexture->isDisposed())
+		rb_raise(rb_eRuntimeError, "Argument 4 invalid, bitmap has been disposed");
 	
 	GFX_GUARD_EXC(o = new RaycastRenderer(w,h,level,defTexture,defTex););
 	o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
@@ -252,11 +267,23 @@ RB_METHOD_GUARD(RaycastRendererSetDefaultTexture){
 	
 	if (NIL_P(bmp)){
 		GFX_GUARD_EXC(o->setDefaultTexture(nullptr););
-	}
-	else{
-		Bitmap *bitmap = getPrivateDataCheck<Bitmap>(bmp, BitmapType);
+	} else {
+		Bitmap *bitmap = 0;
+		if (RB_TYPE_P(bmp, T_STRING)){
+			std::string path = std::string(RSTRING_PTR(bmp), RSTRING_LEN(bmp));
+			try{
+				bitmap = new Bitmap(path.c_str());
+				bmp = wrapObject(bitmap,BitmapType);
+			} catch (const Exception &exc){
+				rb_raise(rb_eRuntimeError, "Raycast: failed to load image file '%s' - %s", path.c_str(), exc.msg.c_str());
+			}
+		} else if (rb_typeddata_is_kind_of(bmp, &BitmapType)){
+			bitmap = getPrivateData<Bitmap>(bmp);
+		} else {
+			rb_raise(rb_eTypeError, "Argument 1 is %s, expected either Bitmap,String, or nil", rb_obj_classname(bmp));
+		}
 		if (!bitmap || bitmap->isDisposed())
-			rb_raise(rb_eRuntimeError, "Default texture has been disposed");
+			rb_raise(rb_eRuntimeError, "Argument 1 invalid, bitmap has been disposed");
 		GFX_GUARD_EXC(o->setDefaultTexture(bitmap, bmp););
 	}
 		
