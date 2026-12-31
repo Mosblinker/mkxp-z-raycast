@@ -73,7 +73,7 @@ double RaycastAudioState::getPitch() const{
 
 void RaycastAudioState::setPitch(double value){
 	if (value < 50.0 || value > 200.0)
-		throw Exception(Exception::ArgumentError, "Pitch must be between 50 and 200");
+		throw Exception(Exception::ArgumentError, "Pitch must be between 1 and 200");
 	pitch = value;
 	currPitch = pitch;
 }
@@ -124,7 +124,7 @@ double RaycastAudioState::generatePitchShift() const{
 	if (pitchRange == 0.0)
 		return pitch;
 	double rangeHalf = pitchRange / 2.0;
-	return randDouble(std::max(50.0,pitch-rangeHalf),std::min(200.0,pitch+rangeHalf));
+	return randDouble(std::max(1,pitch-rangeHalf),pitch+rangeHalf);
 }
 
 bool RaycastAudioState::equals(const RaycastAudioState &o) const{
