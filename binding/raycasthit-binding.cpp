@@ -53,9 +53,11 @@ RB_METHOD_GUARD(RaycastHitInitialize){
 		double x, y, dirX, dirY, d;
 		int mapX,mapY;
 		int side = 0;
-		rb_get_args(argc, argv, "fffffii|i", &x, &y, &dirX, &dirY, &mapX, &mapY, &side RB_ARG_END);
+		int count = 1;
+		rb_get_args(argc, argv, "fffffii|ii", &x, &y, &dirX, &dirY, &mapX, &mapY, &side, &count RB_ARG_END);
 		hit = new RaycastHit(x,y,dirX,dirY,d);
 		hit->setWallHit(mapX,mapY,side);
+		hit->hitCount = count;
 	}
 	
 	RTYPEDDATA_DATA(self) = hit;
@@ -121,7 +123,15 @@ RB_METHOD(RaycastHitMapY){
 RB_METHOD(RaycastHitSide){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
+	if (!o->isWallHit())
+		return Qnil;
 	return rb_fix_new(o->side);
+}
+
+RB_METHOD(RaycastHitHitCount){
+	RB_UNUSED_PARAM;
+	RaycastHit *o = getPrivateData<RaycastHit>(self);
+	return rb_fix_new(o->hitCount);
 }
 
 RB_METHOD(RaycastHitIsWallHit){
@@ -163,4 +173,5 @@ void raycastHitBindingsInit(){
 	_rb_define_method(rb_cRaycastHit,"object?",RaycastHitIsObjectHit);
 	_rb_define_method(rb_cRaycastHit,"object",RaycastHitGetObject);
 	_rb_define_method(rb_cRaycastHit,"distance",RaycastHitDistance);
+	_rb_define_method(rb_cRaycastHit,"hit_count",RaycastHitHitCount);
 }

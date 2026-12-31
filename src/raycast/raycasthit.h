@@ -24,6 +24,7 @@ struct RaycastHit{
 	double dirX;
 	double dirY;
 	double distance;
+	int hitCount = 1;
 	int mapX;
 	int mapY;
 	int side;
