@@ -107,9 +107,9 @@ RaycastAudioManager::~RaycastAudioManager(){
 
 void RaycastAudioManager::saveInitAudioSettings(){
 	if (alcGetCurrentContext()){
-		alGetListenerfv(AL_POSITION, &initPos);
-		alGetListenerfv(AL_VELOCITY, &initVec);
-		alGetListenerfv(AL_ORIENTATION, &initOrien);
+		alGetListenerfv(AL_POSITION, initPos);
+		alGetListenerfv(AL_VELOCITY, initVec);
+		alGetListenerfv(AL_ORIENTATION, initOrien);
 		alGetIntegerv(AL_DISTANCE_MODEL, &initDistModel);
 		hasInitSettings = true;
 	}
