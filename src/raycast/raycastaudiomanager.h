@@ -106,7 +106,7 @@ class RaycastAudioManager : public Disposable{
 		void play(double x, double y, RaycastAudioState *state, bool shift, RaycastObject *obj = nullptr, bool oneShot = false);
 		void update(RaycastObject *obj);
 		size_t indexOf(RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false);
-		void setSourceVolume(ALuint source, double v);
+		void setSourceVolume(ALuint source, double v, double occlusion = 1.0);
 		ALint syncTimestamp(ActiveSource &source);
 		void saveInitAudioSettings();
 };
