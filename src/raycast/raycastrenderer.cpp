@@ -333,7 +333,7 @@ RaycastCachedTexture* RaycastRenderer::getSprite(const std::string &key){
 	}
 }
 
-void RaycastRenderer::renderTest(){
+void RaycastRenderer::render(){
     if (!level)
         throw Exception(Exception::RuntimeError, "Level must be set on renderer");
     if (!level->getPlayer())

@@ -52,7 +52,7 @@ class RaycastRenderer : public Disposable{
 		void setLevel(RaycastLevelData* level);
 		
 		void createTextures();
-		void renderTest();
+		void render();
 	private:
 		void releaseResources() override;
 		const char *klassName() const override;

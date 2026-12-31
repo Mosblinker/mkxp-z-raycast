@@ -301,11 +301,11 @@ RB_METHOD_GUARD(RaycastRendererCreateTextures){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastRendererRenderTest){
+RB_METHOD_GUARD(raycastRendererRender){
 	RB_UNUSED_PARAM;
 	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
 	
-	GFX_GUARD_EXC(o->renderTest(););
+	GFX_GUARD_EXC(o->render(););
 		
 	return *argv;
 }
@@ -326,7 +326,7 @@ void raycastRendererBindingInit(){
 	_rb_define_method(rb_cRaycastRenderer,"level=",raycastRendererSetLevel);
     _rb_define_method(rb_cRaycastRenderer,"cache_textures",RaycastRendererCreateTextures);
     _rb_define_method(rb_cRaycastRenderer,"cache",RaycastRendererCreateTextures);
-	_rb_define_method(rb_cRaycastRenderer,"render_test",raycastRendererRenderTest);
+	_rb_define_method(rb_cRaycastRenderer,"render",raycastRendererRender);
 	
 	_rb_define_method(rb_cRaycastRenderer,"textures",RaycastRendererGetTextures);
 	_rb_define_method(rb_cRaycastRenderer,"sprites",RaycastRendererGetSprites);
