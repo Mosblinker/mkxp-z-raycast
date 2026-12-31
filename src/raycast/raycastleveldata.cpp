@@ -409,18 +409,24 @@ void RaycastLevelData::setScreenVertFlipped(bool value){
 }
 
 void RaycastLevelData::playOneShotAudio(double x, double y, const RaycastAudioState &state){
+	if (state.loops < 0)
+		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely")
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(x,y,state);
 	audio->restart();
 	oneShotAudio.add(audio);
 }
 
 void RaycastLevelData::playOneShotAudio(const RaycastPositionalAudioState &state){
+	if (state.loops < 0)
+		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely")
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(state);
 	audio->restart();
 	oneShotAudio.add(audio);
 }
 
 void RaycastLevelData::playOneShotAudio(double x, double y, const std::string &path, bool isGlobal, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff){
+	if (loops < 0)
+		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely")
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState();
 	audio->x = x;
 	audio->y = y;
@@ -446,6 +452,8 @@ void RaycastLevelData::playOneShotGlobalAudio(const std::string &path, double vo
 }
 
 void RaycastLevelData::playOneShotGlobalAudio(const RaycastAudioState &state){
+	if (state.loops < 0)
+		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely")
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(state);
 	audio->isGlobal = true;
 	audio->restart();
