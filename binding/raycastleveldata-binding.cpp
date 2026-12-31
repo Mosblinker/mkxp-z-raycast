@@ -992,16 +992,16 @@ RB_METHOD_GUARD(raycastLevelDataPlayAudioOneShot){
 	if (argc == 1){
 		VALUE obj;
 		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
-		RaycastPositionalAudioState *o = getPrivateDataCheck<RaycastPositionalAudioState>(obj, PositionalRaycastAudioType);
-		o->playOneShotAudio(*o);
+		RaycastPositionalAudioState *audio = getPrivateDataCheck<RaycastPositionalAudioState>(obj, PositionalRaycastAudioType);
+		o->playOneShotAudio(*audio);
 	} else if (argc == 3){
 		double x, y;
 		VALUE obj;
 		rb_get_args(argc, argv, "ffo", &x, &y, &obj RB_ARG_END);
 
 		if (rb_typeddata_is_kind_of(obj, &RaycastAudioType)){
-			RaycastAudioState *o = getPrivateData<RaycastAudioState>(obj);
-			o->playOneShotAudio(x,y,*o);
+			RaycastAudioState *audio = getPrivateData<RaycastAudioState>(obj);
+			o->playOneShotAudio(x,y,*audio);
 		} else {
 			Check_Type(obj, T_STRING);
 			o->playOneShotAudio(x,y,std::string(RSTRING_PTR(obj), RSTRING_LEN(obj)));
@@ -1033,8 +1033,8 @@ RB_METHOD_GUARD(raycastLevelDataPlayAudioOneShotGlobal){
 		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
 		
 		if (rb_typeddata_is_kind_of(obj, &RaycastAudioType)){
-			RaycastAudioState *o = getPrivateData<RaycastAudioState>(obj);
-			o->playOneShotGlobalAudio(*o);
+			RaycastAudioState *audio = getPrivateData<RaycastAudioState>(obj);
+			o->playOneShotGlobalAudio(*audio);
 		} else {
 			Check_Type(obj, T_STRING);
 			o->playOneShotGlobalAudio(std::string(RSTRING_PTR(obj), RSTRING_LEN(obj)));
