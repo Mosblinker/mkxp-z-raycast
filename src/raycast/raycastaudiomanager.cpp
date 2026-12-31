@@ -295,6 +295,17 @@ void RaycastAudioManager::cache(){
 	}
 }
 
+int RaycastAudioManager::getWallsBetweenPlayer(double x, double y) const{
+	// TODO: Add code to handle complete blocking
+	RaycastHit *hit = level->getPlayer().raycastToPoint(level,x,y,3,0x00000001);
+	if (hit){
+		int walls = hit->hitCount;
+		delete hit;
+		return walls;
+	}
+	return 0;
+}
+
 void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, bool shift, RaycastObject *obj, bool oneShot){
 	if (state && state->isPlaying && !state->filePath.empty()){
 		// Adjust the pitch of the sound
@@ -303,6 +314,7 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 		
 		// Get if the sound is global or effectively global
 		bool global = state->isGlobal || obj && obj->instanceOf(RAYCAST_PLAYER);
+		int wallBlock = 0;
 		
 		// Get the audio to play
 		ALuint buffer = getMonoBuffer(state->filePath);
@@ -336,6 +348,7 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 			alSourcef(source, AL_REFERENCE_DISTANCE, static_cast<ALfloat>(state->refDist));
 			alSourcef(source, AL_MAX_DISTANCE, static_cast<ALfloat>(statei->maxDist));
 			alSourcef(source, AL_ROLLOFF_FACTOR, static_cast<ALfloat>(state->rolloff/100.0));
+			wallBlock = getWallsBetweenPlayer(x,y);
 		}
 
 		// Set the time stamp if it's not zero
@@ -478,6 +491,13 @@ void RaycastAudioManager::update(double delta){
 				}
 				src.x = x;
 				src.y = y;
+			}
+			int wallBlocks = 0;
+			if (!src.isGlobal){
+				wallBlock = getWallsBetweenPlayer(src.x,src.y);
+			}
+			if (src.walls != wallBlocks){
+				src.walls = wallBlocks;
 			}
 			// If either the master volume changed or the state's volume has changed
 			if (volChanged || src.volume != src.state->volume){

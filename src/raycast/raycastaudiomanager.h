@@ -69,6 +69,7 @@ class RaycastAudioManager : public Disposable{
 			ALuint source = 0;
 			double volume = 100.0;
 			bool isGlobal = false;
+			int walls = 0;
 			double x = 0;
 			double y = 0;
 			RaycastObject *owner = nullptr;	// nullptr for audio on the level
@@ -108,6 +109,7 @@ class RaycastAudioManager : public Disposable{
 		void setSourceVolume(ALuint source, double v, double occlusion = 1.0);
 		ALint syncTimestamp(ActiveSource &source);
 		void saveInitAudioSettings();
+		int getWallsBetweenPlayer(double x, double y) const;
 };
 
 #endif
