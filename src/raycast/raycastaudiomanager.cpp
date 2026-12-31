@@ -297,7 +297,7 @@ void RaycastAudioManager::cache(){
 
 int RaycastAudioManager::getWallsBetweenPlayer(double x, double y) const{
 	// TODO: Add code to handle complete blocking
-	RaycastHit *hit = level->getPlayer().raycastToPoint(level,x,y,3,0x00000001);
+	RaycastHit *hit = level->getPlayer()->raycastToPoint(level,x,y,3,0x00000001);
 	if (hit){
 		int walls = hit->hitCount;
 		delete hit;
@@ -338,16 +338,16 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 		}
 		alSourcef(src, AL_PITCH, static_cast<ALfloat>(state->currPitch/100.0));
 
-		alSourcei(source, AL_SOURCE_RELATIVE, (global) ? AL_TRUE : AL_FALSE);
+		alSourcei(src, AL_SOURCE_RELATIVE, (global) ? AL_TRUE : AL_FALSE);
 		// If the source is global, position is (0,0,0) relative to the listener
 		if (global){
-			alSource3f(source, AL_POSITION, 0.0f, 0.0f, 0.0f);
-			alSourcef(source, AL_ROLLOFF_FACTOR, static_cast<ALfloat>(rolloff));
+			alSource3f(src, AL_POSITION, 0.0f, 0.0f, 0.0f);
+			alSourcef(src, AL_ROLLOFF_FACTOR, static_cast<ALfloat>(state->rolloff));
 		} else {
-			alSource3f(source, AL_POSITION, static_cast<ALfloat>(x), 0.0f, static_cast<ALfloat>(y));
-			alSourcef(source, AL_REFERENCE_DISTANCE, static_cast<ALfloat>(state->refDist));
-			alSourcef(source, AL_MAX_DISTANCE, static_cast<ALfloat>(statei->maxDist));
-			alSourcef(source, AL_ROLLOFF_FACTOR, static_cast<ALfloat>(state->rolloff/100.0));
+			alSource3f(src, AL_POSITION, static_cast<ALfloat>(x), 0.0f, static_cast<ALfloat>(y));
+			alSourcef(src, AL_REFERENCE_DISTANCE, static_cast<ALfloat>(state->refDist));
+			alSourcef(src, AL_MAX_DISTANCE, static_cast<ALfloat>(state->maxDist));
+			alSourcef(src, AL_ROLLOFF_FACTOR, static_cast<ALfloat>(state->rolloff/100.0));
 			wallBlock = getWallsBetweenPlayer(x,y);
 		}
 
@@ -494,7 +494,7 @@ void RaycastAudioManager::update(double delta){
 			}
 			int wallBlocks = 0;
 			if (!src.isGlobal){
-				wallBlock = getWallsBetweenPlayer(src.x,src.y);
+				wallBlocks = getWallsBetweenPlayer(src.x,src.y);
 			}
 			if (src.walls != wallBlocks){
 				src.walls = wallBlocks;
