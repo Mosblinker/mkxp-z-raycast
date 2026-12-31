@@ -6,7 +6,7 @@ VALUE rb_cRaycastAudioManagerType = Qnil;
 static void raycastAudioManagerMark(void *ptr){
 	RaycastAudioManager *obj = static_cast<RaycastAudioManager*>(ptr);
 	if (obj){
-        if (obj->getLevel() && !NIL_P(obj->getLevel()))
+        if (obj->getLevel() && !NIL_P(obj->getLevel()->rubySelf))
 			rb_gc_mark(obj->getLevel()->rubySelf);
 	}
 }
@@ -210,7 +210,7 @@ RB_METHOD_GUARD(raycastAudioManagerStopAll){
 	RB_UNUSED_PARAM;
 	RaycastAudioManager *o = getPrivateData<RaycastAudioManager>(self);
 	
-	GFX_GUARD_EXC(o->stopAll());
+	GFX_GUARD_EXC(o->stopAll(););
 		
 	return *argv;
 }
@@ -229,7 +229,7 @@ void raycastAudioManagerBindingsInit(){
 	_rb_define_method(rb_cRaycastAudioManager,"level=",raycastAudioManagerSetLevel);
 
     _rb_define_method(rb_cRaycastAudioManager,"play_one_shot",raycastAudioManagerPlayOneShot);
-	_rb_define_method(rb_cRaycastAudioManager,"play_one_shot_global",raycastLevelDataPlayOneShotGlobal);
+	_rb_define_method(rb_cRaycastAudioManager,"play_one_shot_global",raycastAudioManagerPlayOneShotGlobal);
 
     _rb_define_method(rb_cRaycastAudioManager,"cache",raycastAudioManagerCacheAudio);
     _rb_define_method(rb_cRaycastAudioManager,"cached?",raycastAudioManagerIsCached);

@@ -159,7 +159,7 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		
 		if (argc <= 6){
 			VALUE globalOrRef = Qfalse;
-			rb_get_args(argc, argv, "zf|ffio", &str, &volume, &pitch, $range, &loops, &globalOrRef RB_ARG_END);
+			rb_get_args(argc, argv, "zf|ffio", &str, &volume, &pitch, &range, &loops, &globalOrRef RB_ARG_END);
 			
 			if (globalOrRef == Qtrue || globalOrRef == Qfalse)
 				isGlobal = globalOrRef == Qtrue;

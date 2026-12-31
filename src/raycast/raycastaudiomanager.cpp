@@ -177,7 +177,7 @@ void RaycastAudioManager::playOneShotGlobal(const std::string &path, double volu
 	level->playOneShotGlobalAudio(path,volume,pitch,pitchRange,loops);
 }
 
-void RaycastAudioManager::playOneShotGlobalAudio(const RaycastAudioState &state){
+void RaycastAudioManager::playOneShotGlobal(const RaycastAudioState &state){
 	level->playOneShotGlobalAudio(state);
 }
 
@@ -194,7 +194,7 @@ void RaycastAudioManager::setLevel(RaycastLevelData* level){
 ALint RaycastAudioManager::syncTimestamp(ActiveSource &source){
 	if (source.source == 0){
 		source.state->isPlaying = false;
-		return;
+		return AL_STOPPED;
 	}
 	ALfloat offsetSec = 0.0f;
 	alGetSourcef(source.source, AL_SEC_OFFSET, &offsetSec);

@@ -41,7 +41,7 @@ class RaycastAudioManager : public Disposable{
 		// Play a fire-and-forget one-shot sound effect
 		void playOneShot(double x, double y, const RaycastAudioState &state);
 		// Play a fire-and-forget one-shot sound effect
-		void playOneShot(const RaycastAudioState &state);
+		void playOneShot(const RaycastPositionalAudioState &state);
 		// Play a fire-and-forget one-shot sound effect globally
 		void playOneShotGlobal(const std::string &path, double volume = 1.0, double pitch = 1.0, double pitchRange = 0.0, int loops = 0);
 		// Play a fire-and-forget one-shot sound effect globally
