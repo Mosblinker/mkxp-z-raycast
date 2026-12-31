@@ -414,7 +414,7 @@ void RaycastLevelData::playOneShotAudio(double x, double y, const RaycastAudioSt
 	oneShotAudio.add(audio);
 }
 
-void RaycastLevelData::playOneShotAudio(const RaycastAudioState &state){
+void RaycastLevelData::playOneShotAudio(const RaycastPositionalAudioState &state){
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(state);
 	audio->restart();
 	oneShotAudio.add(audio);
@@ -426,6 +426,7 @@ void RaycastLevelData::playOneShotAudio(const std::string &path, double x, doubl
 	audio->y = y;
 	audio->filePath = path;
 	audio->isPlaying = true;
+	audio->isGlobal = isGlobal;
 	audio->loops = loops;
 	audio->setVolume(volume);
 	audio->setPitch(pitch);
@@ -436,12 +437,19 @@ void RaycastLevelData::playOneShotAudio(const std::string &path, double x, doubl
 	oneShotAudio.add(audio);
 }
 
+void RaycastLevelData::playOneShotAudio(const std::string &path, double x, double y, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff){
+	playOneShotAudio(path,x,y,false,volume,pitch,pitchRange,loops,refDist,maxDist,rolloff);
+}
+
 void RaycastLevelData::playOneShotGlobalAudio(const std::string &path, double volume, double pitch, double pitchRange, int loops){
 	playOneShotAudio(path, 0, 0, true, volume, pitch,pitchRange,loops);
 }
 
-void RaycastLevelData::playOneShotAudio(const std::string &path, double x, double y, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff){
-	playOneShotAudio(path,x,y,false,volume,pitch,pitchRange,loops,refDist,maxDist,rolloff);
+void RaycastLevelData::playOneShotGlobalAudio(const RaycastAudioState &state){
+	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(state);
+	audio->isGlobal = true;
+	audio->restart();
+	oneShotAudio.add(audio);
 }
 
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
