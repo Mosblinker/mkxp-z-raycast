@@ -252,6 +252,7 @@ RB_METHOD_GUARD(RaycastLevelDataProxyListIndexOf){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	size_t index = -1;
+	size_t size = 0;
 	if (o->type == 0){
 		RaycastObject *obj = 0;
 		if (NIL_P(value))
@@ -260,6 +261,7 @@ RB_METHOD_GUARD(RaycastLevelDataProxyListIndexOf){
 			obj = getPrivateDataCheck<RaycastObject>(value, RaycastObjectType);
 		
 		index = o->level->getObjects().indexOf(obj);
+		size = o->level->getObjects().size();
 	} else {
 		RaycastPositionalAudioState *audio = 0;
 		if (NIL_P(value))
@@ -268,9 +270,10 @@ RB_METHOD_GUARD(RaycastLevelDataProxyListIndexOf){
 			audio = getPrivateDataCheck<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
 		
 		index = o->level->getOneShotAudioStates().indexOf(audio);
+		size = o->level->getOneShotAudioStates().size();
 	}
 
-	if (index < 0)
+	if (index < 0 || index >= size)
 		return Qnil;
 	return rb_fix_new(index);
 }
@@ -284,6 +287,7 @@ RB_METHOD_GUARD(RaycastLevelDataProxyListLastIndexOf){
 	rb_get_args(argc, argv, "o", &value RB_ARG_END);
 	
 	size_t index = -1;
+	size_t size = 0;
 	if (o->type == 0){
 		RaycastObject *obj = 0;
 		if (NIL_P(value))
@@ -292,6 +296,7 @@ RB_METHOD_GUARD(RaycastLevelDataProxyListLastIndexOf){
 			obj = getPrivateDataCheck<RaycastObject>(value, RaycastObjectType);
 		
 		index = o->level->getObjects().lastIndexOf(obj);
+		size = o->level->getObjects().size();
 	} else {
 		RaycastPositionalAudioState *audio = 0;
 		if (NIL_P(value))
@@ -300,9 +305,10 @@ RB_METHOD_GUARD(RaycastLevelDataProxyListLastIndexOf){
 			audio = getPrivateDataCheck<RaycastPositionalAudioState>(value, PositionalRaycastAudioType);
 		
 		index = o->level->getOneShotAudioStates().lastIndexOf(audio);
+		size = o->level->getOneShotAudioStates().size();
 	}
 
-	if (index < 0)
+	if (index < 0 || index >= size)
 		return Qnil;
 	return rb_fix_new(index);
 }

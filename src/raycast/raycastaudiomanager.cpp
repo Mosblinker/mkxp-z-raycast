@@ -361,8 +361,9 @@ void RaycastAudioManager::update(RaycastObject *obj){
 	if (!obj)
 		return;
 	for (auto it = obj->getAudioStates().begin(); it != obj->getAudioStates().end(); ++it){
-		if (it->second){
-			if (it->second->isPlaying && indexOf(it->second,obj) < 0)
+		if (it->second && it->second->isPlaying){
+			size_t index = indexOf(it->second,obj);
+			if (index < 0 || index >= activeSources.size())
 				play(obj->getX(),obj->getY(),it->second,true,obj);
 		}
 	}
@@ -412,8 +413,9 @@ void RaycastAudioManager::update(double delta){
 		update(level->getObjects().get(i));
 	}
 	for (auto it = level->getAudioStates().begin(); it != level->getAudioStates().end(); ++it){
-		if (it->second){
-			if (it->second->isPlaying && indexOf(it->second) < 0)
+		if (it->second && it->second->isPlaying){
+			size_t index = indexOf(it->second);
+			if (index < 0 || index >= activeSources.size())
 				play(it->second->x,it->second->y,it->second,true);
 		}
 	}
@@ -421,7 +423,8 @@ void RaycastAudioManager::update(double delta){
 		RaycastPositionalAudioState *state = level->getOneShotAudioStates().get(i);
 		if (state){
 			if (state->isPlaying){
-				if (indexOf(state, nullptr, true) < 0)
+				size_t index = indexOf(state, nullptr, true);
+				if (index < 0 || index >= activeSources.size())
 					play(state->x,state->y,state,true,nullptr,true);
 			} else {
 				level->getOneShotAudioStates().remove(i);

@@ -97,7 +97,7 @@ RB_METHOD_GUARD(RaycastTextureCacheIndexOf){
     RaycastCachedTexture* t = getTextureFromRuby(value, 1, false);
 	
 	size_t index = o->r->getTextures().indexOf(t);
-	if (index < 0)
+	if (index < 0 || index >= o->r->getTextures().size())
 		return Qnil;
 	return rb_fix_new(index);
 }
@@ -112,7 +112,7 @@ RB_METHOD_GUARD(RaycastTextureCacheLastIndexOf){
 	RaycastCachedTexture* t = getTextureFromRuby(value, 1, false);
 	
 	size_t index = o->r->getTextures().lastIndexOf(t);
-	if (index < 0)
+	if (index < 0 || index >= o->r->getTextures().size())
 		return Qnil;
 	return rb_fix_new(index);
 }

@@ -102,8 +102,8 @@ class RaycastPointerList{
         };
 
 		bool remove(E* value){
-            int index = indexOf(value);
-            if (index >= 0){
+            size_t index = indexOf(value);
+            if (index >= 0 && index < items.size()){
                 remove(index);
                 return true;
             }
@@ -137,7 +137,8 @@ class RaycastPointerList{
         };
 
         bool contains(E* value) const{
-            return indexOf(value) >= 0;
+            size_t index = indexOf(value);
+            return index >= 0 && index < items.size();
         };
 
 		void reserve(size_t size){
@@ -170,7 +171,7 @@ class RaycastPointerList{
             return true;
         };
 
-        E* getRuby(size_t index) const{
+        E* getRuby(long index) const{
             if (index >= items.size())
                 return nullptr;
             if (index < 0)
@@ -178,7 +179,7 @@ class RaycastPointerList{
             return get(index);
         };
 
-		E* setRuby(size_t index, E* value){
+		E* setRuby(long index, E* value){
             if (index < 0)
                 index = items.size()-1+index;
             if (index >= items.size())
@@ -186,7 +187,7 @@ class RaycastPointerList{
             return set(index, value);
         };
 
-        void addRuby(size_t index, E* value){
+        void addRuby(long index, E* value){
             if (index < 0)
                 index = items.size()-1+index;
             if (index > items.size())
@@ -198,7 +199,7 @@ class RaycastPointerList{
             add(value);
         };
 
-        void addAllRuby(size_t index, const std::vector<E*> &vec){
+        void addAllRuby(long index, const std::vector<E*> &vec){
             if (index < 0)
                 index = items.size()-1+index;
             if (index > items.size())
@@ -210,7 +211,7 @@ class RaycastPointerList{
             addAll(vec);
         };
 
-        void addAllRuby(size_t index, const RaycastPointerList<E> &vec){
+        void addAllRuby(long index, const RaycastPointerList<E> &vec){
             addAllRuby(index, vec.getVector());
         };
 
@@ -218,7 +219,7 @@ class RaycastPointerList{
             addAll(vec);
         };
 
-        E* removeRuby(size_t index){
+        E* removeRuby(long index){
             if (index < 0 || index >= items.size())
                 return nullptr;
             return remove(index);
