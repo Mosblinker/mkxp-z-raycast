@@ -28,7 +28,7 @@ class RaycastAudioManager : public Disposable{
 	public:
 		VALUE rubySelf;
 		
-		RaycastAudioManager(RaycastLevelData *level);
+		RaycastAudioManager(RaycastLevelData *level, double volume = 100.0);
 		~RaycastAudioManager();
 
 		RaycastLevelData* getLevel() const;
@@ -48,6 +48,7 @@ class RaycastAudioManager : public Disposable{
 		void playOneShotGlobal(const RaycastAudioState &state);
 		
 		void update(double delta);
+		void update(double delta, double volume);
 		
 		// Sync the timestamps to the audio states
 		void syncTimestamps();
@@ -61,16 +62,22 @@ class RaycastAudioManager : public Disposable{
 
 		void stopAll();
 
+		double getVolume() const;
+		void setVolume(double value);
+
 	private:
 		
 		struct ActiveSource{
 			ALuint source = 0;
+			double volume = 100.0;
 			double x = 0;
 			double y = 0;
 			RaycastObject *owner = nullptr;	// nullptr for audio on the level
 			RaycastAudioState* state;		// The actual audio state
 			bool isOneShot = false;
 		};
+		double volume;
+		bool volChanged = false;
 		double playerX = 0;
 		double playerY = 0;
 		ALfloat initPos[3];
@@ -97,6 +104,7 @@ class RaycastAudioManager : public Disposable{
 		void play(double x, double y, RaycastAudioState *state, bool shift, RaycastObject *obj = nullptr, bool oneShot = false);
 		void update(RaycastObject *obj);
 		size_t indexOf(RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false);
+		void setSourceVolume(ALuint source, double v);
 		ALint syncTimestamp(ActiveSource &source);
 };
 

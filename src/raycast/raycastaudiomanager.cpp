@@ -8,6 +8,7 @@
 #include <ruby.h>
 #include <unordered_map>
 #include "sharedstate.h"
+#include "audio/audio.h"
 #include "filesystem.h"
 #include <string>
 #include <SDL_audio.h>
@@ -89,14 +90,17 @@ static void configureSourceSpatial(ALuint source, double x, double y, bool isGlo
 	}
 }
 
-RaycastAudioManager::RaycastAudioManager(RaycastLevelData *level){
+RaycastAudioManager::RaycastAudioManager(RaycastLevelData *level, double volume){
 	if (!level)
 		throw Exception(Exception::ArgumentError, "Level data cannot be null");
+	if (value < 0.0 || value > 100.0)
+		throw Exception(Exception::ArgumentError, "Volume must be between 0 and 100");
 	this->level = level;
 	rubySelf = Qnil;
 	alGetListenerfv(AL_POSITION, initPos);
 	alGetListenerfv(AL_VELOCITY, initVec);
 	alGetListenerfv(AL_ORIENTATION, initOrien);
+	this->volume = volume;
 }
 
 RaycastAudioManager::~RaycastAudioManager(){
@@ -192,6 +196,17 @@ void RaycastAudioManager::setLevel(RaycastLevelData* level){
 	this->level = level;
 }
 
+double RaycastAudioManager::getVolume() const{
+	return volume;
+}
+
+void RaycastAudioManager::setVolume(double value){
+	if (value < 0.0 || value > 100.0)
+		throw Exception(Exception::ArgumentError, "Volume must be between 0 and 100");
+	volume = value;
+	volChanged = true;
+}
+
 ALint RaycastAudioManager::syncTimestamp(ActiveSource &source){
 	if (source.source == 0){
 		source.state->isPlaying = false;
@@ -276,12 +291,17 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 		ActiveSource aSrc;
 		aSrc.x = x;
 		aSrc.y = y;
+		aSrc.volume = state->volume;
 		aSrc.owner = obj;
 		aSrc.source = src;
 		aSrc.state = state;
 		aSrc.isOneShot = oneShot;
 		activeSources.push_back(aSrc);
 	}
+}
+
+void RaycastAudioManager::setSourceVolume(ALuint source, double v){
+	alSourcef(source, AL_GAIN, static_cast<ALfloat>((v*(volume/100.0))/100.0));
 }
 
 void RaycastAudioManager::configureSource(double x, double y, RaycastAudioState *state, ALuint source, ALuint buffer, bool playerSource){
@@ -295,7 +315,7 @@ void RaycastAudioManager::configureSource(double x, double y, RaycastAudioState 
 		alSourcei(source, AL_BUFFER, buffer);
 		alSourcei(source, AL_LOOPING, (state->isLoopingInfinite()) ? AL_TRUE : AL_FALSE);
 	}
-	alSourcef(source, AL_GAIN, static_cast<ALfloat>(state->volume/100.0));
+	setSourceVolume(source,state->volume);
 	alSourcef(source, AL_PITCH, static_cast<ALfloat>(state->currPitch/100.0));
 	configureSourceSpatial(source, x, y, state->isGlobal || playerSource, state->refDist, state->maxDist, state->rolloff/100.0);
 }
@@ -379,6 +399,7 @@ void RaycastAudioManager::update(double delta){
     if (!level->getPlayer())
         throw Exception(Exception::RuntimeError, "Level must have a player set");
 	updateListener(level->getPlayer(), delta);
+	int vol = shState->audio().getSEVolume();
 	for (size_t i = 0; i < activeSources.size(); i++){
 		ActiveSource src = activeSources.at(i);
 		ALint state = syncTimestamp(src);
@@ -387,31 +408,38 @@ void RaycastAudioManager::update(double delta){
 			activeSources.erase(activeSources.begin()+i);
 			releaseActiveSource(src);
 			i--;
+		} else {
 			// Do not update the player as their audio is always global
-		} else if (!src.owner || !src.owner->instanceOf(RAYCAST_PLAYER)){
-			double x = src.x;
-			double y = src.y;
-			if (src.owner){
-				x = src.owner->getX();
-				y = src.owner->getY();
-			} else if (src.state && src.state->type() == 1){
-				RaycastPositionalAudioState* pos = static_cast<RaycastPositionalAudioState*>(src.state);
-				x = pos->x;
-				y = pos->y;
-			}
-			if (x != src.x || y != src.y){
-				if (delta > 0.0){
-					ALfloat vx = static_cast<ALfloat>((x - src.x) / delta);
-					ALfloat vy = static_cast<ALfloat>((x - src.y) / delta);
-					alSource3f(src.source, AL_VELOCITY, vx, 0.0f, vy);
+			if (!src.owner || !src.owner->instanceOf(RAYCAST_PLAYER)){
+				double x = src.x;
+				double y = src.y;
+				if (src.owner){
+					x = src.owner->getX();
+					y = src.owner->getY();
+				} else if (src.state && src.state->type() == 1){
+					RaycastPositionalAudioState* pos = static_cast<RaycastPositionalAudioState*>(src.state);
+					x = pos->x;
+					y = pos->y;
 				}
+				if (x != src.x || y != src.y){
+					if (delta > 0.0){
+						ALfloat vx = static_cast<ALfloat>((x - src.x) / delta);
+						ALfloat vy = static_cast<ALfloat>((x - src.y) / delta);
+						alSource3f(src.source, AL_VELOCITY, vx, 0.0f, vy);
+					}
 
-				alSource3f(src.source, AL_POSITION, x, 0.0f, y);
+					alSource3f(src.source, AL_POSITION, x, 0.0f, y);
+				}
+				src.x = x;
+				src.y = y;
 			}
-			src.x = x;
-			src.y = y;
+			// If either the master volume changed or the state's volume has changed
+			if (volChanged || src.volume != src.state->volume){
+				setSourceVolume(src.source,src.state->volume);
+			}
 		}
 	}
+	volChanged = false;
 	update(level->getPlayer());
 	for (size_t i = 0; i < level->getObjects().size(); i++){
 		update(level->getObjects().get(i));
@@ -439,6 +467,11 @@ void RaycastAudioManager::update(double delta){
 			i--;
 		}
 	}
+}
+
+void RaycastAudioManager::update(double delta, double volume){
+	setVolume(volume);
+	update(delta);
 }
 
 void RaycastAudioManager::stopAll(){

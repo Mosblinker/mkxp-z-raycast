@@ -36,11 +36,12 @@ RB_METHOD_GUARD(raycastAudioManagerInitialize){
 	RaycastAudioManager *o = 0;
 	
 	VALUE lvl;
-	rb_get_args(argc, argv, "o", &lvl RB_ARG_END);
+    double volume = 100.0;
+	rb_get_args(argc, argv, "o|f", &lvl, &volume RB_ARG_END);
 	
 	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
 	
-	GFX_GUARD_EXC(o = new RaycastAudioManager(level););
+	GFX_GUARD_EXC(o = new RaycastAudioManager(level,volume););
 	
 	RTYPEDDATA_DATA(self) = o;
 	o->rubySelf = self;
@@ -68,6 +69,30 @@ RB_METHOD_GUARD(raycastAudioManagerSetLevel){
 	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
 	
 	GFX_GUARD_EXC(o->setLevel(level););
+		
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastAudioManagerGetVolume){
+	RB_UNUSED_PARAM;
+	RaycastAudioManager *o = getPrivateData<RaycastAudioManager>(self);
+	
+	double volume = 0;
+	GFX_GUARD_EXC(volume = o->getVolume(););
+	
+	return wrapRaycast(level);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(raycastAudioManagerSetVolume){
+	RB_UNUSED_PARAM;
+	RaycastAudioManager *o = getPrivateData<RaycastAudioManager>(self);
+	
+	double volume;
+	rb_get_args(argc, argv, "f", &volume RB_ARG_END);
+	
+	GFX_GUARD_EXC(o->setVolume(volume););
 		
 	return *argv;
 }
@@ -188,9 +213,16 @@ RB_METHOD_GUARD(raycastAudioManagerUpdate){
 	RaycastAudioManager *o = getPrivateData<RaycastAudioManager>(self);
 	
 	double delta = 0.0;
-	rb_get_args(argc, argv, "|f", &delta RB_ARG_END);
-	
-	GFX_GUARD_EXC(o->update(delta););
+    VALUE vol = Qnil;
+	rb_get_args(argc, argv, "|fo", &delta, &vol RB_ARG_END);
+    
+	if (NIL_P(vol)){
+        GFX_GUARD_EXC(o->update(delta););
+    } else if (RB_FLOAT_TYPE_P(vol) || FIXNUM_P(vol) || RB_TYPE_P(vol, T_BIGNUM)){
+        GFX_GUARD_EXC(o->update(delta,NUM2DBL(vol)););
+    } else {
+        throw Exception(Exception::TypeError, "Argument 2 is %s, expected Float or Nil", rb_obj_classname(vol));
+    }
 		
 	return *argv;
 }
