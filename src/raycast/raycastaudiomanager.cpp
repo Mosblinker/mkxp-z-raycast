@@ -191,7 +191,7 @@ void RaycastAudioManager::setLevel(RaycastLevelData* level){
 	this->level = level;
 }
 
-void RaycastAudioManager::syncTimestamp(ActiveSource &source){
+ALint RaycastAudioManager::syncTimestamp(ActiveSource &source){
 	if (source.source == 0){
 		source.state->isPlaying = false;
 		return;
@@ -205,6 +205,7 @@ void RaycastAudioManager::syncTimestamp(ActiveSource &source){
 		source.state->timestamp = offsetSec;
 		source.state->isPlaying = playing;
 	}
+	return state;
 }
 
 void RaycastAudioManager::syncTimestamps(){
@@ -365,11 +366,10 @@ void RaycastAudioManager::update(double delta){
     if (!level->getPlayer())
         throw Exception(Exception::RuntimeError, "Level must have a player set");
 	updateListener(level->getPlayer(), delta);
-	syncTimestamps();
 	for (size_t i = 0; i < activeSources.size(); i++){
 		ActiveSource src = activeSources.at(i);
-		ALint state = 0;
-		alGetSourcei(src.source, AL_SOURCE_STATE , &state);
+		ALint state = syncTimestamp(src);
+		alGetSourcei(src.source, AL_SOURCE_STATE, &state);
 		if (state == AL_STOPPED){
 			activeSources.erase(activeSources.begin()+i);
 			releaseActiveSource(src);
