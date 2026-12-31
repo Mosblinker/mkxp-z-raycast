@@ -36,7 +36,7 @@ struct RaycastAudioState{
 	double timestamp = 0.0;	// The playback offset in seconds (primarily used 
 							// for loading and saving to restore sounds)
 	// int currentLoop = 0;
-	double pitchRange = 0.0;	// Between 0 and 300, range for altering the pitch so a sound doesn't sound too same-y
+	double pitchRange = 16.0;	// Between 0 and 300, range for altering the pitch so a sound doesn't sound too same-y
 	double currPitch = 0.0;
 	virtual int type() const;
 	

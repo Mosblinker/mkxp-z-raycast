@@ -170,7 +170,7 @@ RB_METHOD_GUARD(raycastAudioManagerPlayOneShot){
 		double refDist = 2.0;
 		double maxDist = 20.0;
 		double rolloff = 100.0;
-		double range = 0.0;
+		double range = 16.0;
 		rb_get_args(argc, argv, "ffzf|ffifff", &x, &y, &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
 		o->playOneShot(x,y,str,volume,pitch,range,loops,refDist,maxDist,rolloff);
 	}
@@ -199,7 +199,7 @@ RB_METHOD_GUARD(raycastAudioManagerPlayOneShotGlobal){
 		double volume = 100.0;
 		double pitch = 100.0;
 		int loops = 0;
-		double range = 0.0;
+		double range = 16.0;
 		rb_get_args(argc, argv, "zf|ffi", &str, &volume, &pitch, &range, &loops RB_ARG_END);
 		o->playOneShotGlobal(str,volume,pitch,range,loops);
 	}
