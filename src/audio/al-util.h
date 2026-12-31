@@ -102,10 +102,15 @@ namespace Source
 {
 	DEF_AL_ID
 
-	inline Source::ID gen()
+	inline Source::ID gen(bool global = true)
 	{
 		Source::ID id;
 		alGenSources(1, &id.al);
+		if (global){
+			alSourcei(id.al, AL_SOURCE_RELATIVE, AL_TRUE);
+			alSource3f(id.al, AL_POSITION, 0.0f, 0.0f, 0.0f);
+			alSourcef(id.al, AL_ROLLOFF_FACTOR, 0.0f);
+		}
 
 		return id;
 	}

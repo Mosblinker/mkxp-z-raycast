@@ -323,9 +323,14 @@ struct Movie
         }
     }
     
-    bool startAudio(float volume)
+    bool startAudio(float volume, bool global = true)
     {
         alGenSources(1, &audioSource);
+        if (global){
+			alSourcei(audioSource, AL_SOURCE_RELATIVE, AL_TRUE);
+			alSource3f(audioSource, AL_POSITION, 0.0f, 0.0f, 0.0f);
+			alSourcef(audioSource, AL_ROLLOFF_FACTOR, 0.0f);
+		}
         alGenBuffers(STREAM_BUFS, alBuffers);
         alSourcef(audioSource, AL_GAIN, volume);
 
