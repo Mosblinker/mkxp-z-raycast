@@ -15,7 +15,6 @@
 #include <vector>
 #include <string>
 
-
 #ifndef M_PI
 # define M_PI 3.14159265358979323846
 #endif
@@ -90,6 +89,14 @@ std::string formatString(const char *format, ...);
 inline std::string boolToString(bool value){
 	return (value) ? "true" : "false";
 };
+
+double randDouble();
+
+double randDouble(double min, double max);
+
+int randInt(int min, int max);
+
+int randInt(int max);
 
 int getRGBIntFromHSL(double n1, double n2, double hue);
 
