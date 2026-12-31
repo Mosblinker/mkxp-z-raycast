@@ -103,6 +103,10 @@ RaycastHit* RaycastEntity::raycastReachForward(const RaycastLevelData &level, in
 	return raycastReach(level, getDirX(),getDirY(), ctrlFlags);
 }
 
+RaycastHit* RaycastEntity::raycastToPoint(const RaycastLevelData &level, double x, double y, int hitLimit, int ctrlFlags){
+	return raycastBetweenPoints(level,getX(),getY(),x,y,hitLimit,ctrlFlags);
+}
+
 RaycastHit* RaycastEntity::move(const RaycastLevelData &level, double dir, double delta, double analog, double speed){
 	Vec2D direction = Vec2D(getDirX(),getDirY());
 	if (dir != 0.0)

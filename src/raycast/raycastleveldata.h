@@ -194,5 +194,6 @@ class RaycastLevelData{
 
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, const Vec2D &dir, double limit = -1, int ctrlFlags = 0);
+RaycastHit* raycastBetweenPoints(const RaycastLevelData &level, double x1, double y1, double x2, double y2, int hitLimit = 1, int ctrlFlags = 0);
 
 #endif
