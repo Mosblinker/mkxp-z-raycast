@@ -371,7 +371,12 @@ void RaycastAudioManager::update(double delta){
 			src.y = y;
 		}
 	}
-
+	for (auto it = level->getAudioStates().begin(); it != level->getAudioStates().end(); ++it){
+		if (it->second){
+			if (it->second->isPlaying && indexOf(it->second) < 0)
+				play(it->second->x,it->second->y,it->second,true);
+		}
+	}
 	for (size_t i = 0; i < level->getOneShotAudioStates().size(); i++){
 		RaycastPositionalAudioState *state = level->getOneShotAudioStates().get(i);
 		if (state){
