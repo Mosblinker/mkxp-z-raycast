@@ -93,7 +93,7 @@ static void configureSourceSpatial(ALuint source, double x, double y, bool isGlo
 RaycastAudioManager::RaycastAudioManager(RaycastLevelData *level, double volume){
 	if (!level)
 		throw Exception(Exception::ArgumentError, "Level data cannot be null");
-	if (value < 0.0 || value > 100.0)
+	if (volume < 0.0 || volume > 100.0)
 		throw Exception(Exception::ArgumentError, "Volume must be between 0 and 100");
 	this->level = level;
 	rubySelf = Qnil;
@@ -399,7 +399,6 @@ void RaycastAudioManager::update(double delta){
     if (!level->getPlayer())
         throw Exception(Exception::RuntimeError, "Level must have a player set");
 	updateListener(level->getPlayer(), delta);
-	int vol = shState->audio().getSEVolume();
 	for (size_t i = 0; i < activeSources.size(); i++){
 		ActiveSource src = activeSources.at(i);
 		ALint state = syncTimestamp(src);

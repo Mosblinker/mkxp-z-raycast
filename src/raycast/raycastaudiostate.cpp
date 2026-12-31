@@ -124,7 +124,7 @@ double RaycastAudioState::generatePitchShift() const{
 	if (pitchRange == 0.0)
 		return pitch;
 	double rangeHalf = pitchRange / 2.0;
-	return randDouble(std::max(1,pitch-rangeHalf),pitch+rangeHalf);
+	return randDouble(std::max(1.0,pitch-rangeHalf),pitch+rangeHalf);
 }
 
 bool RaycastAudioState::equals(const RaycastAudioState &o) const{
