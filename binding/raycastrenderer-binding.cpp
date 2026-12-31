@@ -280,7 +280,7 @@ RB_METHOD_GUARD(RaycastRendererSetDefaultTexture){
 		} else if (rb_typeddata_is_kind_of(bmp, &BitmapType)){
 			bitmap = getPrivateData<Bitmap>(bmp);
 		} else {
-			rb_raise(rb_eTypeError, "Argument 1 is %s, expected either Bitmap,String, or nil", rb_obj_classname(bmp));
+			rb_raise(rb_eTypeError, "Argument 1 is %s, expected either Bitmap, String, or nil", rb_obj_classname(bmp));
 		}
 		if (!bitmap || bitmap->isDisposed())
 			rb_raise(rb_eRuntimeError, "Argument 1 invalid, bitmap has been disposed");

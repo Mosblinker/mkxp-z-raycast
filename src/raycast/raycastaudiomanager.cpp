@@ -222,6 +222,14 @@ void RaycastAudioManager::cache(const RaycastAudioState &state){
 	cache(state.filePath);
 }
 
+bool RaycastAudioManager::isCached(const std::string &path) const{
+	return bufferCache.count(path) > 0;
+}
+
+bool RaycastAudioManager::isCached(const RaycastAudioState &state) const{
+	return isCached(state.filePath);
+}
+
 void RaycastAudioManager::cacheAudio(RaycastObject *obj){
 	if (!obj)
 		return;

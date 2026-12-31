@@ -55,6 +55,8 @@ class RaycastAudioManager : public Disposable{
 		void cache();
 		void cache(const std::string &path);
 		void cache(const RaycastAudioState &state);
+		bool isCached(const std::string &path) const;
+		bool isCached(const RaycastAudioState &state) const;
 		void restore();
 
 		void stopAll();
