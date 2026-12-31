@@ -72,6 +72,10 @@ class RaycastPointerList{
             add(items.size(),value);
         };
 
+        void push_back(E* value){
+            add(value);
+        }
+
         void addAll(size_t index, const std::vector<E*> &vec){
             if (index < 0 || index > items.size())
                 throw Exception(Exception::ArgumentError, "Index %d out of bounds for size %d",index,items.size());
@@ -236,6 +240,14 @@ class RaycastPointerList{
 
         void resize(size_t size){
             items.resize(size, nullptr);
+        }
+
+        auto begin() const{
+            return items.begin();
+        }
+
+        auto end() const{
+            return items.end();
         }
         
     protected:
