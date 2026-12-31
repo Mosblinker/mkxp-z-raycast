@@ -249,6 +249,7 @@ static std::mt19937_64& getRNG(){
 	static thread_local std::mt19937_64 rng([](){
 		return std::random_device{}();
 	}());
+	return rng;
 }
 
 double randDouble(double min, double max){

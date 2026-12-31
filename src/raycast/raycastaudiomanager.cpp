@@ -151,6 +151,7 @@ ALuint RaycastAudioManager::getMonoBuffer(const std::string &path){
 
 	if (handler.buffer == 0){
 		Debug() << "RaycastAudioManager: Unable to decode audio '" << path << "' - " << Sound_GetError();
+		return 0;
 	}
 
 	bufferCache.emplace(path, handler.buffer);
@@ -262,6 +263,8 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 		if (shift)
 			state->currPitch = state->generatePitchShift();
 		ALuint buffer = getMonoBuffer(state->filePath);
+		if (buffer == 0)
+			return;
 		ALuint src = 0;
 		alGenSources(1, &src);
 		configureSource(x,y,state,src,buffer,obj && obj->instanceOf(RAYCAST_PLAYER));
@@ -277,6 +280,7 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 		aSrc.source = src;
 		aSrc.state = state;
 		aSrc.isOneShot = oneShot;
+		activeSources.push_back(aSrc);
 	}
 }
 
