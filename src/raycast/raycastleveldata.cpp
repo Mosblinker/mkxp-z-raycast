@@ -408,6 +408,29 @@ void RaycastLevelData::setScreenVertFlipped(bool value){
 	return setFlag(0x00000004, value);
 }
 
+void RaycastLevelData::playOneShotAudio(const std::string &path, double x, double y, bool isGlobal, double volume, double pitch, int loops, double refDist, double maxDist, double rolloff){
+	PositionalRaycastAudioType* audio = new PositionalRaycastAudioType();
+	audio->x = x;
+	audio->y = y;
+	audio->filePath = path;
+	audio->isPlaying = true;
+	audio->loops = loops;
+	audio->volume = volume;
+	audio->pitch = pitch;
+	audio->refDist = refDist;
+	audio->maxDist = maxDist;
+	audio->rolloff = rolloff;
+	oneShotAudio.push_back(audio);
+}
+
+void RaycastLevelData::playOneShotGlobalAudio(const std::string &path, double volume, double pitch, int loops){
+	playOneShotAudio(path, 0, 0, true, volume, pitch);
+}
+
+void RaycastLevelData::playOneShotAudio(const std::string &path, double x, double y, double volume, double pitch, int loops, double refDist, double maxDist, double rolloff){
+	playOneShotAudio(path,x,y,false,volume,pitch,loops,refDist,maxDist,rolloff);
+}
+
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls
