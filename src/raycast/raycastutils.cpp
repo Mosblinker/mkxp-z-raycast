@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include <string>
+#include <random>
 
 double floatMod(double a, double b){
 	int q = floor(a / b);
@@ -242,4 +243,42 @@ Uint32 getPixel(int x, int y, int w, int h, const std::vector<Uint32> &pixels){
 	if (i >= pixels.size())
 		throw Exception(Exception::RuntimeError, "Size Mismatch (%d x %d != %d) in getPixel(x,y,w,h,pixels)",w,h,pixels.size());
 	return pixels.at(x + y*w);
+}
+
+static std::mt19937_64& getRNG(){
+	static thread_local std::mt19937_64 rng([](){
+		return std::random_device{}();
+	}());
+}
+
+double randDouble(double min, double max){
+	if (min > max){
+		double temp = min;
+		min = max;
+		max = temp;
+	}
+	if (min == max)
+		return min;
+	static thread_local std::uniform_real_distribution<double> dist(min, max);
+	return dist(getRNG());
+}
+
+double randDouble(){
+	return randDouble(0.0,1.0);
+}
+
+int randInt(int min, int max){
+	if (min > max){
+		int temp = min;
+		min = max;
+		max = temp;
+	}
+	if (min == max)
+		return min;
+	static thread_local std::uniform_int_distribution<int> dist(min, max);
+	return dist(getRNG());
+}
+
+int randInt(int max){
+	return randInt(0,max);
 }
