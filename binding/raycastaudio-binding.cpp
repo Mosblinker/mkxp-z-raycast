@@ -288,8 +288,8 @@ RB_METHOD(RaycastAudioToString){
 	RaycastAudioState *o = getPrivateData<RaycastAudioState>(self);
 	
 	return rb_sprintf("#<%s path=%s, playing=%s, loops=%d, global=%s, volume=%.6g, pitch=%.6g, reference_distance=%.6g, maximum_distance=%.6g, rolloff_factor=%.6g>",
-		rb_obj_classname(self), o->filePath, boolToString(o->isPlaying), o->loops, 
-		boolToString(o->isGlobal),o->volume,o->pitch,o->refDist,o->maxDist,o->rolloff);
+		rb_obj_classname(self), o->filePath.c_str(), boolToString(o->isPlaying).c_str(), o->loops, 
+		boolToString(o->isGlobal).c_str(),o->volume,o->pitch,o->refDist,o->maxDist,o->rolloff);
 }
 
 RB_METHOD_GUARD(RaycastAudioEquals){
@@ -398,8 +398,8 @@ RB_METHOD(RaycastPositionalAudioToString){
 	RaycastPositionalAudioState *o = getPrivateData<RaycastPositionalAudioState>(self);
 	
 	return rb_sprintf("#<%s x=%.6g, y=%.6g, path=%s, playing=%s, loops=%d, global=%s, volume=%.6g, pitch=%.6g, reference_distance=%.6g, maximum_distance=%.6g, rolloff_factor=%.6g>",
-		rb_obj_classname(self), o->x, o->y, o->filePath, boolToString(o->isPlaying), o->loops, 
-		boolToString(o->isGlobal),o->volume,o->pitch,o->refDist,o->maxDist,o->rolloff);
+		rb_obj_classname(self), o->x, o->y, o->filePath.c_str(), boolToString(o->isPlaying).c_str(), o->loops, 
+		boolToString(o->isGlobal).c_str(),o->volume,o->pitch,o->refDist,o->maxDist,o->rolloff);
 }
 
 RB_METHOD_GUARD(RaycastPositionalAudioEquals){

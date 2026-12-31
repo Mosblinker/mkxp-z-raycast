@@ -259,7 +259,7 @@ RB_METHOD(RaycastSpritePathToString){
 	RB_UNUSED_PARAM;
 	RaycastSpritePath *o = getPrivateData<RaycastSpritePath>(self);
 	
-	return rb_sprintf("#<%s path=%s, directions=%d, frames=%d>",rb_obj_classname(self), o->getPath(),o->getDirections(), o->getFrameCount());
+	return rb_sprintf("#<%s path=%s, directions=%d, frames=%d>",rb_obj_classname(self), o->getPath().c_str(),o->getDirections(), o->getFrameCount());
 }
 
 RB_METHOD(RaycastSpritePathEquals){
