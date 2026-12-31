@@ -154,7 +154,7 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		bool isGlobal = false;
 		double refDist = 2.0;
 		double maxDist = 20.0;
-		double rolloff = 1.0;
+		double rolloff = 100.0;
 		double range = 0.0;
 		
 		if (argc <= 6){
@@ -354,7 +354,7 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 		bool isGlobal = false;
 		double refDist = 2.0;
 		double maxDist = 20.0;
-		double rolloff = 1.0;
+		double rolloff = 100.0;
 		double range = 0.0;
 		
 		if (argc <= 7){
