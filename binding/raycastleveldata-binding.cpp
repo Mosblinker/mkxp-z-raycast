@@ -1014,7 +1014,7 @@ RB_METHOD_GUARD(raycastLevelDataPlayAudioOneShot){
 		int loops = 0;
 		double refDist = 2.0;
 		double maxDist = 20.0;
-		double rolloff = 1.0;
+		double rolloff = 100.0;
 		double range = 0.0;
 		rb_get_args(argc, argv, "ffzf|ffifff", &x, &y, &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
 		o->playOneShotAudio(x,y,str,volume,pitch,range,loops,refDist,maxDist,rolloff);
