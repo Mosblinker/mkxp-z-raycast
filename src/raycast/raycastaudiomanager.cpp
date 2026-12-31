@@ -388,8 +388,6 @@ void RaycastAudioManager::setSourceVolume(ALuint source, double v, double occlus
 	alSourcef(source, AL_GAIN, static_cast<ALfloat>((v*(volume/100.0)*occlusion)/100.0));
 }
 
-void RaycastAudioManager::configureSource(double x, double y, RaycastAudioState *state, ALuint source, ALuint buffer, bool playerSource){
-}
 
 void RaycastAudioManager::restoreState(double x, double y, RaycastAudioState *state, RaycastObject *obj, bool oneShot){
 	play(x,y,state,false,obj,oneShot);
