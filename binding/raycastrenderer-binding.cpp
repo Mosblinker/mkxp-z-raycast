@@ -139,9 +139,9 @@ RB_METHOD_GUARD(raycastRendererInitialize){
 		} else {
 			rb_raise(rb_eTypeError, "Argument 4 is %s, expected either Bitmap, String, or nil", rb_obj_classname(defTex));
 		}
+		if (!defTexture || defTexture->isDisposed())
+			rb_raise(rb_eRuntimeError, "Argument 4 invalid, bitmap has been disposed");
 	}
-	if (!defTexture || defTexture->isDisposed())
-		rb_raise(rb_eRuntimeError, "Argument 4 invalid, bitmap has been disposed");
 	
 	GFX_GUARD_EXC(o = new RaycastRenderer(w,h,level,defTexture,defTex););
 	o->setBufferRuby(wrapObject(o->getBuffer(), BitmapType));
