@@ -326,6 +326,17 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 		ALuint src = 0;
 		alGenSources(1, &src);
 		configureSource(x,y,state,src,buffer,obj && obj->instanceOf(RAYCAST_PLAYER));
+		// If the source loops a given amount of times
+		if (state->loops > 0){
+			alSourcei(src, AL_BUFFER, 0);
+			alSourcei(src, AL_LOOPING, AL_FALSE);
+			for (int i = 0; i < state->loops; i++){
+				alSourceQueueBuffers(src, 1, &buffer);
+			}
+		} else {
+			alSourcei(src, AL_BUFFER, buffer);
+			alSourcei(src, AL_LOOPING, (state->isLoopingInfinite()) ? AL_TRUE : AL_FALSE);
+		}
 
 		// Set the time stamp if it's not zero
 		if (state->timestamp > 0.0)
@@ -350,16 +361,6 @@ void RaycastAudioManager::setSourceVolume(ALuint source, double v, double occlus
 }
 
 void RaycastAudioManager::configureSource(double x, double y, RaycastAudioState *state, ALuint source, ALuint buffer, bool playerSource){
-	if (state->loops > 0){
-		alSourcei(source, AL_BUFFER, 0);
-		alSourcei(source, AL_LOOPING, AL_FALSE);
-		for (int i = 0; i < state->loops; i++){
-			alSourceQueueBuffers(source, 1, &buffer);
-		}
-	} else {
-		alSourcei(source, AL_BUFFER, buffer);
-		alSourcei(source, AL_LOOPING, (state->isLoopingInfinite()) ? AL_TRUE : AL_FALSE);
-	}
 	setSourceVolume(source,state->volume);
 	alSourcef(source, AL_PITCH, static_cast<ALfloat>(state->currPitch/100.0));
 	configureSourceSpatial(source, x, y, state->isGlobal || playerSource, state->refDist, state->maxDist, state->rolloff/100.0);
