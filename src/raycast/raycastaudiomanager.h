@@ -53,6 +53,8 @@ class RaycastAudioManager : public Disposable{
 		void syncTimestamps();
 	
 		void cache();
+		void cache(const std::string &path);
+		void cache(const RaycastAudioState &state);
 		void restore();
 
 // 		void stopAll();

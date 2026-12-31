@@ -205,12 +205,20 @@ void RaycastAudioManager::syncTimestamps(){
 	}
 }
 
+void RaycastAudioManager::cache(const std::string &path){
+	getMonoBuffer(path);
+}
+
+void RaycastAudioManager::cache(const RaycastAudioState &state){
+	cache(state.filePath);
+}
+
 void RaycastAudioManager::cacheAudio(RaycastObject *obj){
 	if (!obj)
 		return;
 	for (auto it = obj->getAudioStates().begin(); it != obj->getAudioStates().end(); ++it){
 		if (it->second)
-			getMonoBuffer(it->second->filePath);
+			cache(*it->second);
 	}
 }
 
@@ -223,12 +231,12 @@ void RaycastAudioManager::cache(){
 	}
 	for (auto it = level->getAudioStates().begin(); it != level->getAudioStates().end(); ++it){
 		if (it->second)
-			getMonoBuffer(it->second->filePath);
+			cache(*it->second);
 	}
 	for (size_t i = 0; i < level->getOneShotAudioStates().size(); i++){
 		RaycastPositionalAudioState* state = level->getOneShotAudioStates().get(i);
 		if (state)
-			getMonoBuffer(state->filePath);
+			cache(*state);
 	}
 }
 
