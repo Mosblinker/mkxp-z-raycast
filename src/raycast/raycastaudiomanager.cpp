@@ -337,6 +337,8 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 			alSourcei(src, AL_BUFFER, buffer);
 			alSourcei(src, AL_LOOPING, (state->isLoopingInfinite()) ? AL_TRUE : AL_FALSE);
 		}
+		alSourcef(src, AL_PITCH, static_cast<ALfloat>(state->currPitch/100.0));
+
 
 		// Set the time stamp if it's not zero
 		if (state->timestamp > 0.0)
@@ -362,7 +364,6 @@ void RaycastAudioManager::setSourceVolume(ALuint source, double v, double occlus
 
 void RaycastAudioManager::configureSource(double x, double y, RaycastAudioState *state, ALuint source, ALuint buffer, bool playerSource){
 	setSourceVolume(source,state->volume);
-	alSourcef(source, AL_PITCH, static_cast<ALfloat>(state->currPitch/100.0));
 	configureSourceSpatial(source, x, y, state->isGlobal || playerSource, state->refDist, state->maxDist, state->rolloff/100.0);
 }
 
