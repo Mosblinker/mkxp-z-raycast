@@ -408,6 +408,18 @@ void RaycastLevelData::setScreenVertFlipped(bool value){
 	return setFlag(0x00000004, value);
 }
 
+void RaycastLevelData::playOneShotAudio(double x, double y, const RaycastAudioState &state){
+	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(x,y,state);
+	audio->restart();
+	oneShotAudio.add(audio);
+}
+
+void RaycastLevelData::playOneShotAudio(const RaycastAudioState &state){
+	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(state);
+	audio->restart();
+	oneShotAudio.add(audio);
+}
+
 void RaycastLevelData::playOneShotAudio(const std::string &path, double x, double y, bool isGlobal, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff){
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState();
 	audio->x = x;
