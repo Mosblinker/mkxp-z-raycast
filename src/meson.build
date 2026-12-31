@@ -1299,6 +1299,7 @@ main_source = files(
     'raycast/raycastplayer.cpp',
     'raycast/raycasttexturecache.cpp',
     'raycast/raycastrenderer.cpp',
+    'raycast/raycastaudiomanager.cpp',
 
     host_system == 'darwin' ? 'system/systemImplApple.mm' : 'system/systemImpl.cpp',
 )

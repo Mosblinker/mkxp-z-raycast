@@ -1,0 +1,94 @@
+/**
+	Classes and methods related to processing and rendering a 3D raycasted 
+	world.
+	
+	By Mosblinker
+	
+	Based off work by Lode
+	https://lodev.org/cgtutor/raycasting.html
+*/
+
+#ifndef RAYCASTAUDIOMANAGER_H
+#define RAYCASTAUDIOMANAGER_H
+#pragma once
+#include "raycastaudiostate.h"
+#include "raycastobject.h"
+#include "raycastplayer.h"
+#include "raycastleveldata.h"
+#include "etc.h"
+#include <vector>
+#include <ruby.h>
+#include <string>
+#include <unordered_map>
+#include <AL/al.h>
+
+static void configureSourceSpatial(ALuint source, double x, double y, bool isGlobal, double refDist, double maxDist, double rolloff);
+
+class RaycastAudioManager : public Disposable{
+	public:
+		VALUE rubySelf;
+		
+		RaycastAudioManager(RaycastLevelData *level);
+		~RaycastAudioManager();
+
+		RaycastLevelData* getLevel() const;
+		void setLevel(RaycastLevelData* level);
+
+		// Play a fire-and-forget one-shot sound effect at (x, y)
+		void playOneShotAudio(const std::string &path, double x, double y, double volume = 1.0, double pitch = 1.0, int loops = 0, double refDist = 2.0, double maxDist = 20.0, double rolloff = 100.0);
+		// Play a fire-and-forget one-shot sound effect globally
+		void playOneShotGlobalAudio(const std::string &path, double volume = 1.0, double pitch = 1.0, int loops = 0);
+		// Play a fire-and-forget one-shot sound effect at (x, y) or globally
+		void playOneShotAudio(const std::string &path, double x, double y, bool isGlobal, double volume = 1.0, double pitch = 1.0, int loops = 0, double refDist = 2.0, double maxDist = 20.0, double rolloff = 100.0);
+		
+		void update(double delta);
+		
+		// Sync the timestamps to the audio states
+		void syncTimestamps();
+	
+		void cache();
+		void restore();
+
+// 		void stopAll();
+
+	private:
+		
+		struct ActiveSource{
+			ALuint source = 0;
+			double x = 0;
+			double y = 0;
+			RaycastObject *owner = nullptr;	// nullptr for audio on the level
+			RaycastAudioState* state;		// The actual audio state
+			bool isOneShot = false;
+		};
+		double playerX = 0;
+		double playerY = 0;
+		ALfloat initPos[3];
+		ALfloat initVec[3];
+		ALfloat initOrien[6];
+
+		RaycastLevelData *level;
+		
+		std::vector<ActiveSource> activeSources;
+		// Cache the decoded buffers keyed by the audio path
+		std::unordered_map<std::string, ALuint> bufferCache;
+		
+		ALuint getMonoBuffer(const std::string &path);
+		
+		void releaseResources() override;
+		const char *klassName() const override;
+
+		void updateListener(RaycastPlayer *player, double delta);
+		void releaseActiveSource(ActiveSource &source);
+		void cacheAudio(RaycastObject *obj);
+		void restoreState(RaycastObject *obj);
+		void restoreState(double x, double y, RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false);
+		void configureSource(double x, double y, RaycastAudioState *state, ALuint source, ALuint buffer, bool playerSource = false);
+		void play(double x, double y, RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false);
+		void update(RaycastObject *obj);
+		size_t indexOf(RaycastAudioState *state, RaycastObject *obj = nullptr, bool oneShot = false);
+};
+
+
+
+#endif

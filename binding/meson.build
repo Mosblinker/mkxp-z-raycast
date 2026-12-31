@@ -39,6 +39,7 @@ binding_source = [files(
     'raycasttexturecache-binding.cpp',
     'raycastspritecache-binding.cpp',
     'raycastrenderer-binding.cpp',
+    'raycastaudiomanager-binding.cpp',
     'raycast-binding.cpp'
 )]
 
