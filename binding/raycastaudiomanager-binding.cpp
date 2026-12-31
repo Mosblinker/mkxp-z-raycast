@@ -81,7 +81,7 @@ RB_METHOD_GUARD(raycastAudioManagerGetVolume){
 	double volume = 0;
 	GFX_GUARD_EXC(volume = o->getVolume(););
 	
-	return wrapRaycast(level);
+	return rb_fix_new(volume);
 }
 RB_METHOD_GUARD_END
 
@@ -259,6 +259,8 @@ void raycastAudioManagerBindingsInit(){
 
     _rb_define_method(rb_cRaycastAudioManager,"level",raycastAudioManagerGetLevel);
 	_rb_define_method(rb_cRaycastAudioManager,"level=",raycastAudioManagerSetLevel);
+    _rb_define_method(rb_cRaycastAudioManager,"volume",raycastAudioManagerGetVolume);
+	_rb_define_method(rb_cRaycastAudioManager,"volume=",raycastAudioManagerSetVolume);
 
     _rb_define_method(rb_cRaycastAudioManager,"play_one_shot",raycastAudioManagerPlayOneShot);
 	_rb_define_method(rb_cRaycastAudioManager,"play_one_shot_global",raycastAudioManagerPlayOneShotGlobal);
