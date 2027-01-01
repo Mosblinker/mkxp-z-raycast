@@ -8,8 +8,8 @@
 	https://lodev.org/cgtutor/raycasting.html
 */
 
-#ifndef RAYCASTLEVELDATA_H
-#define RAYCASTLEVELDATA_H
+#ifndef RAYCASTLEVEL_H
+#define RAYCASTLEVEL_H
 #pragma once
 #include "raycastaudiostate.h"
 #include "raycastobject.h"
