@@ -184,30 +184,6 @@ ALuint RaycastAudioManager::getMonoBuffer(const std::string &path){
 	return handler.buffer;
 }
 
-void RaycastAudioManager::playOneShot(double x, double y, const std::string &path, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff){
-	level->playOneShotAudio(x,y,path,volume,pitch,pitchRange,loops,refDist,maxDist,rolloff);
-}
-
-void RaycastAudioManager::playOneShot(double x, double y, const std::string &path, bool isGlobal, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff){
-	level->playOneShotAudio(x,y,path,isGlobal,volume,pitch,pitchRange,loops,refDist,maxDist,rolloff);
-}
-
-void RaycastAudioManager::playOneShot(double x, double y, const RaycastAudioState &state){
-	level->playOneShotAudio(x,y,state);
-}
-
-void RaycastAudioManager::playOneShot(const RaycastPositionalAudioState &state){
-	level->playOneShotAudio(state);
-}
-
-void RaycastAudioManager::playOneShotGlobal(const std::string &path, double volume, double pitch, double pitchRange, int loops){
-	level->playOneShotGlobalAudio(path,volume,pitch,pitchRange,loops);
-}
-
-void RaycastAudioManager::playOneShotGlobal(const RaycastAudioState &state){
-	level->playOneShotGlobalAudio(state);
-}
-
 RaycastLevelData* RaycastAudioManager::getLevel() const{
 	return level;
 }

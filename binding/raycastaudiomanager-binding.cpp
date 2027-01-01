@@ -140,74 +140,6 @@ RB_METHOD_GUARD(raycastAudioManagerIsCached){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastAudioManagerPlayOneShot){
-	RB_UNUSED_PARAM;
-	RaycastAudioManager *o = getPrivateData<RaycastAudioManager>(self);
-
-	if (argc == 1){
-		VALUE obj;
-		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
-		RaycastPositionalAudioState *audio = getPrivateDataCheck<RaycastPositionalAudioState>(obj, PositionalRaycastAudioType);
-		o->playOneShot(*audio);
-	} else if (argc == 3){
-		double x, y;
-		VALUE obj;
-		rb_get_args(argc, argv, "ffo", &x, &y, &obj RB_ARG_END);
-
-		if (rb_typeddata_is_kind_of(obj, &RaycastAudioType)){
-			RaycastAudioState *audio = getPrivateData<RaycastAudioState>(obj);
-			o->playOneShot(x,y,*audio);
-		} else {
-			Check_Type(obj, T_STRING);
-			o->playOneShot(x,y,std::string(RSTRING_PTR(obj), RSTRING_LEN(obj)));
-		}
-	} else{
-		double x, y;
-		const char* str;
-		double volume = 100.0;
-		double pitch = 100.0;
-		int loops = 0;
-		double refDist = 2.0;
-		double maxDist = 20.0;
-		double rolloff = 100.0;
-		double range = 16.0;
-		rb_get_args(argc, argv, "ffzf|ffifff", &x, &y, &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
-		o->playOneShot(x,y,str,volume,pitch,range,loops,refDist,maxDist,rolloff);
-	}
-
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastAudioManagerPlayOneShotGlobal){
-	RB_UNUSED_PARAM;
-	RaycastAudioManager *o = getPrivateData<RaycastAudioManager>(self);
-
-	if (argc == 1){
-		VALUE obj;
-		rb_get_args(argc, argv, "o", &obj RB_ARG_END);
-		
-		if (rb_typeddata_is_kind_of(obj, &RaycastAudioType)){
-			RaycastAudioState *audio = getPrivateData<RaycastAudioState>(obj);
-			o->playOneShotGlobal(*audio);
-		} else {
-			Check_Type(obj, T_STRING);
-			o->playOneShotGlobal(std::string(RSTRING_PTR(obj), RSTRING_LEN(obj)));
-		}
-	} else {
-		const char* str;
-		double volume = 100.0;
-		double pitch = 100.0;
-		int loops = 0;
-		double range = 16.0;
-		rb_get_args(argc, argv, "zf|ffi", &str, &volume, &pitch, &range, &loops RB_ARG_END);
-		o->playOneShotGlobal(str,volume,pitch,range,loops);
-	}
-
-	return *argv;
-}
-RB_METHOD_GUARD_END
-
 RB_METHOD_GUARD(raycastAudioManagerUpdate){
 	RB_UNUSED_PARAM;
 	RaycastAudioManager *o = getPrivateData<RaycastAudioManager>(self);
@@ -261,9 +193,6 @@ void raycastAudioManagerBindingsInit(){
 	_rb_define_method(rb_cRaycastAudioManager,"level=",raycastAudioManagerSetLevel);
     _rb_define_method(rb_cRaycastAudioManager,"volume",raycastAudioManagerGetVolume);
 	_rb_define_method(rb_cRaycastAudioManager,"volume=",raycastAudioManagerSetVolume);
-
-    _rb_define_method(rb_cRaycastAudioManager,"play_one_shot",raycastAudioManagerPlayOneShot);
-	_rb_define_method(rb_cRaycastAudioManager,"play_one_shot_global",raycastAudioManagerPlayOneShotGlobal);
 
     _rb_define_method(rb_cRaycastAudioManager,"cache",raycastAudioManagerCacheAudio);
     _rb_define_method(rb_cRaycastAudioManager,"cached?",raycastAudioManagerIsCached);
