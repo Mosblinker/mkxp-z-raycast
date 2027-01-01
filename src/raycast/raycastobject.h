@@ -147,5 +147,7 @@ class RaycastObject{
 };
 
 bool areEquivalent(RaycastObject* a, RaycastObject* b);
+bool areEquivalent(const RaycastObject* a, const RaycastObject* b);
+bool areEquivalent(const RaycastObject* a, RaycastObject* b);
 
 #endif

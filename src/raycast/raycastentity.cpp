@@ -1,6 +1,7 @@
 #include "raycastentity.h"
 #include "raycastutils.h"
 #include "raycastobject.h"
+#include "raycastplayer.h"
 #include "raycasthit.h"
 #include "raycastlevel.h"
 #include <ruby.h>
@@ -88,6 +89,15 @@ void RaycastEntity::turnToward(double x, double y, double delta, double analog){
 	if (dist == 0)
 		return;
 	turn(getDirRad() - atan2(dy/dist,dx/dist),delta,analog);
+}
+
+void RaycastEntity::turnToward(const RaycastObject &obj, double delta, double analog){
+	turnToward(obj.getX(),obj.getY(),delta,analog);
+}
+
+void RaycastEntity::turnTowardPlayer(const RaycastLevel &level, double delta, double analog){
+	if (level.getPlayer() && !areEquivalent(this,level.getPlayer()))
+		turnToward(*level.getPlayer(),delta,analog);
 }
 
 unsigned int RaycastEntity::getRaycastCtrlFlags() const{
@@ -272,6 +282,36 @@ RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, double x, doubl
 	return moveToward(level,x,y,delta,analog,getMoveSpeed());
 }
 
+RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, const RaycastObject &obj, double delta, double analog, double speed, unsigned int ctrlFlags){
+	return moveToward(level,obj.getX(),obj.getY(),delta,analog,speed,ctrlFlags);
+}
+
+RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, const RaycastObject &obj, double delta, double analog, double speed){
+	return moveToward(level,obj.getX(),obj.getY(),delta,analog,speed);
+}
+
+RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, const RaycastObject &obj, double delta, double analog){
+	return moveToward(level,obj.getX(),obj.getY(),delta,analog);
+}
+
+RaycastHit* RaycastEntity::moveTowardPlayer(const RaycastLevel &level, double delta, double analog, double speed, unsigned int ctrlFlags){
+	if (level.getPlayer() && !areEquivalent(this,level.getPlayer()))
+		return moveToward(level,*level.getPlayer(),delta,analog,speed,ctrlFlags);
+	return nullptr;
+}
+
+RaycastHit* RaycastEntity::moveTowardPlayer(const RaycastLevel &level, double delta, double analog, double speed){
+	if (level.getPlayer() && !areEquivalent(this,level.getPlayer()))
+		return moveToward(level,*level.getPlayer(),delta,analog,speed);
+	return nullptr;
+}
+
+RaycastHit* RaycastEntity::moveTowardPlayer(const RaycastLevel &level, double delta, double analog){
+	if (level.getPlayer() && !areEquivalent(this,level.getPlayer()))
+		return moveToward(level,*level.getPlayer(),delta,analog);
+	return nullptr;
+}
+
 RaycastHit* RaycastEntity::sprint(const RaycastLevel &level, double dir, double delta, double analog, unsigned int ctrlFlags){
 	return move(level,dir,delta,analog,ctrlFlags,getSprintSpeed());
 }
@@ -302,6 +342,26 @@ RaycastHit* RaycastEntity::sprintToward(const RaycastLevel &level, double x, dou
 
 RaycastHit* RaycastEntity::sprintToward(const RaycastLevel &level, double x, double y, double delta, double analog){
 	return sprintToward(level,x,y,delta,analog,getRaycastCtrlFlags());
+}
+
+RaycastHit* RaycastEntity::sprintToward(const RaycastLevel &level, const RaycastObject &obj, double delta, double analog, unsigned int ctrlFlags){
+	return sprintToward(level,obj.getX(),obj.getY(),delta,analog,ctrlFlags);
+}
+
+RaycastHit* RaycastEntity::sprintToward(const RaycastLevel &level, const RaycastObject &obj, double delta, double analog){
+	return sprintToward(level,obj.getX(),obj.getY(),delta,analog);
+}
+
+RaycastHit* RaycastEntity::sprintTowardPlayer(const RaycastLevel &level, double delta, double analog, unsigned int ctrlFlags){
+	if (level.getPlayer() && !areEquivalent(this,level.getPlayer()))
+		return sprintToward(level,*level.getPlayer(),delta,analog,ctrlFlags);
+	return nullptr;
+}
+
+RaycastHit* RaycastEntity::sprintTowardPlayer(const RaycastLevel &level, double delta, double analog){
+	if (level.getPlayer() && !areEquivalent(this,level.getPlayer()))
+		return sprintToward(level,*level.getPlayer(),delta,analog);
+	return nullptr;
 }
 
 RaycastObjectClassType RaycastEntity::type() const{

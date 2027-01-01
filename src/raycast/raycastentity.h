@@ -49,6 +49,8 @@ class RaycastEntity : public RaycastObject{
 		void turn(double r, double delta, double analog = 1.0);
 
 		void turnToward(double x, double y, double delta, double analog = 1.0);
+		void turnToward(const RaycastObject &obj, double delta, double analog = 1.0);
+		void turnTowardPlayer(const RaycastLevel &level, double delta, double analog = 1.0);
 
 		RaycastHit* move(const RaycastLevel &level, double dir, double delta, double analog, double speed, unsigned int ctrlFlags);
 		RaycastHit* move(const RaycastLevel &level, double dir, double delta, double analog, double speed);
@@ -66,6 +68,14 @@ class RaycastEntity : public RaycastObject{
 		RaycastHit* moveToward(const RaycastLevel &level, double x, double y, double delta, double analog, double speed);
 		RaycastHit* moveToward(const RaycastLevel &level, double x, double y, double delta, double analog = 1.0);
 
+		RaycastHit* moveToward(const RaycastLevel &level, const RaycastObject &obj, double delta, double analog, double speed, unsigned int ctrlFlags);
+		RaycastHit* moveToward(const RaycastLevel &level, const RaycastObject &obj, double delta, double analog, double speed);
+		RaycastHit* moveToward(const RaycastLevel &level, const RaycastObject &obj, double delta, double analog = 1.0);
+
+		RaycastHit* moveTowardPlayer(const RaycastLevel &level, double delta, double analog, double speed, unsigned int ctrlFlags);
+		RaycastHit* moveTowardPlayer(const RaycastLevel &level, double delta, double analog, double speed);
+		RaycastHit* moveTowardPlayer(const RaycastLevel &level, double delta, double analog = 1.0);
+
 		RaycastHit* sprint(const RaycastLevel &level, double dir, double delta, double analog, unsigned int ctrlFlags);
 		RaycastHit* sprint(const RaycastLevel &level, double dir, double delta, double analog = 1.0);
 
@@ -77,6 +87,12 @@ class RaycastEntity : public RaycastObject{
 
 		RaycastHit* sprintToward(const RaycastLevel &level, double x, double y, double delta, double analog, unsigned int ctrlFlags);
 		RaycastHit* sprintToward(const RaycastLevel &level, double x, double y, double delta, double analog = 1.0);
+
+		RaycastHit* sprintToward(const RaycastLevel &level, const RaycastObject &obj, double delta, double analog, unsigned int ctrlFlags);
+		RaycastHit* sprintToward(const RaycastLevel &level, const RaycastObject &obj, double delta, double analog = 1.0);
+
+		RaycastHit* sprintTowardPlayer(const RaycastLevel &level, double delta, double analog, unsigned int ctrlFlags);
+		RaycastHit* sprintTowardPlayer(const RaycastLevel &level, double delta, double analog = 1.0);
 		
 		RaycastObjectClassType type() const override;
 		bool instanceOf(RaycastObjectClassType type) const override;

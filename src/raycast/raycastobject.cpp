@@ -2,6 +2,7 @@
 #include "raycastutils.h"
 #include "raycasthit.h"
 #include "raycastlevel.h"
+#include "raycastplayer.h"
 #include "raycastsprite.h"
 #include "raycastaudiostate.h"
 #include "raycastpointernamemap.h"
@@ -401,8 +402,8 @@ RaycastHit* RaycastObject::raycastToPoint(const RaycastLevel &level, const Rayca
 	return level.raycastPoints(*this,obj,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastObject::raycastToPlayer(const RaycastLevel &level, unsigned int ctrlFlags = 0, int hitLimit = 1) const{
-	if (areEquivalent(this,level->getPlayer()))
+RaycastHit* RaycastObject::raycastToPlayer(const RaycastLevel &level, unsigned int ctrlFlags, int hitLimit) const{
+	if (areEquivalent(this,level.getPlayer()))
 		return nullptr;
 	return level.raycastToPlayer(*this,ctrlFlags,hitLimit);
 }
@@ -425,3 +426,18 @@ bool areEquivalent(RaycastObject* a, RaycastObject* b){
 	return *a == *b;
 }
 
+bool areEquivalent(const RaycastObject* a, const RaycastObject* b){
+	if (a == b)
+		return true;
+	if (!a || !b)
+		return false;
+	return *a == *b;
+}
+
+bool areEquivalent(const RaycastObject* a, RaycastObject* b){
+	if (a == b)
+		return true;
+	if (!a || !b)
+		return false;
+	return *a == *b;
+}
