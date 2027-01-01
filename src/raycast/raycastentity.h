@@ -24,7 +24,7 @@ class RaycastLevel;
 class RaycastEntity : public RaycastObject{
 	public:
 		RaycastEntity();
-		RaycastEntity(double x,double y,double dir = 0.0,double radius = 0.25,std::string* texture=nullptr,double moveSpeed = 0.0, double turnSpeed = 0.0, double reach = 0.0);
+		RaycastEntity(double x,double y,double dir = 0.0,double radius = 0.25,std::string* texture=nullptr,double moveSpeed = 5.0, double turnSpeed = 3.0, double reach = 1.0);
 		RaycastEntity(double x,double y,double dir,double radius,std::string* texture,double moveSpeed, double turnSpeed, double reach, double sprintSpeed);
 		RaycastEntity(const RaycastEntity &entity);
 		RaycastEntity(VALUE arr);

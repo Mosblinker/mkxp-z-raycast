@@ -98,9 +98,9 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 		double x, y;
 		double dir = 0.0;
 		double r = 0.25;
-		double move = 0.0;
-		double turn = 0.0;
-		double reach = 0.0;
+		double move = 5.0;
+		double turn = 3.0;
+		double reach = 1.0;
 		VALUE texture = Qnil;
 		rb_get_args(argc, argv, "ff|ffofffoo", &x, &y, &dir, &r, &texture, &move, &turn, &reach, &texHash, &audioHash RB_ARG_END);
 		
