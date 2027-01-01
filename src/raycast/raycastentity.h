@@ -60,6 +60,10 @@ class RaycastEntity : public RaycastObject{
 		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, unsigned int ctrlFlags);
 		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog = 1.0);
 
+		RaycastHit* moveToward(const RaycastLevel &level, double x, double y, double delta, double analog, double speed, unsigned int ctrlFlags);
+		RaycastHit* moveToward(const RaycastLevel &level, double x, double y, double delta, double analog, double speed);
+		RaycastHit* moveToward(const RaycastLevel &level, double x, double y, double delta, double analog = 1.0);
+
 		RaycastHit* sprint(const RaycastLevel &level, double dir, double delta, double analog, unsigned int ctrlFlags);
 		RaycastHit* sprint(const RaycastLevel &level, double dir, double delta, double analog = 1.0);
 
@@ -68,6 +72,9 @@ class RaycastEntity : public RaycastObject{
 
 		RaycastHit* sprintCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, unsigned int ctrlFlags);
 		RaycastHit* sprintCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog = 1.0);
+
+		RaycastHit* sprintToward(const RaycastLevel &level, double x, double y, double delta, double analog, unsigned int ctrlFlags);
+		RaycastHit* sprintToward(const RaycastLevel &level, double x, double y, double delta, double analog = 1.0);
 		
 		RaycastObjectClassType type() const override;
 		bool instanceOf(RaycastObjectClassType type) const override;

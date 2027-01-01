@@ -262,6 +262,29 @@ RaycastHit* RaycastEntity::moveCardinal(const RaycastLevel &level, int dirX, int
 	return moveCardinal(level,dirX,dirY,delta,analog,getMoveSpeed());
 }
 
+RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, double x, double y, double delta, double analog, double speed, unsigned int ctrlFlags){
+	double movement = getMovement(delta,analog,speed);
+	if (movement == 0.0)
+		return nullptr;
+	
+	double dx = x - getX();
+	double dy = y - getY();
+	if (dx == 0 && dy == 0)
+		return nullptr;
+	// Get the distance between this entity and the target
+	double dist = std::sqrt(dx*dx+dy*dy);
+	
+	return moveImpl(level,x,y,dx / dist,dy / dist,movement,ctrFlags);
+}
+
+RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, double x, double y, double delta, double analog, double speed){
+	return moveToward(level,x,y,delta,analog,speed,getRaycastCtrlFlags());
+}
+
+RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, double x, double y, double delta, double analog){
+	return moveToward(level,x,y,delta,analog,getMoveSpeed());
+}
+
 RaycastHit* RaycastEntity::sprint(const RaycastLevel &level, double dir, double delta, double analog, unsigned int ctrlFlags){
 	return move(level,dir,delta,analog,ctrlFlags,getSprintSpeed());
 }
@@ -284,6 +307,14 @@ RaycastHit* RaycastEntity::sprintCardinal(const RaycastLevel &level, int dirX, i
 
 RaycastHit* RaycastEntity::sprintCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog){
 	return sprintCardinal(level,dirX,dirY,delta,analog,getRaycastCtrlFlags());
+}
+
+RaycastHit* RaycastEntity::sprintToward(const RaycastLevel &level, double x, double y, double delta, double analog, unsigned int ctrlFlags){
+	return moveToward(level,x,y,delta,analog,ctrlFlags,getSprintSpeed());
+}
+
+RaycastHit* RaycastEntity::sprintToward(const RaycastLevel &level, double x, double y, double delta, double analog){
+	return sprintToward(level,x,y,delta,analog,getRaycastCtrlFlags());
 }
 
 RaycastObjectClassType RaycastEntity::type() const{
