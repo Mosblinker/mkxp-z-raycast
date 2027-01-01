@@ -639,6 +639,7 @@ RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2
     	RaycastHit* target = new RaycastHit(x1,y1,dirX,dirY,distance);
     	target->setWallHit(mapX,mapY,side);
 		target->hitCount = hit;
+		target->ctrlFlags = ctrlFlags;
     	return target;
 	} else
         return nullptr;

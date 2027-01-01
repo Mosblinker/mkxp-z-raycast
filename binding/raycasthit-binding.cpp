@@ -41,23 +41,41 @@ static VALUE raycastHitAllocate(VALUE klass){
 RB_METHOD_GUARD(RaycastHitInitialize){
 	RaycastHit *hit = 0;
 	
+	double x, y, dirX, dirY, d;
+
 	if (argc == 6){
-		double x, y, dirX, dirY, d;
 		VALUE rayObj;
 		rb_get_args(argc, argv, "fffffo", &x, &y, &dirX, &dirY, &rayObj RB_ARG_END);
 		RaycastObject *obj = getPrivateDataCheck<RaycastObject>(rayObj, RaycastObjectType);
-		obj->rubySelf = rayObj;
-		hit = new RaycastHit(x,y,dirX,dirY,d);
+		if (NIL_P(obj->rubySelf))
+			obj->rubySelf = rayObj;
 		hit->setObjectHit(obj);
+	} else if (argc == 7){
+		int flags = 0;
+		VALUE rayObj;
+		rb_get_args(argc, argv, "fffffoi", &x, &y, &dirX, &dirY, &rayObj, &flags RB_ARG_END);
+		hit = new RaycastHit(x,y,dirX,dirY,d);
+		if (rb_typeddata_is_kind_of(rayObj, &RaycastObjectType)){
+			RaycastObject *obj = getPrivateData<RaycastObject>(rayObj);
+			if (NIL_P(obj->rubySelf))
+				obj->rubySelf = rayObj;
+			hit->setObjectHit(obj);
+			hit->ctrlFlags = flags;
+		} else if (FIXNUM_P(rayObj) || RB_TYPE_P(rayObj, T_BIGNUM)){
+			hit->setWallHit(NUM2INT(rayObj),flags);
+		} else {
+			throw Exception(Exception::TypeError, "Argument 6 is %s, expected either Integer or RaycastObject", rb_obj_classname(rayObj));
+		}
 	} else {
-		double x, y, dirX, dirY, d;
 		int mapX,mapY;
 		int side = 0;
 		int count = 1;
-		rb_get_args(argc, argv, "fffffii|ii", &x, &y, &dirX, &dirY, &mapX, &mapY, &side, &count RB_ARG_END);
+		unsigned int flags = 0;
+		rb_get_args(argc, argv, "fffffii|iii", &x, &y, &dirX, &dirY, &mapX, &mapY, &side, &flags, &count RB_ARG_END);
 		hit = new RaycastHit(x,y,dirX,dirY,d);
 		hit->setWallHit(mapX,mapY,side);
 		hit->hitCount = count;
+		hit->ctrlFlags = flags;
 	}
 	
 	RTYPEDDATA_DATA(self) = hit;
@@ -154,6 +172,30 @@ RB_METHOD(RaycastHitGetObject){
 	return Qnil;
 }
 
+RB_METHOD(RaycastHitGetFlags){
+	RB_UNUSED_PARAM;
+	RaycastHit *o = getPrivateData<RaycastHit>(self);
+	return rb_fix_new(o->ctrlFlags);
+}
+
+RB_METHOD(RaycastHitIsCollision){
+	RB_UNUSED_PARAM;
+	RaycastHit *o = getPrivateData<RaycastHit>(self);
+	return rb_bool_new(o->isCollision());
+}
+
+RB_METHOD(RaycastHitIsFirstHit){
+	RB_UNUSED_PARAM;
+	RaycastHit *o = getPrivateData<RaycastHit>(self);
+	return rb_bool_new(o->isFirstHit());
+}
+
+RB_METHOD(RaycastHitIsLastHit){
+	RB_UNUSED_PARAM;
+	RaycastHit *o = getPrivateData<RaycastHit>(self);
+	return rb_bool_new(o->isLastHit());
+}
+
 void raycastHitBindingsInit(){
     // Register the RaycastHit class and methods
 	rb_cRaycastHit = rb_define_class("RaycastHit", rb_cObject);
@@ -174,4 +216,8 @@ void raycastHitBindingsInit(){
 	_rb_define_method(rb_cRaycastHit,"object",RaycastHitGetObject);
 	_rb_define_method(rb_cRaycastHit,"distance",RaycastHitDistance);
 	_rb_define_method(rb_cRaycastHit,"hit_count",RaycastHitHitCount);
+	_rb_define_method(rb_cRaycastHit,"flags",RaycastHitGetFlags);
+	_rb_define_method(rb_cRaycastHit,"collision?",RaycastHitIsCollision);
+	_rb_define_method(rb_cRaycastHit,"first_hit?",RaycastHitIsFirstHit);
+	_rb_define_method(rb_cRaycastHit,"last_hit?",RaycastHitIsLastHit);
 }

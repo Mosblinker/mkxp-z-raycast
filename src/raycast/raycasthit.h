@@ -25,6 +25,7 @@ struct RaycastHit{
 	double dirY;
 	double distance;
 	int hitCount = 1;
+	unsigned int ctrlFlags = 0;
 	int mapX;
 	int mapY;
 	int side;
@@ -35,10 +36,14 @@ struct RaycastHit{
 	virtual ~RaycastHit() {}
 	double getDirRad() const;
 	double getDirAngle() const;
-	void setWallHit(int x, int y, int side);
+	void setWallHit(int x, int y, int side = 0);
 	void setObjectHit(RaycastObject* obj);
 	bool isWallHit() const;
 	bool isObjectHit() const;
+	bool isCollision() const;
+	bool isFirstHit() const;
+	bool isLastHit() const;
+
 };
 
 #endif

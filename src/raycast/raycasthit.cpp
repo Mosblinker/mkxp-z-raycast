@@ -1,4 +1,5 @@
 #include "raycasthit.h"
+#include "raycastutils.h"
 #include "raycastobject.h"
 #include <cmath>
 #include <ruby.h>
@@ -33,4 +34,16 @@ bool RaycastHit::isWallHit() const{
 
 bool RaycastHit::isObjectHit() const{
 	return !isWallHit();
+}
+
+bool RaycastHit::isCollision() const{
+	return getIntFlag(ctrlFlags, 0x00000001);
+}
+
+bool RaycastHit::isFirstHit() const{
+	return getIntFlag(ctrlFlags, 0x00000002) || hitCount < 2;
+}
+
+bool RaycastHit::isLastHit() const{
+	return !isFirstHit();
 }
