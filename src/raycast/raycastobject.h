@@ -56,9 +56,9 @@ class RaycastObject{
 		DECL_ATTR(DirAngle, double);
 		virtual void rotate(double r);
 		
-		DECL_ATTR(Flags, int);
-		bool isFlagSet(int flag) const;
-		void setFlag(int flag, bool value);
+		DECL_ATTR(Flags, unsigned int);
+		bool isFlagSet(unsigned int flag) const;
+		void setFlag(unsigned int flag, bool value);
 		
 		DECL_ATTR(Active, bool);
 		DECL_ATTR(RedChannel, bool);
@@ -121,7 +121,7 @@ class RaycastObject{
 		double scaleX;
 		double scaleY;
 		double z;
-		int flags;
+		unsigned int flags;
 		int frame;
 		std::string* texture;
 

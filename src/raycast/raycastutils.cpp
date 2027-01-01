@@ -283,3 +283,14 @@ int randInt(int min, int max){
 int randInt(int max){
 	return randInt(0,max);
 }
+
+bool getIntFlag(unsigned int flags, unsigned int flag){
+	return (flags & flag) != 0;
+}
+
+void setIntFlag(unsigned int &flags, unsigned int flag, bool value){
+	if (value)
+		flags |= flag;
+	else
+		flags &= ~flag;
+}

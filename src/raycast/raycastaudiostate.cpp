@@ -25,15 +25,12 @@ int RaycastAudioState::type() const{
 	return 0;
 }
 
-bool RaycastAudioState::getFlag(int flag) const{
-	return (flags & flag) != 0;
+bool RaycastAudioState::getFlag(unsigned int flag) const{
+	return getIntFlag(flags,flag);
 }
 
-void RaycastAudioState::setFlag(int flag, bool value){
-	if (value)
-		flags |= flag;
-	else
-		flags &= ~flag;
+void RaycastAudioState::setFlag(unsigned int flag, bool value){
+	setIntFlag(flags,flag,value);
 }
 
 bool RaycastAudioState::getPlaying() const{

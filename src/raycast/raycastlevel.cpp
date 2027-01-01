@@ -128,28 +128,25 @@ void RaycastLevel::set(int x, int y, int value){
 	map.at(getIndex(x,y,true)) = value;
 }
 
-int RaycastLevel::getFlags(int x, int y) const{
+unsigned int RaycastLevel::getFlags(int x, int y) const{
 	if (!contains(x,y))
 		return 0;
 	return mapFlags.at(getIndex(x,y));
 }
 
-void RaycastLevel::setFlags(int x, int y, int value){
+void RaycastLevel::setFlags(int x, int y, unsigned int value){
 	mapFlags.at(getIndex(x,y,true)) = value;
 }
 
-bool RaycastLevel::getFlag(int x, int y, int flag) const{
-	return (getFlags(x,y) & flag) != 0;
+bool RaycastLevel::getFlag(int x, int y, unsigned int flag) const{
+	return getIntFlag(getFlags(x,y),value);
 }
 
-void RaycastLevel::setFlag(int x, int y, int flag, bool value){
+void RaycastLevel::setFlag(int x, int y, unsigned int flag, bool value){
 	if (!contains(x,y))
 		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map %d x %d", x, y, w, h);
-	int flags = getFlags(x,y);
-	if (value)
-		flags |= flag;
-	else
-		flags &= ~flag;
+	unsigned int flags = getFlags(x,y);
+	setIntFlag(flags,flag,value);
 	setFlags(x,y,flags);
 }
 
@@ -336,23 +333,20 @@ void RaycastLevel::setPlayer(RaycastPlayer* player){
 	this->player = player;
 }
 
-int RaycastLevel::getFlags() const{
+unsigned int RaycastLevel::getFlags() const{
 	return flags;
 }
 
-void RaycastLevel::setFlags(int flags){
+void RaycastLevel::setFlags(unsigned int flags){
 	this -> flags = flags;
 }
 
-bool RaycastLevel::getFlag(int flag) const{
-	return (flags & flag) != 0;
+bool RaycastLevel::getFlag(unsigned int flag) const{
+	return getIntFlag(flags, flag);
 }
 
-void RaycastLevel::setFlag(int flag, bool value){
-	if (value)
-		flags |= flag;
-	else
-		flags &= ~flag;
+void RaycastLevel::setFlag(unsigned int flag, bool value){
+	setIntFlag(flags,flag,value;)
 }
 
 double RaycastLevel::getScreenRedChannel() const{
@@ -550,8 +544,8 @@ RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2
 	// TODO: Also maybe code to handle walkthrough walls
 	// TODO: Also add code for varying wall thicknesses.
 
-	bool collision = (ctrlFlags & 0x00000001) != 0;
-	bool firstHit = (ctrlFlags & 0x00000002) != 0;
+	bool collision = getIntFlag(ctrlFlags,0x00000001);
+	bool firstHit = getIntFlag(ctrlFlags,0x00000002);
 
 	// Get which box the raycast starts in
 	int mapX = (int)x1;

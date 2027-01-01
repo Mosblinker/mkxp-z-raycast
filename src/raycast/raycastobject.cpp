@@ -225,23 +225,20 @@ double RaycastObject::getZ() const{
 	return z;
 }
 
-int RaycastObject::getFlags() const{
+unsigned int RaycastObject::getFlags() const{
 	return flags;
 }
 
-void RaycastObject::setFlags(int flags){
+void RaycastObject::setFlags(unsigned int flags){
 	this->flags = flags;
 }
 
-void RaycastObject::setFlag(int flag, bool value){
-	if (value)
-		flags |= flag;
-	else
-		flags &= ~flag;
+void RaycastObject::setFlag(unsigned int flag, bool value){
+	setIntFlag(flags,flag,value);
 }
 
-bool RaycastObject::isFlagSet(int flag) const{
-	return (flags & flag) != 0;
+bool RaycastObject::isFlagSet(unsigned int flag) const{
+	return getIntFlag(flags,flag);
 }
 
 void RaycastObject::setActive(bool value){

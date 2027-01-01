@@ -104,4 +104,8 @@ Uint32 shiftHSL(Uint32 color, double h, double s, double l);
 
 Uint32 getPixel(int x, int y, int w, int h, const std::vector<Uint32> &pixels);
 
+bool getIntFlag(unsigned int flags, unsigned int flag);
+
+void setIntFlag(unsigned int &flags, unsigned int flag, bool value);
+
 #endif

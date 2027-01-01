@@ -79,10 +79,10 @@ class RaycastLevel{
 		bool contains(int x, int y) const;
 		int get(int x, int y) const;
 		void set(int x, int y, int value);
-		int getFlags(int x, int y) const;
-		void setFlags(int x, int y, int flags);
-		bool getFlag(int x, int y, int flag) const;
-		void setFlag(int x, int y, int flag, bool value);
+		unsigned int getFlags(int x, int y) const;
+		void setFlags(int x, int y, unsigned int flags);
+		bool getFlag(int x, int y, unsigned int flag) const;
+		void setFlag(int x, int y, unsigned int flag, bool value);
 		bool getHorizFlipped(int x, int y) const;
 		void setHorizFlipped(int x, int y, bool value);
 		bool getVertFlipped(int x, int y) const;
@@ -111,9 +111,9 @@ class RaycastLevel{
 //		int getCeiling(int x, int y) const;
 //		void setCeiling(int x, int y, int value);
 
-		DECL_ATTR(Flags, int);
-		bool getFlag(int flag) const;
-		void setFlag(int flag, bool value);
+		DECL_ATTR(Flags, unsigned int);
+		bool getFlag(unsigned int flag) const;
+		void setFlag(unsigned int flag, bool value);
 		DECL_ATTR(ScreenRedChannel,double);
 		DECL_ATTR(ScreenGreenChannel,double);
 		DECL_ATTR(ScreenBlueChannel,double);
@@ -186,7 +186,7 @@ class RaycastLevel{
 		RaycastPlayer* player;
 
 		std::vector<int> map;
-		std::vector<int> mapFlags;
+		std::vector<unsigned int> mapFlags;
 		std::vector<int> mapCollision;
 		std::vector<ShiftHSL> hsl;
 		std::vector<VALUE> hslRuby;
