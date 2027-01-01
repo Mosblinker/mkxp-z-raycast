@@ -79,6 +79,12 @@ void RaycastEntity::turn(double r, double delta, double analog){
 	rotate(r * delta * analog * -1);
 }
 
+unsigned int RaycastEntity::getRaycastCtrlFlags() const{
+	if (getCollision())
+		return 0x00000001;
+	return 0;
+}
+
 RaycastHit* RaycastEntity::raycastReach(const RaycastLevel &level, double dirX, double dirY, unsigned int ctrlFlags){
 	return raycast(level,dirX,dirY,getReach(),ctrlFlags);
 }

@@ -68,6 +68,7 @@ class RaycastEntity : public RaycastObject{
 		double turnSpeed;
 		double sprintSpeed;
 		double reach;
+		unsigned int getRaycastCtrlFlags() const;
 };
 
 #endif
