@@ -195,8 +195,8 @@ RaycastHit* RaycastEntity::moveImpl(const RaycastLevel &level, double x, double 
 			}
 		}
 	} else {
-		setX(std::max(std::min(newX,level.width()), 0.0));
-		setY(std::max(std::min(newY,level.height()), 0.0));
+		setX(std::max(std::min(newX,double(level.width())), 0.0));
+		setY(std::max(std::min(newY,double(level.height())), 0.0));
 	}
 	return hit;
 }
