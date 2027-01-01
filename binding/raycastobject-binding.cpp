@@ -695,6 +695,7 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"map_x",RaycastObjectGetMapX);
 	_rb_define_method(rb_cRaycastObject,"map_y",RaycastObjectGetMapY);
 	_rb_define_method(rb_cRaycastObject,"is_at?",RaycastObjectIsAtPosition);
+	_rb_define_method(rb_cRaycastObject,"is_at",RaycastObjectIsAtPosition);
 	
 	_rb_define_method(rb_cRaycastObject,"dir_x",RaycastObjectGetDirX);
 	_rb_define_method(rb_cRaycastObject,"dir_x=",RaycastObjectSetDirX);
