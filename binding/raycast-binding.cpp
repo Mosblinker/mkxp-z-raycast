@@ -96,11 +96,23 @@ RB_METHOD_GUARD(vectorRotate){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD(getRaycastCtrlFlags){
+	RB_UNUSED_PARAM;
+	
+	bool collision = false;
+	bool firstHit = false;
+	
+	rb_get_args(argc, argv, "|bb", &collision, &firstHit RB_ARG_END);
+	
+	return getRaycastControlFlags(collision,firstHit);
+}
+
 void raycastBindingInit(){
 	rb_define_global_function("angle_to_radians", RUBY_METHOD_FUNC(angleToRads), -1);
 	rb_define_global_function("radians_to_angle", RUBY_METHOD_FUNC(radsToAngle), -1);
 	rb_define_global_function("get_missing_texture", RUBY_METHOD_FUNC(raycastGetMissingTexture), -1);
 	rb_define_global_function("rotate_vector", RUBY_METHOD_FUNC(vectorRotate), -1);
+	rb_define_global_function("to_raycast_ctrl_flags", RUBY_METHOD_FUNC(getRaycastCtrlFlags), -1);
 	
 	raycastAudioBindingsInit();
 	raycastSpriteBindingsInit();

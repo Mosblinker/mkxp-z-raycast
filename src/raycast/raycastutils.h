@@ -108,4 +108,6 @@ bool getIntFlag(unsigned int flags, unsigned int flag);
 
 void setIntFlag(unsigned int &flags, unsigned int flag, bool value);
 
+unsigned int getRaycastControlFlags(bool collision = false, bool firstHit = false);
+
 #endif

@@ -294,3 +294,10 @@ void setIntFlag(unsigned int &flags, unsigned int flag, bool value){
 	else
 		flags &= ~flag;
 }
+
+unsigned int getRaycastControlFlags(bool collision, bool firstHit){
+	unsigned int flags = 0;
+	setIntFlag(flags,0x00000001,collision);
+	setIntFlag(flags,0x00000002,firstHit);
+	return flags;
+}
