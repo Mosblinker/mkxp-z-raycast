@@ -725,7 +725,7 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"rotate",RaycastObjectRotate);
 	
 	_rb_define_method(rb_cRaycastObject,"active?",RaycastObjectGetActive);
-	_rb_define_method(rb_cRaycastObject,"active?=",RaycastObjectSetActive);
+	_rb_define_method(rb_cRaycastObject,"active=",RaycastObjectSetActive);
 	_rb_define_method(rb_cRaycastObject,"red_channel?",RaycastObjectGetRedChannel);
 	_rb_define_method(rb_cRaycastObject,"red_channel=",RaycastObjectSetRedChannel);
 	_rb_define_method(rb_cRaycastObject,"green_channel?",RaycastObjectGetGreenChannel);
