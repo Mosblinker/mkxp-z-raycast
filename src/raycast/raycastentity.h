@@ -37,8 +37,6 @@ class RaycastEntity : public RaycastObject{
 		
 		bool isSprintSpeedSet() const;
 		void clearSprintSpeed();
-
-		DECL_ATTR(OvershootsTarget, bool);
 		
 		RaycastHit* raycastReach(const RaycastLevel &level, double dirX, double dirY, unsigned int ctrlFlags);
 		RaycastHit* raycastReach(const RaycastLevel &level, Vec2D dir, unsigned int ctrlFlags);
