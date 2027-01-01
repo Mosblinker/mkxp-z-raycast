@@ -534,6 +534,17 @@ RaycastHit* RaycastLevel::raycastToPlayer(const RaycastObject &obj, int ctrlFlag
 	return raycastToPlayer(obj.getX(),obj.getY(),ctrlFlags,hitLimit);
 }
 
+RaycastHit* RaycastLevel::raycastFromPlayer(double x, double y, int ctrlFlags, int hitLimit) const{
+	if (player)
+		return raycastPoints(*player,x,y,ctrlFlags,hitLimit);
+	return nullptr;
+}
+
+RaycastHit* RaycastLevel::raycastFromPlayer(const RaycastObject &obj, int ctrlFlags, int hitLimit) const{
+	return raycastFromPlayer(obj.getX(),obj.getY(),ctrlFlags,hitLimit);
+}
+
+
 RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls

@@ -167,6 +167,9 @@ class RaycastLevel{
 
 		RaycastHit* raycastToPlayer(double x, double y, int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycastToPlayer(const RaycastObject &obj, int ctrlFlags = 0, int hitLimit = 1) const;
+
+		RaycastHit* raycastFromPlayer(double x, double y, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastFromPlayer(const RaycastObject &obj, int ctrlFlags = 0, int hitLimit = 1) const;
 		
 	private:
 		RaycastLevel(int width, int height, RaycastPlayer* player, double fr, double fg, double fb, double cr, double cg, double cb);
