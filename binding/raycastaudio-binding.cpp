@@ -181,7 +181,7 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		audio->setRefDist(refDist);
 		audio->setMaxDist(maxDist);
 		audio->setRolloff(rolloff);
-		audio->setPitchRange(pitchRange);
+		audio->setPitchRange(range);
 	}
 	
 	RTYPEDDATA_DATA(self) = audio;
@@ -389,7 +389,7 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 		audio->setRefDist(refDist);
 		audio->setMaxDist(maxDist);
 		audio->setRolloff(rolloff);
-		audio->setPitchRange(pitchRange);
+		audio->setPitchRange(range);
 	}
 	
 	RTYPEDDATA_DATA(self) = audio;
