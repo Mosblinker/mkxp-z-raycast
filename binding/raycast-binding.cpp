@@ -104,7 +104,7 @@ RB_METHOD_GUARD(raycastGlobalRaycast){
 	double x, y, dirX, dirY;
 	double limit = -1;
 	rb_get_args(argc, argv, "offff|f", &levelObj, &x, &y, &dirX, &dirY, &limit RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	RaycastHit* hit = raycastFromPoint(*level,x,y,dirX,dirY,limit);
 	return wrapRaycast(hit);
 }
@@ -117,7 +117,7 @@ RB_METHOD_GUARD(raycastGlobalRaycastRadians){
 	double x, y, dir;
 	double limit = -1;
 	rb_get_args(argc, argv, "offf|f", &levelObj, &x, &y, &dir, &limit RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	RaycastHit* hit = raycastFromPoint(*level,x,y,cos(dir),sin(dir),limit);
 	return wrapRaycast(hit);
 }
@@ -136,8 +136,8 @@ void raycastBindingInit(){
 	raycastEntityBindingsInit();
 	raycastPlayerBindingsInit();
 	raycastHitBindingsInit();
-	raycastLevelDataBindingsInit();
-	raycastLevelDataProxyBindingsInit();
+	raycastLevelBindingsInit();
+	raycastLevelProxyBindingsInit();
 	raycastRendererBindingInit();
 	raycastTextureCacheBindingsInit();
 	raycastSpriteCacheBindingsInit();

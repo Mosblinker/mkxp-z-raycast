@@ -18,8 +18,8 @@
 #include <ruby.h>
 #include <string>
 
-// Forward Declaration so that RaycastEntity can use RaycastLevelData
-class RaycastLevelData;
+// Forward Declaration so that RaycastEntity can use RaycastLevel
+class RaycastLevel;
 
 class RaycastEntity : public RaycastObject{
 	public:
@@ -38,24 +38,24 @@ class RaycastEntity : public RaycastObject{
 		bool isSprintSpeedSet() const;
 		void clearSprintSpeed();
 		
-		RaycastHit* raycast(const RaycastLevelData &level, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
-		RaycastHit* raycast(const RaycastLevelData &level, Vec2D dir, double limit = -1, int ctrlFlags = 0);
-		RaycastHit* raycastForward(const RaycastLevelData &level, double limit = -1, int ctrlFlags = 0);
-		RaycastHit* raycastReach(const RaycastLevelData &level, double dirX, double dirY, int ctrlFlags = 0);
-		RaycastHit* raycastReach(const RaycastLevelData &level, Vec2D dir, int ctrlFlags = 0);
-		RaycastHit* raycastReachForward(const RaycastLevelData &level, int ctrlFlags = 0);
-		RaycastHit* raycastToPoint(const RaycastLevelData &level, double x, double y, int hitLimit = 1, int ctrlFlags = 0);
+		RaycastHit* raycast(const RaycastLevel &level, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
+		RaycastHit* raycast(const RaycastLevel &level, Vec2D dir, double limit = -1, int ctrlFlags = 0);
+		RaycastHit* raycastForward(const RaycastLevel &level, double limit = -1, int ctrlFlags = 0);
+		RaycastHit* raycastReach(const RaycastLevel &level, double dirX, double dirY, int ctrlFlags = 0);
+		RaycastHit* raycastReach(const RaycastLevel &level, Vec2D dir, int ctrlFlags = 0);
+		RaycastHit* raycastReachForward(const RaycastLevel &level, int ctrlFlags = 0);
+		RaycastHit* raycastToPoint(const RaycastLevel &level, double x, double y, int hitLimit = 1, int ctrlFlags = 0);
 		
 		void turn(double r, double delta, double analog = 1.0);
-		RaycastHit* move(const RaycastLevelData &level, double dir, double delta, double analog, double speed);
-		RaycastHit* move(const RaycastLevelData &level, double dir, double delta, double analog = 1.0);
-		RaycastHit* moveForward(const RaycastLevelData &level, double delta, double analog, double speed);
-		RaycastHit* moveForward(const RaycastLevelData &level, double delta, double analog = 1.0);
-		RaycastHit* moveCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog, double speed);
-		RaycastHit* moveCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog = 1.0);
-		RaycastHit* sprint(const RaycastLevelData &level, double dir, double delta, double analog = 1.0);
-		RaycastHit* sprintForward(const RaycastLevelData &level, double delta, double analog = 1.0);
-		RaycastHit* sprintCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog = 1.0);
+		RaycastHit* move(const RaycastLevel &level, double dir, double delta, double analog, double speed);
+		RaycastHit* move(const RaycastLevel &level, double dir, double delta, double analog = 1.0);
+		RaycastHit* moveForward(const RaycastLevel &level, double delta, double analog, double speed);
+		RaycastHit* moveForward(const RaycastLevel &level, double delta, double analog = 1.0);
+		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, double speed);
+		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog = 1.0);
+		RaycastHit* sprint(const RaycastLevel &level, double dir, double delta, double analog = 1.0);
+		RaycastHit* sprintForward(const RaycastLevel &level, double delta, double analog = 1.0);
+		RaycastHit* sprintCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog = 1.0);
 		
 		RaycastObjectClassType type() const override;
 		bool instanceOf(RaycastObjectClassType type) const override;

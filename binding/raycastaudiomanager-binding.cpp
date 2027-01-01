@@ -39,7 +39,7 @@ RB_METHOD_GUARD(raycastAudioManagerInitialize){
     double volume = 100.0;
 	rb_get_args(argc, argv, "o|f", &lvl, &volume RB_ARG_END);
 	
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(lvl, RaycastLevelType);
 	
 	GFX_GUARD_EXC(o = new RaycastAudioManager(level,volume););
 	
@@ -53,7 +53,7 @@ RB_METHOD_GUARD(raycastAudioManagerGetLevel){
 	RB_UNUSED_PARAM;
 	RaycastAudioManager *o = getPrivateData<RaycastAudioManager>(self);
 	
-	RaycastLevelData *level = 0;
+	RaycastLevel *level = 0;
 	GFX_GUARD_EXC(level = o->getLevel(););
 	
 	return wrapRaycast(level);
@@ -66,7 +66,7 @@ RB_METHOD_GUARD(raycastAudioManagerSetLevel){
 	
 	VALUE lvl;
 	rb_get_args(argc, argv, "o", &lvl RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(lvl, RaycastLevelType);
 	
 	GFX_GUARD_EXC(o->setLevel(level););
 		

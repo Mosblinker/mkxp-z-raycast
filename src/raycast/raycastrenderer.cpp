@@ -19,7 +19,7 @@
 #include "exception.h"
 #include "debugwriter.h"
 
-RaycastRenderer::RaycastRenderer(int width, int height, RaycastLevelData* level, Bitmap *defaultTex, VALUE defaultRuby) {
+RaycastRenderer::RaycastRenderer(int width, int height, RaycastLevel* level, Bitmap *defaultTex, VALUE defaultRuby) {
 	image = new Bitmap(width, height);
 	imageRuby = Qnil;
 	buffer = SDL_CreateRGBSurfaceWithFormat(0,width,height,32,SDL_PIXELFORMAT_ABGR8888);
@@ -63,11 +63,11 @@ void RaycastRenderer::setBufferRuby(VALUE ruby){
 	imageRuby = ruby;
 }
 
-RaycastLevelData* RaycastRenderer::getLevel() const{
+RaycastLevel* RaycastRenderer::getLevel() const{
 	return level;
 }
 
-void RaycastRenderer::setLevel(RaycastLevelData* level){
+void RaycastRenderer::setLevel(RaycastLevel* level){
 	if (!level)
 		throw Exception(Exception::ArgumentError, "Level data cannot be null");
 	this->level = level;

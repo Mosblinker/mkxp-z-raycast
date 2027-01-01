@@ -26,7 +26,7 @@
 class RaycastRenderer : public Disposable{
 	public:
 		VALUE rubySelf;
-		RaycastRenderer(int width, int height, RaycastLevelData* level, Bitmap *defaultTex = nullptr, VALUE defaultRuby = Qnil);
+		RaycastRenderer(int width, int height, RaycastLevel* level, Bitmap *defaultTex = nullptr, VALUE defaultRuby = Qnil);
 		~RaycastRenderer();
 		RaycastPointerList<RaycastCachedTexture>& getTextures();
         const RaycastPointerList<RaycastCachedTexture>& getTextures() const;
@@ -48,8 +48,8 @@ class RaycastRenderer : public Disposable{
 		Bitmap* getBuffer() const;
 		DECL_ATTR(BufferRuby, VALUE);
 		
-		RaycastLevelData* getLevel() const;
-		void setLevel(RaycastLevelData* level);
+		RaycastLevel* getLevel() const;
+		void setLevel(RaycastLevel* level);
 		
 		void createTextures();
 		void render();
@@ -79,7 +79,7 @@ class RaycastRenderer : public Disposable{
 		RaycastPointerNameMap<RaycastCachedTexture> sprites;
 		RaycastPointerNameMap<RaycastCachedTexture> loadedSprites;
 		RaycastCachedTexture defaultTexture;
-		RaycastLevelData* level = nullptr;
+		RaycastLevel* level = nullptr;
 };
 
 #endif

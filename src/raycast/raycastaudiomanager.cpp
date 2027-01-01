@@ -77,7 +77,7 @@ struct RaycastSoundOpenHandler : FileSystem::OpenHandler {
 	}
 };
 
-RaycastAudioManager::RaycastAudioManager(RaycastLevelData *level, double volume){
+RaycastAudioManager::RaycastAudioManager(RaycastLevel *level, double volume){
 	if (!level)
 		throw Exception(Exception::ArgumentError, "Level data cannot be null");
 	if (volume < 0.0 || volume > 100.0)
@@ -184,11 +184,11 @@ ALuint RaycastAudioManager::getMonoBuffer(const std::string &path){
 	return handler.buffer;
 }
 
-RaycastLevelData* RaycastAudioManager::getLevel() const{
+RaycastLevel* RaycastAudioManager::getLevel() const{
 	return level;
 }
 
-void RaycastAudioManager::setLevel(RaycastLevelData* level){
+void RaycastAudioManager::setLevel(RaycastLevel* level){
 	if (!level)
 		throw Exception(Exception::ArgumentError, "Level data cannot be null");
 	this->level = level;

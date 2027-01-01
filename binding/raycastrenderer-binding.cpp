@@ -123,7 +123,7 @@ RB_METHOD_GUARD(raycastRendererInitialize){
 	int w, h;
 	rb_get_args(argc, argv, "iio|o", &w, &h, &lvl, &defTex RB_ARG_END);
 	
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(lvl, RaycastLevelType);
 	Bitmap *defTexture = nullptr;
 	if (!NIL_P(defTex)){
 		if (RB_TYPE_P(defTex, T_STRING)){
@@ -192,7 +192,7 @@ RB_METHOD_GUARD(raycastRendererGetLevel){
 	RB_UNUSED_PARAM;
 	RaycastRenderer *o = getPrivateData<RaycastRenderer>(self);
 	
-	RaycastLevelData *level = 0;
+	RaycastLevel *level = 0;
 	GFX_GUARD_EXC(level = o->getLevel(););
 	
 	return wrapRaycast(level);
@@ -205,7 +205,7 @@ RB_METHOD_GUARD(raycastRendererSetLevel){
 	
 	VALUE lvl;
 	rb_get_args(argc, argv, "o", &lvl RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(lvl, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(lvl, RaycastLevelType);
 	
 	GFX_GUARD_EXC(o->setLevel(level););
 		

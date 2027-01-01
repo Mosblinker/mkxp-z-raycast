@@ -26,11 +26,11 @@ class RaycastAudioManager : public Disposable{
 	public:
 		VALUE rubySelf;
 		
-		RaycastAudioManager(RaycastLevelData *level, double volume = 100.0);
+		RaycastAudioManager(RaycastLevel *level, double volume = 100.0);
 		~RaycastAudioManager();
 
-		RaycastLevelData* getLevel() const;
-		void setLevel(RaycastLevelData* level);
+		RaycastLevel* getLevel() const;
+		void setLevel(RaycastLevel* level);
 		
 		void update(double delta);
 		void update(double delta, double volume);
@@ -78,7 +78,7 @@ class RaycastAudioManager : public Disposable{
 		bool hasInitSettings = false;
 		int flags = 0;
 
-		RaycastLevelData *level;
+		RaycastLevel *level;
 		
 		std::vector<ActiveSource> activeSources;
 		// Cache the decoded buffers keyed by the audio path

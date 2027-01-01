@@ -32,26 +32,26 @@ struct RaycastObjectProxyMap{
 	int type;
 };
 
-// RaycastLevelData layer proxy
-struct RaycastLevelDataLayer{
-	RaycastLevelData *level;
-	RaycastLevelDataLayerTypeEnum type;
+// RaycastLevel layer proxy
+struct RaycastLevelLayer{
+	RaycastLevel *level;
+	RaycastLevelLayerTypeEnum type;
 	VALUE levelRuby;
 	
 	VALUE get(int x, int y) const;
 	void set(int x, int y, VALUE value);
 };
 
-// RaycastLevelData list proxy
-struct RaycastLevelDataProxyList{
-    RaycastLevelData *level;
+// RaycastLevel list proxy
+struct RaycastLevelProxyList{
+    RaycastLevel *level;
     VALUE levelRuby;
     int type;
 };
 
-// RaycastLevelData map proxy
-struct RaycastLevelDataProxyMap{
-    RaycastLevelData *level;
+// RaycastLevel map proxy
+struct RaycastLevelProxyMap{
+    RaycastLevel *level;
     VALUE levelRuby;
 };
 
@@ -83,10 +83,10 @@ extern const rb_data_type_t RaycastObjectProxyMapType;
 extern const rb_data_type_t RaycastEntityType;
 extern const rb_data_type_t RaycastPlayerType;
 extern const rb_data_type_t RaycastHitType;
-extern const rb_data_type_t RaycastLevelDataType;
-extern const rb_data_type_t RaycastLevelDataLayerType;
-extern const rb_data_type_t RaycastLevelDataProxyListType;
-extern const rb_data_type_t RaycastLevelDataProxyMapType;
+extern const rb_data_type_t RaycastLevelType;
+extern const rb_data_type_t RaycastLevelLayerType;
+extern const rb_data_type_t RaycastLevelProxyListType;
+extern const rb_data_type_t RaycastLevelProxyMapType;
 extern const rb_data_type_t RaycastRendererType;
 extern const rb_data_type_t RaycastTextureCacheType;
 extern const rb_data_type_t RaycastSpriteCacheType;
@@ -102,10 +102,10 @@ extern VALUE rb_cRaycastObjectProxyMap;
 extern VALUE rb_cRaycastEntity;
 extern VALUE rb_cRaycastPlayer;
 extern VALUE rb_cRaycastHit;
-extern VALUE rb_cRaycastLevelData;
-extern VALUE rb_cRaycastLevelDataLayer;
-extern VALUE rb_cRaycastLevelDataProxyList;
-extern VALUE rb_cRaycastLevelDataProxyMap;
+extern VALUE rb_cRaycastLevel;
+extern VALUE rb_cRaycastLevelLayer;
+extern VALUE rb_cRaycastLevelProxyList;
+extern VALUE rb_cRaycastLevelProxyMap;
 extern VALUE rb_cRaycastRenderer;
 extern VALUE rb_cRaycastTextureCache;
 extern VALUE rb_cRaycastSpriteCache;
@@ -120,7 +120,7 @@ void raycastObjectMark(void *ptr);
 VALUE wrapRaycast(RaycastAudioState* obj);
 VALUE wrapRaycast(RaycastSpritePath* obj);
 VALUE wrapRaycast(RaycastObject* obj);
-VALUE wrapRaycast(RaycastLevelData *obj);
+VALUE wrapRaycast(RaycastLevel *obj);
 VALUE wrapRaycast(RaycastHit* hit);
 VALUE wrapRaycast(RaycastCachedTexture* texture);
 
@@ -146,8 +146,8 @@ void raycastObjectProxyMapBindingsInit();
 void raycastEntityBindingsInit();
 void raycastPlayerBindingsInit();
 void raycastHitBindingsInit();
-void raycastLevelDataBindingsInit();
-void raycastLevelDataProxyBindingsInit();
+void raycastLevelBindingsInit();
+void raycastLevelProxyBindingsInit();
 void raycastRendererBindingInit();
 void raycastTextureCacheBindingsInit();
 void raycastSpriteCacheBindingsInit();

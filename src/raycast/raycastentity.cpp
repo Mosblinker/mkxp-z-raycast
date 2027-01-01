@@ -79,35 +79,35 @@ void RaycastEntity::turn(double r, double delta, double analog){
 	rotate(r * delta * analog * -1);
 }
 
-RaycastHit* RaycastEntity::raycast(const RaycastLevelData &level, double dirX, double dirY, double limit, int ctrlFlags){
+RaycastHit* RaycastEntity::raycast(const RaycastLevel &level, double dirX, double dirY, double limit, int ctrlFlags){
 	return raycastFromPoint(level,getX(),getY(),dirX,dirY,limit,ctrlFlags);
 }
 
-RaycastHit* RaycastEntity::raycast(const RaycastLevelData &level, Vec2D dir, double limit, int ctrlFlags){
+RaycastHit* RaycastEntity::raycast(const RaycastLevel &level, Vec2D dir, double limit, int ctrlFlags){
 	return raycast(level,dir.x,dir.y,limit,ctrlFlags);
 }
 
-RaycastHit* RaycastEntity::raycastForward(const RaycastLevelData &level, double limit, int ctrlFlags){
+RaycastHit* RaycastEntity::raycastForward(const RaycastLevel &level, double limit, int ctrlFlags){
 	return raycast(level,getDirX(),getDirY(),limit,ctrlFlags);
 }
 
-RaycastHit* RaycastEntity::raycastReach(const RaycastLevelData &level, double dirX, double dirY, int ctrlFlags){
+RaycastHit* RaycastEntity::raycastReach(const RaycastLevel &level, double dirX, double dirY, int ctrlFlags){
 	return raycast(level,dirX,dirY,getReach(),ctrlFlags);
 }
 
-RaycastHit* RaycastEntity::raycastReach(const RaycastLevelData &level, Vec2D dir, int ctrlFlags){
+RaycastHit* RaycastEntity::raycastReach(const RaycastLevel &level, Vec2D dir, int ctrlFlags){
 	return raycastReach(level, dir.x, dir.y, ctrlFlags);
 }
 
-RaycastHit* RaycastEntity::raycastReachForward(const RaycastLevelData &level, int ctrlFlags){
+RaycastHit* RaycastEntity::raycastReachForward(const RaycastLevel &level, int ctrlFlags){
 	return raycastReach(level, getDirX(),getDirY(), ctrlFlags);
 }
 
-RaycastHit* RaycastEntity::raycastToPoint(const RaycastLevelData &level, double x, double y, int hitLimit, int ctrlFlags){
+RaycastHit* RaycastEntity::raycastToPoint(const RaycastLevel &level, double x, double y, int hitLimit, int ctrlFlags){
 	return raycastBetweenPoints(level,getX(),getY(),x,y,hitLimit,ctrlFlags);
 }
 
-RaycastHit* RaycastEntity::move(const RaycastLevelData &level, double dir, double delta, double analog, double speed){
+RaycastHit* RaycastEntity::move(const RaycastLevel &level, double dir, double delta, double analog, double speed){
 	Vec2D direction = Vec2D(getDirX(),getDirY());
 	if (dir != 0.0)
 		direction.rotate(dir);
@@ -133,19 +133,19 @@ RaycastHit* RaycastEntity::move(const RaycastLevelData &level, double dir, doubl
 		return hit;
 }
 
-RaycastHit* RaycastEntity::move(const RaycastLevelData &level, double dir, double delta, double analog){
+RaycastHit* RaycastEntity::move(const RaycastLevel &level, double dir, double delta, double analog){
 	return move(level,dir,delta,analog,getMoveSpeed());
 }
 
-RaycastHit* RaycastEntity::moveForward(const RaycastLevelData &level, double delta, double analog, double speed){
+RaycastHit* RaycastEntity::moveForward(const RaycastLevel &level, double delta, double analog, double speed){
 	return move(level,0.0,delta,analog,speed);
 }
 
-RaycastHit* RaycastEntity::moveForward(const RaycastLevelData &level, double delta, double analog){
+RaycastHit* RaycastEntity::moveForward(const RaycastLevel &level, double delta, double analog){
 	return moveForward(level,delta,analog,getMoveSpeed());
 }
 
-RaycastHit* RaycastEntity::moveCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog, double speed){
+RaycastHit* RaycastEntity::moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, double speed){
 	double dir = 0.0;
 	// Bound x and y directions to within -1 and 1
 	dirX = std::max(std::min(dirX,1),-1);
@@ -177,19 +177,19 @@ RaycastHit* RaycastEntity::moveCardinal(const RaycastLevelData &level, int dirX,
 	return move(level,dir,delta,analog,speed);
 }
 
-RaycastHit* RaycastEntity::moveCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog){
+RaycastHit* RaycastEntity::moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog){
 	return moveCardinal(level,dirX,dirY,delta,analog,getMoveSpeed());
 }
 
-RaycastHit* RaycastEntity::sprint(const RaycastLevelData &level, double dir, double delta, double analog){
+RaycastHit* RaycastEntity::sprint(const RaycastLevel &level, double dir, double delta, double analog){
 	return move(level,dir,delta,analog,getSprintSpeed());
 }
 
-RaycastHit* RaycastEntity::sprintForward(const RaycastLevelData &level, double delta, double analog){
+RaycastHit* RaycastEntity::sprintForward(const RaycastLevel &level, double delta, double analog){
 	return sprint(level,0.0,delta,analog);
 }
 
-RaycastHit* RaycastEntity::sprintCardinal(const RaycastLevelData &level, int dirX, int dirY, double delta, double analog){
+RaycastHit* RaycastEntity::sprintCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog){
 	return moveCardinal(level,dirX,dirY,delta,analog,getSprintSpeed());
 }
 

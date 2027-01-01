@@ -182,7 +182,7 @@ RB_METHOD_GUARD(raycastEntityRaycast){
 	double dirX, dirY;
 	double limit = -1;
 	rb_get_args(argc, argv, "off|f", &levelObj, &dirX, &dirY, &limit RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	RaycastHit* hit = o->raycast(*level,dirX,dirY,limit);
 	return wrapRaycast(hit);
 }
@@ -196,7 +196,7 @@ RB_METHOD_GUARD(raycastEntityRaycastRadians){
 	double dir;
 	double limit = -1;
 	rb_get_args(argc, argv, "of|f", &levelObj, &dir, &limit RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	RaycastHit* hit = o->raycast(*level,cos(dir),sin(dir),limit);
 	return wrapRaycast(hit);
 }
@@ -209,7 +209,7 @@ RB_METHOD_GUARD(raycastEntityRaycastForward){
 	VALUE levelObj;
 	double limit = -1;
 	rb_get_args(argc, argv, "o|f", &levelObj, &limit RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	RaycastHit* hit = o->raycastForward(*level,limit);
 	return wrapRaycast(hit);
 }
@@ -222,7 +222,7 @@ RB_METHOD_GUARD(raycastEntityRaycastReach){
 	VALUE levelObj;
 	double dirX, dirY;
 	rb_get_args(argc, argv, "off", &levelObj, &dirX, &dirY RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	RaycastHit* hit = o->raycastReach(*level,dirX,dirY);
 	return wrapRaycast(hit);
 }
@@ -235,7 +235,7 @@ RB_METHOD_GUARD(raycastEntityRaycastReachRadians){
 	VALUE levelObj;
 	double dir;
 	rb_get_args(argc, argv, "of", &levelObj, &dir RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	RaycastHit* hit = o->raycastReach(*level,cos(dir),sin(dir));
 	return wrapRaycast(hit);
 }
@@ -247,7 +247,7 @@ RB_METHOD_GUARD(raycastEntityRaycastReachForward){
 	
 	VALUE levelObj;
 	rb_get_args(argc, argv, "o", &levelObj RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	RaycastHit* hit = o->raycastReachForward(*level);
 	return wrapRaycast(hit);
 }
@@ -263,7 +263,7 @@ RB_METHOD_GUARD(raycastEntityMove){
 	double analog = 1.0;
 	VALUE speed = Qnil;
 	rb_get_args(argc, argv, "off|fo", &levelObj, &dir, &delta, &analog, &speed RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	if (NIL_P(speed))
 		hit = o->move(*level,dir,delta,analog);
 	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
@@ -284,7 +284,7 @@ RB_METHOD_GUARD(raycastEntityMoveForward){
 	double analog = 1.0;
 	VALUE speed = Qnil;
 	rb_get_args(argc, argv, "of|fo", &levelObj, &delta, &analog, &speed RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	if (NIL_P(speed))
 		hit = o->moveForward(*level,delta,analog);
 	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
@@ -306,7 +306,7 @@ RB_METHOD_GUARD(raycastEntityMoveCardinal){
 	double analog = 1.0;
 	VALUE speed = Qnil;
 	rb_get_args(argc, argv, "oiif|fo", &levelObj, &dirX, &dirY, &delta, &analog, &speed RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	if (NIL_P(speed))
 		hit = o->moveCardinal(*level,dirX,dirY,delta,analog);
 	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
@@ -325,7 +325,7 @@ RB_METHOD_GUARD(raycastEntitySprint){
 	double dir, delta;
 	double analog = 1.0;
 	rb_get_args(argc, argv, "off|f", &levelObj, &dir, &delta, &analog RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	RaycastHit* hit = o->sprint(*level,dir,delta,analog);
 	return wrapRaycast(hit);
 }
@@ -339,7 +339,7 @@ RB_METHOD_GUARD(raycastEntitySprintForward){
 	double delta;
 	double analog = 1.0;
 	rb_get_args(argc, argv, "of|f", &levelObj, &delta, &analog RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	RaycastHit* hit = o->sprintForward(*level,delta,analog);
 	return wrapRaycast(hit);
 }
@@ -354,7 +354,7 @@ RB_METHOD_GUARD(raycastEntitySprintCardinal){
 	double delta;
 	double analog = 1.0;
 	rb_get_args(argc, argv, "oiif|f", &levelObj, &dirX, &dirY, &delta, &analog RB_ARG_END);
-	RaycastLevelData *level = getPrivateDataCheck<RaycastLevelData>(levelObj, RaycastLevelDataType);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
 	RaycastHit* hit = o->sprintCardinal(*level,dirX,dirY,delta,analog);
 	return wrapRaycast(hit);
 }

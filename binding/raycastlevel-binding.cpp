@@ -1,9 +1,9 @@
 #include "raycast-binding-types.h"
 
-VALUE rb_cRaycastLevelData = Qnil;
+VALUE rb_cRaycastLevel = Qnil;
 
 static int addAudioToLevel(VALUE key, VALUE value, VALUE arg){
-	RaycastLevelData *obj = reinterpret_cast<RaycastLevelData*>(arg);
+	RaycastLevel *obj = reinterpret_cast<RaycastLevel*>(arg);
 	
 	// Check the values provided
 	std::string k = getSymbolOrStringKey(key);
@@ -16,7 +16,7 @@ static int addAudioToLevel(VALUE key, VALUE value, VALUE arg){
 	return ST_CONTINUE;
 }
 
-void RaycastLevelData::initIntVectorFromArray(VALUE arr, int size, std::vector<int>& vector, int defaultValue){
+void RaycastLevel::initIntVectorFromArray(VALUE arr, int size, std::vector<int>& vector, int defaultValue){
 	vector.resize(size, defaultValue);
 	Check_Type(arr, T_ARRAY);
 	
@@ -27,12 +27,12 @@ void RaycastLevelData::initIntVectorFromArray(VALUE arr, int size, std::vector<i
 		if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
 			value = NUM2INT(cell);
 		else
-			rb_raise(rb_eArgError, "corrupted RaycastLevelData marshal data");
+			rb_raise(rb_eArgError, "corrupted RaycastLevel marshal data");
 		vector.at(i) = value;
 	}
 }
 
-void RaycastLevelData::initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState>& audio){
+void RaycastLevel::initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState>& audio){
 	Check_Type(arr, T_ARRAY);
 	
 	long len = RARRAY_LEN(arr);
@@ -46,11 +46,11 @@ void RaycastLevelData::initAudioFromArray(VALUE arr, RaycastPointerList<RaycastP
 	}
 }
 
-RaycastLevelData::RaycastLevelData(VALUE arr){
+RaycastLevel::RaycastLevel(VALUE arr){
 	Check_Type(arr, T_ARRAY);
 	
 	if (RARRAY_LEN(arr) < 14)
-		rb_raise(rb_eArgError, "corrupted RaycastLevelData marshal data");
+		rb_raise(rb_eArgError, "corrupted RaycastLevel marshal data");
 	
 	w = NUM2INT(rb_ary_entry(arr, 0));
 	h = NUM2INT(rb_ary_entry(arr, 1));
@@ -103,7 +103,7 @@ RaycastLevelData::RaycastLevelData(VALUE arr){
 	initAudioFromArray(rb_ary_entry(arr, 13), oneShotAudio);
 }
 
-VALUE RaycastLevelData::intVectorToArray(const std::vector<int>& vector, VALUE arr) const{
+VALUE RaycastLevel::intVectorToArray(const std::vector<int>& vector, VALUE arr) const{
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	else
@@ -116,7 +116,7 @@ VALUE RaycastLevelData::intVectorToArray(const std::vector<int>& vector, VALUE a
 	return arr;
 }
 
-VALUE RaycastLevelData::audioToArray(const RaycastPointerList<RaycastPositionalAudioState>& audio, VALUE arr) const{
+VALUE RaycastLevel::audioToArray(const RaycastPointerList<RaycastPositionalAudioState>& audio, VALUE arr) const{
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	else
@@ -128,7 +128,7 @@ VALUE RaycastLevelData::audioToArray(const RaycastPointerList<RaycastPositionalA
 	return arr;
 }
 
-VALUE RaycastLevelData::toMarshalArray(VALUE arr) const{
+VALUE RaycastLevel::toMarshalArray(VALUE arr) const{
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	else
@@ -168,7 +168,7 @@ VALUE RaycastLevelData::toMarshalArray(VALUE arr) const{
 	return arr;
 }
 
-void RaycastLevelData::setHSL(int x, int y, double h, double s, double l){
+void RaycastLevel::setHSL(int x, int y, double h, double s, double l){
 	int index = getIndex(x,y,true);
 	hsl.at(index).set(h,s,l);
 
@@ -180,7 +180,7 @@ void RaycastLevelData::setHSL(int x, int y, double h, double s, double l){
 	}
 }
 
-void RaycastLevelData::updateHeapColor(const Color &color, VALUE ruby, sigslot::connection con){
+void RaycastLevel::updateHeapColor(const Color &color, VALUE ruby, sigslot::connection con){
 	if (!NIL_P(ruby)){
 		Color *wrapped = getPrivateDataCheck<Color>(ruby, ColorType);
 		con.block();
@@ -189,16 +189,16 @@ void RaycastLevelData::updateHeapColor(const Color &color, VALUE ruby, sigslot::
 	}
 }
 
-VALUE wrapRaycast(RaycastLevelData *obj){
+VALUE wrapRaycast(RaycastLevel *obj){
 	if (!obj)
 		return Qnil;
 	if (!NIL_P(obj->rubySelf))
 		return obj->rubySelf;
-	obj->rubySelf = TypedData_Wrap_Struct(rb_cRaycastLevelData, &RaycastLevelDataType, obj);
+	obj->rubySelf = TypedData_Wrap_Struct(rb_cRaycastLevel, &RaycastLevelType, obj);
 	return obj->rubySelf;
 }
 
-VALUE RaycastLevelDataLayer::get(int x, int y) const{
+VALUE RaycastLevelLayer::get(int x, int y) const{
 	if (!level->contains(x,y))
 		return Qnil;
 	switch(type){
@@ -232,7 +232,7 @@ VALUE RaycastLevelDataLayer::get(int x, int y) const{
 	}
 }
 
-void RaycastLevelDataLayer::set(int x, int y, VALUE value){
+void RaycastLevelLayer::set(int x, int y, VALUE value){
 	int vInt = 0;
 //	double vDouble = 0;
 	bool vBool = false;
@@ -291,9 +291,9 @@ void RaycastLevelDataLayer::set(int x, int y, VALUE value){
 	}
 }
 
-// Add RaycastLevelData class
-static void raycastLevelDataMark(void *ptr){
-	RaycastLevelData *data = static_cast<RaycastLevelData*>(ptr);
+// Add RaycastLevel class
+static void raycastLevelMark(void *ptr){
+	RaycastLevel *data = static_cast<RaycastLevel*>(ptr);
 	if (data){
 		for (auto i = data->getRubyLayers()->begin(); i != data->getRubyLayers()->end(); ++i){
 			if (!NIL_P(i->second))
@@ -331,15 +331,15 @@ static void raycastLevelDataMark(void *ptr){
 	}
 }
 
-static void raycastLevelDataFree(void *ptr){
-	delete static_cast<RaycastLevelData*>(ptr);
+static void raycastLevelFree(void *ptr){
+	delete static_cast<RaycastLevel*>(ptr);
 }
 
-const rb_data_type_t RaycastLevelDataType = {
-	"RaycastLevelData",
+const rb_data_type_t RaycastLevelType = {
+	"RaycastLevel",
 	{
-		raycastLevelDataMark,
-		raycastLevelDataFree,
+		raycastLevelMark,
+		raycastLevelFree,
 		nullptr
 	},
 	nullptr,
@@ -347,13 +347,13 @@ const rb_data_type_t RaycastLevelDataType = {
 	RUBY_TYPED_FREE_IMMEDIATELY
 };
 
-static VALUE raycastLevelDataAllocate(VALUE klass){
-	return TypedData_Wrap_Struct(klass, &RaycastLevelDataType, nullptr);
+static VALUE raycastLevelAllocate(VALUE klass){
+	return TypedData_Wrap_Struct(klass, &RaycastLevelType, nullptr);
 }
 
-// Add RaycastLevelData methods
-RB_METHOD_GUARD(raycastLevelDataInitialize){
-	RaycastLevelData *data = 0;
+// Add RaycastLevel methods
+RB_METHOD_GUARD(raycastLevelInitialize){
+	RaycastLevel *data = 0;
 	
 	int width, height;
 	VALUE arr = Qnil;
@@ -391,7 +391,7 @@ RB_METHOD_GUARD(raycastLevelDataInitialize){
 		ceil = getPrivateDataCheck<Color>(color2, ColorType);
 	}
 	
-	data = new RaycastLevelData(width,height,player,*floor,*ceil);
+	data = new RaycastLevel(width,height,player,*floor,*ceil);
 
 	if (!NIL_P(arr)){
 		Check_Type(arr, T_ARRAY);
@@ -490,35 +490,35 @@ RB_METHOD_GUARD(raycastLevelDataInitialize){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD(raycastLevelDataWidth){
+RB_METHOD(raycastLevelWidth){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	return rb_fix_new(o->width());
 }
 
-RB_METHOD(raycastLevelDataHeight){
+RB_METHOD(raycastLevelHeight){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	return rb_fix_new(o->height());
 }
 
-RB_METHOD(raycastLevelDataSize){
+RB_METHOD(raycastLevelSize){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	return rb_fix_new(o->size());
 }
 
-RB_METHOD_GUARD(raycastLevelDataGetPlayer){
+RB_METHOD_GUARD(raycastLevelGetPlayer){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	return wrapRaycast(o->getPlayer());
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetPlayer){
+RB_METHOD_GUARD(raycastLevelSetPlayer){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	VALUE plr;
 	rb_get_args(argc, argv, "o", &plr RB_ARG_END);
@@ -533,19 +533,19 @@ RB_METHOD_GUARD(raycastLevelDataSetPlayer){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD(raycastLevelDataGetFloorColor){
+RB_METHOD(raycastLevelGetFloorColor){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	// if (NIL_P(o->floorColorRuby))
 	// 	o->floorColorRuby = wrapObject(&o->getFloorColor(),ColorType);
 	// return o->floorColorRuby;
 	return wrapObject(new Color(o->getFloorColor()),ColorType);
 }
 
-RB_METHOD_GUARD(raycastLevelDataSetFloorColor){
+RB_METHOD_GUARD(raycastLevelSetFloorColor){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	VALUE color;
 	
@@ -558,19 +558,19 @@ RB_METHOD_GUARD(raycastLevelDataSetFloorColor){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD(raycastLevelDataGetCeilingColor){
+RB_METHOD(raycastLevelGetCeilingColor){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	// if (NIL_P(o->ceilingColorRuby))
 	// 	o->ceilingColorRuby = wrapObject(&o->getCeilingColor(),ColorType);
 	// return o->ceilingColorRuby;
 	return wrapObject(new Color(o->getCeilingColor()),ColorType);
 }
 
-RB_METHOD_GUARD(raycastLevelDataSetCeilingColor){
+RB_METHOD_GUARD(raycastLevelSetCeilingColor){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	VALUE color;
 	
@@ -583,30 +583,30 @@ RB_METHOD_GUARD(raycastLevelDataSetCeilingColor){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataContains){
+RB_METHOD_GUARD(raycastLevelContains){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	int x,y;
 	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
 	return rb_bool_new(o->contains(x,y));
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetMap){
+RB_METHOD_GUARD(raycastLevelGetMap){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	int x,y;
 	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
 	return rb_fix_new(o->get(x,y));
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetMap){
+RB_METHOD_GUARD(raycastLevelSetMap){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	int x,y,value;
 	rb_get_args(argc, argv, "iii", &x, &y, &value RB_ARG_END);
 	o->set(x,y,value);
@@ -614,35 +614,35 @@ RB_METHOD_GUARD(raycastLevelDataSetMap){
 }
 RB_METHOD_GUARD_END
 
-VALUE getRaycastLevelDataLayer(RaycastLevelData *o, RaycastLevelDataLayerTypeEnum type){
+VALUE getRaycastLevelLayer(RaycastLevel *o, RaycastLevelLayerTypeEnum type){
 	if (o->hasRubyLayer(type)){
 		VALUE layer = o->getRubyLayer(type);
 		if (!NIL_P(layer))
 			return layer;
 	}
-	RaycastLevelDataLayer *l = new RaycastLevelDataLayer();
+	RaycastLevelLayer *l = new RaycastLevelLayer();
 	l->level = o;
 	l->type = type;
 	l->levelRuby = o->rubySelf;
-	VALUE layer = TypedData_Wrap_Struct(rb_cRaycastLevelDataLayer, &RaycastLevelDataLayerType, l);
+	VALUE layer = TypedData_Wrap_Struct(rb_cRaycastLevelLayer, &RaycastLevelLayerType, l);
 	o->setRubyLayer(type,layer);
 	return layer;
 }
 
-//RB_METHOD_GUARD(raycastLevelDataGetFloor){
+//RB_METHOD_GUARD(raycastLevelGetFloor){
 //	RB_UNUSED_PARAM;
 //	
-//	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+//	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 //	int x,y;
 //	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
 //	return rb_fix_new(o->getFloor(x,y));
 //}
 //RB_METHOD_GUARD_END
 //
-//RB_METHOD_GUARD(raycastLevelDataSetFloor){
+//RB_METHOD_GUARD(raycastLevelSetFloor){
 //	RB_UNUSED_PARAM;
 //	
-//	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+//	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 //	int x,y,value;
 //	rb_get_args(argc, argv, "iii", &x, &y, &value RB_ARG_END);
 //	o->setFloor(x,y,value);
@@ -650,20 +650,20 @@ VALUE getRaycastLevelDataLayer(RaycastLevelData *o, RaycastLevelDataLayerTypeEnu
 //}
 //RB_METHOD_GUARD_END
 //
-//RB_METHOD_GUARD(raycastLevelDataGetCeiling){
+//RB_METHOD_GUARD(raycastLevelGetCeiling){
 //	RB_UNUSED_PARAM;
 //	
-//	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+//	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 //	int x,y;
 //	rb_get_args(argc, argv, "ii", &x, &y RB_ARG_END);
 //	return rb_fix_new(o->getCeiling(x,y));
 //}
 //RB_METHOD_GUARD_END
 //
-//RB_METHOD_GUARD(raycastLevelDataSetCeiling){
+//RB_METHOD_GUARD(raycastLevelSetCeiling){
 //	RB_UNUSED_PARAM;
 //	
-//	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+//	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 //	int x,y,value;
 //	rb_get_args(argc, argv, "iii", &x, &y, &value RB_ARG_END);
 //	o->setCeiling(x,y,value);
@@ -671,99 +671,99 @@ VALUE getRaycastLevelDataLayer(RaycastLevelData *o, RaycastLevelDataLayerTypeEnu
 //}
 //RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(RaycastLevelDataProxyGetMap){
+RB_METHOD_GUARD(RaycastLevelProxyGetMap){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_MAP_LAYER);
+	return getRaycastLevelLayer(o,RAYCAST_LEVEL_DATA_MAP_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataCollision){
+RB_METHOD_GUARD(raycastLevelCollision){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_COLLISION_LAYER);
+	return getRaycastLevelLayer(o,RAYCAST_LEVEL_DATA_COLLISION_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataHorizFlipped){
+RB_METHOD_GUARD(raycastLevelHorizFlipped){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_HORIZ_FLIPPED_LAYER);
+	return getRaycastLevelLayer(o,RAYCAST_LEVEL_DATA_HORIZ_FLIPPED_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataVertFlipped){
+RB_METHOD_GUARD(raycastLevelVertFlipped){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_VERT_FLIPPED_LAYER);
+	return getRaycastLevelLayer(o,RAYCAST_LEVEL_DATA_VERT_FLIPPED_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataInverted){
+RB_METHOD_GUARD(raycastLevelInverted){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_INVERTED_LAYER);
+	return getRaycastLevelLayer(o,RAYCAST_LEVEL_DATA_INVERTED_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataRotated){
+RB_METHOD_GUARD(raycastLevelRotated){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_ROTATED_LAYER);
+	return getRaycastLevelLayer(o,RAYCAST_LEVEL_DATA_ROTATED_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataHSL){
+RB_METHOD_GUARD(raycastLevelHSL){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_HSL_LAYER);
+	return getRaycastLevelLayer(o,RAYCAST_LEVEL_DATA_HSL_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataRedChannel){
+RB_METHOD_GUARD(raycastLevelRedChannel){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_RED_CHANNEL_LAYER);
+	return getRaycastLevelLayer(o,RAYCAST_LEVEL_DATA_RED_CHANNEL_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGreenChannel){
+RB_METHOD_GUARD(raycastLevelGreenChannel){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_GREEN_CHANNEL_LAYER);
+	return getRaycastLevelLayer(o,RAYCAST_LEVEL_DATA_GREEN_CHANNEL_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataBlueChannel){
+RB_METHOD_GUARD(raycastLevelBlueChannel){
 	RB_UNUSED_PARAM;
 	
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataLayer(o,RAYCAST_LEVEL_DATA_BLUE_CHANNEL_LAYER);
+	return getRaycastLevelLayer(o,RAYCAST_LEVEL_DATA_BLUE_CHANNEL_LAYER);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetHSL){
+RB_METHOD_GUARD(raycastLevelSetHSL){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	int x,y;
 	double h, s, l;
@@ -775,9 +775,9 @@ RB_METHOD_GUARD(raycastLevelDataSetHSL){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetScreenHorizFlipped){
+RB_METHOD_GUARD(raycastLevelGetScreenHorizFlipped){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	bool value = false;
 	GFX_GUARD_EXC(value = o->getScreenHorizFlipped(););
@@ -786,9 +786,9 @@ RB_METHOD_GUARD(raycastLevelDataGetScreenHorizFlipped){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetScreenHorizFlipped){
+RB_METHOD_GUARD(raycastLevelSetScreenHorizFlipped){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	bool value;
 	rb_get_args(argc, argv, "b", &value RB_ARG_END);
@@ -799,9 +799,9 @@ RB_METHOD_GUARD(raycastLevelDataSetScreenHorizFlipped){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetScreenVertFlipped){
+RB_METHOD_GUARD(raycastLevelGetScreenVertFlipped){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	bool value = false;
 	GFX_GUARD_EXC(value = o->getScreenVertFlipped(););
@@ -810,9 +810,9 @@ RB_METHOD_GUARD(raycastLevelDataGetScreenVertFlipped){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetScreenVertFlipped){
+RB_METHOD_GUARD(raycastLevelSetScreenVertFlipped){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	bool value;
 	rb_get_args(argc, argv, "b", &value RB_ARG_END);
@@ -823,9 +823,9 @@ RB_METHOD_GUARD(raycastLevelDataSetScreenVertFlipped){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetScreenInverted){
+RB_METHOD_GUARD(raycastLevelGetScreenInverted){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	bool value = false;
 	GFX_GUARD_EXC(value = o->getScreenInverted(););
@@ -834,9 +834,9 @@ RB_METHOD_GUARD(raycastLevelDataGetScreenInverted){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetScreenInverted){
+RB_METHOD_GUARD(raycastLevelSetScreenInverted){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	bool value;
 	rb_get_args(argc, argv, "b", &value RB_ARG_END);
@@ -847,9 +847,9 @@ RB_METHOD_GUARD(raycastLevelDataSetScreenInverted){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetScreenRedChannel){
+RB_METHOD_GUARD(raycastLevelGetScreenRedChannel){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	double value = 0;
 	GFX_GUARD_EXC(value = o->getScreenRedChannel(););
@@ -858,9 +858,9 @@ RB_METHOD_GUARD(raycastLevelDataGetScreenRedChannel){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetScreenRedChannel){
+RB_METHOD_GUARD(raycastLevelSetScreenRedChannel){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	double value;
 	rb_get_args(argc, argv, "f", &value RB_ARG_END);
@@ -871,9 +871,9 @@ RB_METHOD_GUARD(raycastLevelDataSetScreenRedChannel){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetScreenGreenChannel){
+RB_METHOD_GUARD(raycastLevelGetScreenGreenChannel){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	double value = 0;
 	GFX_GUARD_EXC(value = o->getScreenGreenChannel(););
@@ -882,9 +882,9 @@ RB_METHOD_GUARD(raycastLevelDataGetScreenGreenChannel){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetScreenGreenChannel){
+RB_METHOD_GUARD(raycastLevelSetScreenGreenChannel){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	double value;
 	rb_get_args(argc, argv, "f", &value RB_ARG_END);
@@ -895,9 +895,9 @@ RB_METHOD_GUARD(raycastLevelDataSetScreenGreenChannel){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataGetScreenBlueChannel){
+RB_METHOD_GUARD(raycastLevelGetScreenBlueChannel){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	double value = 0;
 	GFX_GUARD_EXC(value = o->getScreenBlueChannel(););
@@ -906,9 +906,9 @@ RB_METHOD_GUARD(raycastLevelDataGetScreenBlueChannel){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataSetScreenBlueChannel){
+RB_METHOD_GUARD(raycastLevelSetScreenBlueChannel){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	double value;
 	rb_get_args(argc, argv, "f", &value RB_ARG_END);
@@ -919,7 +919,7 @@ RB_METHOD_GUARD(raycastLevelDataSetScreenBlueChannel){
 }
 RB_METHOD_GUARD_END
 
-VALUE getRaycastLevelDataProxyList(RaycastLevelData *o, int type){
+VALUE getRaycastLevelProxyList(RaycastLevel *o, int type){
 	VALUE proxy = Qnil;
 	switch(type){
 		case 0:
@@ -932,11 +932,11 @@ VALUE getRaycastLevelDataProxyList(RaycastLevelData *o, int type){
 			return Qnil;
 	}
 	if (NIL_P(proxy)){
-		RaycastLevelDataProxyList *l = new RaycastLevelDataProxyList();
+		RaycastLevelProxyList *l = new RaycastLevelProxyList();
 		l->level = o;
 		l->type = type;
 		l->levelRuby = o->rubySelf;
-		proxy = TypedData_Wrap_Struct(rb_cRaycastLevelDataProxyList, &RaycastLevelDataProxyListType, l);
+		proxy = TypedData_Wrap_Struct(rb_cRaycastLevelProxyList, &RaycastLevelProxyListType, l);
 		switch(type){
 			case 0:
 				o->getObjects().rubyProxy = proxy;
@@ -949,45 +949,45 @@ VALUE getRaycastLevelDataProxyList(RaycastLevelData *o, int type){
 	return proxy;
 }
 
-VALUE getRaycastLevelDataProxyMap(RaycastLevelData *o){
+VALUE getRaycastLevelProxyMap(RaycastLevel *o){
 	VALUE proxy = o->getAudioStates().rubyProxy;
 	if (NIL_P(proxy)){
-		RaycastLevelDataProxyMap* m = new RaycastLevelDataProxyMap();
+		RaycastLevelProxyMap* m = new RaycastLevelProxyMap();
 		m->level = o;
 		m->levelRuby = o->rubySelf;
-		proxy = TypedData_Wrap_Struct(rb_cRaycastLevelDataProxyMap, &RaycastLevelDataProxyMapType, m);
+		proxy = TypedData_Wrap_Struct(rb_cRaycastLevelProxyMap, &RaycastLevelProxyMapType, m);
 		o->getAudioStates().rubyProxy = proxy;
 	}
 	return proxy;
 }
 
-RB_METHOD_GUARD(raycastLevelDataObjects){
+RB_METHOD_GUARD(raycastLevelObjects){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataProxyList(o, 0);
+	return getRaycastLevelProxyList(o, 0);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataAudio){
+RB_METHOD_GUARD(raycastLevelAudio){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataProxyMap(o);
+	return getRaycastLevelProxyMap(o);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataAudioOneShot){
+RB_METHOD_GUARD(raycastLevelAudioOneShot){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
-	return getRaycastLevelDataProxyList(o, 1);
+	return getRaycastLevelProxyList(o, 1);
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataPlayAudioOneShot){
+RB_METHOD_GUARD(raycastLevelPlayAudioOneShot){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 
 	if (argc == 1){
 		VALUE obj;
@@ -1027,9 +1027,9 @@ RB_METHOD_GUARD(raycastLevelDataPlayAudioOneShot){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastLevelDataPlayAudioOneShotGlobal){
+RB_METHOD_GUARD(raycastLevelPlayAudioOneShotGlobal){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 
 	if (argc == 1){
 		VALUE obj;
@@ -1057,20 +1057,20 @@ RB_METHOD_GUARD(raycastLevelDataPlayAudioOneShotGlobal){
 RB_METHOD_GUARD_END
 
 // Save and load methods
-RB_METHOD(RaycastLevelDataMarshalDump){
+RB_METHOD(RaycastLevelMarshalDump){
 	RB_UNUSED_PARAM;
-	RaycastLevelData *o = getPrivateData<RaycastLevelData>(self);
+	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
 	
 	return o->toMarshalArray();
 }
 
-RB_METHOD_GUARD(RaycastLevelDataMarshalLoad){
+RB_METHOD_GUARD(RaycastLevelMarshalLoad){
 	RB_UNUSED_PARAM;
 	
 	VALUE arr;
 	rb_get_args(argc, argv, "o", &arr RB_ARG_END);
 	
-	RaycastLevelData* o = new RaycastLevelData(arr);
+	RaycastLevel* o = new RaycastLevel(arr);
 	
 	RTYPEDDATA_DATA(self) = o;
 	o->rubySelf = self;
@@ -1078,62 +1078,62 @@ RB_METHOD_GUARD(RaycastLevelDataMarshalLoad){
 }
 RB_METHOD_GUARD_END
 
-void raycastLevelDataBindingsInit(){
-    // Register the RaycastLevelData class and methods
-	rb_cRaycastLevelData = rb_define_class("RaycastLevelData", rb_cObject);
-	rb_define_alloc_func(rb_cRaycastLevelData, raycastLevelDataAllocate);
+void raycastLevelBindingsInit(){
+    // Register the RaycastLevel class and methods
+	rb_cRaycastLevel = rb_define_class("RaycastLevel", rb_cObject);
+	rb_define_alloc_func(rb_cRaycastLevel, raycastLevelAllocate);
 
-    _rb_define_method(rb_cRaycastLevelData,"initialize",raycastLevelDataInitialize);
-	_rb_define_method(rb_cRaycastLevelData,"width",raycastLevelDataWidth);
-	_rb_define_method(rb_cRaycastLevelData,"height",raycastLevelDataHeight);
-	_rb_define_method(rb_cRaycastLevelData,"size",raycastLevelDataSize);
-	_rb_define_method(rb_cRaycastLevelData,"player",raycastLevelDataGetPlayer);
-	_rb_define_method(rb_cRaycastLevelData,"player=",raycastLevelDataSetPlayer);
-	_rb_define_method(rb_cRaycastLevelData,"floor_color",raycastLevelDataGetFloorColor);
-	_rb_define_method(rb_cRaycastLevelData,"floor_color=",raycastLevelDataSetFloorColor);
-	_rb_define_method(rb_cRaycastLevelData,"ceiling_color",raycastLevelDataGetCeilingColor);
-	_rb_define_method(rb_cRaycastLevelData,"ceiling_color=",raycastLevelDataSetCeilingColor);
-	_rb_define_method(rb_cRaycastLevelData,"contains?",raycastLevelDataContains);
+    _rb_define_method(rb_cRaycastLevel,"initialize",raycastLevelInitialize);
+	_rb_define_method(rb_cRaycastLevel,"width",raycastLevelWidth);
+	_rb_define_method(rb_cRaycastLevel,"height",raycastLevelHeight);
+	_rb_define_method(rb_cRaycastLevel,"size",raycastLevelSize);
+	_rb_define_method(rb_cRaycastLevel,"player",raycastLevelGetPlayer);
+	_rb_define_method(rb_cRaycastLevel,"player=",raycastLevelSetPlayer);
+	_rb_define_method(rb_cRaycastLevel,"floor_color",raycastLevelGetFloorColor);
+	_rb_define_method(rb_cRaycastLevel,"floor_color=",raycastLevelSetFloorColor);
+	_rb_define_method(rb_cRaycastLevel,"ceiling_color",raycastLevelGetCeilingColor);
+	_rb_define_method(rb_cRaycastLevel,"ceiling_color=",raycastLevelSetCeilingColor);
+	_rb_define_method(rb_cRaycastLevel,"contains?",raycastLevelContains);
 
-	_rb_define_method(rb_cRaycastLevelData,"[]",raycastLevelDataGetMap);
-	_rb_define_method(rb_cRaycastLevelData,"[]=",raycastLevelDataSetMap);
+	_rb_define_method(rb_cRaycastLevel,"[]",raycastLevelGetMap);
+	_rb_define_method(rb_cRaycastLevel,"[]=",raycastLevelSetMap);
 
-	_rb_define_method(rb_cRaycastLevelData,"map",RaycastLevelDataProxyGetMap);
-//	_rb_define_method(rb_cRaycastLevelData,"floor",raycastLevelDataFloor);
-//	_rb_define_method(rb_cRaycastLevelData,"ceiling",raycastLevelDataCeiling);
-	_rb_define_method(rb_cRaycastLevelData,"collision",raycastLevelDataCollision);
-	_rb_define_method(rb_cRaycastLevelData,"flipped_horizontally",raycastLevelDataHorizFlipped);
-	_rb_define_method(rb_cRaycastLevelData,"flipped_vertically",raycastLevelDataVertFlipped);
-	_rb_define_method(rb_cRaycastLevelData,"rotated",raycastLevelDataRotated);
-	_rb_define_method(rb_cRaycastLevelData,"inverted",raycastLevelDataInverted);
-	_rb_define_method(rb_cRaycastLevelData,"hsl",raycastLevelDataHSL);
-	_rb_define_method(rb_cRaycastLevelData,"set_hsl",raycastLevelDataSetHSL);
-	_rb_define_method(rb_cRaycastLevelData,"red_channel",raycastLevelDataRedChannel);
-	_rb_define_method(rb_cRaycastLevelData,"green_channel",raycastLevelDataGreenChannel);
-	_rb_define_method(rb_cRaycastLevelData,"blue_channel",raycastLevelDataBlueChannel);
+	_rb_define_method(rb_cRaycastLevel,"map",RaycastLevelProxyGetMap);
+//	_rb_define_method(rb_cRaycastLevel,"floor",raycastLevelFloor);
+//	_rb_define_method(rb_cRaycastLevel,"ceiling",raycastLevelCeiling);
+	_rb_define_method(rb_cRaycastLevel,"collision",raycastLevelCollision);
+	_rb_define_method(rb_cRaycastLevel,"flipped_horizontally",raycastLevelHorizFlipped);
+	_rb_define_method(rb_cRaycastLevel,"flipped_vertically",raycastLevelVertFlipped);
+	_rb_define_method(rb_cRaycastLevel,"rotated",raycastLevelRotated);
+	_rb_define_method(rb_cRaycastLevel,"inverted",raycastLevelInverted);
+	_rb_define_method(rb_cRaycastLevel,"hsl",raycastLevelHSL);
+	_rb_define_method(rb_cRaycastLevel,"set_hsl",raycastLevelSetHSL);
+	_rb_define_method(rb_cRaycastLevel,"red_channel",raycastLevelRedChannel);
+	_rb_define_method(rb_cRaycastLevel,"green_channel",raycastLevelGreenChannel);
+	_rb_define_method(rb_cRaycastLevel,"blue_channel",raycastLevelBlueChannel);
 
-	_rb_define_method(rb_cRaycastLevelData,"screen_flipped_horizontally?",raycastLevelDataGetScreenHorizFlipped);
-	_rb_define_method(rb_cRaycastLevelData,"screen_flipped_horizontally=",raycastLevelDataGetScreenHorizFlipped);
-	_rb_define_method(rb_cRaycastLevelData,"screen_flipped_vertically?",raycastLevelDataGetScreenVertFlipped);
-	_rb_define_method(rb_cRaycastLevelData,"screen_flipped_vertically=",raycastLevelDataGetScreenVertFlipped);
-	_rb_define_method(rb_cRaycastLevelData,"screen_inverted?",raycastLevelDataGetScreenInverted);
-	_rb_define_method(rb_cRaycastLevelData,"screen_inverted=",raycastLevelDataSetScreenInverted);
-	_rb_define_method(rb_cRaycastLevelData,"screen_red_channel",raycastLevelDataGetScreenRedChannel);
-	_rb_define_method(rb_cRaycastLevelData,"screen_red_channel=",raycastLevelDataSetScreenRedChannel);
-	_rb_define_method(rb_cRaycastLevelData,"screen_green_channel",raycastLevelDataGetScreenGreenChannel);
-	_rb_define_method(rb_cRaycastLevelData,"screen_green_channel=",raycastLevelDataSetScreenGreenChannel);
-	_rb_define_method(rb_cRaycastLevelData,"screen_blue_channel",raycastLevelDataGetScreenBlueChannel);
-	_rb_define_method(rb_cRaycastLevelData,"screen_blue_channel=",raycastLevelDataSetScreenBlueChannel);
+	_rb_define_method(rb_cRaycastLevel,"screen_flipped_horizontally?",raycastLevelGetScreenHorizFlipped);
+	_rb_define_method(rb_cRaycastLevel,"screen_flipped_horizontally=",raycastLevelGetScreenHorizFlipped);
+	_rb_define_method(rb_cRaycastLevel,"screen_flipped_vertically?",raycastLevelGetScreenVertFlipped);
+	_rb_define_method(rb_cRaycastLevel,"screen_flipped_vertically=",raycastLevelGetScreenVertFlipped);
+	_rb_define_method(rb_cRaycastLevel,"screen_inverted?",raycastLevelGetScreenInverted);
+	_rb_define_method(rb_cRaycastLevel,"screen_inverted=",raycastLevelSetScreenInverted);
+	_rb_define_method(rb_cRaycastLevel,"screen_red_channel",raycastLevelGetScreenRedChannel);
+	_rb_define_method(rb_cRaycastLevel,"screen_red_channel=",raycastLevelSetScreenRedChannel);
+	_rb_define_method(rb_cRaycastLevel,"screen_green_channel",raycastLevelGetScreenGreenChannel);
+	_rb_define_method(rb_cRaycastLevel,"screen_green_channel=",raycastLevelSetScreenGreenChannel);
+	_rb_define_method(rb_cRaycastLevel,"screen_blue_channel",raycastLevelGetScreenBlueChannel);
+	_rb_define_method(rb_cRaycastLevel,"screen_blue_channel=",raycastLevelSetScreenBlueChannel);
 
-	_rb_define_method(rb_cRaycastLevelData,"play_one_shot",raycastLevelDataPlayAudioOneShot);
-	_rb_define_method(rb_cRaycastLevelData,"play_one_shot_global",raycastLevelDataPlayAudioOneShotGlobal);
+	_rb_define_method(rb_cRaycastLevel,"play_one_shot",raycastLevelPlayAudioOneShot);
+	_rb_define_method(rb_cRaycastLevel,"play_one_shot_global",raycastLevelPlayAudioOneShotGlobal);
 
-	_rb_define_method(rb_cRaycastLevelData,"objects",raycastLevelDataObjects);
-	_rb_define_method(rb_cRaycastLevelData,"audio",raycastLevelDataAudio);
-	// _rb_define_method(rb_cRaycastLevelData,"one_shot_audio",raycastLevelDataAudioOneShot);
+	_rb_define_method(rb_cRaycastLevel,"objects",raycastLevelObjects);
+	_rb_define_method(rb_cRaycastLevel,"audio",raycastLevelAudio);
+	// _rb_define_method(rb_cRaycastLevel,"one_shot_audio",raycastLevelAudioOneShot);
 
     // Save and load methods
-    _rb_define_method(rb_cRaycastLevelData,"marshal_dump",RaycastLevelDataMarshalDump);
-	_rb_define_method(rb_cRaycastLevelData,"marshal_load",RaycastLevelDataMarshalLoad);
+    _rb_define_method(rb_cRaycastLevel,"marshal_dump",RaycastLevelMarshalDump);
+	_rb_define_method(rb_cRaycastLevel,"marshal_load",RaycastLevelMarshalLoad);
 
 }

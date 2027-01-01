@@ -12,7 +12,7 @@
 #include <cstdlib>
 #include <sigslot/signal.hpp>
 
-RaycastLevelData::RaycastLevelData(int width, int height, RaycastPlayer* player, double fr, double fg, double fb, double cr, double cg, double cb){
+RaycastLevel::RaycastLevel(int width, int height, RaycastPlayer* player, double fr, double fg, double fb, double cr, double cg, double cb){
 	w = width;
 	h = height;
 	this -> floorC = Color(fr,fg,fb);
@@ -30,17 +30,17 @@ RaycastLevelData::RaycastLevelData(int width, int height, RaycastPlayer* player,
 	rubySelf = Qnil;
 }
 
-RaycastLevelData::RaycastLevelData(int width, int height, RaycastPlayer* player, const Color &floor, const Color &ceiling) : 
-		RaycastLevelData(width,height,player,floor.red,floor.green,floor.blue,ceiling.red,ceiling.green,ceiling.blue){
+RaycastLevel::RaycastLevel(int width, int height, RaycastPlayer* player, const Color &floor, const Color &ceiling) : 
+		RaycastLevel(width,height,player,floor.red,floor.green,floor.blue,ceiling.red,ceiling.green,ceiling.blue){
 	
 }
 
-RaycastLevelData::RaycastLevelData(int width, int height, RaycastPlayer* player, int floor, int ceiling)  : 
-		RaycastLevelData(width,height,player,(floor >> 16) & 0xFF,(floor >> 8) & 0xFF,floor & 0xFF,(ceiling >> 16) & 0xFF,(ceiling >> 8) & 0xFF,ceiling & 0xFF){
+RaycastLevel::RaycastLevel(int width, int height, RaycastPlayer* player, int floor, int ceiling)  : 
+		RaycastLevel(width,height,player,(floor >> 16) & 0xFF,(floor >> 8) & 0xFF,floor & 0xFF,(ceiling >> 16) & 0xFF,(ceiling >> 8) & 0xFF,ceiling & 0xFF){
 	
 }
 
-RaycastLevelData::~RaycastLevelData(){
+RaycastLevel::~RaycastLevel(){
 	for (int i = 0; i < hslCon.size(); i++){
 		hslCon.at(i).disconnect();
 	}
@@ -48,100 +48,100 @@ RaycastLevelData::~RaycastLevelData(){
 	ceilingCCon.disconnect();
 }
 
-int RaycastLevelData::width() const{
+int RaycastLevel::width() const{
 	return w;
 }
 
-int RaycastLevelData::height() const{
+int RaycastLevel::height() const{
 	return h;
 }
 
-int RaycastLevelData::size() const{
+int RaycastLevel::size() const{
 	return w * h;
 }
 
-Color& RaycastLevelData::getFloorColor(){
+Color& RaycastLevel::getFloorColor(){
 	return floorC;
 }
 
-const Color& RaycastLevelData::getFloorColor() const{
+const Color& RaycastLevel::getFloorColor() const{
 	return floorC;
 }
 
-void RaycastLevelData::setFloorColor(const Color &color){
+void RaycastLevel::setFloorColor(const Color &color){
 	floorC.red = color.red;
 	floorC.green = color.green;
 	floorC.blue = color.blue;
 	// updateHeapColor(floorC,floorColorRuby, floorCCon);
 }
 
-void RaycastLevelData::setFloorColor(int color){
+void RaycastLevel::setFloorColor(int color){
 	floorC = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
 	// updateHeapColor(floorC,floorColorRuby, floorCCon);
 }
 
-void RaycastLevelData::setFloorColor(unsigned char r, unsigned char g, unsigned char b){
+void RaycastLevel::setFloorColor(unsigned char r, unsigned char g, unsigned char b){
 	floorC = Color(r, g, b);
 	// updateHeapColor(floorC,floorColorRuby, floorCCon);
 }
 
-Color& RaycastLevelData::getCeilingColor(){
+Color& RaycastLevel::getCeilingColor(){
 	return ceilingC;
 }
 
-const Color& RaycastLevelData::getCeilingColor() const{
+const Color& RaycastLevel::getCeilingColor() const{
 	return ceilingC;
 }
 
-void RaycastLevelData::setCeilingColor(const Color &color){
+void RaycastLevel::setCeilingColor(const Color &color){
 	ceilingC.red = color.red;
 	ceilingC.green = color.green;
 	ceilingC.blue = color.blue;
 }
 
-void RaycastLevelData::setCeilingColor(int color){
+void RaycastLevel::setCeilingColor(int color){
 	ceilingC = Color((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
 }
 
-void RaycastLevelData::setCeilingColor(unsigned char r, unsigned char g, unsigned char b){
+void RaycastLevel::setCeilingColor(unsigned char r, unsigned char g, unsigned char b){
 	ceilingC = Color(r, g, b);
 }
 
-bool RaycastLevelData::contains(int x, int y) const{
+bool RaycastLevel::contains(int x, int y) const{
 	return x >= 0 && x < w && y >= 0 && y < h;
 }
 
-int RaycastLevelData::getIndex(int x, int y, bool check) const{
+int RaycastLevel::getIndex(int x, int y, bool check) const{
 	if (check && !contains(x,y))
 		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map %d x %d", x, y, w, h);
 	return y*w+x;
 }
 
-int RaycastLevelData::get(int x, int y) const{
+int RaycastLevel::get(int x, int y) const{
 	if (!contains(x,y))
 		return 1;
 	return map.at(getIndex(x,y));
 }
 
-void RaycastLevelData::set(int x, int y, int value){
+void RaycastLevel::set(int x, int y, int value){
 	map.at(getIndex(x,y,true)) = value;
 }
 
-int RaycastLevelData::getFlags(int x, int y) const{
+int RaycastLevel::getFlags(int x, int y) const{
 	if (!contains(x,y))
 		return 0;
 	return mapFlags.at(getIndex(x,y));
 }
 
-void RaycastLevelData::setFlags(int x, int y, int value){
+void RaycastLevel::setFlags(int x, int y, int value){
 	mapFlags.at(getIndex(x,y,true)) = value;
 }
 
-bool RaycastLevelData::getFlag(int x, int y, int flag) const{
+bool RaycastLevel::getFlag(int x, int y, int flag) const{
 	return (getFlags(x,y) & flag) != 0;
 }
 
-void RaycastLevelData::setFlag(int x, int y, int flag, bool value){
+void RaycastLevel::setFlag(int x, int y, int flag, bool value){
 	if (!contains(x,y))
 		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map %d x %d", x, y, w, h);
 	int flags = getFlags(x,y);
@@ -152,86 +152,86 @@ void RaycastLevelData::setFlag(int x, int y, int flag, bool value){
 	setFlags(x,y,flags);
 }
 
-bool RaycastLevelData::getHorizFlipped(int x, int y) const{
+bool RaycastLevel::getHorizFlipped(int x, int y) const{
 	return getFlag(x,y,0x00000001);
 }
 
-void RaycastLevelData::setHorizFlipped(int x, int y, bool value){
+void RaycastLevel::setHorizFlipped(int x, int y, bool value){
 	setFlag(x,y,0x00000001,value);
 }
 
-bool RaycastLevelData::getVertFlipped(int x, int y) const{
+bool RaycastLevel::getVertFlipped(int x, int y) const{
 	return getFlag(x,y,0x00000002);
 }
 
-void RaycastLevelData::setVertFlipped(int x, int y, bool value){
+void RaycastLevel::setVertFlipped(int x, int y, bool value){
 	setFlag(x,y,0x00000002,value);
 }
 
-bool RaycastLevelData::getInverted(int x, int y) const{
+bool RaycastLevel::getInverted(int x, int y) const{
 	return getFlag(x,y,0x00000004);
 }
 
-void RaycastLevelData::setInverted(int x, int y, bool value){
+void RaycastLevel::setInverted(int x, int y, bool value){
 	setFlag(x,y,0x00000004,value);
 }
 
-bool RaycastLevelData::getRotated(int x, int y) const{
+bool RaycastLevel::getRotated(int x, int y) const{
 	return getFlag(x,y,0x00000008);
 }
 
-void RaycastLevelData::setRotated(int x, int y, bool value){
+void RaycastLevel::setRotated(int x, int y, bool value){
 	setFlag(x,y,0x00000008,value);
 }
 
-bool RaycastLevelData::getRedChannel(int x, int y) const{
+bool RaycastLevel::getRedChannel(int x, int y) const{
 	return getFlag(x,y,0x00000010);
 }
 
-void RaycastLevelData::setRedChannel(int x, int y, bool value){
+void RaycastLevel::setRedChannel(int x, int y, bool value){
 	setFlag(x,y,0x00000010,value);
 }
 
-bool RaycastLevelData::getGreenChannel(int x, int y) const{
+bool RaycastLevel::getGreenChannel(int x, int y) const{
 	return getFlag(x,y,0x00000020);
 }
 
-void RaycastLevelData::setGreenChannel(int x, int y, bool value){
+void RaycastLevel::setGreenChannel(int x, int y, bool value){
 	setFlag(x,y,0x00000020,value);
 }
 
-bool RaycastLevelData::getBlueChannel(int x, int y) const{
+bool RaycastLevel::getBlueChannel(int x, int y) const{
 	return getFlag(x,y,0x00000040);
 }
 
-void RaycastLevelData::setBlueChannel(int x, int y, bool value){
+void RaycastLevel::setBlueChannel(int x, int y, bool value){
 	setFlag(x,y,0x00000040,value);
 }
 
-ShiftHSL& RaycastLevelData::getHSL(int x, int y){
+ShiftHSL& RaycastLevel::getHSL(int x, int y){
 	return hsl.at(getIndex(x,y,true));
 }
 
-const ShiftHSL& RaycastLevelData::getHSL(int x, int y) const{
+const ShiftHSL& RaycastLevel::getHSL(int x, int y) const{
 	return hsl.at(getIndex(x,y,true));
 }
 
-void RaycastLevelData::setHSL(int x, int y, const ShiftHSL& hsl){
+void RaycastLevel::setHSL(int x, int y, const ShiftHSL& hsl){
 	setHSL(x,y,hsl.hue,hsl.saturation,hsl.lightness);
 }
 
-VALUE RaycastLevelData::getHSLRuby(int x, int y) const{
+VALUE RaycastLevel::getHSLRuby(int x, int y) const{
 	if (!contains(x,y))
 		return Qnil;
 	return hslRuby.at(getIndex(x,y));
 }
 
-void RaycastLevelData::setHSLRuby(int x, int y, VALUE hsl){
+void RaycastLevel::setHSLRuby(int x, int y, VALUE hsl){
 	if (contains(x,y))
 		hslRuby.at(getIndex(x,y)) = hsl;
 }
 
-void RaycastLevelData::bindHSL(int x, int y, ShiftHSL *heapHSL){
+void RaycastLevel::bindHSL(int x, int y, ShiftHSL *heapHSL){
 	if (contains(x,y)){
 		int index = getIndex(x,y);
 		hslCon.at(index).disconnect();
@@ -243,172 +243,172 @@ void RaycastLevelData::bindHSL(int x, int y, ShiftHSL *heapHSL){
 	}
 }
 
-int RaycastLevelData::getCollision(int x, int y) const{
+int RaycastLevel::getCollision(int x, int y) const{
 	if (!contains(x,y))
 		return 1;
 	return mapCollision.at(getIndex(x,y));
 }
 
-void RaycastLevelData::setCollision(int x, int y, int collision){
+void RaycastLevel::setCollision(int x, int y, int collision){
 	if (contains(x,y))
 		mapCollision.at(getIndex(x,y)) = collision;
 	else
 		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
 }
 
-//int RaycastLevelData::getFloor(int x, int y) const{
+//int RaycastLevel::getFloor(int x, int y) const{
 //	if (!contains(x,y))
 //		return 0;
 //	return floor.at(getIndex(x,y));
 //}
 //
-//void RaycastLevelData::setFloor(int x, int y, int value){
+//void RaycastLevel::setFloor(int x, int y, int value){
 //	if (contains(x,y))
 //		floor.at(getIndex(x,y)) = value;
 //	else
 //		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
 //}
 //
-//int RaycastLevelData::getCeiling(int x, int y) const{
+//int RaycastLevel::getCeiling(int x, int y) const{
 //	if (!contains(x,y))
 //		return 0;
 //	return ceiling.at(getIndex(x,y));
 //}
 //
-//void RaycastLevelData::setCeiling(int x, int y, int value){
+//void RaycastLevel::setCeiling(int x, int y, int value){
 //	if (contains(x,y))
 //		ceiling.at(getIndex(x,y)) = value;
 //	else
 //		throw Exception(Exception::ArgumentError, "(%d, %d) out of range for map", x, y);
 //}
 
-VALUE RaycastLevelData::getRubyLayer(int type) const{
+VALUE RaycastLevel::getRubyLayer(int type) const{
 	if (hasRubyLayer(type))
 		return layers.at(type);
 	return Qnil;
 }
 
-void RaycastLevelData::setRubyLayer(int type, VALUE layer){
+void RaycastLevel::setRubyLayer(int type, VALUE layer){
 	if (hasRubyLayer(type))
 		layers.at(type) = layer;
 	else
 		layers.emplace(type,layer);
 }
 
-bool RaycastLevelData::hasRubyLayer(int type) const{
+bool RaycastLevel::hasRubyLayer(int type) const{
 	return layers.count(type);
 }
 
-const std::unordered_map<int, VALUE>* RaycastLevelData::getRubyLayers() const{
+const std::unordered_map<int, VALUE>* RaycastLevel::getRubyLayers() const{
 	return &layers;
 }
 
-RaycastPointerNameMap<RaycastPositionalAudioState>& RaycastLevelData::getAudioStates(){
+RaycastPointerNameMap<RaycastPositionalAudioState>& RaycastLevel::getAudioStates(){
 	return audioStates;
 }
 
-const RaycastPointerNameMap<RaycastPositionalAudioState>& RaycastLevelData::getAudioStates() const{
+const RaycastPointerNameMap<RaycastPositionalAudioState>& RaycastLevel::getAudioStates() const{
 	return audioStates;
 }
 
-RaycastPointerList<RaycastPositionalAudioState>& RaycastLevelData::getOneShotAudioStates(){
+RaycastPointerList<RaycastPositionalAudioState>& RaycastLevel::getOneShotAudioStates(){
 	return oneShotAudio;
 }
 
-const RaycastPointerList<RaycastPositionalAudioState>& RaycastLevelData::getOneShotAudioStates() const{
+const RaycastPointerList<RaycastPositionalAudioState>& RaycastLevel::getOneShotAudioStates() const{
 	return oneShotAudio;
 }
 
-RaycastPointerList<RaycastObject>& RaycastLevelData::getObjects(){
+RaycastPointerList<RaycastObject>& RaycastLevel::getObjects(){
 	return objects;
 }
 
-const RaycastPointerList<RaycastObject>& RaycastLevelData::getObjects() const{
+const RaycastPointerList<RaycastObject>& RaycastLevel::getObjects() const{
 	return objects;
 }
 
-RaycastPlayer* RaycastLevelData::getPlayer() const{
+RaycastPlayer* RaycastLevel::getPlayer() const{
 	return player;
 }
 
-void RaycastLevelData::setPlayer(RaycastPlayer* player){
+void RaycastLevel::setPlayer(RaycastPlayer* player){
 	this->player = player;
 }
 
-int RaycastLevelData::getFlags() const{
+int RaycastLevel::getFlags() const{
 	return flags;
 }
 
-void RaycastLevelData::setFlags(int flags){
+void RaycastLevel::setFlags(int flags){
 	this -> flags = flags;
 }
 
-bool RaycastLevelData::getFlag(int flag) const{
+bool RaycastLevel::getFlag(int flag) const{
 	return (flags & flag) != 0;
 }
 
-void RaycastLevelData::setFlag(int flag, bool value){
+void RaycastLevel::setFlag(int flag, bool value){
 	if (value)
 		flags |= flag;
 	else
 		flags &= ~flag;
 }
 
-double RaycastLevelData::getScreenRedChannel() const{
+double RaycastLevel::getScreenRedChannel() const{
 	return redChannel;
 }
 
-void RaycastLevelData::setScreenRedChannel(double value){
+void RaycastLevel::setScreenRedChannel(double value){
 	if (value < 0 || value > 255)
 		throw Exception(Exception::ArgumentError, "Red channel must be between 0 and 255");
 	redChannel = value;
 }
 
-double RaycastLevelData::getScreenGreenChannel() const{
+double RaycastLevel::getScreenGreenChannel() const{
 	return greenChannel;
 }
 
-void RaycastLevelData::setScreenGreenChannel(double value){
+void RaycastLevel::setScreenGreenChannel(double value){
 	if (value < 0 || value > 255)
 		throw Exception(Exception::ArgumentError, "Green channel must be between 0 and 255");
 	greenChannel = value;
 }
 
-double RaycastLevelData::getScreenBlueChannel() const{
+double RaycastLevel::getScreenBlueChannel() const{
 	return blueChannel;
 }
 
-void RaycastLevelData::setScreenBlueChannel(double value){
+void RaycastLevel::setScreenBlueChannel(double value){
 	if (value < 0 || value > 255)
 		throw Exception(Exception::ArgumentError, "Blue channel must be between 0 and 255");
 	blueChannel = value;
 }
 
-bool RaycastLevelData::getScreenInverted() const{
+bool RaycastLevel::getScreenInverted() const{
 	return getFlag(0x00000001);
 }
 
-void RaycastLevelData::setScreenInverted(bool value){
+void RaycastLevel::setScreenInverted(bool value){
 	return setFlag(0x00000001, value);
 }
 
-bool RaycastLevelData::getScreenHorizFlipped() const{
+bool RaycastLevel::getScreenHorizFlipped() const{
 	return getFlag(0x00000010);
 }
 
-void RaycastLevelData::setScreenHorizFlipped(bool value){
+void RaycastLevel::setScreenHorizFlipped(bool value){
 	return setFlag(0x00000002, value);
 }
 
-bool RaycastLevelData::getScreenVertFlipped() const{
+bool RaycastLevel::getScreenVertFlipped() const{
 	return getFlag(0x00000004);
 }
 
-void RaycastLevelData::setScreenVertFlipped(bool value){
+void RaycastLevel::setScreenVertFlipped(bool value){
 	return setFlag(0x00000004, value);
 }
 
-void RaycastLevelData::playOneShotAudio(double x, double y, const RaycastAudioState &state){
+void RaycastLevel::playOneShotAudio(double x, double y, const RaycastAudioState &state){
 	if (state.loops < 0)
 		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely");
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(x,y,state);
@@ -417,7 +417,7 @@ void RaycastLevelData::playOneShotAudio(double x, double y, const RaycastAudioSt
 	oneShotAudio.add(audio);
 }
 
-void RaycastLevelData::playOneShotAudio(const RaycastPositionalAudioState &state){
+void RaycastLevel::playOneShotAudio(const RaycastPositionalAudioState &state){
 	if (state.loops < 0)
 		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely");
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(state);
@@ -425,7 +425,7 @@ void RaycastLevelData::playOneShotAudio(const RaycastPositionalAudioState &state
 	oneShotAudio.add(audio);
 }
 
-void RaycastLevelData::playOneShotAudio(double x, double y, const std::string &path, bool isGlobal, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff, bool blockedByWalls, bool progressiveMuffle){
+void RaycastLevel::playOneShotAudio(double x, double y, const std::string &path, bool isGlobal, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff, bool blockedByWalls, bool progressiveMuffle){
 	if (loops < 0)
 		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely");
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState();
@@ -446,15 +446,15 @@ void RaycastLevelData::playOneShotAudio(double x, double y, const std::string &p
 	oneShotAudio.add(audio);
 }
 
-void RaycastLevelData::playOneShotAudio(double x, double y, const std::string &path, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff, bool blockedByWalls, bool progressiveMuffle){
+void RaycastLevel::playOneShotAudio(double x, double y, const std::string &path, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff, bool blockedByWalls, bool progressiveMuffle){
 	playOneShotAudio(x,y,path,false,volume,pitch,pitchRange,loops,refDist,maxDist,rolloff,blockedByWalls,progressiveMuffle);
 }
 
-void RaycastLevelData::playOneShotGlobalAudio(const std::string &path, double volume, double pitch, double pitchRange, int loops){
+void RaycastLevel::playOneShotGlobalAudio(const std::string &path, double volume, double pitch, double pitchRange, int loops){
 	playOneShotAudio(0, 0, path, true, volume, pitch,pitchRange,loops);
 }
 
-void RaycastLevelData::playOneShotGlobalAudio(const RaycastAudioState &state){
+void RaycastLevel::playOneShotGlobalAudio(const RaycastAudioState &state){
 	if (state.loops < 0)
 		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely");
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(state);
@@ -463,35 +463,35 @@ void RaycastLevelData::playOneShotGlobalAudio(const RaycastAudioState &state){
 	oneShotAudio.add(audio);
 }
 
-RaycastHit* RaycastLevelData::raycast(double x, double y, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycast(double x, double y, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
 	return raycastImpl(x,y,-2.0,-2.0,dirX,dirY,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycast(double x, double y, const Vec2D &dir, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycast(double x, double y, const Vec2D &dir, int ctrlFlags, int hitLimit) const{
 	return raycast(x,y,dir.x,dir.y,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycast(const RaycastObject &obj, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycast(const RaycastObject &obj, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
 	return raycast(obj.getX(),obj.getY(),dirX,dirY,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycast(const RaycastObject &obj, const Vec2D &dir, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycast(const RaycastObject &obj, const Vec2D &dir, int ctrlFlags, int hitLimit) const{
 	return raycast(obj,dir.x,dir.y,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycastForward(const RaycastObject &obj, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastForward(const RaycastObject &obj, int ctrlFlags, int hitLimit) const{
 	return raycast(obj,obj.getDirX(),obj.getDirY(),ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycastRad(double x, double y, double rad, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastRad(double x, double y, double rad, int ctrlFlags, int hitLimit) const{
 	return raycast(x,y,cos(rad),sin(rad),ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycastRad(const RaycastObject &obj, double rad, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastRad(const RaycastObject &obj, double rad, int ctrlFlags, int hitLimit) const{
 	return raycastRad(obj.getX(),obj.getY(),rad,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycastPoints(double x1, double y1, double x2, double y2, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastPoints(double x1, double y1, double x2, double y2, int ctrlFlags, int hitLimit) const{
 	double dx = x2-x1;
 	double dy = y2-y1;
 
@@ -505,29 +505,29 @@ RaycastHit* RaycastLevelData::raycastPoints(double x1, double y1, double x2, dou
 	return raycastImpl(x1,y1,x2,y2,dx / dist,dy / dist,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycastPoints(const RaycastObject &obj1, double x2, double y2, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastPoints(const RaycastObject &obj1, double x2, double y2, int ctrlFlags, int hitLimit) const{
 	return raycastPoints(obj1.getX(),obj1.getY(),x2,y2,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycastPoints(double x1, double y1, const RaycastObject &obj2, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastPoints(double x1, double y1, const RaycastObject &obj2, int ctrlFlags, int hitLimit) const{
 	return raycastPoints(x1,y2,obj1.getX(),obj2.getY(),ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycastPoints(const RaycastObject &obj1, const RaycastObject &obj2, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastPoints(const RaycastObject &obj1, const RaycastObject &obj2, int ctrlFlags, int hitLimit) const{
 	return raycastPoints(obj1,obj2.getX(),obj2.getY(),ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycastToPlayer(double x, double y, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastToPlayer(double x, double y, int ctrlFlags, int hitLimit) const{
 	if (player)
 		return raycastPoints(x,y,player->getX(),player.getY(),ctrlFlags,hitLimit);
 	return nullptr;
 }
 
-RaycastHit* RaycastLevelData::raycastToPlayer(const RaycastObject &obj, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastToPlayer(const RaycastObject &obj, int ctrlFlags, int hitLimit) const{
 	return raycastToPlayer(obj.getX(),obj.getY(),ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevelData::raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls
 	// TODO: Also add code for varying wall thicknesses.
@@ -626,7 +626,7 @@ RaycastHit* RaycastLevelData::raycastImpl(double x1, double y1, double x2, doubl
         return nullptr;
 }
 
-RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
+RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls
 	// TODO: Also add code for varying wall thicknesses.
@@ -714,11 +714,11 @@ RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, 
         return nullptr;
 }
 
-RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, const Vec2D &dir, double limit, int ctrlFlags){
+RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, const Vec2D &dir, double limit, int ctrlFlags){
 	return raycastFromPoint(level,x,y,dir.x,dir.y,limit,ctrlFlags);
 }
 
-RaycastHit* raycastBetweenPoints(const RaycastLevelData &level, double x1, double y1, double x2, double y2, int hitLimit, int ctrlFlags){
+RaycastHit* raycastBetweenPoints(const RaycastLevel &level, double x1, double y1, double x2, double y2, int hitLimit, int ctrlFlags){
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls
 	// TODO: Also add code for varying wall thicknesses.

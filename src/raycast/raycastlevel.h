@@ -22,11 +22,11 @@
 #include <unordered_map>
 #include <sigslot/signal.hpp>
 
-// Forward declaration so that RaycastLevelData can use a RaycastPlayer object
+// Forward declaration so that RaycastLevel can use a RaycastPlayer object
 class RaycastPlayer;
 
 // Add a proxy class for level data
-enum RaycastLevelDataLayerTypeEnum{
+enum RaycastLevelLayerTypeEnum{
 	RAYCAST_LEVEL_DATA_MAP_LAYER,
 	RAYCAST_LEVEL_DATA_COLLISION_LAYER,
 	RAYCAST_LEVEL_DATA_HORIZ_FLIPPED_LAYER,
@@ -45,14 +45,14 @@ enum RaycastLevelDataLayerTypeEnum{
 /**
 	
 */
-class RaycastLevelData{
+class RaycastLevel{
 	public:
 		// Keep track of this object in Ruby.
 		VALUE rubySelf;
-		RaycastLevelData(int width, int height, RaycastPlayer* player, int floor = 0, int ceiling = 0);
-		RaycastLevelData(int width, int height, RaycastPlayer* player, const Color &floor, const Color &ceiling);
-		RaycastLevelData(VALUE arr);
-		~RaycastLevelData();
+		RaycastLevel(int width, int height, RaycastPlayer* player, int floor = 0, int ceiling = 0);
+		RaycastLevel(int width, int height, RaycastPlayer* player, const Color &floor, const Color &ceiling);
+		RaycastLevel(VALUE arr);
+		~RaycastLevel();
 		
 		int width() const;
 		int height() const;
@@ -169,7 +169,7 @@ class RaycastLevelData{
 		RaycastHit* raycastToPlayer(const RaycastObject &obj, int ctrlFlags = 0, int hitLimit = 1) const;
 		
 	private:
-		RaycastLevelData(int width, int height, RaycastPlayer* player, double fr, double fg, double fb, double cr, double cg, double cb);
+		RaycastLevel(int width, int height, RaycastPlayer* player, double fr, double fg, double fb, double cr, double cg, double cb);
 		
 		int w;
 		int h;
@@ -210,8 +210,8 @@ class RaycastLevelData{
 		RaycastHit* raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, int ctrlFlags, int hitLimit) const;
 };
 
-RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
-RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, const Vec2D &dir, double limit = -1, int ctrlFlags = 0);
-RaycastHit* raycastBetweenPoints(const RaycastLevelData &level, double x1, double y1, double x2, double y2, int hitLimit = 1, int ctrlFlags = 0);
+RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
+RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, const Vec2D &dir, double limit = -1, int ctrlFlags = 0);
+RaycastHit* raycastBetweenPoints(const RaycastLevel &level, double x1, double y1, double x2, double y2, int hitLimit = 1, int ctrlFlags = 0);
 
 #endif
