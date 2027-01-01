@@ -152,13 +152,13 @@ class RaycastLevel{
 		bool hasRubyLayer(int type) const;
 		const std::unordered_map<int, VALUE>* getRubyLayers() const;
 
-		RaycastHit* raycast(double x, double y, double dirX, double dirY, int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycast(double x, double y, const Vec2D &dir, int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycast(const RaycastObject &obj, double dirX, double dirY, int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycast(const RaycastObject &obj, const Vec2D &dir, int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycastForward(const RaycastObject &obj, int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycastRad(double x, double y, double rad, int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycastRad(const RaycastObject &obj, double rad, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycast(double x, double y, double dirX, double dirY, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycast(double x, double y, const Vec2D &dir, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycast(const RaycastObject &obj, double dirX, double dirY, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycast(const RaycastObject &obj, const Vec2D &dir, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastForward(const RaycastObject &obj, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastRad(double x, double y, double rad, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastRad(const RaycastObject &obj, double rad, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
 
 		RaycastHit* raycastPoints(double x1, double y1, double x2, double y2, int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycastPoints(const RaycastObject &obj1, double x2, double y2, int ctrlFlags = 0, int hitLimit = 1) const;
