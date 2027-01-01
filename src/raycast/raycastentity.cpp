@@ -55,11 +55,11 @@ double RaycastEntity::getReach() const{
 
 void RaycastEntity::setSprintSpeed(double speed){
 	sprintSpeed = speed;
-	setFlag(0x00000800,true);
+	setFlag(0x00010000,true);
 }
 
 bool RaycastEntity::isSprintSpeedSet() const{
-	return isFlagSet(0x00000800);
+	return isFlagSet(0x00010000);
 }
 
 
@@ -71,7 +71,7 @@ double RaycastEntity::getSprintSpeed() const{
 
 void RaycastEntity::clearSprintSpeed(){
 	sprintSpeed = 0.0;
-	setFlag(0x00000800,false);
+	setFlag(0x00010000,false);
 }
 
 void RaycastEntity::turn(double r, double delta, double analog){
