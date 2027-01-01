@@ -316,6 +316,7 @@ DEF_PROP(RaycastObject, double, ScaleY, float, rb_float_new);
 DEF_PROP(RaycastObject, double, Z, float, rb_float_new);
 DEF_PROP(RaycastObject, bool, XorMode, bool, rb_bool_new);
 DEF_PROP(RaycastObject, bool, Negated, bool, rb_bool_new);
+DEF_PROP(RaycastObject, bool, Collision, bool, rb_bool_new);
 DEF_PROP_I(RaycastObject, Frame);
 
 RB_METHOD(RaycastObjectGetMapX){
@@ -711,6 +712,8 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"xor_mode=",RaycastObjectSetXorMode);
 	_rb_define_method(rb_cRaycastObject,"negated?",RaycastObjectGetNegated);
 	_rb_define_method(rb_cRaycastObject,"negated=",RaycastObjectSetNegated);
+	_rb_define_method(rb_cRaycastObject,"collision?",RaycastObjectGetCollision);
+	_rb_define_method(rb_cRaycastObject,"collision=",RaycastObjectSetCollision);
 	
 	_rb_define_method(rb_cRaycastObject,"radius",RaycastObjectGetRadius);
 	_rb_define_method(rb_cRaycastObject,"radius=",RaycastObjectSetRadius);

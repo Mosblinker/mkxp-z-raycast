@@ -68,6 +68,7 @@ class RaycastObject{
 		DECL_ATTR(Rotated, bool);
 		DECL_ATTR(XorMode, bool);
 		DECL_ATTR(Negated, bool);
+		DECL_ATTR(Collision, bool);
 		
 		DECL_ATTR(Radius, double);
 		
@@ -134,6 +135,7 @@ class RaycastObject{
 		unsigned int flags;
 		int frame;
 		std::string* texture;
+//		double animMult;
 
 		RaycastPointerNameMap<RaycastSpritePath> textures;
 		RaycastPointerNameMap<RaycastAudioState> audioStates;

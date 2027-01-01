@@ -16,7 +16,7 @@ bool raycastObjectInstanceOf(int type, RaycastObjectClassType castType){
 }
 
 RaycastObject::RaycastObject(double x,double y,double dir,double radius,std::string* texture){
-	flags = 0x0000000F;
+	flags = 0x0000010F;
 	this -> x = x;
 	this -> y = y;
 	this -> dir = Vec2D(1.0,0.0);
@@ -304,6 +304,14 @@ void RaycastObject::setNegated(bool value){
 
 bool RaycastObject::getNegated() const{
 	return isFlagSet(0x00000080);
+}
+
+void RaycastObject::setCollision(bool value){
+	setFlag(0x00000100,value);
+}
+
+bool RaycastObject::getCollision() const{
+	return isFlagSet(0x00000100);
 }
 
 RaycastObjectClassType RaycastObject::type() const{
