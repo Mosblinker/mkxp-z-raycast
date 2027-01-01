@@ -174,47 +174,6 @@ RB_METHOD_GUARD(RaycastEntityTurn){
 }
 RB_METHOD_GUARD_END
 
-RB_METHOD_GUARD(raycastEntityRaycast){
-	RB_UNUSED_PARAM;
-	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
-	
-	VALUE levelObj;
-	double dirX, dirY;
-	double limit = -1;
-	rb_get_args(argc, argv, "off|f", &levelObj, &dirX, &dirY, &limit RB_ARG_END);
-	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
-	RaycastHit* hit = o->raycast(*level,dirX,dirY,limit);
-	return wrapRaycast(hit);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastEntityRaycastRadians){
-	RB_UNUSED_PARAM;
-	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
-	
-	VALUE levelObj;
-	double dir;
-	double limit = -1;
-	rb_get_args(argc, argv, "of|f", &levelObj, &dir, &limit RB_ARG_END);
-	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
-	RaycastHit* hit = o->raycast(*level,cos(dir),sin(dir),limit);
-	return wrapRaycast(hit);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastEntityRaycastForward){
-	RB_UNUSED_PARAM;
-	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
-	
-	VALUE levelObj;
-	double limit = -1;
-	rb_get_args(argc, argv, "o|f", &levelObj, &limit RB_ARG_END);
-	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
-	RaycastHit* hit = o->raycastForward(*level,limit);
-	return wrapRaycast(hit);
-}
-RB_METHOD_GUARD_END
-
 RB_METHOD_GUARD(raycastEntityRaycastReach){
 	RB_UNUSED_PARAM;
 	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
@@ -410,9 +369,6 @@ void raycastEntityBindingsInit(){
 	_rb_define_method(rb_cRaycastEntity,"sprint_speed?",RaycastEntityIsSprintSpeedSet);
 	_rb_define_method(rb_cRaycastEntity,"turn",RaycastEntityTurn);
 
-    _rb_define_method(rb_cRaycastEntity,"raycast",raycastEntityRaycast);
-	_rb_define_method(rb_cRaycastEntity,"raycast_rad",raycastEntityRaycastRadians);
-	_rb_define_method(rb_cRaycastEntity,"raycast_forward",raycastEntityRaycastForward);
 	_rb_define_method(rb_cRaycastEntity,"raycast_reach",raycastEntityRaycastReach);
 	_rb_define_method(rb_cRaycastEntity,"raycast_reach_rad",raycastEntityRaycastReachRadians);
 	_rb_define_method(rb_cRaycastEntity,"raycast_reach_forward",raycastEntityRaycastReachForward);

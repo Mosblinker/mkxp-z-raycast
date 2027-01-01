@@ -540,6 +540,116 @@ RB_METHOD_GUARD(RaycastObjectSetAudio){
 }
 RB_METHOD_GUARD_END
 
+
+RB_METHOD_GUARD(RaycastObjectRaycast){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	VALUE levelObj;
+	double dirX, dirY;
+	double dist = -1;
+	unsigned int flags = 0;
+
+	rb_get_args(argc, argv, "off|fi", &levelObj, &dirX, &dirY, &dist, &flags RB_ARG_END);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+
+	return wrapRaycast(o->raycast(*level,dirX,dirY,dist,flags));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectRaycastRad){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	VALUE levelObj;
+	double rad;
+	double dist = -1;
+	unsigned int flags = 0;
+
+	rb_get_args(argc, argv, "of|fi", &levelObj, &rad, &dist, &flags RB_ARG_END);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+
+	return wrapRaycast(o->raycastRad(*level,rad,dist,flags));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectRaycastForward){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	VALUE levelObj;
+	double dist = -1;
+	unsigned int flags = 0;
+
+	rb_get_args(argc, argv, "o|fi", &levelObj, &dist, &flags RB_ARG_END);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+
+	return wrapRaycast(o->raycastForward(*level,dist,flags));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectRaycastToPoint){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	VALUE levelObj;
+	double x,y;
+	unsigned int flags = 0;
+
+	rb_get_args(argc, argv, "off|i", &levelObj, &x, &y, &flags RB_ARG_END);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+
+	return wrapRaycast(o->raycastToPoint(*level,x,y,flags));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectRaycastToObj){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	VALUE levelObj;
+	VALUE objRuby;
+	unsigned int flags = 0;
+
+	rb_get_args(argc, argv, "oo|i", &levelObj, &objRuby, &flags RB_ARG_END);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+	RaycastObject *obj = getPrivateDataCheck<RaycastObject>(objRuby, RaycastObjectType);
+
+	return wrapRaycast(o->raycastToPoint(*level,*obj,flags));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectRaycastFromPoint){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	VALUE levelObj;
+	double x,y;
+	unsigned int flags = 0;
+
+	rb_get_args(argc, argv, "off|i", &levelObj, &x, &y, &flags RB_ARG_END);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+
+	return wrapRaycast(o->raycastFromPoint(*level,x,y,flags));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectRaycastFromObj){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	VALUE levelObj;
+	VALUE objRuby;
+	unsigned int flags = 0;
+
+	rb_get_args(argc, argv, "oo|i", &levelObj, &objRuby, &flags RB_ARG_END);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+	RaycastObject *obj = getPrivateDataCheck<RaycastObject>(objRuby, RaycastObjectType);
+
+	return wrapRaycast(o->raycastFromPoint(*level,*obj,flags));
+}
+RB_METHOD_GUARD_END
+
 // Save and load methods
 RB_METHOD(RaycastObjectMarshalDump){
 	RB_UNUSED_PARAM;
@@ -633,6 +743,15 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"inspect",RaycastObjectToString);
 	_rb_define_method(rb_cRaycastObject,"to_s",RaycastObjectToString);
 	_rb_define_method(rb_cRaycastObject,"==",RaycastObjectEquals);
+
+	// Raycast methods
+	_rb_define_method(rb_cRaycastObject,"raycast",RaycastObjectRaycast);
+	_rb_define_method(rb_cRaycastObject,"raycast_rad",RaycastObjectRaycastRad);
+	_rb_define_method(rb_cRaycastObject,"raycast_forward",RaycastObjectRaycastForward);
+	_rb_define_method(rb_cRaycastObject,"raycast_to_point",RaycastObjectRaycastToPoint);
+	_rb_define_method(rb_cRaycastObject,"raycast_to_object",RaycastObjectRaycastToObj);
+	_rb_define_method(rb_cRaycastObject,"raycast_from_point",RaycastObjectRaycastFromPoint);
+	_rb_define_method(rb_cRaycastObject,"raycast_from_object",RaycastObjectRaycastFromObj);
 
     // Save and load methods
     _rb_define_method(rb_cRaycastObject,"marshal_dump",RaycastObjectMarshalDump);

@@ -38,13 +38,9 @@ class RaycastEntity : public RaycastObject{
 		bool isSprintSpeedSet() const;
 		void clearSprintSpeed();
 		
-		RaycastHit* raycast(const RaycastLevel &level, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
-		RaycastHit* raycast(const RaycastLevel &level, Vec2D dir, double limit = -1, int ctrlFlags = 0);
-		RaycastHit* raycastForward(const RaycastLevel &level, double limit = -1, int ctrlFlags = 0);
 		RaycastHit* raycastReach(const RaycastLevel &level, double dirX, double dirY, int ctrlFlags = 0);
 		RaycastHit* raycastReach(const RaycastLevel &level, Vec2D dir, int ctrlFlags = 0);
 		RaycastHit* raycastReachForward(const RaycastLevel &level, int ctrlFlags = 0);
-		RaycastHit* raycastToPoint(const RaycastLevel &level, double x, double y, int hitLimit = 1, int ctrlFlags = 0);
 		
 		void turn(double r, double delta, double analog = 1.0);
 		RaycastHit* move(const RaycastLevel &level, double dir, double delta, double analog, double speed);

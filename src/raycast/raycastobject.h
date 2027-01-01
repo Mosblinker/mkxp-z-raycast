@@ -106,6 +106,16 @@ class RaycastObject{
 		virtual VALUE toMarshalArray(VALUE arr) const;
 
 		virtual bool operator==(const RaycastObject &o) const;
+
+		RaycastHit* raycast(const RaycastLevel &level, double dirX, double dirY, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1);
+		RaycastHit* raycast(const RaycastLevel &level, Vec2D dir, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1);
+		RaycastHit* raycastRad(const RaycastLevel &level, double rad, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1);
+		RaycastHit* raycastForward(const RaycastLevel &level, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1);
+		RaycastHit* raycastToPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1);
+		RaycastHit* raycastToPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags = 0, int hitLimit = 1);
+		RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1);
+		RaycastHit* raycastFromPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags = 0, int hitLimit = 1);
+
 	protected:
 		void initFromArray(VALUE arr, const char* type, int minLength = 1);
 		VALUE objToArray(VALUE arr = Qnil) const;
