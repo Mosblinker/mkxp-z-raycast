@@ -599,7 +599,7 @@ RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2
 	int hitX = -2;
 	int hitY = 0;
 	// Perform the Digital Difference Analysis algorithm
-	while (hit < hitLimit && contains(mapX,mapY) && mapX != mapX2 && mapY != mapY2){
+	while (hit < hitLimit && contains(mapX,mapY) && (mapX != mapX2 || mapY != mapY2)){
 		// Jump to the next map square, either in the x or y direction
 		if (sideDistX < sideDistY){
 			sideDistX += deltaDistX;
