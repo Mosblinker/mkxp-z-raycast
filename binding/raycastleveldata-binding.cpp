@@ -1016,8 +1016,11 @@ RB_METHOD_GUARD(raycastLevelDataPlayAudioOneShot){
 		double maxDist = 20.0;
 		double rolloff = 100.0;
 		double range = 16.0;
-		rb_get_args(argc, argv, "ffzf|ffifff", &x, &y, &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
-		o->playOneShotAudio(x,y,str,volume,pitch,range,loops,refDist,maxDist,rolloff);
+		bool blocked = true;
+		bool muffle = true;
+		rb_get_args(argc, argv, "ffzf|ffifffbb", &x, &y, &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff, &blocked, &muffle RB_ARG_END);
+
+		o->playOneShotAudio(x,y,str,volume,pitch,range,loops,refDist,maxDist,rolloff,blocked,muffle);
 	}
 
 	return *argv;

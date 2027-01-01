@@ -271,9 +271,10 @@ void RaycastAudioManager::cache(){
 	}
 }
 
-int RaycastAudioManager::getWallsBetweenPlayer(double x, double y) const{
-	// TODO: Add code to handle complete blocking
-	RaycastHit *hit = level->getPlayer()->raycastToPoint(*level,x,y,3,0x00000001);
+int RaycastAudioManager::getWallsBetweenPlayer(double x, double y, RaycastAudioState *state) const{
+	if (!state->getBlockedByWalls())
+		return 0;
+	RaycastHit *hit = level->getPlayer()->raycastToPoint(*level,x,y,state->getProgressivelyMuffled()?3:1,0x00000001);
 	if (hit){
 		int walls = hit->hitCount;
 		delete hit;
@@ -282,11 +283,10 @@ int RaycastAudioManager::getWallsBetweenPlayer(double x, double y) const{
 	return 0;
 }
 
-double RaycastAudioManager::getOcclusion(int walls) const{
-	// TODO: Add code to handle complete blocking
-	if (walls <= 0)
+double RaycastAudioManager::getOcclusion(int walls, RaycastAudioState *state) const{
+	if (walls <= 0 || !state->getBlockedByWalls())
 		return 1.0;
-	if (walls >= 3)
+	if (walls >= 3 || !state->getProgressivelyMuffled())
 		return 0.0;
 	return std::pow(0.4, double(walls));
 }
@@ -332,7 +332,7 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 			alSourcef(src, AL_REFERENCE_DISTANCE, static_cast<ALfloat>(state->refDist));
 			alSourcef(src, AL_MAX_DISTANCE, static_cast<ALfloat>(state->maxDist));
 			alSourcef(src, AL_ROLLOFF_FACTOR, static_cast<ALfloat>(state->rolloff/100.0));
-			wallBlock = getWallsBetweenPlayer(x,y);
+			wallBlock = getWallsBetweenPlayer(x,y,state);
 		}
 
 		// Set the time stamp if it's not zero
@@ -340,7 +340,7 @@ void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, boo
 			alSourcef(src, AL_SEC_OFFSET, static_cast<ALfloat>(state->timestamp));
 		
 		// TODO: Add code to handle complete blocking
-		double occlusion = getOcclusion(wallBlock);
+		double occlusion = getOcclusion(wallBlock, state);
 		setSourceVolume(src,state->volume, occlusion);
 
 		alSourcePlay(src);
@@ -481,10 +481,10 @@ void RaycastAudioManager::update(double delta){
 			}
 			int wallBlocks = 0;
 			if (!src.isGlobal){
-				wallBlocks = getWallsBetweenPlayer(src.x,src.y);
+				wallBlocks = getWallsBetweenPlayer(src.x,src.y,src.state);
 			}
 			if (src.walls != wallBlocks){
-				src.occlusion = getOcclusion(wallBlocks);
+				src.occlusion = getOcclusion(wallBlocks,src.state);
 				src.walls = wallBlocks;
 			}
 			bool occlusionChange = src.occlusion != src.currOcclusion;

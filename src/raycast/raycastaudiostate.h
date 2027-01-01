@@ -20,7 +20,7 @@ struct RaycastAudioState{
 	RaycastAudioState(const RaycastAudioState &state);
 	RaycastAudioState(VALUE arr);
 	std::string filePath;
-	int flags = 0x00000000;
+	int flags = 0x0000000C;
 	int loops = 0;			// < 0 for infinite looping, 0 for no loops, > 0 for a number of loops
 	double volume = 100.0;	// Between 0 and 100
 	double pitch = 100.0;	// Between 50 and 200
@@ -43,12 +43,17 @@ struct RaycastAudioState{
 	void setFlag(int flag, bool value);
 	bool getPlaying() const;
 	void setPlaying(bool value);
+	bool getGlobal() const;
+	void setGlobal(bool value);
+	bool getBlockedByWalls() const;
+	void setBlockedByWalls(bool value);
+	bool getProgressivelyMuffled() const;
+	void setProgressivelyMuffled(bool value);
+	
 	int getLoops() const;
 	void setLoops(int value);
 	bool getLooping() const;
 	bool isLoopingInfinite() const;
-	bool getGlobal() const;
-	void setGlobal(bool value);
 	double getVolume() const;
 	void setVolume(double value);
 	double getPitch() const;

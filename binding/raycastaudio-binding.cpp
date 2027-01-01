@@ -154,6 +154,8 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		double maxDist = 20.0;
 		double rolloff = 100.0;
 		double range = 16.0;
+		bool blocked = true;
+		bool muffle = true;
 		
 		if (argc <= 6){
 			VALUE globalOrRef = Qfalse;
@@ -166,11 +168,13 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 			else
 				throw Exception(Exception::TypeError, "Argument 5 is %s, expected Float, True, or False", rb_obj_classname(globalOrRef));
 		} else {
-			rb_get_args(argc, argv, "zfffiff|f", &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
+			rb_get_args(argc, argv, "zfffiff|fbb", &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff, &blocked, &muffle RB_ARG_END);
 		}
 		
 		audio->filePath = str;
 		audio->setGlobal(isGlobal);
+		audio->setBlockedByWalls(blocked);
+		audio->setProgressivelyMuffled(muffle);
 		audio->setVolume(volume);
 		audio->setPitch(pitch);
 		audio->setLoops(loops);
@@ -214,6 +218,8 @@ DEF_PROP(RaycastAudioState, bool, Playing, bool, rb_bool_new);
 DEF_PROP_I(RaycastAudioState, Loops);
 DEF_PROP(RaycastAudioState, bool, Global, bool, rb_bool_new);
 DEF_PROP(RaycastAudioState, double, PitchRange, float, rb_float_new);
+DEF_PROP(RaycastAudioState, bool, BlockedByWalls, bool, rb_bool_new);
+DEF_PROP(RaycastAudioState, bool, ProgressivelyMuffled, bool, rb_bool_new);
 
 RB_METHOD(RaycastAudioGetLooping){
 	RB_UNUSED_PARAM;
@@ -354,6 +360,8 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 		double maxDist = 20.0;
 		double rolloff = 100.0;
 		double range = 16.0;
+		bool blocked = true;
+		bool muffle = true;
 		
 		if (argc <= 7){
 			VALUE globalOrRef = Qfalse;
@@ -366,13 +374,15 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 			else
 				throw Exception(Exception::TypeError, "Argument 5 is %s, expected Float, True, or False", rb_obj_classname(globalOrRef));
 		} else {
-			rb_get_args(argc, argv, "ffzfffiff|f", &x, &y, &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff RB_ARG_END);
+			rb_get_args(argc, argv, "ffzfffiff|fbb", &x, &y, &str, &volume, &pitch, &range, &loops, &refDist, &maxDist, &rolloff, &blocked, &muffle RB_ARG_END);
 		}
 		
 		audio->x = x;
 		audio->y = y;
 		audio->filePath = str;
 		audio->setGlobal(isGlobal);
+		audio->setBlockedByWalls(blocked);
+		audio->setProgressivelyMuffled(muffle);
 		audio->setVolume(volume);
 		audio->setPitch(pitch);
 		audio->setLoops(loops);
@@ -486,6 +496,10 @@ void raycastAudioBindingsInit(){
 	_rb_define_method(rb_cRaycastAudio,"loop_none",RaycastAudioSetLoopSingle);
 	_rb_define_method(rb_cRaycastAudio,"global?",RaycastAudioStateSetGlobal);
 	_rb_define_method(rb_cRaycastAudio,"global=",RaycastAudioStateGetGlobal);
+	_rb_define_method(rb_cRaycastAudio,"blocked_by_walls?",RaycastAudioStateSetBlockedByWalls);
+	_rb_define_method(rb_cRaycastAudio,"blocked_by_walls=",RaycastAudioStateGetBlockedByWalls);
+	_rb_define_method(rb_cRaycastAudio,"progressively_muffled?",RaycastAudioStateSetProgressivelyMuffled);
+	_rb_define_method(rb_cRaycastAudio,"progressively_muffled=",RaycastAudioStateGetProgressivelyMuffled);
 	_rb_define_method(rb_cRaycastAudio,"start",RaycastAudioStart);
 	_rb_define_method(rb_cRaycastAudio,"restart",RaycastAudioRestart);
 	_rb_define_method(rb_cRaycastAudio,"stop",RaycastAudioStop);

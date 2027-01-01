@@ -50,6 +50,8 @@ class RaycastAudioManager : public Disposable{
 		double getVolume() const;
 		void setVolume(double value);
 
+
+
 	private:
 		
 		struct ActiveSource{
@@ -74,6 +76,7 @@ class RaycastAudioManager : public Disposable{
 		ALfloat initOrien[6];
 		ALenum initDistModel;
 		bool hasInitSettings = false;
+		int flags = 0;
 
 		RaycastLevelData *level;
 		
@@ -97,8 +100,8 @@ class RaycastAudioManager : public Disposable{
 		void setSourceVolume(ALuint source, double v, double occlusion = 1.0);
 		ALint syncTimestamp(ActiveSource &source);
 		void saveInitAudioSettings();
-		int getWallsBetweenPlayer(double x, double y) const;
-		double getOcclusion(int walls) const;
+		int getWallsBetweenPlayer(double x, double y, RaycastAudioState *state) const;
+		double getOcclusion(int walls, RaycastAudioState *state) const;
 
 };
 

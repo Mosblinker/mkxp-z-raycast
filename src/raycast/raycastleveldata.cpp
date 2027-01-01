@@ -412,6 +412,7 @@ void RaycastLevelData::playOneShotAudio(double x, double y, const RaycastAudioSt
 	if (state.loops < 0)
 		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely");
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(x,y,state);
+	audio->setGlobal(false);
 	audio->restart();
 	oneShotAudio.add(audio);
 }
@@ -424,7 +425,7 @@ void RaycastLevelData::playOneShotAudio(const RaycastPositionalAudioState &state
 	oneShotAudio.add(audio);
 }
 
-void RaycastLevelData::playOneShotAudio(double x, double y, const std::string &path, bool isGlobal, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff){
+void RaycastLevelData::playOneShotAudio(double x, double y, const std::string &path, bool isGlobal, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff, bool blockedByWalls, bool progressiveMuffle){
 	if (loops < 0)
 		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely");
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState();
@@ -440,11 +441,13 @@ void RaycastLevelData::playOneShotAudio(double x, double y, const std::string &p
 	audio->setMaxDist(maxDist);
 	audio->setRolloff(rolloff);
 	audio->setPitchRange(pitchRange);
+	audio->setBlockedByWalls(blockedByWalls);
+	audio->setProgressivelyMuffled(progressiveMuffle);
 	oneShotAudio.add(audio);
 }
 
-void RaycastLevelData::playOneShotAudio(double x, double y, const std::string &path, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff){
-	playOneShotAudio(x,y,path,false,volume,pitch,pitchRange,loops,refDist,maxDist,rolloff);
+void RaycastLevelData::playOneShotAudio(double x, double y, const std::string &path, double volume, double pitch, double pitchRange, int loops, double refDist, double maxDist, double rolloff, bool blockedByWalls, bool progressiveMuffle){
+	playOneShotAudio(x,y,path,false,volume,pitch,pitchRange,loops,refDist,maxDist,rolloff,blockedByWalls,progressiveMuffle);
 }
 
 void RaycastLevelData::playOneShotGlobalAudio(const std::string &path, double volume, double pitch, double pitchRange, int loops){

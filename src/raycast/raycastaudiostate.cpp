@@ -44,6 +44,30 @@ void RaycastAudioState::setPlaying(bool value){
 	setFlag(0x00000001, value);
 }
 
+bool RaycastAudioState::getGlobal() const{
+	return getFlag(0x00000002);
+}
+
+void RaycastAudioState::setGlobal(bool value){
+	setFlag(0x00000002, value);
+}
+
+bool RaycastAudioState::getBlockedByWalls() const{
+	return getFlag(0x00000004);
+}
+
+void RaycastAudioState::setBlockedByWalls(bool value){
+	setFlag(0x00000004, value);
+}
+
+bool RaycastAudioState::getProgressivelyMuffled() const{
+	return getFlag(0x00000008);
+}
+
+void RaycastAudioState::setProgressivelyMuffled(bool value){
+	setFlag(0x00000008, value);
+}
+
 int RaycastAudioState::getLoops() const{
 	return loops;
 }
@@ -58,14 +82,6 @@ bool RaycastAudioState::getLooping() const{
 
 bool RaycastAudioState::isLoopingInfinite() const{
 	return loops < 0;
-}
-
-bool RaycastAudioState::getGlobal() const{
-	return getFlag(0x00000002);
-}
-
-void RaycastAudioState::setGlobal(bool value){
-	setFlag(0x00000002, value);
 }
 
 double RaycastAudioState::getVolume() const{
