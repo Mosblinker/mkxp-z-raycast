@@ -236,7 +236,7 @@ RaycastHit* RaycastEntity::moveForward(const RaycastLevel &level, double delta, 
 RaycastHit* RaycastEntity::moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, double speed, unsigned int ctrlFlags){
 	if (dirX == 0 && dirY == 0)
 		return nullptr;
-	return move(level,atan2(dirY,dirX),delta,analog,speed,ctrlFlags);
+	return move(level,atan2(-dirX,dirY),delta,analog,speed,ctrlFlags);
 }
 
 RaycastHit* RaycastEntity::moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, double speed){
