@@ -459,9 +459,11 @@ void RaycastLevel::playOneShotGlobalAudio(const RaycastAudioState &state){
 }
 
 RaycastHit* RaycastLevel::raycast(double x, double y, double dirX, double dirY, double dist, unsigned int ctrlFlags, int hitLimit) const{
+	if (dist == 0)
+		return nullptr;
 	double x2 = -2;
 	double y2 = -2;
-	if (dist >= 0){
+	if (dist > 0){
 		x2 = x + dist*dirX;
 		y2 = y + dist*dirY;
 	}
