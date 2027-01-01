@@ -14,7 +14,7 @@
 #include "raycastaudiostate.h"
 #include "raycastobject.h"
 #include "raycastplayer.h"
-#include "raycastleveldata.h"
+#include "raycastlevel.h"
 #include "etc.h"
 #include <vector>
 #include <ruby.h>

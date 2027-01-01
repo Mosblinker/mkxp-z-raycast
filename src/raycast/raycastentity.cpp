@@ -2,7 +2,7 @@
 #include "raycastutils.h"
 #include "raycastobject.h"
 #include "raycasthit.h"
-#include "raycastleveldata.h"
+#include "raycastlevel.h"
 #include <ruby.h>
 #include <cmath>
 #include <cstdlib>
