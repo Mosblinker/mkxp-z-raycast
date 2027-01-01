@@ -19,6 +19,7 @@
 class RaycastPlayer : public RaycastEntity{
 	public:
 		RaycastPlayer();
+		
 		RaycastPlayer(double fov,bool angle = false);
 		RaycastPlayer(double x,double y);
 		RaycastPlayer(double x,double y,double fov,bool angle = false);

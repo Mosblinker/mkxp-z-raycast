@@ -273,7 +273,7 @@ RB_METHOD_GUARD(RaycastObjectInitialize){
 	} else {
 		double x, y;
 		double dir = 0.0;
-		double r = 0.0;
+		double r = 0.25;
 		VALUE texture = Qnil;
 		VALUE texHash = Qnil;
 		VALUE audioHash = Qnil;

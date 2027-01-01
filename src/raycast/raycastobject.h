@@ -39,7 +39,7 @@ class RaycastObject{
 		// Keep track of this object in Ruby.
 		VALUE rubySelf;
 		RaycastObject();
-		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.0,std::string* texture = nullptr);
+		RaycastObject(double x,double y,double dir = 0.0,double radius = 0.25,std::string* texture = nullptr);
 		RaycastObject(const RaycastObject &obj);
 		RaycastObject(VALUE arr);
 		~RaycastObject();

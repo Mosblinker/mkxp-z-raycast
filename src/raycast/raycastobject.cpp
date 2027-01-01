@@ -16,6 +16,8 @@ bool raycastObjectInstanceOf(int type, RaycastObjectClassType castType){
 }
 
 RaycastObject::RaycastObject(double x,double y,double dir,double radius,std::string* texture){
+	if (radius < 0)
+		throw Exception(Exception::ArgumentError, "Radius cannot be negative");
 	flags = 0x0000010F;
 	this -> x = x;
 	this -> y = y;
@@ -122,6 +124,8 @@ void RaycastObject::rotate(double r){
 }
 
 void RaycastObject::setRadius(double value){
+	if (value < 0)
+		throw Exception(Exception::ArgumentError, "Radius cannot be negative");
 	radius = value;
 }
 

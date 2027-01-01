@@ -97,7 +97,7 @@ RB_METHOD_GUARD(RaycastEntityInitialize){
 	} else {
 		double x, y;
 		double dir = 0.0;
-		double r = 0.0;
+		double r = 0.25;
 		double move = 0.0;
 		double turn = 0.0;
 		double reach = 0.0;
