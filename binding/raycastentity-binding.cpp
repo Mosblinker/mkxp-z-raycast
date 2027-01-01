@@ -222,14 +222,26 @@ RB_METHOD_GUARD(raycastEntityMove){
 	double dir, delta;
 	double analog = 1.0;
 	VALUE speed = Qnil;
-	rb_get_args(argc, argv, "off|fo", &levelObj, &dir, &delta, &analog, &speed RB_ARG_END);
-	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
-	if (NIL_P(speed))
-		hit = o->move(*level,dir,delta,analog);
-	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
-		hit = o->move(*level,dir,delta,analog,NUM2DBL(speed));
-	else
-		throw Exception(Exception::TypeError, "Argument 5 is %s, expected either Float or nil", rb_obj_classname(speed));
+	if (argc == 6){
+		unsigned int flags;
+		rb_get_args(argc, argv, "offfoi", &levelObj, &dir, &delta, &analog, &speed, &flags RB_ARG_END);
+		double s = o->getMoveSpeed();
+		if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+			s = NUM2DBL(speed);
+		else if (!NIL_P(speed))
+			throw Exception(Exception::TypeError, "Argument 5 is %s, expected either Float or nil", rb_obj_classname(speed));
+		hit = o->move(*level,dir,delta,analog,s,flags);
+	} else {
+		rb_get_args(argc, argv, "off|fo", &levelObj, &dir, &delta, &analog, &speed RB_ARG_END);
+		RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+		if (NIL_P(speed))
+			hit = o->move(*level,dir,delta,analog);
+		else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+			hit = o->move(*level,dir,delta,analog,NUM2DBL(speed));
+		else
+			throw Exception(Exception::TypeError, "Argument 5 is %s, expected either Float or nil", rb_obj_classname(speed));
+	}
+	
 	return wrapRaycast(hit);
 }
 RB_METHOD_GUARD_END
@@ -243,14 +255,26 @@ RB_METHOD_GUARD(raycastEntityMoveForward){
 	double delta;
 	double analog = 1.0;
 	VALUE speed = Qnil;
-	rb_get_args(argc, argv, "of|fo", &levelObj, &delta, &analog, &speed RB_ARG_END);
-	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
-	if (NIL_P(speed))
-		hit = o->moveForward(*level,delta,analog);
-	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
-		hit = o->moveForward(*level,delta,analog,NUM2DBL(speed));
-	else
-		throw Exception(Exception::TypeError, "Argument 4 is %s, expected either Float or nil", rb_obj_classname(speed));
+	if (argc == 5){
+		unsigned int flags;
+		rb_get_args(argc, argv, "offoi", &levelObj, &delta, &analog, &speed, &flags RB_ARG_END);
+		double s = o->getMoveSpeed();
+		if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+			s = NUM2DBL(speed);
+		else if (!NIL_P(speed))
+			throw Exception(Exception::TypeError, "Argument 4 is %s, expected either Float or nil", rb_obj_classname(speed));
+		hit = o->moveForward(*level,delta,analog,s,flags);
+	} else {
+		rb_get_args(argc, argv, "of|fo", &levelObj, &delta, &analog, &speed RB_ARG_END);
+		RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+		if (NIL_P(speed))
+			hit = o->moveForward(*level,delta,analog);
+		else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+			hit = o->moveForward(*level,delta,analog,NUM2DBL(speed));
+		else
+			throw Exception(Exception::TypeError, "Argument 4 is %s, expected either Float or nil", rb_obj_classname(speed));
+	}
+	
 	return wrapRaycast(hit);
 }
 RB_METHOD_GUARD_END
@@ -265,14 +289,26 @@ RB_METHOD_GUARD(raycastEntityMoveCardinal){
 	double delta;
 	double analog = 1.0;
 	VALUE speed = Qnil;
-	rb_get_args(argc, argv, "oiif|fo", &levelObj, &dirX, &dirY, &delta, &analog, &speed RB_ARG_END);
-	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
-	if (NIL_P(speed))
-		hit = o->moveCardinal(*level,dirX,dirY,delta,analog);
-	else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
-		hit = o->moveCardinal(*level,dirX,dirY,delta,analog,NUM2DBL(speed));
-	else
-		throw Exception(Exception::TypeError, "Argument 6 is %s, expected either Float or nil", rb_obj_classname(speed));
+	if (argc == 7){
+		unsigned int flags;
+		rb_get_args(argc, argv, "oiiffoi", &levelObj, &dirX, &dirY, &delta, &analog, &speed, &flags RB_ARG_END);
+		double s = o->getMoveSpeed();
+		if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+			s = NUM2DBL(speed);
+		else if (!NIL_P(speed))
+			throw Exception(Exception::TypeError, "Argument 4 is %s, expected either Float or nil", rb_obj_classname(speed));
+		hit = o->moveCardinal(*level,dirX,dirY,delta,analog,s,flags);
+	} else {
+		rb_get_args(argc, argv, "oiif|fo", &levelObj, &dirX, &dirY, &delta, &analog, &speed RB_ARG_END);
+		RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+		if (NIL_P(speed))
+			hit = o->moveCardinal(*level,dirX,dirY,delta,analog);
+		else if (RB_FLOAT_TYPE_P(speed) || FIXNUM_P(speed) || RB_TYPE_P(speed, T_BIGNUM))
+			hit = o->moveCardinal(*level,dirX,dirY,delta,analog,NUM2DBL(speed));
+		else
+			throw Exception(Exception::TypeError, "Argument 6 is %s, expected either Float or nil", rb_obj_classname(speed));
+	}
+	
 	return wrapRaycast(hit);
 }
 RB_METHOD_GUARD_END
@@ -284,9 +320,17 @@ RB_METHOD_GUARD(raycastEntitySprint){
 	VALUE levelObj;
 	double dir, delta;
 	double analog = 1.0;
-	rb_get_args(argc, argv, "off|f", &levelObj, &dir, &delta, &analog RB_ARG_END);
-	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
-	RaycastHit* hit = o->sprint(*level,dir,delta,analog);
+	if (argc == 5){
+		unsigned int flags;
+		rb_get_args(argc, argv, "offfi", &levelObj, &dir, &delta, &flags &analog RB_ARG_END);
+		RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+		RaycastHit* hit = o->sprint(*level,dir,delta,analog,flags);
+	} else {
+		rb_get_args(argc, argv, "off|f", &levelObj, &dir, &delta, &analog RB_ARG_END);
+		RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+		RaycastHit* hit = o->sprint(*level,dir,delta,analog);
+	}
+	
 	return wrapRaycast(hit);
 }
 RB_METHOD_GUARD_END
@@ -298,9 +342,16 @@ RB_METHOD_GUARD(raycastEntitySprintForward){
 	VALUE levelObj;
 	double delta;
 	double analog = 1.0;
-	rb_get_args(argc, argv, "of|f", &levelObj, &delta, &analog RB_ARG_END);
-	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
-	RaycastHit* hit = o->sprintForward(*level,delta,analog);
+	if (argc == 4){
+		unsigned int flags;
+		rb_get_args(argc, argv, "offi", &levelObj, &delta, &flags &analog RB_ARG_END);
+		RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+		RaycastHit* hit = o->sprintForward(*level,dir,delta,analog,flags);
+	} else {
+		rb_get_args(argc, argv, "of|f", &levelObj, &delta, &analog RB_ARG_END);
+		RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+		RaycastHit* hit = o->sprintForward(*level,delta,analog);
+	}
 	return wrapRaycast(hit);
 }
 RB_METHOD_GUARD_END
@@ -313,9 +364,16 @@ RB_METHOD_GUARD(raycastEntitySprintCardinal){
 	int dirX, dirY;
 	double delta;
 	double analog = 1.0;
-	rb_get_args(argc, argv, "oiif|f", &levelObj, &dirX, &dirY, &delta, &analog RB_ARG_END);
-	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
-	RaycastHit* hit = o->sprintCardinal(*level,dirX,dirY,delta,analog);
+	if (argc == 6){
+		unsigned int flags;
+		rb_get_args(argc, argv, "oiiffi", &levelObj, &dirX, &dirY, &delta, &flags &analog RB_ARG_END);
+		RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+		RaycastHit* hit = o->sprintCardinal(*level,dirX,dirY,delta,analog,flags);
+	} else {
+		rb_get_args(argc, argv, "oiif|f", &levelObj, &dirX, &dirY, &delta, &analog RB_ARG_END);
+		RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+		RaycastHit* hit = o->sprintCardinal(*level,dirX,dirY,delta,analog);
+	}
 	return wrapRaycast(hit);
 }
 RB_METHOD_GUARD_END
