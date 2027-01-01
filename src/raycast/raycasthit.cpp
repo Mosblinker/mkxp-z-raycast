@@ -91,9 +91,7 @@ bool RaycastHit::operator>=(const RaycastHit &o) const{
 
 RaycastHit* minHit(RaycastHit* hit1, RaycastHit* hit2){
 	if (hit1 && hit2){
-		if (hit2 < hit1)
-			return hit2;
-		return hit1;
+		return std::min(*hit1,*hit2);
 	} else if (hit1)
 		return hit1;
 	else if (hit2)
@@ -103,9 +101,7 @@ RaycastHit* minHit(RaycastHit* hit1, RaycastHit* hit2){
 
 RaycastHit* maxHit(RaycastHit* hit1, RaycastHit* hit2){
 	if (hit1 && hit2){
-		if (hit1 < hit2)
-			return hit2;
-		return hit1;
+		return std::max(*hit1,*hit2);
 	} else if (hit1)
 		return hit1;
 	else if (hit2)
