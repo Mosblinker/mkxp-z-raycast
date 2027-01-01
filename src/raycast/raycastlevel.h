@@ -156,7 +156,9 @@ class RaycastLevel{
 		RaycastHit* raycast(double x, double y, const Vec2D &dir, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycast(const RaycastObject &obj, double dirX, double dirY, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycast(const RaycastObject &obj, const Vec2D &dir, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
+		
 		RaycastHit* raycastForward(const RaycastObject &obj, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
+
 		RaycastHit* raycastRad(double x, double y, double rad, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycastRad(const RaycastObject &obj, double rad, double dist = -1, int ctrlFlags = 0, int hitLimit = 1) const;
 
