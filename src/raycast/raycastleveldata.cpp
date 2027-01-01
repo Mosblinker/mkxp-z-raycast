@@ -433,13 +433,13 @@ void RaycastLevelData::playOneShotAudio(double x, double y, const std::string &p
 	audio->filePath = path;
 	audio->setPlaying(true);
 	audio->setGlobal(isGlobal);
-	audio->loops = loops;
+	audio->setLoops(loops);
 	audio->setVolume(volume);
 	audio->setPitch(pitch);
-	audio->refDist = refDist;
-	audio->maxDist = maxDist;
-	audio->rolloff = rolloff;
-	audio->pitchRange = pitchRange;
+	audio->setRefDist(refDist);
+	audio->setMaxDist(maxDist);
+	audio->setRolloff(rolloff);
+	audio->setPitchRange(pitchRange);
 	oneShotAudio.add(audio);
 }
 

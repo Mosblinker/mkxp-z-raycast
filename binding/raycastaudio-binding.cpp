@@ -170,14 +170,14 @@ RB_METHOD_GUARD(RaycastAudioInitialize){
 		}
 		
 		audio->filePath = str;
-		audio->loops = loops;
 		audio->setGlobal(isGlobal);
 		audio->setVolume(volume);
 		audio->setPitch(pitch);
-		audio->refDist = refDist;
-		audio->maxDist = maxDist;
-		audio->rolloff = rolloff;
-		audio->pitchRange = range;
+		audio->setLoops(loops);
+		audio->setRefDist(refDist);
+		audio->setMaxDist(maxDist);
+		audio->setRolloff(rolloff);
+		audio->setPitchRange(pitchRange);
 	}
 	
 	RTYPEDDATA_DATA(self) = audio;
@@ -372,14 +372,14 @@ RB_METHOD_GUARD(PositionalRaycastAudioInitialize){
 		audio->x = x;
 		audio->y = y;
 		audio->filePath = str;
-		audio->loops = loops;
 		audio->setGlobal(isGlobal);
 		audio->setVolume(volume);
 		audio->setPitch(pitch);
-		audio->refDist = refDist;
-		audio->maxDist = maxDist;
-		audio->rolloff = rolloff;
-		audio->pitchRange = range;
+		audio->setLoops(loops);
+		audio->setRefDist(refDist);
+		audio->setMaxDist(maxDist);
+		audio->setRolloff(rolloff);
+		audio->setPitchRange(pitchRange);
 	}
 	
 	RTYPEDDATA_DATA(self) = audio;
