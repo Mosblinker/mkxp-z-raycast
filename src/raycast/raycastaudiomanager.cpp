@@ -274,7 +274,7 @@ void RaycastAudioManager::cache(){
 int RaycastAudioManager::getWallsBetweenPlayer(double x, double y, RaycastAudioState *state) const{
 	if (!state->getBlockedByWalls())
 		return 0;
-	RaycastHit *hit = level->getPlayer()->raycastToPoint(*level,x,y,state->getProgressivelyMuffled()?3:1,0x00000001);
+	RaycastHit *hit = level->raycastToPlayer(x,y,0x00000001,state->getProgressivelyMuffled()?3:1);
 	if (hit){
 		int walls = hit->hitCount;
 		delete hit;
