@@ -14,17 +14,16 @@ void RaycastAudioState::initFromRubyCommon(VALUE arr, const char* type, int minL
 		Check_Type(path, T_STRING);
 		filePath = std::string(RSTRING_PTR(path), RSTRING_LEN(path));
 	}
-	isPlaying = RTEST(rb_ary_entry(arr, 1));
+	flags = NUM2INT(rb_ary_entry(arr, 1));
 	loops = NUM2INT(rb_ary_entry(arr, 2));
-	isGlobal = RTEST(rb_ary_entry(arr, 3));
-	volume = NUM2DBL(rb_ary_entry(arr, 4));
-	pitch = NUM2DBL(rb_ary_entry(arr, 5));
-	refDist = NUM2DBL(rb_ary_entry(arr, 6));
-	maxDist = NUM2DBL(rb_ary_entry(arr, 7));
-	rolloff = NUM2DBL(rb_ary_entry(arr, 8));
-	timestamp = NUM2DBL(rb_ary_entry(arr, 9));
-	pitchRange = NUM2DBL(rb_ary_entry(arr, 10));
-	currPitch = NUM2DBL(rb_ary_entry(arr, 11));
+	volume = NUM2DBL(rb_ary_entry(arr, 3));
+	pitch = NUM2DBL(rb_ary_entry(arr, 4));
+	refDist = NUM2DBL(rb_ary_entry(arr, 5));
+	maxDist = NUM2DBL(rb_ary_entry(arr, 6));
+	rolloff = NUM2DBL(rb_ary_entry(arr, 7));
+	timestamp = NUM2DBL(rb_ary_entry(arr, 8));
+	pitchRange = NUM2DBL(rb_ary_entry(arr, 9));
+	currPitch = NUM2DBL(rb_ary_entry(arr, 10));
 	// currentLoop = NUM2INT(rb_ary_entry(arr, 10));
 }
 
@@ -38,9 +37,8 @@ VALUE RaycastAudioState::toMarshalArray(VALUE arr) const{
 	else
 		Check_Type(arr, T_ARRAY);
 	rb_ary_push(arr, rb_str_new_cstr(filePath.c_str()));
-	rb_ary_push(arr, (isPlaying) ? Qtrue : Qfalse);
+	rb_ary_push(arr, rb_fix_new(flags));
 	rb_ary_push(arr, rb_fix_new(loops));
-	rb_ary_push(arr, (isGlobal) ? Qtrue : Qfalse);
 	rb_ary_push(arr, rb_float_new(volume));
 	rb_ary_push(arr, rb_float_new(pitch));
 	rb_ary_push(arr, rb_float_new(refDist));
@@ -54,9 +52,9 @@ VALUE RaycastAudioState::toMarshalArray(VALUE arr) const{
 }
 
 RaycastPositionalAudioState::RaycastPositionalAudioState(VALUE arr){
-	initFromRubyCommon(arr, "PositionalRaycastAudio", 14);
-	x = NUM2DBL(rb_ary_entry(arr, 12));
-	y = NUM2DBL(rb_ary_entry(arr, 13));
+	initFromRubyCommon(arr, "PositionalRaycastAudio", 13);
+	x = NUM2DBL(rb_ary_entry(arr, 11));
+	y = NUM2DBL(rb_ary_entry(arr, 12));
 }
 
 VALUE RaycastPositionalAudioState::toMarshalArray(VALUE arr) const{

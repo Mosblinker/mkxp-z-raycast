@@ -20,9 +20,8 @@ struct RaycastAudioState{
 	RaycastAudioState(const RaycastAudioState &state);
 	RaycastAudioState(VALUE arr);
 	std::string filePath;
-	bool isPlaying = false;
+	int flags = 0x00000000;
 	int loops = 0;			// < 0 for infinite looping, 0 for no loops, > 0 for a number of loops
-	bool isGlobal = false;
 	double volume = 100.0;	// Between 0 and 100
 	double pitch = 100.0;	// Between 50 and 200
 	double refDist = 2.0;	// The full volume radius (local sounds only)
@@ -40,6 +39,8 @@ struct RaycastAudioState{
 	double currPitch = 0.0;
 	virtual int type() const;
 	
+	bool getFlag(int flag) const;
+	void setFlag(int flag, bool value);
 	bool getPlaying() const;
 	void setPlaying(bool value);
 	int getLoops() const;
@@ -65,7 +66,7 @@ struct RaycastAudioState{
 	
 	virtual VALUE toMarshalArray(VALUE arr = Qnil) const;
 	virtual bool equals(const RaycastAudioState &o) const;
-	void initFromRubyCommon(VALUE arr, const char* type, int minLength = 12);
+	void initFromRubyCommon(VALUE arr, const char* type, int minLength = 11);
 	double generatePitchShift() const;
 	
 	bool operator==(const RaycastAudioState &o) const;

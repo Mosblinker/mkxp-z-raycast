@@ -8,8 +8,8 @@
 
 RaycastAudioState::RaycastAudioState(const RaycastAudioState &state){
 	filePath = std::string(state.filePath);
-	isPlaying = false;
-	isGlobal = state.isGlobal;
+	flags = state.flags;
+	setPlaying(false);
 	volume = state.volume;
 	pitch = state.pitch;
 	refDist = state.refDist;
@@ -25,12 +25,23 @@ int RaycastAudioState::type() const{
 	return 0;
 }
 
+bool RaycastAudioState::getFlag(int flag) const{
+	return (flags & flag) != 0;
+}
+
+void RaycastAudioState::setFlag(int flag, bool value){
+	if (value)
+		flags |= flag;
+	else
+		flags &= ~flag;
+}
+
 bool RaycastAudioState::getPlaying() const{
-	return isPlaying;
+	return getFlag(0x00000001);
 }
 
 void RaycastAudioState::setPlaying(bool value){
-	isPlaying = value;
+	setFlag(0x00000001, value);
 }
 
 int RaycastAudioState::getLoops() const{
@@ -50,11 +61,11 @@ bool RaycastAudioState::isLoopingInfinite() const{
 }
 
 bool RaycastAudioState::getGlobal() const{
-	return isGlobal;
+	return getFlag(0x00000002);
 }
 
 void RaycastAudioState::setGlobal(bool value){
-	isGlobal = value;
+	setFlag(0x00000002, value);
 }
 
 double RaycastAudioState::getVolume() const{
@@ -105,7 +116,7 @@ void RaycastAudioState::setRolloff(double value){
 }
 
 void RaycastAudioState::restart(){
-	isPlaying = true;
+	setPlaying(true);
 	timestamp = 0.0;
 	// currentLoop = 0;
 }
@@ -128,10 +139,10 @@ double RaycastAudioState::generatePitchShift() const{
 }
 
 bool RaycastAudioState::equals(const RaycastAudioState &o) const{
-	return type() == o.type() && filePath == o.filePath && isPlaying == o.isPlaying &&
-		loops == o.loops && isGlobal == o.isGlobal && volume == o.volume && 
-		pitch == o.pitch && refDist == o.refDist && maxDist == o.maxDist && 
-		timestamp == o.timestamp && rolloff == o.rolloff && pitchRange == o.pitchRange;// && currPitch == o.currPitch; // && currentLoop == o.currentLoop*/;
+	return type() == o.type() && filePath == o.filePath && flags == o.flags &&
+		loops == o.loops && volume == o.volume && pitch == o.pitch && refDist == o.refDist && 
+		maxDist == o.maxDist && timestamp == o.timestamp && rolloff == o.rolloff && 
+		pitchRange == o.pitchRange;// && currPitch == o.currPitch; // && currentLoop == o.currentLoop*/;
 }
 
 bool RaycastAudioState::operator==(const RaycastAudioState &o) const{
