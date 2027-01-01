@@ -534,16 +534,6 @@ RaycastHit* RaycastLevel::raycastToPlayer(const RaycastObject &obj, int ctrlFlag
 	return raycastToPlayer(obj.getX(),obj.getY(),ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycastFromPlayer(double x, double y, int ctrlFlags, int hitLimit) const{
-	if (player)
-		return raycastPoints(*player,x,y,ctrlFlags,hitLimit);
-	return nullptr;
-}
-
-RaycastHit* RaycastLevel::raycastFromPlayer(const RaycastObject &obj, int ctrlFlags, int hitLimit) const{
-	return raycastFromPlayer(obj.getX(),obj.getY(),ctrlFlags,hitLimit);
-}
-
 RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls
@@ -648,7 +638,91 @@ RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2
 }
 
 RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
-	return level.raycast(x,y,dirX,dirY,limit,ctrlFlags);
+	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
+	// TODO: Also maybe code to handle walkthrough walls
+	// TODO: Also add code for varying wall thicknesses.
+	
+	// Get which box the raycast starts in
+	int mapX = (int)x;
+	int mapY = (int)y;
+	
+	bool collision = (ctrlFlags & 0x00000001) != 0;
+	
+	// The length of the ray from the current position to the next x or y-side of the box
+	double sideDistX, sideDistY;
+	
+	// The length of the ray from one x or y-side to the next x or y-side of the box
+	double deltaDistX = 1.0 / dirX;
+	if (!std::isinf(deltaDistX))
+		deltaDistX = std::abs(deltaDistX);
+	double deltaDistY = 1.0 / dirY;
+	if (!std::isinf(deltaDistY))
+		deltaDistY = std::abs(deltaDistY);
+	double distance;
+	
+	// What direction to step in the x or y-direction (either +1 or -1)
+	int stepX, stepY;
+	
+	// Was there a wall hit?
+	int hit = 0;
+	// Was it a North/South wall or an East/West wal that was hit?
+	int side;
+	
+	// Calculate the step and intitial sideDist
+	if (dirX < 0){
+		stepX = -1;
+		sideDistX = (x - mapX) * deltaDistX;
+	} else {
+		stepX = 1;
+		sideDistX = (mapX + 1.0 - x) * deltaDistX;
+	}
+	if (dirY < 0){
+		stepY = -1;
+		sideDistY = (y - mapY) * deltaDistY;
+	} else {
+		stepY = 1;
+		sideDistY = (mapY + 1.0 - y) * deltaDistY;
+	}
+	
+	// Perform the Digital Difference Analysis algorithm
+	while (hit == 0 && level.contains(mapX,mapY)){
+		// Jump to the next map square, either in the x or y direction
+		if (sideDistX < sideDistY){
+			sideDistX += deltaDistX;
+			mapX += stepX;
+			side = 1;
+		} else {
+			sideDistY += deltaDistY;
+			mapY += stepY;
+            side = 0;
+		}
+		if (!level.contains(mapX,mapY))
+			hit = 1;
+		// Check if the ray has hit a wall
+		else if (collision){
+			if (level.getCollision(mapX,mapY) > 0)
+				hit = 1;
+		} else if (level.get(mapX,mapY) > 0)
+			hit = 1;
+		// If the ray has hit the limit in distance before we 
+		if (limit > 0 && !std::isinf(limit) && ((side == 1 && sideDistX - deltaDistX > limit) || (side == 0 && sideDistY - deltaDistY > limit)))
+			break;
+	}
+	if (!level.contains(mapX,mapY))
+		hit = 1;
+	
+	// Calculate the distance
+    if (side == 1)
+        distance = sideDistX - deltaDistX;
+    else
+        distance = sideDistY - deltaDistY;
+
+    if (hit == 1 && (limit <= 0 || std::isinf(limit) || distance <= limit)){
+    	RaycastHit* target = new RaycastHit(x,y,dirX,dirY,distance);
+    	target->setWallHit(mapX,mapY,side);
+    	return target;
+	} else
+        return nullptr;
 }
 
 RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, const Vec2D &dir, double limit, int ctrlFlags){
@@ -656,5 +730,108 @@ RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, cons
 }
 
 RaycastHit* raycastBetweenPoints(const RaycastLevel &level, double x1, double y1, double x2, double y2, int hitLimit, int ctrlFlags){
-	return level.raycastPoints(x1,y1,x2,y2,ctrlFlags,hitLimit);
+	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
+	// TODO: Also maybe code to handle walkthrough walls
+	// TODO: Also add code for varying wall thicknesses.
+	// TODO: Add support for closed doors
+
+	// Get which box the raycast starts in
+	int mapX = (int)x1;
+	int mapY = (int)y1;
+	int mapX2 = (int) x2;
+	int mapY2 = (int) y2;
+
+	if (hitLimit == 0)
+		hitLimit = 1;
+
+	// The two points occupy the same cell
+	if (mapX == mapX2 && mapY == mapY2)
+		return nullptr;
+	
+	bool collision = (ctrlFlags & 0x00000001) != 0;
+
+	double dx = x2-x1;
+	double dy = y2-y1;
+	// Get the distance between the two points
+	double dist = std::sqrt(dx*dx+dy*dy);
+	// If the distance between the two points is too minisuel to register a difference
+	if (dist <= 0.00001)
+		return nullptr;
+	
+	double dirX = dx / dist;
+	double dirY = dy / dist;
+	
+	// The length of the ray from the current position to the next x or y-side of the box
+	double sideDistX, sideDistY;
+	
+	// The length of the ray from one x or y-side to the next x or y-side of the box
+	double deltaDistX = 1.0 / dirX;
+	if (!std::isinf(deltaDistX))
+		deltaDistX = std::abs(deltaDistX);
+	double deltaDistY = 1.0 / dirY;
+	if (!std::isinf(deltaDistY))
+		deltaDistY = std::abs(deltaDistY);
+	double distance;
+	
+	// What direction to step in the x or y-direction (either +1 or -1)
+	int stepX, stepY;
+	
+	// Was there a wall hit?
+	int hits = 0;
+	// Was it a North/South wall or an East/West wal that was hit?
+	int side;
+	
+	// Calculate the step and intitial sideDist
+	if (dirX < 0){
+		stepX = -1;
+		sideDistX = (x1 - mapX) * deltaDistX;
+	} else {
+		stepX = 1;
+		sideDistX = (mapX + 1.0 - x1) * deltaDistX;
+	}
+	if (dirY < 0){
+		stepY = -1;
+		sideDistY = (y1 - mapY) * deltaDistY;
+	} else {
+		stepY = 1;
+		sideDistY = (mapY + 1.0 - y1) * deltaDistY;
+	}
+	
+	int hitX = 0;
+	int hitY = 0;
+	// Perform the Digital Difference Analysis algorithm
+	while (hits < hitLimit && level.contains(mapX,mapY) && mapX != mapX2 && mapY != mapY2){
+		// Jump to the next map square, either in the x or y direction
+		if (sideDistX < sideDistY){
+			sideDistX += deltaDistX;
+			mapX += stepX;
+			side = 1;
+		} else {
+			sideDistY += deltaDistY;
+			mapY += stepY;
+            side = 0;
+		}
+		bool isHit = false;
+		if (!level.contains(mapX,mapY))
+			isHit = true;
+		// Check if the ray has hit a wall
+		else if (collision){
+			if (level.getCollision(mapX,mapY) > 0)
+				isHit = true;
+		} else if (level.get(mapX,mapY) > 0)
+			isHit = true;
+		if (isHit){
+			hits++;
+			hitX = mapX;
+			hitY = mapY;
+		}
+	}
+
+	if (hits > 0){
+		RaycastHit* target = new RaycastHit(x1,y1,dirX,dirY,dist);
+		target->setWallHit(mapX,mapY,side);
+		target->hitCount = hits;
+		return target;
+	} else
+        return nullptr;
 }
