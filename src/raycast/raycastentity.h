@@ -48,6 +48,8 @@ class RaycastEntity : public RaycastObject{
 		
 		void turn(double r, double delta, double analog = 1.0);
 
+		void turnToward(double x, double y, double delta, double analog = 1.0);
+
 		RaycastHit* move(const RaycastLevel &level, double dir, double delta, double analog, double speed, unsigned int ctrlFlags);
 		RaycastHit* move(const RaycastLevel &level, double dir, double delta, double analog, double speed);
 		RaycastHit* move(const RaycastLevel &level, double dir, double delta, double analog = 1.0);

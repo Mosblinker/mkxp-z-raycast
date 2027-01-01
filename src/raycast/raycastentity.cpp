@@ -7,7 +7,6 @@
 #include <cmath>
 #include <cstdlib>
 
-
 RaycastEntity::RaycastEntity(double x,double y,double dir,double radius,std::string* texture,double moveSpeed,double turnSpeed,double reach) : RaycastObject(x,y,dir,radius,texture){
 	this -> moveSpeed = moveSpeed;
 	this -> turnSpeed = turnSpeed;
@@ -77,6 +76,18 @@ void RaycastEntity::clearSprintSpeed(){
 
 void RaycastEntity::turn(double r, double delta, double analog){
 	rotate(r * delta * analog * -1);
+}
+
+void RaycastEntity::turnToward(double x, double y, double delta, double analog){
+	double dx = x - getX();
+	double dy = y - getY();
+	if (dx == 0 && dy == 0)
+		return;
+	// Get the distance between this entity and the target
+	double dist = std::sqrt(dx*dx+dy*dy);
+	if (dist == 0)
+		return;
+	turn(getDirRad() - atan2(dy/dist,dx/dist),delta,analog);
 }
 
 unsigned int RaycastEntity::getRaycastCtrlFlags() const{
@@ -273,6 +284,8 @@ RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, double x, doubl
 		return nullptr;
 	// Get the distance between this entity and the target
 	double dist = std::sqrt(dx*dx+dy*dy);
+	if (dist == 0)
+		return nullptr;
 	
 	return moveImpl(level,x,y,dx / dist,dy / dist,movement,ctrFlags);
 }
