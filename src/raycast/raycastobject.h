@@ -119,6 +119,9 @@ class RaycastObject{
 		RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycastFromPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 
+		bool isFacing(double x, double y, double margin = 0.001) const;
+		bool isFacing(const RaycastObject& obj, double margin = 0.001) const;
+
 	protected:
 		void initFromArray(VALUE arr, const char* type, int minLength = 1);
 		VALUE objToArray(VALUE arr = Qnil) const;

@@ -651,6 +651,23 @@ RB_METHOD_GUARD(RaycastObjectRaycastFromObj){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastObjectIsFacing){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	if (argc == 1){
+		VALUE objRuby;
+		rb_get_args(argc, argv, "o", &objRuby RB_ARG_END);
+		RaycastObject *obj = getPrivateDataCheck<RaycastObject>(objRuby, RaycastObjectType);
+		return rb_bool_new(o->isFacing(*obj));
+	} else {
+		double x, y;
+		rb_get_args(argc, argv, "ff", &x, &y RB_ARG_END);
+		return rb_bool_new(o->isFacing(x,y));
+	}
+}
+RB_METHOD_GUARD_END
+
 // Save and load methods
 RB_METHOD(RaycastObjectMarshalDump){
 	RB_UNUSED_PARAM;
@@ -755,6 +772,7 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"raycast_to_object",RaycastObjectRaycastToObj);
 	_rb_define_method(rb_cRaycastObject,"raycast_from_point",RaycastObjectRaycastFromPoint);
 	_rb_define_method(rb_cRaycastObject,"raycast_from_object",RaycastObjectRaycastFromObj);
+	_rb_define_method(rb_cRaycastObject,"facing?",RaycastObjectIsFacing);
 
     // Save and load methods
     _rb_define_method(rb_cRaycastObject,"marshal_dump",RaycastObjectMarshalDump);

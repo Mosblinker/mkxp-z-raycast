@@ -405,6 +405,16 @@ RaycastHit* RaycastObject::raycastFromPoint(const RaycastLevel &level, const Ray
 	return level.raycastPoints(obj,*this,ctrlFlags,hitLimit);
 }
 
+bool RaycastObject::isFacing(double x, double y, double margin) const{
+	double dirRad = getDirRad();
+	double rad = atan2(y,x);
+	return dirRad >= rad - margin && dirRad <= rad + margin;
+}
+
+bool RaycastObject::isFacing(const RaycastObject& obj, double margin) const{
+	return isFacing(obj.getX(),obj.getY(),margin);
+}
+
 bool areEquivalent(RaycastObject* a, RaycastObject* b){
 	if (a == b)
 		return true;
