@@ -234,35 +234,7 @@ RaycastHit* RaycastEntity::moveForward(const RaycastLevel &level, double delta, 
 }
 
 RaycastHit* RaycastEntity::moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, double speed, unsigned int ctrlFlags){
-	double dir = 0.0;
-	// Bound x and y directions to within -1 and 1
-	dirX = std::max(std::min(dirX,1),-1);
-	dirY = std::max(std::min(dirY,1),-1);
-	// If moving left or right
-	if (dirX != 0 && dirY == 0){
-		speed *= -dirX;
-		dir = M_PI_2;
-	} 	// If moving forward or backwards
-	else if (dirX == 0 && dirY != 0){
-		speed *= dirY;
-	}	// If moving Forward and Right
-	else if (dirX == 1 && dirY == 1){
-		dir = M_PI_4 * 3.0;
-		speed = -speed;
-	}	// If moving Backwards and Left
-	else if (dirX == -1 && dirY == -1){
-		dir = M_PI_4 * 3.0;
-	}	// If moving Backward and Right
-	else if (dirX == -1 && dirY == 1){
-		dir = M_PI_4;
-		speed = -speed;
-	}	// If moving Forward and Left
-	else if (dirX == 1 && dirY == -1){
-		dir = M_PI_4;
-	} else {
-		return nullptr;
-	}
-	return move(level,dir,delta,analog,speed,ctrlFlags);
+	return move(level,atan2(dirY,dirX),delta,analog,speed,ctrlFlags);
 }
 
 RaycastHit* RaycastEntity::moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, double speed){
