@@ -196,6 +196,76 @@ RB_METHOD(RaycastHitIsLastHit){
 	return rb_bool_new(o->isLastHit());
 }
 
+RB_METHOD_GUARD(RaycastHitEquals){
+	RB_UNUSED_PARAM;
+	RaycastHit *o = getPrivateData<RaycastHit>(self);
+	
+	VALUE obj;
+		
+	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+	
+	RaycastHit* value = 0;
+	
+	if (NIL_P(obj))
+		value = nullptr;
+	else if (rb_typeddata_is_kind_of(obj, &RaycastHitType))
+		value = getPrivateData<RaycastHit>(obj);
+	else
+		return Qfalse;
+	
+	if (o == value)
+		return Qtrue;
+	else if (!o || !value)
+		return Qfalse;
+	return rb_bool_new(*o == *value);
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastHitCompare){
+	RB_UNUSED_PARAM;
+	RaycastHit *o = getPrivateData<RaycastHit>(self);
+	
+	VALUE obj;
+		
+	rb_get_args(argc, argv, "o", &obj RB_ARG_END);
+	
+	RaycastHit* value = 0;
+	
+	if (NIL_P(obj))
+		value = nullptr;
+	else if (rb_typeddata_is_kind_of(obj, &RaycastHitType))
+		value = getPrivateData<RaycastHit>(obj);
+	else
+		return Qfalse;
+	
+	if (o == value)
+		return 0;
+	else if (!o || !value)
+		return Qnil;
+	return rb_fix_new(o->compareTo(*value));
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastHitToString){
+	RB_UNUSED_PARAM;
+	RaycastHit *o = getPrivateData<RaycastHit>(self);
+
+	if (o.isWallHit()){
+		return rb_sprintf("#<%s:%p start_x=%.6g, start_y=%.6g, dir=(%.6g, %.6g, rad=%.6g), distance=%.6g, map=(%.6g, %.6g), side=%d, flags=0x%08X, hit_count=%d>",
+			rb_obj_classname(self), reinterpret_cast<void*>(self),
+			o->startX, o->startY, o->dirX, o->dirY, o->getDirRad(), o->distance, o->mapX, o->mapY,
+			o->side,o->ctrlFlags,o->hitCount);
+	} else {
+		if (NIL_P(o->objRuby))
+			o->objRuby = wrapRaycast(o->obj);
+		return rb_sprintf("#<%s:%p start_x=%.6g, start_y=%.6g, dir=(%.6g, %.6g, rad=%.6g), distance=%.6g, map=(%.6g, %.6g), obj=%s, flags=0x%08X, hit_count=%d>",
+			rb_obj_classname(self), reinterpret_cast<void*>(self),
+			o->startX, o->startY, o->dirX, o->dirY, o->getDirRad(), o->distance, o->mapX, o->mapY,
+			rubyToString(o->objRuby).c_str(),o->ctrlFlags,o->hitCount);
+	}
+}
+RB_METHOD_GUARD_END
+
 void raycastHitBindingsInit(){
     // Register the RaycastHit class and methods
 	rb_cRaycastHit = rb_define_class("RaycastHit", rb_cObject);
@@ -220,4 +290,8 @@ void raycastHitBindingsInit(){
 	_rb_define_method(rb_cRaycastHit,"collision?",RaycastHitIsCollision);
 	_rb_define_method(rb_cRaycastHit,"first_hit?",RaycastHitIsFirstHit);
 	_rb_define_method(rb_cRaycastHit,"last_hit?",RaycastHitIsLastHit);
+	_rb_define_method(rb_cRaycastHit,"==",RaycastHitEquals);
+	_rb_define_method(rb_cRaycastHit,"<=>",RaycastHitCompare);
+	_rb_define_method(rb_cRaycastHit,"to_s",RaycastHitToString);
+	_rb_define_method(rb_cRaycastHit,"inspect",RaycastHitToString);
 }
