@@ -43,7 +43,9 @@ struct RaycastHit{
 	bool isCollision() const;
 	bool isFirstHit() const;
 	bool isLastHit() const;
-
+	bool operator==(const RaycastHit &o);
 };
+
+
 
 #endif

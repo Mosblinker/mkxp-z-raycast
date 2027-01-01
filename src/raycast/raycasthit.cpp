@@ -47,3 +47,15 @@ bool RaycastHit::isFirstHit() const{
 bool RaycastHit::isLastHit() const{
 	return !isFirstHit();
 }
+
+bool RaycastHit::operator==(const RaycastHit &o){
+	if (isWallHit() != o.isWallHit())
+		return false;
+	if (isWallHit()){
+		if (mapX != o.mapX || mapY != o.mapY || side != o.side)
+			return false;
+	} else if (!areEquivalent(obj,o.obj))
+		return false;
+	return startX == o.startX && startY == o.startY && dirX == o.dirX && dirY == o.dirY && distance == o.distance && 
+		hitCount == o.hitCount && ctrlFlags == o.ctrlFlags;
+}
