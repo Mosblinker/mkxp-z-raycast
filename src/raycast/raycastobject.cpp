@@ -110,7 +110,7 @@ double RaycastObject::getDirY() const{
 }
 
 void RaycastObject::setDirRad(double rad){
-	rotate(getDirRad() - rad);
+	rotate(std::remainder(rad - getDirRad(), M_PI*2.0));
 }
 
 double RaycastObject::getDirRad() const{
@@ -409,9 +409,8 @@ RaycastHit* RaycastObject::raycastToPlayer(const RaycastLevel &level, unsigned i
 }
 
 bool RaycastObject::isFacing(double x, double y, double margin) const{
-	double dirRad = getDirRad();
-	double rad = atan2(y,x);
-	return dirRad >= rad - margin && dirRad <= rad + margin;
+	double rad = atan2(y-this->y,x-this->x);
+	return std::abs(std::remainder(rad - getDirRad(), M_PI*2.0)) <= margin;
 }
 
 bool RaycastObject::isFacing(const RaycastObject& obj, double margin) const{

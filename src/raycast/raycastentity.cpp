@@ -84,11 +84,7 @@ void RaycastEntity::turnToward(double x, double y, double delta, double analog){
 	double dy = y - getY();
 	if (dx == 0 && dy == 0)
 		return;
-	// Get the distance between this entity and the target
-	double dist = std::sqrt(dx*dx+dy*dy);
-	if (dist == 0)
-		return;
-	turn(getDirRad() - atan2(dy/dist,dx/dist),delta,analog);
+	turn(std::remainder(atan2(dy,dx)-getDirRad(), M_PI*2.0),delta,analog);
 }
 
 void RaycastEntity::turnToward(const RaycastObject &obj, double delta, double analog){
