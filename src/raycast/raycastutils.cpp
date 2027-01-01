@@ -54,8 +54,8 @@ void rotateVector(double &x, double &y, double r){
 	double s = sin(r);
 	double c = cos(r);
 	double temp = x;
-	x = x*c+y*s;
-	y = temp*-s+y*c;
+	x = x*c-y*s;
+	y = temp*s+y*c;
 }
 
 Vec2D::Vec2D() : x(0.0), y(0.0) {}
@@ -117,9 +117,10 @@ void Vec2D::rotate(double r){
 }
 
 Vec2 rotateVector(const Vec2 &vector, double r){
-	double s = sin(r);
-	double c = cos(r);
-	return Vec2(float(vector.x*c+vector.y*s),float(vector.x*-s+vector.y*c));
+	double x = vector.x;
+	double y = vector.y;
+	rotateVector(x,y,r);
+	return Vec2(float(x),float(y));
 }
 
 std::string formatString(const char *format, ...){
