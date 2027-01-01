@@ -47,14 +47,26 @@ class RaycastEntity : public RaycastObject{
 		RaycastHit* raycastReachForward(const RaycastLevel &level);
 		
 		void turn(double r, double delta, double analog = 1.0);
+
+		RaycastHit* move(const RaycastLevel &level, double dir, double delta, double analog, double speed, unsigned int ctrlFlags);
 		RaycastHit* move(const RaycastLevel &level, double dir, double delta, double analog, double speed);
 		RaycastHit* move(const RaycastLevel &level, double dir, double delta, double analog = 1.0);
+
+		RaycastHit* moveForward(const RaycastLevel &level, double delta, double analog, double speed, unsigned int ctrlFlags);
 		RaycastHit* moveForward(const RaycastLevel &level, double delta, double analog, double speed);
 		RaycastHit* moveForward(const RaycastLevel &level, double delta, double analog = 1.0);
-		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, double speed);
+
+		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, double speed, unsigned int ctrlFlags);
+		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, unsigned int ctrlFlags);
 		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog = 1.0);
+
+		RaycastHit* sprint(const RaycastLevel &level, double dir, double delta, double analog, unsigned int ctrlFlags);
 		RaycastHit* sprint(const RaycastLevel &level, double dir, double delta, double analog = 1.0);
+
+		RaycastHit* sprintForward(const RaycastLevel &level, double delta, double analog, unsigned int ctrlFlags);
 		RaycastHit* sprintForward(const RaycastLevel &level, double delta, double analog = 1.0);
+
+		RaycastHit* sprintCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, unsigned int ctrlFlags);
 		RaycastHit* sprintCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog = 1.0);
 		
 		RaycastObjectClassType type() const override;
