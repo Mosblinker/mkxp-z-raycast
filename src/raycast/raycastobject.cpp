@@ -401,6 +401,10 @@ RaycastHit* RaycastObject::raycastToPoint(const RaycastLevel &level, const Rayca
 	return level.raycastPoints(*this,obj,ctrlFlags,hitLimit);
 }
 
+RaycastHit* RaycastObject::raycastToPlayer(const RaycastLevel &level, unsigned int ctrlFlags = 0, int hitLimit = 1) const{
+	if (areEquivalent(this,level->getPlayer()))
+		return nullptr;
+	return level.raycastToPlayer(*this,ctrlFlags,hitLimit);
 }
 
 bool RaycastObject::isFacing(double x, double y, double margin) const{
