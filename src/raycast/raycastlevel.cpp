@@ -3,6 +3,7 @@
 #include "raycastpointerlist.h"
 #include "raycastpointernamemap.h"
 #include "raycastobject.h"
+#include "raycastplayer.h"
 #include "raycasthit.h"
 #include "etc.h"
 #include <vector>
@@ -516,7 +517,7 @@ RaycastHit* RaycastLevel::raycastPoints(const RaycastObject &obj1, double x2, do
 }
 
 RaycastHit* RaycastLevel::raycastPoints(double x1, double y1, const RaycastObject &obj2, int ctrlFlags, int hitLimit) const{
-	return raycastPoints(x1,y2,obj1.getX(),obj2.getY(),ctrlFlags,hitLimit);
+	return raycastPoints(x1,y1,obj2.getX(),obj2.getY(),ctrlFlags,hitLimit);
 }
 
 RaycastHit* RaycastLevel::raycastPoints(const RaycastObject &obj1, const RaycastObject &obj2, int ctrlFlags, int hitLimit) const{
@@ -525,7 +526,7 @@ RaycastHit* RaycastLevel::raycastPoints(const RaycastObject &obj1, const Raycast
 
 RaycastHit* RaycastLevel::raycastToPlayer(double x, double y, int ctrlFlags, int hitLimit) const{
 	if (player)
-		return raycastPoints(x,y,player->getX(),player.getY(),ctrlFlags,hitLimit);
+		return raycastPoints(x,y,*player,ctrlFlags,hitLimit);
 	return nullptr;
 }
 
@@ -549,8 +550,12 @@ RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2
 	int mapX2 = (int)x2;
 	int mapY2 = (int)y2;
 
+	// If they are in the same square
 	if (mapX == mapX2 && mapY == mapY2)
 		return nullptr;
+
+	// The length of the ray from the current position to the next x or y-side of the box
+	double sideDistX, sideDistY;
 
 	// The length of the ray from one x or y-side to the next x or y-side of the box
 	double deltaDistX = 1.0 / dirX;
@@ -588,7 +593,7 @@ RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2
 	int hitX = -2;
 	int hitY = 0;
 	// Perform the Digital Difference Analysis algorithm
-	while (hit < hitLimit && level.contains(mapX,mapY) && mapX != mapX2 && mapY != mapY2){
+	while (hit < hitLimit && contains(mapX,mapY) && mapX != mapX2 && mapY != mapY2){
 		// Jump to the next map square, either in the x or y direction
 		if (sideDistX < sideDistY){
 			sideDistX += deltaDistX;
@@ -600,16 +605,16 @@ RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2
             side = 0;
 		}
 		bool isHit = false;
-		if (!level.contains(mapX,mapY))
+		if (!contains(mapX,mapY))
 			isHit = true;
 		// Check if the ray has hit a wall
 		else if (collision){
-			if (level.getCollision(mapX,mapY) > 0)
+			if (getCollision(mapX,mapY) > 0)
 				isHit = true;
-		} else if (level.get(mapX,mapY) > 0)
+		} else if (get(mapX,mapY) > 0)
 			isHit = true;
 		if (isHit){
-			hits++;
+			hit++;
 			if (hitX < -1 || !firstHit){
 				hitX = mapX;
 				hitY = mapY;
@@ -624,9 +629,9 @@ RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2
         distance = sideDistY - deltaDistY;
 
     if (hit > 0){
-    	RaycastHit* target = new RaycastHit(x,y,dirX,dirY,distance);
+    	RaycastHit* target = new RaycastHit(x1,y1,dirX,dirY,distance);
     	target->setWallHit(mapX,mapY,side);
-		target->hitCount = hits;
+		target->hitCount = hit;
     	return target;
 	} else
         return nullptr;
