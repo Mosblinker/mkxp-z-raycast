@@ -458,7 +458,7 @@ void RaycastLevel::playOneShotGlobalAudio(const RaycastAudioState &state){
 	oneShotAudio.add(audio);
 }
 
-RaycastHit* RaycastLevel::raycast(double x, double y, double dirX, double dirY, double dist, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycast(double x, double y, double dirX, double dirY, double dist, unsigned int ctrlFlags, int hitLimit) const{
 	double x2 = -2;
 	double y2 = -2;
 	if (dist >= 0){
@@ -468,31 +468,31 @@ RaycastHit* RaycastLevel::raycast(double x, double y, double dirX, double dirY, 
 	return raycastImpl(x,y,x2,y2,dirX,dirY,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycast(double x, double y, const Vec2D &dir, double dist, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycast(double x, double y, const Vec2D &dir, double dist, unsigned int ctrlFlags, int hitLimit) const{
 	return raycast(x,y,dir.x,dir.y,dist,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycast(const RaycastObject &obj, double dirX, double dirY, double dist, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycast(const RaycastObject &obj, double dirX, double dirY, double dist, unsigned int ctrlFlags, int hitLimit) const{
 	return raycast(obj.getX(),obj.getY(),dirX,dirY,dist,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycast(const RaycastObject &obj, const Vec2D &dir, double dist, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycast(const RaycastObject &obj, const Vec2D &dir, double dist, unsigned int ctrlFlags, int hitLimit) const{
 	return raycast(obj,dir.x,dir.y,dist,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycastForward(const RaycastObject &obj, double dist, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastForward(const RaycastObject &obj, double dist, unsigned int ctrlFlags, int hitLimit) const{
 	return raycast(obj,obj.getDirX(),obj.getDirY(),dist,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycastRad(double x, double y, double rad, double dist, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastRad(double x, double y, double rad, double dist, unsigned int ctrlFlags, int hitLimit) const{
 	return raycast(x,y,cos(rad),sin(rad),dist,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycastRad(const RaycastObject &obj, double rad, double dist, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastRad(const RaycastObject &obj, double rad, double dist, unsigned int ctrlFlags, int hitLimit) const{
 	return raycastRad(obj.getX(),obj.getY(),rad,dist,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycastPoints(double x1, double y1, double x2, double y2, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastPoints(double x1, double y1, double x2, double y2, unsigned int ctrlFlags, int hitLimit) const{
 	double dx = x2-x1;
 	double dy = y2-y1;
 
@@ -506,40 +506,40 @@ RaycastHit* RaycastLevel::raycastPoints(double x1, double y1, double x2, double 
 	return raycastImpl(x1,y1,x2,y2,dx / dist,dy / dist,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycastPoints(const RaycastObject &obj1, double x2, double y2, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastPoints(const RaycastObject &obj1, double x2, double y2, unsigned int ctrlFlags, int hitLimit) const{
 	return raycastPoints(obj1.getX(),obj1.getY(),x2,y2,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycastPoints(double x1, double y1, const RaycastObject &obj2, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastPoints(double x1, double y1, const RaycastObject &obj2, unsigned int ctrlFlags, int hitLimit) const{
 	return raycastPoints(x1,y1,obj2.getX(),obj2.getY(),ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycastPoints(const RaycastObject &obj1, const RaycastObject &obj2, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastPoints(const RaycastObject &obj1, const RaycastObject &obj2, unsigned int ctrlFlags, int hitLimit) const{
 	return raycastPoints(obj1,obj2.getX(),obj2.getY(),ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycastToPlayer(double x, double y, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastToPlayer(double x, double y, unsigned int ctrlFlags, int hitLimit) const{
 	if (player)
 		return raycastPoints(x,y,*player,ctrlFlags,hitLimit);
 	return nullptr;
 }
 
-RaycastHit* RaycastLevel::raycastToPlayer(const RaycastObject &obj, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastToPlayer(const RaycastObject &obj, unsigned int ctrlFlags, int hitLimit) const{
 	return raycastToPlayer(obj.getX(),obj.getY(),ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastLevel::raycastFromPlayer(double x, double y, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastFromPlayer(double x, double y, unsigned int ctrlFlags, int hitLimit) const{
 	if (player)
 		return raycastPoints(*player,x,y,ctrlFlags,hitLimit);
 	return nullptr;
 }
 
-RaycastHit* RaycastLevel::raycastFromPlayer(const RaycastObject &obj, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastFromPlayer(const RaycastObject &obj, unsigned int ctrlFlags, int hitLimit) const{
 	return raycastFromPlayer(obj.getX(),obj.getY(),ctrlFlags,hitLimit);
 }
 
 
-RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
+RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, unsigned int ctrlFlags, int hitLimit) const{
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls
 	// TODO: Also add code for varying wall thicknesses.
