@@ -373,35 +373,35 @@ bool RaycastObject::operator==(const RaycastObject &o) const{
 		textures == o.textures;
 }
 
-RaycastHit* RaycastObject::raycast(const RaycastLevel &level, double dirX, double dirY, double dist, unsigned int ctrlFlags, int hitLimit){
+RaycastHit* RaycastObject::raycast(const RaycastLevel &level, double dirX, double dirY, double dist, unsigned int ctrlFlags, int hitLimit) const{
 	return level.raycast(*this, dirX, dirY, dist, ctrlFlags, hitLimit);
 }
 
-RaycastHit* RaycastObject::raycast(const RaycastLevel &level, Vec2D dir, double dist, unsigned int ctrlFlags, int hitLimit){
+RaycastHit* RaycastObject::raycast(const RaycastLevel &level, Vec2D dir, double dist, unsigned int ctrlFlags, int hitLimit) const{
 	return level.raycast(*this, dir, dist, ctrlFlags, hitLimit);
 }
 
-RaycastHit* RaycastObject::raycastRad(const RaycastLevel &level, double rad, double dist, unsigned int ctrlFlags, int hitLimit){
+RaycastHit* RaycastObject::raycastRad(const RaycastLevel &level, double rad, double dist, unsigned int ctrlFlags, int hitLimit) const{
 	return level.raycastRad(*this, rad, dist, ctrlFlags, hitLimit);
 }
 
-RaycastHit* RaycastObject::raycastForward(const RaycastLevel &level, double dist, unsigned int ctrlFlags, int hitLimit){
+RaycastHit* RaycastObject::raycastForward(const RaycastLevel &level, double dist, unsigned int ctrlFlags, int hitLimit) const{
 	return level.raycast(*this, getDirX(),getDirY(), dist, ctrlFlags, hitLimit);
 }
 
-RaycastHit* RaycastObject::raycastToPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags, int hitLimit){
+RaycastHit* RaycastObject::raycastToPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags, int hitLimit) const{
 	return level.raycastPoints(*this,x,y,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastObject::raycastToPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags, int hitLimit){
+RaycastHit* RaycastObject::raycastToPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags, int hitLimit) const{
 	return level.raycastPoints(*this,obj,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastObject::raycastFromPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags, int hitLimit){
+RaycastHit* RaycastObject::raycastFromPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags, int hitLimit) const{
 	return level.raycastPoints(x,y,*this,ctrlFlags,hitLimit);
 }
 
-RaycastHit* RaycastObject::raycastFromPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags, int hitLimit){
+RaycastHit* RaycastObject::raycastFromPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags, int hitLimit) const{
 	return level.raycastPoints(obj,*this,ctrlFlags,hitLimit);
 }
 
