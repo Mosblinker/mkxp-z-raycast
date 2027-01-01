@@ -231,7 +231,7 @@ void RaycastAudioManager::setVolume(double value){
 
 ALint RaycastAudioManager::syncTimestamp(ActiveSource &source){
 	if (source.source == 0){
-		source.state->isPlaying = false;
+		source.state->setPlaying(false);
 		return AL_STOPPED;
 	}
 	ALfloat offsetSec = 0.0f;
@@ -241,7 +241,7 @@ ALint RaycastAudioManager::syncTimestamp(ActiveSource &source){
 	bool playing = state == AL_PLAYING;
 	if (source.state){
 		source.state->timestamp = offsetSec;
-		source.state->isPlaying = playing;
+		source.state->setPlaying(playing);
 	}
 	return state;
 }
@@ -316,13 +316,13 @@ double RaycastAudioManager::getOcclusion(int walls) const{
 }
 
 void RaycastAudioManager::play(double x, double y, RaycastAudioState *state, bool shift, RaycastObject *obj, bool oneShot){
-	if (state && state->isPlaying && !state->filePath.empty()){
+	if (state && state->getPlaying() && !state->filePath.empty()){
 		// Adjust the pitch of the sound
 		if (shift)
 			state->currPitch = state->generatePitchShift();
 		
 		// Get if the sound is global or effectively global
-		bool global = state->isGlobal || obj && obj->instanceOf(RAYCAST_PLAYER);
+		bool global = state->getGlobal() || obj && obj->instanceOf(RAYCAST_PLAYER);
 		int wallBlock = 0;
 		
 		// Get the audio to play
@@ -456,7 +456,7 @@ void RaycastAudioManager::update(RaycastObject *obj){
 	if (!obj)
 		return;
 	for (auto it = obj->getAudioStates().begin(); it != obj->getAudioStates().end(); ++it){
-		if (it->second && it->second->isPlaying){
+		if (it->second && it->second->getPlaying()){
 			size_t index = indexOf(it->second,obj);
 			if (index < 0 || index >= activeSources.size())
 				play(obj->getX(),obj->getY(),it->second,true,obj);
@@ -532,7 +532,7 @@ void RaycastAudioManager::update(double delta){
 		update(level->getObjects().get(i));
 	}
 	for (auto it = level->getAudioStates().begin(); it != level->getAudioStates().end(); ++it){
-		if (it->second && it->second->isPlaying){
+		if (it->second && it->second->getPlaying()){
 			size_t index = indexOf(it->second);
 			if (index < 0 || index >= activeSources.size())
 				play(it->second->x,it->second->y,it->second,true);
@@ -541,7 +541,7 @@ void RaycastAudioManager::update(double delta){
 	for (size_t i = 0; i < level->getOneShotAudioStates().size(); i++){
 		RaycastPositionalAudioState *state = level->getOneShotAudioStates().get(i);
 		if (state){
-			if (state->isPlaying){
+			if (state->getPlaying()){
 				size_t index = indexOf(state, nullptr, true);
 				if (index < 0 || index >= activeSources.size())
 					play(state->x,state->y,state,true,nullptr,true);
@@ -567,7 +567,7 @@ void RaycastAudioManager::stopAll(){
 	if (alcGetCurrentContext()){
 		for (size_t i = 0; i < activeSources.size(); i++){
 			releaseActiveSource(activeSources.at(i));
-			activeSources.at(i).state->isPlaying = false;
+			activeSources.at(i).state->setPlaying(false);
 		}
 	}
 	activeSources.clear();

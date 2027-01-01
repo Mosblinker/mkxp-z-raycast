@@ -431,8 +431,8 @@ void RaycastLevelData::playOneShotAudio(double x, double y, const std::string &p
 	audio->x = x;
 	audio->y = y;
 	audio->filePath = path;
-	audio->isPlaying = true;
-	audio->isGlobal = isGlobal;
+	audio->setPlaying(true);
+	audio->setGlobal(isGlobal);
 	audio->loops = loops;
 	audio->setVolume(volume);
 	audio->setPitch(pitch);
@@ -455,7 +455,7 @@ void RaycastLevelData::playOneShotGlobalAudio(const RaycastAudioState &state){
 	if (state.loops < 0)
 		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely");
 	RaycastPositionalAudioState* audio = new RaycastPositionalAudioState(state);
-	audio->isGlobal = true;
+	audio->setGlobal(true);
 	audio->restart();
 	oneShotAudio.add(audio);
 }
