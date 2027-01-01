@@ -76,7 +76,7 @@ void RaycastEntity::clearSprintSpeed(){
 }
 
 void RaycastEntity::turn(double r, double delta, double analog){
-	rotate(r * delta * analog * -1);
+	rotate(r * turnSpeed * delta * analog * -1);
 }
 
 void RaycastEntity::turnToward(double x, double y, double delta, double analog){
