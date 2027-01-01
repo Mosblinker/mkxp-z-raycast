@@ -89,3 +89,26 @@ bool RaycastHit::operator>=(const RaycastHit &o) const{
 	return compareTo(o) >= 0;
 }
 
+RaycastHit* minHit(RaycastHit* hit1, RaycastHit* hit2){
+	if (hit1 && hit2){
+		if (hit2 < hit1)
+			return hit2;
+		return hit1;
+	} else if (hit1)
+		return hit1;
+	else if (hit2)
+		return hit2;
+	return nullptr;
+}
+
+RaycastHit* maxHit(RaycastHit* hit1, RaycastHit* hit2){
+	if (hit1 && hit2){
+		if (hit1 < hit2)
+			return hit2;
+		return hit1;
+	} else if (hit1)
+		return hit1;
+	else if (hit2)
+		return hit2;
+	return nullptr;
+}

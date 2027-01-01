@@ -52,4 +52,7 @@ struct RaycastHit{
 	bool operator>=(const RaycastHit &o) const;
 };
 
+RaycastHit* minHit(RaycastHit* hit1, RaycastHit* hit2);
+RaycastHit* maxHit(RaycastHit* hit1, RaycastHit* hit2);
+
 #endif
