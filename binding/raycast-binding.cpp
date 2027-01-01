@@ -96,33 +96,6 @@ RB_METHOD_GUARD(vectorRotate){
 }
 RB_METHOD_GUARD_END
 
-// Raycast methods
-RB_METHOD_GUARD(raycastGlobalRaycast){
-	RB_UNUSED_PARAM;
-	
-	VALUE levelObj;
-	double x, y, dirX, dirY;
-	double limit = -1;
-	rb_get_args(argc, argv, "offff|f", &levelObj, &x, &y, &dirX, &dirY, &limit RB_ARG_END);
-	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
-	RaycastHit* hit = raycastFromPoint(*level,x,y,dirX,dirY,limit);
-	return wrapRaycast(hit);
-}
-RB_METHOD_GUARD_END
-
-RB_METHOD_GUARD(raycastGlobalRaycastRadians){
-	RB_UNUSED_PARAM;
-	
-	VALUE levelObj;
-	double x, y, dir;
-	double limit = -1;
-	rb_get_args(argc, argv, "offf|f", &levelObj, &x, &y, &dir, &limit RB_ARG_END);
-	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
-	RaycastHit* hit = raycastFromPoint(*level,x,y,cos(dir),sin(dir),limit);
-	return wrapRaycast(hit);
-}
-RB_METHOD_GUARD_END
-
 void raycastBindingInit(){
 	rb_define_global_function("angle_to_radians", RUBY_METHOD_FUNC(angleToRads), -1);
 	rb_define_global_function("radians_to_angle", RUBY_METHOD_FUNC(radsToAngle), -1);
@@ -142,9 +115,5 @@ void raycastBindingInit(){
 	raycastTextureCacheBindingsInit();
 	raycastSpriteCacheBindingsInit();
 	raycastAudioManagerBindingsInit();
-	
-	// Raycast Methods
-	rb_define_global_function("raycast", RUBY_METHOD_FUNC(raycastGlobalRaycast), -1);
-	rb_define_global_function("raycast_rad", RUBY_METHOD_FUNC(raycastGlobalRaycastRadians), -1);
 	
 }
