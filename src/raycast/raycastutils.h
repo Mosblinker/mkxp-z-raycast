@@ -35,6 +35,10 @@
 # define M_PI_8 0.3926990816987241548075
 #endif
 
+#ifndef M_SQRT2
+# define M_SQRT2 1.41421356237309504880
+#endif
+
 double floatMod(double a, double b);
 
 double angleToRadians(double a);
