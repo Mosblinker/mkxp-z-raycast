@@ -23,6 +23,8 @@
 
 // Forward Declaration so that RaycastObject can use RaycastLevel
 class RaycastLevel;
+// Forward Declaration so that RaycastObject can use RaycastHit
+struct RaycastHit;
 
 enum RaycastObjectClassType{
 	RAYCAST_OBJECT,

@@ -250,7 +250,7 @@ RB_METHOD_GUARD(RaycastHitToString){
 	RB_UNUSED_PARAM;
 	RaycastHit *o = getPrivateData<RaycastHit>(self);
 
-	if (o.isWallHit()){
+	if (o->isWallHit()){
 		return rb_sprintf("#<%s:%p start_x=%.6g, start_y=%.6g, dir=(%.6g, %.6g, rad=%.6g), distance=%.6g, map=(%.6g, %.6g), side=%d, flags=0x%08X, hit_count=%d>",
 			rb_obj_classname(self), reinterpret_cast<void*>(self),
 			o->startX, o->startY, o->dirX, o->dirY, o->getDirRad(), o->distance, o->mapX, o->mapY,

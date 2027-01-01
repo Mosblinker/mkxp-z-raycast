@@ -139,7 +139,7 @@ void RaycastLevel::setFlags(int x, int y, unsigned int value){
 }
 
 bool RaycastLevel::getFlag(int x, int y, unsigned int flag) const{
-	return getIntFlag(getFlags(x,y),value);
+	return getIntFlag(getFlags(x,y),flag);
 }
 
 void RaycastLevel::setFlag(int x, int y, unsigned int flag, bool value){
@@ -346,7 +346,7 @@ bool RaycastLevel::getFlag(unsigned int flag) const{
 }
 
 void RaycastLevel::setFlag(unsigned int flag, bool value){
-	setIntFlag(flags,flag,value;)
+	setIntFlag(flags,flag,value);
 }
 
 double RaycastLevel::getScreenRedChannel() const{

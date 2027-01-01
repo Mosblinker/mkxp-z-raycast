@@ -59,7 +59,7 @@ class RaycastEntity : public RaycastObject{
 		RaycastHit* moveForward(const RaycastLevel &level, double delta, double analog = 1.0);
 
 		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, double speed, unsigned int ctrlFlags);
-		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, unsigned int ctrlFlags);
+		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, double speed);
 		RaycastHit* moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog = 1.0);
 
 		RaycastHit* moveToward(const RaycastLevel &level, double x, double y, double delta, double analog, double speed, unsigned int ctrlFlags);

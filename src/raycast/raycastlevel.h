@@ -197,14 +197,16 @@ class RaycastLevel{
 //		std::vector<int> ceiling;
 		sigslot::connection floorCCon;
 		sigslot::connection ceilingCCon;
-		int flags = 0x00000000;
+		unsigned int flags = 0x00000000;
 		double redChannel = 255.0;
 		double greenChannel = 255.0;
 		double blueChannel = 255.0;
 
 		void initIntVectorFromArray(VALUE arr, int size, std::vector<int>& vector, int defaultValue = 0);
+		void initIntVectorFromArray(VALUE arr, int size, std::vector<unsigned int>& vector, int defaultValue = 0);
 		void initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState>& audio);
 		VALUE intVectorToArray(const std::vector<int>& vector, VALUE arr = Qnil) const;
+		VALUE intVectorToArray(const std::vector<unsigned int>& vector, VALUE arr = Qnil) const;
 		VALUE audioToArray(const RaycastPointerList<RaycastPositionalAudioState>& audio, VALUE arr = Qnil) const;
 		void updateHeapColor(const Color &color, VALUE ruby, sigslot::connection con);
 

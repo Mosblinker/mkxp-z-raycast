@@ -138,10 +138,10 @@ RaycastHit* RaycastEntity::moveImpl(const RaycastLevel &level, double x, double 
 		if (moveX != 0){
 			double dirX = (moveX > 0) ? 1.0 : -1.0;
 			moveX = std::abs(moveX);
-			double reach = moveX + getRadius();
+			double r = moveX + getRadius();
 
-			RaycastHit* hitT = level.raycast(getX(),getY()-getRadius()+0.00001,dirX, 0.0, reach,ctrlFlags);
-			RaycastHit* hitB = level.raycast(getX(),getY()+getRadius()-0.00001,dirX, 0.0, reach,ctrlFlags);
+			RaycastHit* hitT = level.raycast(getX(),getY()-getRadius()+0.00001,dirX, 0.0, r,ctrlFlags);
+			RaycastHit* hitB = level.raycast(getX(),getY()+getRadius()-0.00001,dirX, 0.0, r,ctrlFlags);
 			if (!hitT)
 				hit = hitB;
 			else if (!hitB)
@@ -155,17 +155,17 @@ RaycastHit* RaycastEntity::moveImpl(const RaycastLevel &level, double x, double 
 			}
 
 			if (hit)
-				moveX = std::min(moveX, std::max(0.0,hit.distance-getRadius()));
+				moveX = std::min(moveX, std::max(0.0,hit->distance-getRadius()));
 
 			setX(getX()+dirX*moveX);
 		}
 		if (moveY != 0){
 			double dirY = (moveY > 0) ? 1.0 : -1.0;
 			moveY = std::abs(moveY);
-			double reach = moveY + getRadius();
+			double r = moveY + getRadius();
 
-			RaycastHit* hitL = level.raycast(getX()-getRadius()+0.00001,getY(), 0.0,dirY, reach,ctrlFlags);
-			RaycastHit* hitR = level.raycast(getX()+getRadius()-0.00001,getY(), 0.0,dirY, reach,ctrlFlags);
+			RaycastHit* hitL = level.raycast(getX()-getRadius()+0.00001,getY(), 0.0,dirY, r,ctrlFlags);
+			RaycastHit* hitR = level.raycast(getX()+getRadius()-0.00001,getY(), 0.0,dirY, r,ctrlFlags);
 
 			RaycastHit* hitY = nullptr;
 			if (!hitL)
@@ -181,7 +181,7 @@ RaycastHit* RaycastEntity::moveImpl(const RaycastLevel &level, double x, double 
 			}
 
 			if (hitY)
-				moveY = std::min(moveY, std::max(0.0,hitY.distance-getRadius()));
+				moveY = std::min(moveY, std::max(0.0,hitY->distance-getRadius()));
 			setY(getY()+dirY*moveY);
 
 			if (hitY){
@@ -210,7 +210,7 @@ RaycastHit* RaycastEntity::move(const RaycastLevel &level, double dir, double de
 	double dirY = getDirY();
 	rotateVector(dirX,dirY,dir);
 	
-	return moveImpl(level,-2,-2,dirX,dirY,movement,ctrFlags);
+	return moveImpl(level,-2,-2,dirX,dirY,movement,ctrlFlags);
 }
 
 RaycastHit* RaycastEntity::move(const RaycastLevel &level, double dir, double delta, double analog, double speed){
@@ -234,6 +234,8 @@ RaycastHit* RaycastEntity::moveForward(const RaycastLevel &level, double delta, 
 }
 
 RaycastHit* RaycastEntity::moveCardinal(const RaycastLevel &level, int dirX, int dirY, double delta, double analog, double speed, unsigned int ctrlFlags){
+	if (dirX == 0 && dirY == 0)
+		return nullptr;
 	return move(level,atan2(dirY,dirX),delta,analog,speed,ctrlFlags);
 }
 
@@ -259,7 +261,7 @@ RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, double x, doubl
 	if (dist == 0)
 		return nullptr;
 	
-	return moveImpl(level,x,y,dx / dist,dy / dist,movement,ctrFlags);
+	return moveImpl(level,x,y,dx / dist,dy / dist,movement,ctrlFlags);
 }
 
 RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, double x, double y, double delta, double analog, double speed){

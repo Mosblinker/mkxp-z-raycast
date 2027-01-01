@@ -1,5 +1,6 @@
 #include "raycastobject.h"
 #include "raycastutils.h"
+#include "raycasthit.h"
 #include "raycastlevel.h"
 #include "raycastsprite.h"
 #include "raycastaudiostate.h"

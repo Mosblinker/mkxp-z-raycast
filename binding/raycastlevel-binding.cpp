@@ -32,6 +32,22 @@ void RaycastLevel::initIntVectorFromArray(VALUE arr, int size, std::vector<int>&
 	}
 }
 
+void RaycastLevel::initIntVectorFromArray(VALUE arr, int size, std::vector<unsigned int>& vector, int defaultValue){
+	vector.resize(size, defaultValue);
+	Check_Type(arr, T_ARRAY);
+	
+	long len = RARRAY_LEN(arr);
+	for (long i = 0; i < len && i < size; i++){
+		VALUE cell = rb_ary_entry(arr, i);
+		unsigned int value = 0;
+		if (FIXNUM_P(cell) || RB_TYPE_P(cell, T_BIGNUM))
+			value = NUM2INT(cell);
+		else
+			rb_raise(rb_eArgError, "corrupted RaycastLevel marshal data");
+		vector.at(i) = value;
+	}
+}
+
 void RaycastLevel::initAudioFromArray(VALUE arr, RaycastPointerList<RaycastPositionalAudioState>& audio){
 	Check_Type(arr, T_ARRAY);
 	
@@ -104,6 +120,19 @@ RaycastLevel::RaycastLevel(VALUE arr){
 }
 
 VALUE RaycastLevel::intVectorToArray(const std::vector<int>& vector, VALUE arr) const{
+	if (NIL_P(arr))
+		arr = rb_ary_new();
+	else
+		Check_Type(arr, T_ARRAY);
+
+	for (int i = 0; i < size(); i++){
+		rb_ary_push(arr, vector.at(i));
+	}
+	
+	return arr;
+}
+
+VALUE RaycastLevel::intVectorToArray(const std::vector<unsigned int>& vector, VALUE arr) const{
 	if (NIL_P(arr))
 		arr = rb_ary_new();
 	else
@@ -1074,7 +1103,7 @@ RB_METHOD_GUARD(RaycastLevelRaycast){
 		rb_get_args(argc, argv, "off", &value, &dirX, &dirY RB_ARG_END);
 
 		RaycastObject *obj = getPrivateDataCheck<RaycastObject>(value, RaycastObjectType);
-		wrapRaycast(o->raycast(obj,dirX,dirY));
+		wrapRaycast(o->raycast(*obj,dirX,dirY));
 	} else {
 		VALUE objOrX;
 		VALUE distOrFlags = Qnil;
@@ -1088,7 +1117,7 @@ RB_METHOD_GUARD(RaycastLevelRaycast){
 			RaycastObject *obj = getPrivateData<RaycastObject>(objOrX);
 			if (!(FIXNUM_P(distOrFlags) || RB_TYPE_P(distOrFlags, T_BIGNUM)))
 				throw Exception(Exception::TypeError, "Argument 5 is %s, expected Integer", rb_obj_classname(distOrFlags));
-			wrapRaycast(o->raycast(obj,y,dirX,dirY,NUM2INT(distOrFlags)));
+			wrapRaycast(o->raycast(*obj,y,dirX,dirY,NUM2INT(distOrFlags)));
 		} else {
 			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Float or RaycastObject", rb_obj_classname(objOrX));
 		}
@@ -1115,7 +1144,7 @@ RB_METHOD_GUARD(RaycastLevelRaycastRadians){
 		rb_get_args(argc, argv, "of", &value, &rad RB_ARG_END);
 
 		RaycastObject *obj = getPrivateDataCheck<RaycastObject>(value, RaycastObjectType);
-		wrapRaycast(o->raycastRad(obj,rad));
+		wrapRaycast(o->raycastRad(*obj,rad));
 	} else {
 		VALUE objOrX;
 		VALUE distOrFlags = Qnil;
@@ -1129,7 +1158,7 @@ RB_METHOD_GUARD(RaycastLevelRaycastRadians){
 			RaycastObject *obj = getPrivateData<RaycastObject>(objOrX);
 			if (!(FIXNUM_P(distOrFlags) || RB_TYPE_P(distOrFlags, T_BIGNUM)))
 				throw Exception(Exception::TypeError, "Argument 4 is %s, expected Integer", rb_obj_classname(distOrFlags));
-			wrapRaycast(o->raycastRad(obj,y,rad,NUM2INT(distOrFlags)));
+			wrapRaycast(o->raycastRad(*obj,y,rad,NUM2INT(distOrFlags)));
 		} else {
 			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Float or RaycastObject", rb_obj_classname(objOrX));
 		}
@@ -1223,10 +1252,10 @@ RB_METHOD_GUARD(RaycastLevelRaycastToPlayer){
 		wrapRaycast(o->raycastToPlayer(x,y,flags));
 	} else if (argc == 1){
 		VALUE value;
-		rb_get_args(argc, argv, "o", &value, &rad RB_ARG_END);
+		rb_get_args(argc, argv, "o", &value RB_ARG_END);
 
 		RaycastObject *obj = getPrivateDataCheck<RaycastObject>(value, RaycastObjectType);
-		wrapRaycast(o->raycastToPlayer(obj));
+		wrapRaycast(o->raycastToPlayer(*obj));
 	} else {
 		VALUE objOrX;
 		VALUE yOrFlags = Qnil;
@@ -1240,7 +1269,7 @@ RB_METHOD_GUARD(RaycastLevelRaycastToPlayer){
 			RaycastObject *obj = getPrivateData<RaycastObject>(objOrX);
 			if (!(FIXNUM_P(yOrFlags) || RB_TYPE_P(yOrFlags, T_BIGNUM)))
 				throw Exception(Exception::TypeError, "Argument 2 is %s, expected Integer", rb_obj_classname(yOrFlags));
-			wrapRaycast(o->raycastToPlayer(obj,NUM2INT(yOrFlags)));
+			wrapRaycast(o->raycastToPlayer(*obj,NUM2INT(yOrFlags)));
 		} else {
 			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Float or RaycastObject", rb_obj_classname(objOrX));
 		}
@@ -1260,10 +1289,10 @@ RB_METHOD_GUARD(RaycastLevelRaycastFromPlayer){
 		wrapRaycast(o->raycastFromPlayer(x,y,flags));
 	} else if (argc == 1){
 		VALUE value;
-		rb_get_args(argc, argv, "o", &value, &rad RB_ARG_END);
+		rb_get_args(argc, argv, "o", &value RB_ARG_END);
 
 		RaycastObject *obj = getPrivateDataCheck<RaycastObject>(value, RaycastObjectType);
-		wrapRaycast(o->raycastFromPlayer(obj));
+		wrapRaycast(o->raycastFromPlayer(*obj));
 	} else {
 		VALUE objOrX;
 		VALUE yOrFlags = Qnil;
@@ -1277,7 +1306,7 @@ RB_METHOD_GUARD(RaycastLevelRaycastFromPlayer){
 			RaycastObject *obj = getPrivateData<RaycastObject>(objOrX);
 			if (!(FIXNUM_P(yOrFlags) || RB_TYPE_P(yOrFlags, T_BIGNUM)))
 				throw Exception(Exception::TypeError, "Argument 2 is %s, expected Integer", rb_obj_classname(yOrFlags));
-			wrapRaycast(o->raycastFromPlayer(obj,NUM2INT(yOrFlags)));
+			wrapRaycast(o->raycastFromPlayer(*obj,NUM2INT(yOrFlags)));
 		} else {
 			throw Exception(Exception::TypeError, "Argument 1 is %s, expected either Float or RaycastObject", rb_obj_classname(objOrX));
 		}
