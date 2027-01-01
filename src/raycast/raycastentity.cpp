@@ -79,15 +79,15 @@ void RaycastEntity::turn(double r, double delta, double analog){
 	rotate(r * delta * analog * -1);
 }
 
-RaycastHit* RaycastEntity::raycastReach(const RaycastLevel &level, double dirX, double dirY, int ctrlFlags){
+RaycastHit* RaycastEntity::raycastReach(const RaycastLevel &level, double dirX, double dirY, unsigned int ctrlFlags){
 	return raycast(level,dirX,dirY,getReach(),ctrlFlags);
 }
 
-RaycastHit* RaycastEntity::raycastReach(const RaycastLevel &level, Vec2D dir, int ctrlFlags){
+RaycastHit* RaycastEntity::raycastReach(const RaycastLevel &level, Vec2D dir, unsigned int ctrlFlags){
 	return raycastReach(level, dir.x, dir.y, ctrlFlags);
 }
 
-RaycastHit* RaycastEntity::raycastReachForward(const RaycastLevel &level, int ctrlFlags){
+RaycastHit* RaycastEntity::raycastReachForward(const RaycastLevel &level, unsigned int ctrlFlags){
 	return raycastReach(level, getDirX(),getDirY(), ctrlFlags);
 }
 
