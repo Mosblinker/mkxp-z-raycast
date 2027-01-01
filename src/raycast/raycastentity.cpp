@@ -93,6 +93,14 @@ RaycastHit* RaycastEntity::raycastReach(const RaycastLevel &level, Vec2D dir, un
 	return raycastReach(level, dir.x, dir.y, ctrlFlags);
 }
 
+RaycastHit* RaycastEntity::raycastReach(const RaycastLevel &level, double dirX, double dirY){
+	return raycastReach(level,dirX,dirY,getRaycastCtrlFlags());
+}
+
+RaycastHit* RaycastEntity::raycastReach(const RaycastLevel &level, Vec2D dir){
+	return raycastReach(level,dir.x,dir.y);
+}
+
 RaycastHit* RaycastEntity::raycastReachForward(const RaycastLevel &level, unsigned int ctrlFlags){
 	return raycastReach(level, getDirX(),getDirY(), ctrlFlags);
 }
@@ -103,6 +111,9 @@ RaycastHit* RaycastEntity::move(const RaycastLevel &level, double dir, double de
 		direction.rotate(dir);
 		
 	double movement = speed * delta * analog;
+RaycastHit* RaycastEntity::raycastReachForward(const RaycastLevel &level){
+	return raycastReachForward(level, getRaycastCtrlFlags());
+}
 	if (movement == 0.0)
 		return nullptr;
 	
