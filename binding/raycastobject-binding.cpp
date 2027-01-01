@@ -668,6 +668,16 @@ RB_METHOD_GUARD(RaycastObjectIsFacing){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastObjectIsAtPosition){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	double x, y;
+	rb_get_args(argc, argv, "ff", &x, &y RB_ARG_END);
+	return rb_bool_new(o->isAtPosition(x,y));
+}
+RB_METHOD_GUARD_END
+
 // Save and load methods
 RB_METHOD(RaycastObjectMarshalDump){
 	RB_UNUSED_PARAM;
@@ -701,6 +711,7 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"y=",RaycastObjectSetY);
 	_rb_define_method(rb_cRaycastObject,"map_x",RaycastObjectGetMapX);
 	_rb_define_method(rb_cRaycastObject,"map_y",RaycastObjectGetMapY);
+	_rb_define_method(rb_cRaycastObject,"is_at?",RaycastObjectIsAtPosition);
 	
 	_rb_define_method(rb_cRaycastObject,"dir_x",RaycastObjectGetDirX);
 	_rb_define_method(rb_cRaycastObject,"dir_x=",RaycastObjectSetDirX);

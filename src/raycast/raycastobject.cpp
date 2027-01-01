@@ -80,6 +80,10 @@ void RaycastObject::setPosition(double x, double y){
 	this -> y = y;
 }
 
+bool RaycastObject::isAtPosition(double x, double y, double margin) const{
+	return this->x >= x - margin && this->x <= x + margin && this->y >= y - margin && this->y <= y + margin;
+}
+
 int RaycastObject::getMapX() const{
 	return (int)x;
 }

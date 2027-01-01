@@ -49,6 +49,7 @@ class RaycastObject{
 		DECL_ATTR(X, double);
 		DECL_ATTR(Y, double);
 		void setPosition(double x, double y);
+		bool isAtPosition(double x, double y, double margin = 0.0001) const;
 		int getMapX() const;
 		int getMapY() const;
 		
@@ -119,8 +120,8 @@ class RaycastObject{
 		RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycastFromPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 
-		bool isFacing(double x, double y, double margin = 0.001) const;
-		bool isFacing(const RaycastObject& obj, double margin = 0.001) const;
+		bool isFacing(double x, double y, double margin = 0.0001) const;
+		bool isFacing(const RaycastObject& obj, double margin = 0.0001) const;
 
 	protected:
 		void initFromArray(VALUE arr, const char* type, int minLength = 1);
