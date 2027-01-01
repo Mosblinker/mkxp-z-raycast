@@ -35,7 +35,7 @@ binding_source = [files(
     'raycastplayer-binding.cpp',
     'raycasthit-binding.cpp',
     'raycastlevel-binding.cpp',
-    'raycastleveldataproxy-binding.cpp',
+    'raycastlevelproxy-binding.cpp',
     'raycasttexturecache-binding.cpp',
     'raycastspritecache-binding.cpp',
     'raycastrenderer-binding.cpp',
