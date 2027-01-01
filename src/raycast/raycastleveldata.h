@@ -151,6 +151,22 @@ class RaycastLevelData{
 		void setRubyLayer(int type, VALUE layer);
 		bool hasRubyLayer(int type) const;
 		const std::unordered_map<int, VALUE>* getRubyLayers() const;
+
+		RaycastHit* raycast(double x, double y, double dirX, double dirY, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycast(double x, double y, const Vec2D &dir, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycast(const RaycastObject &obj, double dirX, double dirY, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycast(const RaycastObject &obj, const Vec2D &dir, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastForward(const RaycastObject &obj, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastRad(double x, double y, double rad, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastRad(const RaycastObject &obj, double rad, int ctrlFlags = 0, int hitLimit = 1) const;
+
+		RaycastHit* raycastPoints(double x1, double y1, double x2, double y2, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastPoints(const RaycastObject &obj1, double x2, double y2, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastPoints(double x1, double y1, const RaycastObject &obj2, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastPoints(const RaycastObject &obj1, const RaycastObject &obj2, int ctrlFlags = 0, int hitLimit = 1) const;
+
+		RaycastHit* raycastToPlayer(double x, double y, int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastToPlayer(const RaycastObject &obj, int ctrlFlags = 0, int hitLimit = 1) const;
 		
 	private:
 		RaycastLevelData(int width, int height, RaycastPlayer* player, double fr, double fg, double fb, double cr, double cg, double cb);
@@ -190,6 +206,8 @@ class RaycastLevelData{
 		int getIndex(int x, int y, bool check = false) const;
 
 		std::unordered_map<int, VALUE> layers;
+
+		RaycastHit* raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, int ctrlFlags, int hitLimit) const;
 };
 
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);

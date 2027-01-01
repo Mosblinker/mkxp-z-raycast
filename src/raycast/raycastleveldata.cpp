@@ -463,6 +463,169 @@ void RaycastLevelData::playOneShotGlobalAudio(const RaycastAudioState &state){
 	oneShotAudio.add(audio);
 }
 
+RaycastHit* RaycastLevelData::raycast(double x, double y, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
+	return raycastImpl(x,y,-2.0,-2.0,dirX,dirY,ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycast(double x, double y, const Vec2D &dir, int ctrlFlags, int hitLimit) const{
+	return raycast(x,y,dir.x,dir.y,ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycast(const RaycastObject &obj, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
+	return raycast(obj.getX(),obj.getY(),dirX,dirY,ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycast(const RaycastObject &obj, const Vec2D &dir, int ctrlFlags, int hitLimit) const{
+	return raycast(obj,dir.x,dir.y,ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycastForward(const RaycastObject &obj, int ctrlFlags, int hitLimit) const{
+	return raycast(obj,obj.getDirX(),obj.getDirY(),ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycastRad(double x, double y, double rad, int ctrlFlags, int hitLimit) const{
+	return raycast(x,y,cos(rad),sin(rad),ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycastRad(const RaycastObject &obj, double rad, int ctrlFlags, int hitLimit) const{
+	return raycastRad(obj.getX(),obj.getY(),rad,ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycastPoints(double x1, double y1, double x2, double y2, int ctrlFlags, int hitLimit) const{
+	double dx = x2-x1;
+	double dy = y2-y1;
+
+	if (dx == 0 && dy == 0)
+		return nullptr;
+	// Get the distance between the two points
+	double dist = std::sqrt(dx*dx+dy*dy);
+	// If the distance between the two points is too minisuel to register a difference
+	if (dist <= 0.00001)
+		return nullptr;
+	return raycastImpl(x1,y1,x2,y2,dx / dist,dy / dist,ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycastPoints(const RaycastObject &obj1, double x2, double y2, int ctrlFlags, int hitLimit) const{
+	return raycastPoints(obj1.getX(),obj1.getY(),x2,y2,ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycastPoints(double x1, double y1, const RaycastObject &obj2, int ctrlFlags, int hitLimit) const{
+	return raycastPoints(x1,y2,obj1.getX(),obj2.getY(),ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycastPoints(const RaycastObject &obj1, const RaycastObject &obj2, int ctrlFlags, int hitLimit) const{
+	return raycastPoints(obj1,obj2.getX(),obj2.getY(),ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycastToPlayer(double x, double y, int ctrlFlags, int hitLimit) const{
+	if (player)
+		return raycastPoints(x,y,player->getX(),player.getY(),ctrlFlags,hitLimit);
+	return nullptr;
+}
+
+RaycastHit* RaycastLevelData::raycastToPlayer(const RaycastObject &obj, int ctrlFlags, int hitLimit) const{
+	return raycastToPlayer(obj.getX(),obj.getY(),ctrlFlags,hitLimit);
+}
+
+RaycastHit* RaycastLevelData::raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, int ctrlFlags, int hitLimit) const{
+	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
+	// TODO: Also maybe code to handle walkthrough walls
+	// TODO: Also add code for varying wall thicknesses.
+
+	bool collision = (ctrlFlags & 0x00000001) != 0;
+	bool firstHit = (ctrlFlags & 0x00000002) != 0;
+
+	// Get which box the raycast starts in
+	int mapX = (int)x1;
+	int mapY = (int)y1;
+
+	// Get which box the raycast starts in
+	int mapX2 = (int)x2;
+	int mapY2 = (int)y2;
+
+	if (mapX == mapX2 && mapY == mapY2)
+		return nullptr;
+
+	// The length of the ray from one x or y-side to the next x or y-side of the box
+	double deltaDistX = 1.0 / dirX;
+	if (!std::isinf(deltaDistX))
+		deltaDistX = std::abs(deltaDistX);
+	double deltaDistY = 1.0 / dirY;
+	if (!std::isinf(deltaDistY))
+		deltaDistY = std::abs(deltaDistY);
+	double distance;
+
+	// What direction to step in the x or y-direction (either +1 or -1)
+	int stepX, stepY;
+	
+	// Was there a wall hit?
+	int hit = 0;
+	// Was it a North/South wall or an East/West wal that was hit?
+	int side;
+
+	// Calculate the step and intitial sideDist
+	if (dirX < 0){
+		stepX = -1;
+		sideDistX = (x1 - mapX) * deltaDistX;
+	} else {
+		stepX = 1;
+		sideDistX = (mapX + 1.0 - x1) * deltaDistX;
+	}
+	if (dirY < 0){
+		stepY = -1;
+		sideDistY = (y1 - mapY) * deltaDistY;
+	} else {
+		stepY = 1;
+		sideDistY = (mapY + 1.0 - y1) * deltaDistY;
+	}
+
+	int hitX = -2;
+	int hitY = 0;
+	// Perform the Digital Difference Analysis algorithm
+	while (hit < hitLimit && level.contains(mapX,mapY) && mapX != mapX2 && mapY != mapY2){
+		// Jump to the next map square, either in the x or y direction
+		if (sideDistX < sideDistY){
+			sideDistX += deltaDistX;
+			mapX += stepX;
+			side = 1;
+		} else {
+			sideDistY += deltaDistY;
+			mapY += stepY;
+            side = 0;
+		}
+		bool isHit = false;
+		if (!level.contains(mapX,mapY))
+			isHit = true;
+		// Check if the ray has hit a wall
+		else if (collision){
+			if (level.getCollision(mapX,mapY) > 0)
+				isHit = true;
+		} else if (level.get(mapX,mapY) > 0)
+			isHit = true;
+		if (isHit){
+			hits++;
+			if (hitX < -1 || !firstHit){
+				hitX = mapX;
+				hitY = mapY;
+			}
+		}
+	}
+
+	// Calculate the distance
+    if (side == 1)
+        distance = sideDistX - deltaDistX;
+    else
+        distance = sideDistY - deltaDistY;
+
+    if (hit > 0){
+    	RaycastHit* target = new RaycastHit(x,y,dirX,dirY,distance);
+    	target->setWallHit(mapX,mapY,side);
+		target->hitCount = hits;
+    	return target;
+	} else
+        return nullptr;
+}
+
 RaycastHit* raycastFromPoint(const RaycastLevelData &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
 	// TODO: Add code to handle hitting objects and determining what can be hit by the raycast
 	// TODO: Also maybe code to handle walkthrough walls
