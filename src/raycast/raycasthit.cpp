@@ -48,7 +48,7 @@ bool RaycastHit::isLastHit() const{
 	return !isFirstHit();
 }
 
-bool RaycastHit::operator==(const RaycastHit &o){
+bool RaycastHit::operator==(const RaycastHit &o) const{
 	if (isWallHit() != o.isWallHit())
 		return false;
 	if (isWallHit()){
@@ -59,3 +59,33 @@ bool RaycastHit::operator==(const RaycastHit &o){
 	return startX == o.startX && startY == o.startY && dirX == o.dirX && dirY == o.dirY && distance == o.distance && 
 		hitCount == o.hitCount && ctrlFlags == o.ctrlFlags;
 }
+
+bool RaycastHit::operator!=(const RaycastHit &o) const{
+	return !(*this == o);
+}
+
+int RaycastHit::compareTo(const RaycastHit &o) const{
+	if (distance == o.distance)
+		return 0;
+	else if (distance < o.distance)
+		return -1;
+	else
+		return 1;
+}
+
+bool RaycastHit::operator<(const RaycastHit &o) const{
+	return compareTo(o) < 0;
+}
+
+bool RaycastHit::operator>(const RaycastHit &o) const{
+	return compareTo(o) > 0;
+}
+
+bool RaycastHit::operator<=(const RaycastHit &o) const{
+	return compareTo(o) <= 0;
+}
+
+bool RaycastHit::operator>=(const RaycastHit &o) const{
+	return compareTo(o) >= 0;
+}
+
