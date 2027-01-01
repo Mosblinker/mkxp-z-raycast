@@ -21,8 +21,8 @@
 #include <unordered_map>
 #include <sigslot/signal.hpp>
 
-// Forward Declaration so that RaycastObject can use RaycastLevelData
-class RaycastLevelData;
+// Forward Declaration so that RaycastObject can use RaycastLevel
+class RaycastLevel;
 
 enum RaycastObjectClassType{
 	RAYCAST_OBJECT,
