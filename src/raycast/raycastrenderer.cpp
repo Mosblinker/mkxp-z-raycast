@@ -328,7 +328,7 @@ RaycastCachedTexture* RaycastRenderer::getSprite(const std::string &key){
 		loadedSprites.put(key, texture);
 		return texture;
 	} catch (const Exception &exc){
-		Debug() << "RaycastRenderer: Failed to load sprite '" << key << "' - " << exc.msg << ", defaulting to default texture";
+		Debug() << "RaycastRenderer: Failed to load sprite '" << key << "' -" << exc.msg << ", defaulting to default texture";
 		return nullptr;
 	}
 }
@@ -519,7 +519,7 @@ void RaycastRenderer::render(){
 				textured = (tex->isColor() || tex->isBitmap()) && tex->width > 0 && tex->height > 0;
 			if (!textured){
 				tex = &defaultTexture;
-				Debug() << "RaycastRenderer: Missing texture at index " << texIndex << " for cell (" << hit->mapX << ", " << hit->mapY << "), falling back to default texture";
+				Debug() << "RaycastRenderer: Missing texture at index" << texIndex << "for cell (" << hit->mapX << ", " << hit->mapY << "), falling back to default texture";
 			}
 			texturePixels = &tex->getPixels(level->getHSL(hit->mapX,hit->mapY),
 				level->getInverted(hit->mapX,hit->mapY));
@@ -643,7 +643,7 @@ void RaycastRenderer::render(){
 		if (textured){
 			textured = (tex->isColor() || tex->isBitmap()) && tex->width > 0 && tex->height > 0;
 			if (!textured)
-				Debug() << "RaycastRenderer: Missing sprite texture at path " << texPath << ", falling back to default texture";
+				Debug() << "RaycastRenderer: Missing sprite texture at path" << texPath << ", falling back to default texture";
 		}
 		if (!textured)
 			tex = &defaultTexture;
