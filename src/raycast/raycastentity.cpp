@@ -62,7 +62,6 @@ bool RaycastEntity::isSprintSpeedSet() const{
 	return isFlagSet(0x00010000);
 }
 
-
 double RaycastEntity::getSprintSpeed() const{
 	if (!isSprintSpeedSet())
 		return moveSpeed * 1.5;
@@ -72,6 +71,14 @@ double RaycastEntity::getSprintSpeed() const{
 void RaycastEntity::clearSprintSpeed(){
 	sprintSpeed = 0.0;
 	setFlag(0x00010000,false);
+}
+
+bool RaycastEntity::getOvershootsTarget() const{
+	return isFlagSet(0x00020000);
+}
+
+void RaycastEntity::setOvershootsTarget(bool value){
+	setFlag(0x00020000,value);
 }
 
 void RaycastEntity::turn(double r, double delta, double analog){

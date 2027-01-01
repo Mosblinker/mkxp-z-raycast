@@ -129,6 +129,7 @@ RB_METHOD_GUARD_END
 DEF_PROP(RaycastEntity, double, MoveSpeed, float, rb_float_new);
 DEF_PROP(RaycastEntity, double, TurnSpeed, float, rb_float_new);
 DEF_PROP(RaycastEntity, double, Reach, float, rb_float_new);
+DEF_PROP(RaycastEntity, bool, OvershootsTarget, bool, rb_bool_new);
 
 RB_METHOD(RaycastEntityIsSprintSpeedSet){
 	RB_UNUSED_PARAM;
@@ -367,6 +368,8 @@ void raycastEntityBindingsInit(){
 	_rb_define_method(rb_cRaycastEntity,"sprint_speed",RaycastEntityGetSprintSpeed);
 	_rb_define_method(rb_cRaycastEntity,"sprint_speed=",RaycastEntitySetSprintSpeed);
 	_rb_define_method(rb_cRaycastEntity,"sprint_speed?",RaycastEntityIsSprintSpeedSet);
+	_rb_define_method(rb_cRaycastEntity,"overshoot_target?",RaycastEntityGetOvershootsTarget);
+	_rb_define_method(rb_cRaycastEntity,"overshoot_target=",RaycastEntitySetOvershootsTarget);
 	_rb_define_method(rb_cRaycastEntity,"turn",RaycastEntityTurn);
 
 	_rb_define_method(rb_cRaycastEntity,"raycast_reach",raycastEntityRaycastReach);
