@@ -174,6 +174,21 @@ RB_METHOD_GUARD(RaycastEntityTurn){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastEntityTurnToward){
+	RB_UNUSED_PARAM;
+	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
+	
+	double x,y, delta;
+	double analog = 1.0;
+	
+	rb_get_args(argc, argv, "fff|f", &x, &y, &delta, &analog RB_ARG_END);
+	
+	o->turnToward(x,y,delta,analog);
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 RB_METHOD_GUARD(raycastEntityRaycastReach){
 	RB_UNUSED_PARAM;
 	RaycastEntity *o = getPrivateData<RaycastEntity>(self);
@@ -491,6 +506,7 @@ void raycastEntityBindingsInit(){
 	_rb_define_method(rb_cRaycastEntity,"sprint_speed=",RaycastEntitySetSprintSpeed);
 	_rb_define_method(rb_cRaycastEntity,"sprint_speed?",RaycastEntityIsSprintSpeedSet);
 	_rb_define_method(rb_cRaycastEntity,"turn",RaycastEntityTurn);
+	_rb_define_method(rb_cRaycastEntity,"turn_toward",RaycastEntityTurn);
 
 	_rb_define_method(rb_cRaycastEntity,"raycast_reach",raycastEntityRaycastReach);
 	_rb_define_method(rb_cRaycastEntity,"raycast_reach_rad",raycastEntityRaycastReachRadians);
