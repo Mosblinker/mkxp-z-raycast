@@ -114,6 +114,88 @@ RaycastHit* RaycastEntity::move(const RaycastLevel &level, double dir, double de
 RaycastHit* RaycastEntity::raycastReachForward(const RaycastLevel &level){
 	return raycastReachForward(level, getRaycastCtrlFlags());
 }
+
+double RaycastEntity::getMovement(double delta, double analog, double speed) const{
+	return speed * delta * analog;
+}
+
+RaycastHit* RaycastEntity::moveImpl(const RaycastLevel &level, double x, double y, double dirX, double dirY, double movement, unsigned int ctrlFlags){
+	double newX = getX() + dirX*movement;
+	double newY = getY() + dirY*movement;
+	if (newX >= x-0.00001 && newX <= x+0.00001)
+		newX = x;
+	if (newY >= y-0.00001 && newY <= y+0.00001)
+		newY = y;
+	RaycastHit* hit = nullptr;
+	if (getCollision() && getRadius() > 0){
+		double moveX = newX - getX();
+		double moveY = newY - getY();
+		if (moveX != 0){
+			double dirX = (moveX > 0) ? 1.0 : -1.0;
+			moveX = std::abs(moveX);
+			double reach = moveX + getRadius();
+
+			RaycastHit* hitT = level.raycast(getX(),getY()-getRadius()+0.00001,dirX, 0.0, reach,ctrlFlags);
+			RaycastHit* hitB = level.raycast(getX(),getY()+getRadius()-0.00001,dirX, 0.0, reach,ctrlFlags);
+			if (!hitT)
+				hit = hitB;
+			else if (!hitB)
+				hit = hitT;
+			else if (*hitT < *hitB){
+				hit = hitT;
+				delete hitB;
+			} else {
+				hit = hitB;
+				delete hitT;
+			}
+
+			if (hit)
+				moveX = std::min(moveX, std::max(0.0,hit.distance-getRadius()));
+
+			setX(getX()+dirX*moveX);
+		}
+		if (moveY != 0){
+			double dirY = (moveY > 0) ? 1.0 : -1.0;
+			moveY = std::abs(moveY);
+			double reach = moveY + getRadius();
+
+			RaycastHit* hitL = level.raycast(getX()-getRadius()+0.00001,getY(), 0.0,dirY, reach,ctrlFlags);
+			RaycastHit* hitR = level.raycast(getX()+getRadius()-0.00001,getY(), 0.0,dirY, reach,ctrlFlags);
+
+			RaycastHit* hitY = nullptr;
+			if (!hitL)
+				hitY = hitR;
+			else if (!hitR)
+				hitY = hitL;
+			else if (*hitL < *hitR){
+				hitY = hitL;
+				delete hitR;
+			} else {
+				hitY = hitR;
+				delete hitL;
+			}
+
+			if (hitY)
+				moveY = std::min(moveY, std::max(0.0,hitY.distance-getRadius()));
+			setY(getY()+dirY*moveY);
+
+			if (hitY){
+				if (!hit)
+					hit = hitY;
+				else if (*hitY < *hit){
+					delete hit;
+					return hitY;
+				} else
+					delete hitY;
+			}
+		}
+	} else {
+		setX(newX);
+		setY(newY);
+	}
+	return hit;
+}
+
 	if (movement == 0.0)
 		return nullptr;
 	

@@ -71,6 +71,9 @@ class RaycastEntity : public RaycastObject{
 		double turnSpeed;
 		double sprintSpeed;
 		double reach;
+
+		RaycastHit* moveImpl(const RaycastLevel &level, double x, double y, double dirX, double dirY, double movement, unsigned int ctrlFlags);
+		double getMovement(double delta, double analog, double speed) const;
 		unsigned int getRaycastCtrlFlags() const;
 };
 
