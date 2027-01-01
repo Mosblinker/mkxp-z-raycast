@@ -117,8 +117,6 @@ class RaycastObject{
 		RaycastHit* raycastForward(const RaycastLevel &level, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycastToPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycastToPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycastFromPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 
 		bool isFacing(double x, double y, double margin = 0.0001) const;
 		bool isFacing(const RaycastObject& obj, double margin = 0.0001) const;
