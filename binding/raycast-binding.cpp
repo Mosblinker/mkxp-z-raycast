@@ -104,7 +104,7 @@ RB_METHOD(getRaycastCtrlFlags){
 	
 	rb_get_args(argc, argv, "|bb", &collision, &firstHit RB_ARG_END);
 	
-	return getRaycastControlFlags(collision,firstHit);
+	return rb_fix_new(getRaycastControlFlags(collision,firstHit));
 }
 
 void raycastBindingInit(){
