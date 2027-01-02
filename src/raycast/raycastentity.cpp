@@ -140,21 +140,21 @@ double RaycastEntity::getMovement(double delta, double analog, double speed) con
 RaycastHit* RaycastEntity::moveImpl(const RaycastLevel &level, double x, double y, double dirX, double dirY, double movement, unsigned int ctrlFlags){
 	double newX = getX() + dirX*movement;
 	double newY = getY() + dirY*movement;
-	if (newX >= x-0.00001 && newX <= x+0.00001)
+	if (newX >= x-0.0001 && newX <= x+0.0001)
 		newX = x;
-	if (newY >= y-0.00001 && newY <= y+0.00001)
+	if (newY >= y-0.0001 && newY <= y+0.0001)
 		newY = y;
 	RaycastHit* hit = nullptr;
 	if (getCollision() && getRadius() > 0){
 		double moveX = newX - getX();
 		double moveY = newY - getY();
 		if (moveX != 0){
-			double dirX = (moveX > 0) ? 1.0 : -1.0;
+			double dx = (moveX > 0) ? 1.0 : -1.0;
 			moveX = std::abs(moveX);
 			double r = moveX + getRadius();
 
-			RaycastHit* hitT = level.raycast(getX(),getY()-getRadius()+0.00001,dirX, 0.0, r,ctrlFlags);
-			RaycastHit* hitB = level.raycast(getX(),getY()+getRadius()-0.00001,dirX, 0.0, r,ctrlFlags);
+			RaycastHit* hitT = level.raycast(getX(),getY()-getRadius()+0.00001,dx, 0.0, r,ctrlFlags);
+			RaycastHit* hitB = level.raycast(getX(),getY()+getRadius()-0.00001,dx, 0.0, r,ctrlFlags);
 			if (!hitT)
 				hit = hitB;
 			else if (!hitB)
@@ -170,15 +170,15 @@ RaycastHit* RaycastEntity::moveImpl(const RaycastLevel &level, double x, double 
 			if (hit)
 				moveX = std::min(moveX, std::max(0.0,hit->distance-getRadius()));
 
-			setX(getX()+dirX*moveX);
+			setX(getX()+dx*moveX);
 		}
 		if (moveY != 0){
-			double dirY = (moveY > 0) ? 1.0 : -1.0;
+			double dy = (moveY > 0) ? 1.0 : -1.0;
 			moveY = std::abs(moveY);
 			double r = moveY + getRadius();
 
-			RaycastHit* hitL = level.raycast(getX()-getRadius()+0.00001,getY(), 0.0,dirY, r,ctrlFlags);
-			RaycastHit* hitR = level.raycast(getX()+getRadius()-0.00001,getY(), 0.0,dirY, r,ctrlFlags);
+			RaycastHit* hitL = level.raycast(getX()-getRadius()+0.00001,getY(), 0.0,dy, r,ctrlFlags);
+			RaycastHit* hitR = level.raycast(getX()+getRadius()-0.00001,getY(), 0.0,dy, r,ctrlFlags);
 
 			RaycastHit* hitY = nullptr;
 			if (!hitL)
@@ -195,7 +195,7 @@ RaycastHit* RaycastEntity::moveImpl(const RaycastLevel &level, double x, double 
 
 			if (hitY)
 				moveY = std::min(moveY, std::max(0.0,hitY->distance-getRadius()));
-			setY(getY()+dirY*moveY);
+			setY(getY()+dy*moveY);
 
 			if (hitY){
 				if (!hit)
