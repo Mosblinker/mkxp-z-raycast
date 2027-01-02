@@ -239,10 +239,10 @@ Uint32 shiftHSL(Uint32 color, double h, double s, double l){
 
 Uint32 getPixel(int x, int y, int w, int h, const std::vector<Uint32> &pixels){
 	if (x < 0 || x >= w || y < 0 || y >= h)
-		throw Exception(Exception::ArgumentError, "Pixel (%d, %d) out of bounds for size %d x %d",x,y,w,h);
-	int i = x + y*w;
+		return 0xFFFF00FF;
+	size_t i = x + y*w;
 	if (i >= pixels.size())
-		throw Exception(Exception::RuntimeError, "Size Mismatch (%d x %d != %d) in getPixel(x,y,w,h,pixels)",w,h,pixels.size());
+		return 0xFFFF00FF;
 	return pixels.at(x + y*w);
 }
 
