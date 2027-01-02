@@ -409,7 +409,11 @@ RaycastHit* RaycastObject::raycastToPlayer(const RaycastLevel &level, unsigned i
 }
 
 bool RaycastObject::isFacing(double x, double y, double margin) const{
-	double rad = atan2(y-this->y,x-this->x);
+	double dx = x-this->x;
+	double dy = y-this->y;
+	if (dx == 0 && dy == 0)
+		return true;
+	double rad = atan2(dy,dx);
 	return std::abs(std::remainder(rad - getDirRad(), M_PI*2.0)) <= margin;
 }
 
