@@ -370,7 +370,7 @@ RB_METHOD_GUARD(raycastEntityMoveToward){
 	RaycastHit* hit = 0;
 	
 	VALUE levelObj;
-	int x, y;
+	double x, y;
 	double delta;
 	double analog = 1.0;
 	VALUE speed = Qnil;
@@ -544,7 +544,7 @@ RB_METHOD_GUARD(raycastEntitySprintToward){
 	RaycastHit* hit = 0;
 	
 	VALUE levelObj;
-	int x, y;
+	double x, y;
 	double delta;
 	double analog = 1.0;
 	if (argc == 6){
