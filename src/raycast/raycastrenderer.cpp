@@ -577,7 +577,11 @@ void RaycastRenderer::render(){
 		    		ty = texX;
 				}
 		    	
-		    	Uint32 color = getPixel(std::max(std::min(tx,tex->width-1),0),std::max(std::min(ty,tex->height-1),0),tex->width,tex->height,*texturePixels);
+		    	Uint32 color;
+				if (texturePixels)
+					color = getPixel(std::max(std::min(tx,tex->width-1),0),std::max(std::min(ty,tex->height-1),0),tex->width,tex->height,*texturePixels);
+				else
+					color = magenta;
 		    	int drawY = y;
 		    	if (level->getScreenVertFlipped())
 		    		drawY = h - y - 1;
@@ -776,8 +780,12 @@ void RaycastRenderer::render(){
 	            			tx = texY;
 	            			ty = texX;
 						}
-
-						Uint32 color = getPixel(std::max(std::min(frameX+tx,tex->width-1),0),std::max(std::min(frameY+ty,tex->height-1),0),tex->width,tex->height,*texturePixels);
+						
+						Uint32 color;
+						if (texturePixels)
+							color = getPixel(std::max(std::min(frameX+tx,tex->width-1),0),std::max(std::min(frameY+ty,tex->height-1),0),tex->width,tex->height,*texturePixels);
+						else
+							color = magenta;
 						int drawY = y;
 						if (level->getScreenVertFlipped())
 							drawY = h - y - 1;

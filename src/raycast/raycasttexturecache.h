@@ -24,7 +24,7 @@ struct RaycastTextureCacheKey{
 	int s;
 	int l;
 	bool invert;
-	RaycastTextureCacheKey(int h = 0, int s = 100000000, int l = 0, bool invert = false) : h(h),s(s),l(l),invert(invert) {}
+	RaycastTextureCacheKey(int h = 0, int s = 1000, int l = 0, bool invert = false) : h(h),s(s),l(l),invert(invert) {}
 	bool isNormal() const;
 	bool getNoShift() const;
 	bool operator==(const RaycastTextureCacheKey &other) const;

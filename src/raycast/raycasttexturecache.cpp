@@ -67,9 +67,9 @@ const std::vector<Uint32>& RaycastCachedTexture::getPixels() const{
 }
 
 const std::vector<Uint32>& RaycastCachedTexture::getPixels(double h, double s, double l, bool invert){
-	int hFixed = int(h * 1000000);
-	int sFixed = int(s * 1000000);
-	int lFixed = int(l * 1000000);
+	int hFixed = int(h * 10);
+	int sFixed = int(s * 10);
+	int lFixed = int(l * 10);
 	RaycastTextureCacheKey key = RaycastTextureCacheKey(hFixed,sFixed,lFixed,invert);
 	if (key.isNormal()){
 		return pixels;
@@ -84,11 +84,11 @@ const std::vector<Uint32>& RaycastCachedTexture::getPixels(double h, double s, d
 				p.push_back((~color & 0x00FFFFFF) | (color & 0xFF000000));
 			}
 		} else {
-			double h = key.h / 1000000.0;
+			double h = key.h / 10.0;
 			if (h > 180)
 				h -= 360;
-			double s = key.s / 100000000.0;
-			double l = key.l / 255000000.0;
+			double s = key.s / 1000.0;
+			double l = key.l / 2550.0;
 			std::unordered_map<Uint32, Uint32> cache;
 			for (size_t i = 0; i < pixels.size(); i++){
 				Uint32 color = pixels.at(i);
@@ -109,8 +109,8 @@ const std::vector<Uint32>& RaycastCachedTexture::getPixels(double h, double s, d
 			}
 		}
 		
-		pixelCache.emplace(key,p);
-		return p;
+		auto inserted = pixelCache.emplace(key,p);
+		return inserted.first->second;
 	} else {
 		return it->second;
 	}
@@ -153,7 +153,7 @@ bool RaycastTextureCacheKey::operator==(const RaycastTextureCacheKey &other) con
 }
 
 bool RaycastTextureCacheKey::getNoShift() const{
-	return h == 0 && s == 100000000 && l == 0;
+	return h == 0 && s == 1000 && l == 0;
 }
 
 bool RaycastTextureCacheKey::isNormal() const{
