@@ -112,7 +112,7 @@ class RaycastObject{
 		virtual bool operator==(const RaycastObject &o) const;
 
 		RaycastHit* raycast(const RaycastLevel &level, double dirX, double dirY, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycast(const RaycastLevel &level, Vec2D dir, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycast(const RaycastLevel &level, const Vec2D& dir, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 
 		RaycastHit* raycastRad(const RaycastLevel &level, double rad, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 
@@ -120,8 +120,11 @@ class RaycastObject{
 
 		RaycastHit* raycastToPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycastToPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		
+
 		RaycastHit* raycastToPlayer(const RaycastLevel &level, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
+
+		RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, double dirX, double dirY, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, const Vec2D& dir, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 
 		bool isFacing(double x, double y, double margin = 0.0001) const;
 		bool isFacing(const RaycastObject& obj, double margin = 0.0001) const;
@@ -132,7 +135,7 @@ class RaycastObject{
 		void initCopy(const RaycastObject &obj);
 		sigslot::connection hslCon;
 
-		RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, double dirX, double dirY, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
+		
 	private:
 		double x;
 		double y;
