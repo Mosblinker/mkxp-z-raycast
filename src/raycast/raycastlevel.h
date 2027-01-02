@@ -219,8 +219,4 @@ class RaycastLevel{
 		RaycastHit* raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, unsigned int ctrlFlags, int hitLimit) const;
 };
 
-RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, double dirX, double dirY, double limit = -1, int ctrlFlags = 0);
-RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, const Vec2D &dir, double limit = -1, int ctrlFlags = 0);
-RaycastHit* raycastBetweenPoints(const RaycastLevel &level, double x1, double y1, double x2, double y2, int hitLimit = 1, int ctrlFlags = 0);
-
 #endif

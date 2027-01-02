@@ -659,15 +659,3 @@ RaycastHit* RaycastLevel::raycastImpl(double x1, double y1, double x2, double y2
 	} else
         return nullptr;
 }
-
-RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, double dirX, double dirY, double limit, int ctrlFlags){
-	return level.raycast(x,y,dirX,dirY,limit,ctrlFlags);
-}
-
-RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, const Vec2D &dir, double limit, int ctrlFlags){
-	return raycastFromPoint(level,x,y,dir.x,dir.y,limit,ctrlFlags);
-}
-
-RaycastHit* raycastBetweenPoints(const RaycastLevel &level, double x1, double y1, double x2, double y2, int hitLimit, int ctrlFlags){
-	return level.raycastPoints(x1,y1,x2,y2,ctrlFlags,hitLimit);
-}
