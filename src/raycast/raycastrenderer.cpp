@@ -679,16 +679,19 @@ void RaycastRenderer::render(){
 		int dir = 0;
 		if (directions > 1){
 			double divisions = M_PI / directions;
-				// Get the direction the object is facing, rotated around the player and 180 degrees.
-				// This way, if the object and the player are facing each other, this will effectively 
-				// become 0 degrees
-			double rad = obj->getDirRad() + level->getPlayer()->getDirRad() + M_PI;
+
+			double viewingAngle = std::atan2(obj->getY()-level->getPlayer()->getY(),obj->getX()-level->getPlayer()->getX());
+
+			double rad = viewingAngle - obj->getDirRad() + M_PI;
 				// Add half a partition so that 0 is now the start of the partition.
 				// If the player and the object are facing each other, this will mean that
 				// this will be right in the middle of a partition
 			rad += divisions;
+			rad = floatMod(rad,M_PI*2);
+			if (rad < 0.0)
+				rad += M_PI*2;
 				// Bound it by 2Pi and divide it by the direction count to get the direction faced
-			dir = int(floor(floatMod(rad,M_PI*2)/(divisions*2)));
+			dir = int(floor(rad/(divisions*2)));
 		}
 		int frameY = frameH * dir;
 		
