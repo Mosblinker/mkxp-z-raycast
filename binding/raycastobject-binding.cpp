@@ -620,6 +620,22 @@ RB_METHOD_GUARD(RaycastObjectRaycastToObj){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastObjectRaycastFromPoint){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	VALUE levelObj;
+	double x,y,dirX,dirY;
+	double dist = -1;
+	unsigned int flags = 0;
+
+	rb_get_args(argc, argv, "offff|fi", &levelObj, &x, &y, &dirX, &dirY, &dist, &flags RB_ARG_END);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(levelObj, RaycastLevelType);
+
+	return wrapRaycast(o->raycastFromPoint(*level,x,y,dirX,dirY,dist,flags));
+}
+RB_METHOD_GUARD_END
+
 RB_METHOD_GUARD(RaycastObjectRaycastToPlayer){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
@@ -766,6 +782,7 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"raycast_to_point",RaycastObjectRaycastToPoint);
 	_rb_define_method(rb_cRaycastObject,"raycast_to_object",RaycastObjectRaycastToObj);
 	_rb_define_method(rb_cRaycastObject,"raycast_to_player",RaycastObjectRaycastToPlayer);
+	_rb_define_method(rb_cRaycastObject,"raycast_from_point",RaycastObjectRaycastFromPoint);
 	_rb_define_method(rb_cRaycastObject,"facing?",RaycastObjectIsFacing);
 
     // Save and load methods
