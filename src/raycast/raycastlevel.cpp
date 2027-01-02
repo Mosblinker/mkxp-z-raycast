@@ -525,7 +525,7 @@ RaycastHit* RaycastLevel::raycastPoints(double x1, double y1, double x2, double 
 }
 
 RaycastHit* RaycastLevel::raycastPoints(const RaycastObject &obj1, double x2, double y2, unsigned int ctrlFlags, int hitLimit, const RaycastObject* self) const{
-	return raycastPoints(obj1.getX(),obj1.getY(),x2,y2,ctrlFlags,hitLimit,(self)?self:&obj);
+	return raycastPoints(obj1.getX(),obj1.getY(),x2,y2,ctrlFlags,hitLimit,(self)?self:&obj1);
 }
 
 RaycastHit* RaycastLevel::raycastPoints(double x1, double y1, const RaycastObject &obj2, unsigned int ctrlFlags, int hitLimit, const RaycastObject* self) const{
