@@ -691,7 +691,9 @@ void RaycastRenderer::render(){
 			if (rad < 0.0)
 				rad += M_PI*2;
 				// Bound it by 2Pi and divide it by the direction count to get the direction faced
-			dir = int(floor(rad/(divisions*2)));
+			dir = int(floor(rad/(divisions*2))) % directions;
+			if (dir < 0)
+				dir += directions;
 		}
 		int frameY = frameH * dir;
 		
