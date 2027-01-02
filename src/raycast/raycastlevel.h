@@ -153,26 +153,26 @@ class RaycastLevel{
 		bool hasRubyLayer(int type) const;
 		const std::unordered_map<int, VALUE>* getRubyLayers() const;
 
-		RaycastHit* raycast(double x, double y, double dirX, double dirY, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycast(double x, double y, const Vec2D &dir, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycast(const RaycastObject &obj, double dirX, double dirY, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycast(const RaycastObject &obj, const Vec2D &dir, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycast(double x, double y, double dirX, double dirY, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
+		RaycastHit* raycast(double x, double y, const Vec2D &dir, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
+		RaycastHit* raycast(const RaycastObject &obj, double dirX, double dirY, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
+		RaycastHit* raycast(const RaycastObject &obj, const Vec2D &dir, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
 		
-		RaycastHit* raycastForward(const RaycastObject &obj, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastForward(const RaycastObject &obj, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
 
-		RaycastHit* raycastRad(double x, double y, double rad, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycastRad(const RaycastObject &obj, double rad, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastRad(double x, double y, double rad, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
+		RaycastHit* raycastRad(const RaycastObject &obj, double rad, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
 
-		RaycastHit* raycastPoints(double x1, double y1, double x2, double y2, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycastPoints(const RaycastObject &obj1, double x2, double y2, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycastPoints(double x1, double y1, const RaycastObject &obj2, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycastPoints(const RaycastObject &obj1, const RaycastObject &obj2, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastPoints(double x1, double y1, double x2, double y2, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
+		RaycastHit* raycastPoints(const RaycastObject &obj1, double x2, double y2, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
+		RaycastHit* raycastPoints(double x1, double y1, const RaycastObject &obj2, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
+		RaycastHit* raycastPoints(const RaycastObject &obj1, const RaycastObject &obj2, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
 
-		RaycastHit* raycastToPlayer(double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycastToPlayer(const RaycastObject &obj, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastToPlayer(double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
+		RaycastHit* raycastToPlayer(const RaycastObject &obj, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
 
-		RaycastHit* raycastFromPlayer(double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
-		RaycastHit* raycastFromPlayer(const RaycastObject &obj, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
+		RaycastHit* raycastFromPlayer(double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
+		RaycastHit* raycastFromPlayer(const RaycastObject &obj, unsigned int ctrlFlags = 0, int hitLimit = 1, const RaycastObject* self = nullptr) const;
 		
 	private:
 		RaycastLevel(int width, int height, RaycastPlayer* player, double fr, double fg, double fb, double cr, double cg, double cb);
@@ -216,7 +216,7 @@ class RaycastLevel{
 
 		std::unordered_map<int, VALUE> layers;
 
-		RaycastHit* raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, unsigned int ctrlFlags, int hitLimit) const;
+		RaycastHit* raycastImpl(double x1, double y1, double x2, double y2, double dirX, double dirY, unsigned int ctrlFlags, int hitLimit, const RaycastObject* self = nullptr) const;
 };
 
 #endif
