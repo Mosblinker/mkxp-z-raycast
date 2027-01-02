@@ -274,7 +274,7 @@ RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, double x, doubl
 	if (dist == 0)
 		return nullptr;
 	
-	return moveImpl(level,x,y,dx / dist,dy / dist,movement,ctrlFlags);
+	return moveImpl(level,x,y,dx / dist,dy / dist,std::min(movement,dist),ctrlFlags);
 }
 
 RaycastHit* RaycastEntity::moveToward(const RaycastLevel &level, double x, double y, double delta, double analog, double speed){
