@@ -492,7 +492,7 @@ void RaycastAudioManager::update(double delta){
 					} else if (delta > 0.0){
 						ALfloat vx = 0;
 						ALfloat vy = 0;
-						getVelocity(player->getX(),player->getY(),playerX,playerY,delta,vx,vy);
+						getVelocity(x,y,src.x,src.y,delta,vx,vy);
 						alSource3f(src.source, AL_VELOCITY, vx, 0.0f, vy);
 					}
 

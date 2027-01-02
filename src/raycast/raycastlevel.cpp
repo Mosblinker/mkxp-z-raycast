@@ -415,7 +415,7 @@ double RaycastLevel::getDopplerEffectLimit() const{
 	return dopplerEffectLimit;
 }
 
-void RaycastLevel::setDopplerEffect(double value){
+void RaycastLevel::setDopplerEffectLimit(double value){
 	dopplerEffectLimit = value;
 }
 
