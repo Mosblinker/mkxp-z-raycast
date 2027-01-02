@@ -153,8 +153,8 @@ RaycastHit* RaycastEntity::moveImpl(const RaycastLevel &level, double x, double 
 			moveX = std::abs(moveX);
 			double r = moveX + getRadius();
 
-			RaycastHit* hitT = level.raycast(getX(),getY()-getRadius()+0.00001,dx, 0.0, r,ctrlFlags);
-			RaycastHit* hitB = level.raycast(getX(),getY()+getRadius()-0.00001,dx, 0.0, r,ctrlFlags);
+			RaycastHit* hitT = raycastFromPoint(0.0,-getRadius()+0.00001,dx, 0.0, r,ctrlFlags);
+			RaycastHit* hitB = raycastFromPoint(0.0,getRadius()-0.00001,dx, 0.0, r,ctrlFlags);
 			if (!hitT)
 				hit = hitB;
 			else if (!hitB)
@@ -177,8 +177,8 @@ RaycastHit* RaycastEntity::moveImpl(const RaycastLevel &level, double x, double 
 			moveY = std::abs(moveY);
 			double r = moveY + getRadius();
 
-			RaycastHit* hitL = level.raycast(getX()-getRadius()+0.00001,getY(), 0.0,dy, r,ctrlFlags);
-			RaycastHit* hitR = level.raycast(getX()+getRadius()-0.00001,getY(), 0.0,dy, r,ctrlFlags);
+			RaycastHit* hitL = raycastFromPoint(-getRadius()+0.00001,0.0, 0.0,dy, r,ctrlFlags);
+			RaycastHit* hitR = raycastFromPoint(getRadius()-0.00001,0.0, 0.0,dy, r,ctrlFlags);
 
 			RaycastHit* hitY = nullptr;
 			if (!hitL)

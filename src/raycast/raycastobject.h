@@ -116,6 +116,7 @@ class RaycastObject{
 		RaycastHit* raycastRad(const RaycastLevel &level, double rad, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycastForward(const RaycastLevel &level, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycastToPoint(const RaycastLevel &level, double x, double y, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
+		
 		RaycastHit* raycastToPoint(const RaycastLevel &level, const RaycastObject& obj, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 		RaycastHit* raycastToPlayer(const RaycastLevel &level, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 
@@ -127,6 +128,8 @@ class RaycastObject{
 		VALUE objToArray(VALUE arr = Qnil) const;
 		void initCopy(const RaycastObject &obj);
 		sigslot::connection hslCon;
+
+		RaycastHit* raycastFromPoint(const RaycastLevel &level, double x, double y, double dirX, double dirY, double dist = -1, unsigned int ctrlFlags = 0, int hitLimit = 1) const;
 	private:
 		double x;
 		double y;
