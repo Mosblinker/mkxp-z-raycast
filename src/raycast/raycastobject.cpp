@@ -429,6 +429,10 @@ bool RaycastObject::isFacing(const RaycastObject& obj, double margin) const{
 	return isFacing(obj.getX(),obj.getY(),margin);
 }
 
+void RaycastObject::thinkBase(RaycastLevel &level, double delta, double currTime, bool paused){
+	// Maybe add animation handling code here
+}
+
 bool areEquivalent(RaycastObject* a, RaycastObject* b){
 	if (a == b)
 		return true;
