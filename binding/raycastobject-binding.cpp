@@ -347,9 +347,11 @@ DEF_PROP(RaycastObject, double, Opacity, float, rb_float_new);
 DEF_PROP(RaycastObject, double, ScaleX, float, rb_float_new);
 DEF_PROP(RaycastObject, double, ScaleY, float, rb_float_new);
 DEF_PROP(RaycastObject, double, Z, float, rb_float_new);
+DEF_PROP(RaycastObject, double, AnimationMultiplier, float, rb_float_new);
 DEF_PROP(RaycastObject, bool, XorMode, bool, rb_bool_new);
 DEF_PROP(RaycastObject, bool, Negated, bool, rb_bool_new);
 DEF_PROP(RaycastObject, bool, Collision, bool, rb_bool_new);
+DEF_PROP(RaycastObject, bool, Animated, bool, rb_bool_new);
 DEF_PROP_I(RaycastObject, Frame);
 
 RB_METHOD(RaycastObjectGetMapX){
@@ -710,6 +712,34 @@ RB_METHOD_GUARD(RaycastObjectIsAtPosition){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastObjectAddAnimOffset){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	if (argc == 0){
+		o->addRandomAnimationOffset();
+	} else{
+		double off;
+		rb_get_args(argc, argv, "f", &off RB_ARG_END);
+		o->addAnimationOffset(off);
+	}
+	
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
+RB_METHOD_GUARD(RaycastObjectUpdateAnimation){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	double delta, time;
+	rb_get_args(argc, argv, "ff", &delta, &time RB_ARG_END);
+	o->updateAnimation(delta,time);
+
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 RB_METHOD_GUARD(RaycastObjectThink){
 	RB_UNUSED_PARAM;
 	RaycastObject *o = getPrivateData<RaycastObject>(self);
@@ -790,6 +820,8 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"negated=",RaycastObjectSetNegated);
 	_rb_define_method(rb_cRaycastObject,"collision?",RaycastObjectGetCollision);
 	_rb_define_method(rb_cRaycastObject,"collision=",RaycastObjectSetCollision);
+	_rb_define_method(rb_cRaycastObject,"animated?",RaycastObjectGetAnimated);
+	_rb_define_method(rb_cRaycastObject,"animated=",RaycastObjectSetAnimated);
 	
 	_rb_define_method(rb_cRaycastObject,"radius",RaycastObjectGetRadius);
 	_rb_define_method(rb_cRaycastObject,"radius=",RaycastObjectSetRadius);
@@ -803,6 +835,10 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"opacity=",RaycastObjectSetOpacity);
 	_rb_define_method(rb_cRaycastObject,"z",RaycastObjectGetZ);
 	_rb_define_method(rb_cRaycastObject,"z=",RaycastObjectSetZ);
+
+	_rb_define_method(rb_cRaycastObject,"animation_multiplier",RaycastObjectGetAnimationMultiplier);
+	_rb_define_method(rb_cRaycastObject,"animation_multiplier=",RaycastObjectSetAnimationMultiplier);
+	_rb_define_method(rb_cRaycastObject,"add_animation_offset",RaycastObjectAddAnimOffset);
 	
 	_rb_define_method(rb_cRaycastObject,"scale_x",RaycastObjectGetScaleX);
 	_rb_define_method(rb_cRaycastObject,"scale_x=",RaycastObjectSetScaleX);
@@ -823,6 +859,7 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"to_s",RaycastObjectToString);
 	_rb_define_method(rb_cRaycastObject,"==",RaycastObjectEquals);
 
+	_rb_define_method(rb_cRaycastObject,"update_animation",RaycastObjectUpdateAnimation);
 	_rb_define_method(rb_cRaycastObject,"think",RaycastObjectThink);
 
 	// Raycast methods

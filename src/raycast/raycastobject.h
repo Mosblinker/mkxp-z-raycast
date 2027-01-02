@@ -72,6 +72,7 @@ class RaycastObject{
 		DECL_ATTR(XorMode, bool);
 		DECL_ATTR(Negated, bool);
 		DECL_ATTR(Collision, bool);
+		DECL_ATTR(Animated, bool);
 		
 		DECL_ATTR(Radius, double);
 		
@@ -105,6 +106,12 @@ class RaycastObject{
 		
 		virtual RaycastObjectClassType type() const;
 		virtual bool instanceOf(RaycastObjectClassType type) const;
+
+		DECL_ATTR(AnimationMultiplier, double);
+		void addAnimationOffset(double value);
+		void addRandomAnimationOffset();
+
+		void updateAnimation(double delta, double currTime);
 
 		// Only to be called by the ruby think method as a base implementation
 		virtual void thinkBase(RaycastLevel &level, double delta, double currTime, bool paused = false);
@@ -156,6 +163,7 @@ class RaycastObject{
 		std::string* texture;
 		double animMult = 1.0;
 		double animTimer = 0;
+		bool animTimerSet = false;
 
 		RaycastPointerNameMap<RaycastSpritePath> textures;
 		RaycastPointerNameMap<RaycastAudioState> audioStates;

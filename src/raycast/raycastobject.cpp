@@ -20,7 +20,7 @@ bool raycastObjectInstanceOf(int type, RaycastObjectClassType castType){
 RaycastObject::RaycastObject(double x,double y,double dir,double radius,std::string* texture){
 	if (radius < 0)
 		throw Exception(Exception::ArgumentError, "Radius cannot be negative");
-	flags = 0x0000010F;
+	flags = 0x0000030F;
 	this -> x = x;
 	this -> y = y;
 	this -> dir = Vec2D(1.0,0.0);
@@ -145,7 +145,7 @@ std::string* RaycastObject::getTexture() const{
 
 void RaycastObject::setTexture(std::string* texture){
 	this -> texture = texture;
-	frame = 0;
+	setFrame(0);
 }
 
 std::string* RaycastObject::getTexturePath() const{
@@ -163,6 +163,8 @@ int RaycastObject::getFrame() const{
 
 void RaycastObject::setFrame(int frame){
 	this->frame = frame;
+	animTimerSet = false;
+	animTimer = 0;
 }
 
 ShiftHSL& RaycastObject::getHSL(){
@@ -325,6 +327,18 @@ bool RaycastObject::getCollision() const{
 	return isFlagSet(0x00000100);
 }
 
+void RaycastObject::setAnimated(bool value){
+	if (value && !getAnimated()){
+		animTimer = 0;
+		animTimerSet = false;
+	}
+	setFlag(0x00000200,value);
+}
+
+bool RaycastObject::getAnimated() const{
+	return isFlagSet(0x00000200);
+}
+
 RaycastObjectClassType RaycastObject::type() const{
 	return RAYCAST_OBJECT;
 }
@@ -430,8 +444,53 @@ bool RaycastObject::isFacing(const RaycastObject& obj, double margin) const{
 	return isFacing(obj.getX(),obj.getY(),margin);
 }
 
+double RaycastObject::getAnimationMultiplier() const{
+	return animMult;
+}
+
+void RaycastObject::setAnimationMultiplier(double value){
+	animMult = value;
+}
+
+void RaycastObject::addAnimationOffset(double value){
+	animTimer += value;
+}
+
+void RaycastObject::addRandomAnimationOffset(){
+	double dur = 0.125;
+	if (texture){
+		RaycastSpritePath* sprite = textures.get(*texture);
+		if (sprite && frame >= 0 && frame < sprite->getFrameCount())
+			dur = (sprite->getDuration(frame) / 60.0) / 8.0;
+	}
+	addAnimationOffset(randDouble(-dur,dur));
+}
+
+void RaycastObject::updateAnimation(double delta, double currTime){
+	if (!animTimerSet){
+		animTimer += currTime;
+		animTimerSet = true;
+	}
+	if (animMult == 0 || !texture)
+		return;
+	RaycastSpritePath* sprite = textures.get(*texture);
+	if (!sprite || sprite->getFrameCount() <= 1)
+		return;
+	double dur = 0;
+	if (frame >= 0 && frame < sprite->getFrameCount())
+		dur = sprite->getDuration(frame);
+	if ((currTime - animTimer) >= (dur / 60.0) * animMult){
+		animTimer = currTime;
+		if (frame < 0)
+			frame = (sprite->getFrameCount()+frame) % sprite->getFrameCount();
+		frame ++;
+		frame %= sprite->getFrameCount();
+	}
+}
+
 void RaycastObject::thinkBase(RaycastLevel &level, double delta, double currTime, bool paused){
-	// Maybe add animation handling code here
+	if (getAnimated() && !paused)
+		updateAnimation(delta,currTime);
 }
 
 bool areEquivalent(RaycastObject* a, RaycastObject* b){
