@@ -105,6 +105,11 @@ class RaycastObject{
 		
 		virtual RaycastObjectClassType type() const;
 		virtual bool instanceOf(RaycastObjectClassType type) const;
+
+		// Only to be called by the ruby think method as a base implementation
+		virtual void thinkBase(RaycastLevel &level, double delta, double currTime, bool paused = false);
+		// This calls the ruby method, possibly overridden with logic for the object
+		int think(RaycastLevel &level, double delta, double currTime, bool paused = false);
 		
 		VALUE toMarshalArray() const;
 		virtual VALUE toMarshalArray(VALUE arr) const;
@@ -149,7 +154,8 @@ class RaycastObject{
 		unsigned int flags;
 		int frame;
 		std::string* texture;
-//		double animMult;
+		double animMult = 1.0;
+		double animTimer = 0;
 
 		RaycastPointerNameMap<RaycastSpritePath> textures;
 		RaycastPointerNameMap<RaycastAudioState> audioStates;

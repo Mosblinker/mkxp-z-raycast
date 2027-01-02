@@ -138,6 +138,39 @@ void RaycastObject::setHSL(double h, double s, double l){
 	}
 }
 
+struct RubyThinkArgs{
+	VALUE receiver;
+	ID methodID;
+	VALUE argv[4];
+};
+
+static VALUE callRubyThinkCallback(VALUE arg){
+	RubyThinkArgs* args = reinterpret_cast<RubyThinkArgs*>(arg);
+	return rb_funcallv(args->receiver, args->methodID, 4, args->argv);
+}
+
+int RaycastObject::think(RaycastLevel &level, double delta, double currTime, bool paused){
+	if (NIL_P(rubySelf))
+		thinkBase(level,delta,currTime,paused);
+	else{
+		static ID idThink = rb_intern("think");
+
+		RubyThinkArgs args;
+		args.receiver = rubySelf;
+		args.methodID = idThink;
+		args.argv[0] = wrapRaycast(&level);
+		args.argv[1] = rb_float_new(delta);
+		args.argv[2] = rb_float_new(currTime);
+		args.argv[3] = rb_bool_new(paused);
+
+		int state = 0;
+		rb_protect(callRubyThinkCallback, reinterpret_cast<VALUE>(&args), &state);
+
+		return state;
+	}
+	return 0;
+}
+
 VALUE wrapRaycast(RaycastObject* obj){
 	if (!obj)
 		return Qnil;
@@ -405,7 +438,7 @@ RB_METHOD_GUARD(RaycastObjectToString){
 	
 	return rb_sprintf("#<%s:%p x=%.6g, y=%.6g, dir=(%.6g, %.6g, rad=%.6g), active=%s>",
 		rb_obj_classname(self), reinterpret_cast<void*>(self),
-		o->getX(), o->getY(), o->getDirX(), o->getDirY(), o->getDirRad(), o->getActive());
+		o->getX(), o->getY(), o->getDirX(), o->getDirY(), o->getDirRad(), boolToString(o->getActive()).c_str());
 }
 RB_METHOD_GUARD_END
 
@@ -677,6 +710,21 @@ RB_METHOD_GUARD(RaycastObjectIsAtPosition){
 }
 RB_METHOD_GUARD_END
 
+RB_METHOD_GUARD(RaycastObjectThink){
+	RB_UNUSED_PARAM;
+	RaycastObject *o = getPrivateData<RaycastObject>(self);
+
+	VALUE lvl;
+	double delta, time;
+	bool paused = false;
+
+	rb_get_args(argc, argv, "off|b", &lvl, &delta, &time, &paused RB_ARG_END);
+	RaycastLevel *level = getPrivateDataCheck<RaycastLevel>(lvl, RaycastLevelType);
+	o->thinkBase(*level,delta,time,paused);
+	return *argv;
+}
+RB_METHOD_GUARD_END
+
 // Save and load methods
 RB_METHOD(RaycastObjectMarshalDump){
 	RB_UNUSED_PARAM;
@@ -774,6 +822,8 @@ void raycastObjectBindingsInit(){
 	_rb_define_method(rb_cRaycastObject,"inspect",RaycastObjectToString);
 	_rb_define_method(rb_cRaycastObject,"to_s",RaycastObjectToString);
 	_rb_define_method(rb_cRaycastObject,"==",RaycastObjectEquals);
+
+	_rb_define_method(rb_cRaycastObject,"think",RaycastObjectThink);
 
 	// Raycast methods
 	_rb_define_method(rb_cRaycastObject,"raycast",RaycastObjectRaycast);
