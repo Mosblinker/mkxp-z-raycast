@@ -145,6 +145,7 @@ std::string* RaycastObject::getTexture() const{
 
 void RaycastObject::setTexture(std::string* texture){
 	this -> texture = texture;
+	frame = 0;
 }
 
 std::string* RaycastObject::getTexturePath() const{
