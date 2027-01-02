@@ -84,7 +84,14 @@ void RaycastEntity::turnToward(double x, double y, double delta, double analog){
 	double dy = y - getY();
 	if (dx == 0 && dy == 0)
 		return;
-	turn(std::remainder(atan2(dy,dx)-getDirRad(), M_PI*2.0),delta,analog);
+	double rad = atan2(dy,dx);
+	double diff = std::remainder(rad-getDirRad(), M_PI*2.0);
+	double maxTurn = std::abs(turnSpeed*delta*analog);
+	if (std::abs(diff) <= maxTurn)
+		// Just jump to the target angle
+		setDirRad(rad);
+	else
+		rotate((diff > 0.0) ? maxTurn : -maxTurn);
 }
 
 void RaycastEntity::turnToward(const RaycastObject &obj, double delta, double analog){
