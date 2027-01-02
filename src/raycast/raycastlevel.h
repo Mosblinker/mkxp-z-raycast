@@ -120,6 +120,8 @@ class RaycastLevel{
 		DECL_ATTR(ScreenInverted,bool);
 		DECL_ATTR(ScreenHorizFlipped,bool);
 		DECL_ATTR(ScreenVertFlipped,bool);
+		DECL_ATTR(DopplerEffect,bool);
+		DECL_ATTR(DopplerEffectLimit,double);
 		
 		RaycastPointerNameMap<RaycastPositionalAudioState>& getAudioStates();
 		const RaycastPointerNameMap<RaycastPositionalAudioState>& getAudioStates() const;
@@ -137,7 +139,6 @@ class RaycastLevel{
 		void playOneShotGlobalAudio(const std::string &path, double volume = 100.0, double pitch = 100.0, double pitchRange = 16.0, int loops = 0);
 		// Play a fire-and-forget one-shot sound effect globally
 		void playOneShotGlobalAudio(const RaycastAudioState &state);
-		
 		
 		RaycastPointerList<RaycastObject>& getObjects();
 		const RaycastPointerList<RaycastObject>& getObjects() const;
@@ -201,6 +202,7 @@ class RaycastLevel{
 		double redChannel = 255.0;
 		double greenChannel = 255.0;
 		double blueChannel = 255.0;
+		double dopplerEffectLimit = 20.0;
 
 		void initIntVectorFromArray(VALUE arr, int size, std::vector<int>& vector, int defaultValue = 0);
 		void initIntVectorFromArray(VALUE arr, int size, std::vector<unsigned int>& vector, int defaultValue = 0);

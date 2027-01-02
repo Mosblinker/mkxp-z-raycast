@@ -403,6 +403,22 @@ void RaycastLevel::setScreenVertFlipped(bool value){
 	return setFlag(0x00000004, value);
 }
 
+bool RaycastLevel::getDopplerEffect() const{
+	return getFlag(0x00000008);
+}
+
+void RaycastLevel::setDopplerEffect(bool value){
+	setFlag(0x00000008, value);
+}
+
+double RaycastLevel::getDopplerEffectLimit() const{
+	return dopplerEffectLimit;
+}
+
+void RaycastLevel::setDopplerEffect(double value){
+	dopplerEffectLimit = value;
+}
+
 void RaycastLevel::playOneShotAudio(double x, double y, const RaycastAudioState &state){
 	if (state.loops < 0)
 		throw Exception(Exception::ArgumentError, "One Shot audio must not loop infinitely");

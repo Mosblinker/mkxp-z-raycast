@@ -407,14 +407,33 @@ size_t RaycastAudioManager::indexOf(RaycastAudioState *state, RaycastObject *obj
 	return -1;
 }
 
+void RaycastAudioManager::getVelocity(double x, double y, double oldX, double oldY, double delta, ALfloat &vx, ALfloat &vy){
+	if (level->getDopplerEffect() && level->getDopplerEffectLimit() != 0){
+		x = (x - oldX) / delta;
+		y = (y - oldY) / delta;
+		if (level->getDopplerEffectLimit() > 0){
+			x = std::max(std::min(x,level->getDopplerEffectLimit()),-level->getDopplerEffectLimit());
+			y = std::max(std::min(y,level->getDopplerEffectLimit()),-level->getDopplerEffectLimit());
+		}
+		vx = static_cast<ALfloat>(x);
+		vy = static_cast<ALfloat>(y);
+	} else {
+		vx = 0.0f;
+		vy = 0.0f;
+	}
+}
+
 void RaycastAudioManager::updateListener(RaycastPlayer *player, double delta){
 	if (!hasInitSettings)
 		saveInitAudioSettings();
-	if (delta > 0.0){
-		ALfloat vx = static_cast<ALfloat>((player->getX() - playerX) / delta);
-		ALfloat vy = static_cast<ALfloat>((player->getY() - playerY) / delta);
+	if (!level->getDopplerEffect() || level->getDopplerEffectLimit() == 0){
+		alListener3f(AL_VELOCITY, 0.0f, 0.0f, 0.0f);
+	} else if (delta > 0.0){
+		ALfloat vx = 0;
+		ALfloat vy = 0;
+		getVelocity(player->getX(),player->getY(),playerX,playerY,delta,vx,vy);
 		alListener3f(AL_VELOCITY, vx, 0.0f, vy);
-	}
+	} 
 	alListener3f(AL_POSITION, static_cast<ALfloat>(player->getX()), 0.0f, static_cast<ALfloat>(player->getY()));
 
 	// Set the orientation of the player (forwardX, forwardY, forwardZ, upX, upY, upZ)
@@ -468,9 +487,12 @@ void RaycastAudioManager::update(double delta){
 					y = pos->y;
 				}
 				if (x != src.x || y != src.y){
-					if (delta > 0.0){
-						ALfloat vx = static_cast<ALfloat>((x - src.x) / delta);
-						ALfloat vy = static_cast<ALfloat>((x - src.y) / delta);
+					if (!level->getDopplerEffect() || level->getDopplerEffectLimit() == 0){
+						alSource3f(src.source, AL_VELOCITY, 0.0f, 0.0f, 0.0f);
+					} else if (delta > 0.0){
+						ALfloat vx = 0;
+						ALfloat vy = 0;
+						getVelocity(player->getX(),player->getY(),playerX,playerY,delta,vx,vy);
 						alSource3f(src.source, AL_VELOCITY, vx, 0.0f, vy);
 					}
 

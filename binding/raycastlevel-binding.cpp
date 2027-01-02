@@ -519,6 +519,9 @@ RB_METHOD_GUARD(raycastLevelInitialize){
 }
 RB_METHOD_GUARD_END
 
+DEF_PROP(RaycastLevel, bool, DopplerEffect, bool, rb_bool_new);
+DEF_PROP(RaycastLevel, double, DopplerEffectLimit, float, rb_float_new);
+
 RB_METHOD(raycastLevelWidth){
 	RB_UNUSED_PARAM;
 	RaycastLevel *o = getPrivateData<RaycastLevel>(self);
@@ -1382,6 +1385,10 @@ void raycastLevelBindingsInit(){
 	_rb_define_method(rb_cRaycastLevel,"screen_green_channel=",raycastLevelSetScreenGreenChannel);
 	_rb_define_method(rb_cRaycastLevel,"screen_blue_channel",raycastLevelGetScreenBlueChannel);
 	_rb_define_method(rb_cRaycastLevel,"screen_blue_channel=",raycastLevelSetScreenBlueChannel);
+	_rb_define_method(rb_cRaycastLevel,"doppler_effect?",RaycastLevelGetDopplerEffect);
+	_rb_define_method(rb_cRaycastLevel,"doppler_effect=",RaycastLevelSetDopplerEffect);
+	_rb_define_method(rb_cRaycastLevel,"doppler_effect_limit",RaycastLevelGetDopplerEffectLimit);
+	_rb_define_method(rb_cRaycastLevel,"doppler_effect_limit=",RaycastLevelSetDopplerEffectLimit);
 
 	_rb_define_method(rb_cRaycastLevel,"play_one_shot",raycastLevelPlayAudioOneShot);
 	_rb_define_method(rb_cRaycastLevel,"play_one_shot_global",raycastLevelPlayAudioOneShotGlobal);

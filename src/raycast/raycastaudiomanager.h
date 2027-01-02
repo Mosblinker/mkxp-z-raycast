@@ -102,6 +102,7 @@ class RaycastAudioManager : public Disposable{
 		void saveInitAudioSettings();
 		int getWallsBetweenPlayer(double x, double y, RaycastAudioState *state) const;
 		double getOcclusion(int walls, RaycastAudioState *state) const;
+		void getVelocity(double x, double y, double oldX, double oldY, double delta, ALfloat &vx, ALfloat &vy);
 
 };
 
